@@ -124,9 +124,13 @@ VARIANTS: dict[str, ECUVariant] = {
             "Porsche Cayenne 958 S E-Hybrid 3.0T SC (CGFA) 2015-2018",
             "Audi S4/S5 B8 3.0T SC (CGFA-family)",
         ],
-        notes="TC1797: 4096KB PFLASH + 64KB EEPROM. "
+        notes="OWNER VEHICLE: 2016 Porsche Cayenne S E-Hybrid 3.0T CGFA. "
+              "TC1797: 4096KB PFLASH + 64KB EEPROM. "
               "Cayenne S E-Hybrid VAG PN 06E906023AG. "
-              "Supercharged 3.0L V6 EA837 platform.",
+              "Supercharged 3.0L V6 EA837 platform. "
+              "416HP combined (333HP ICE + 95HP electric). "
+              "Same base engine as Audi S4/S5 B8 3.0T. "
+              "Very limited aftermarket ECU tuning (APR declined support).",
     ),
     "MED17.1.10": ECUVariant(
         "MED17.1.10", Processor.TC1796, FuelType.GASOLINE_DI,
@@ -161,7 +165,8 @@ VARIANTS: dict[str, ECUVariant] = {
             "Audi A3/TT 2.0 TFSI",
             "Seat", "Skoda",
         ],
-        notes="TC1766: 1504KB PFLASH + 32KB EEPROM. "
+        notes="OWNER VEHICLE: 2009 VW Passat 2.0TSI CCTA. "
+              "TC1766: 1504KB PFLASH + 32KB EEPROM. "
               "VAG PNs: 06J906026xx series. "
               "Bosch HW: 0261S04xxx / 0261S06xxx. "
               "EA888 Gen1 — K03 turbo, chain-driven.",
@@ -231,7 +236,8 @@ VARIANTS: dict[str, ECUVariant] = {
             "VW Passat B7 NMS 2.5L (CBTA/CBUA) 2012-2014",
             "VW Jetta MK6 2.5L (CBTA/CBUA)",
         ],
-        notes="TC1766: 1504KB PFLASH + 32KB EEPROM. "
+        notes="OWNER VEHICLE: 2013 VW Passat 2.5L CBTA. "
+              "TC1766: 1504KB PFLASH + 32KB EEPROM. "
               "Port injection (no DI). NA 5-cylinder. "
               "VAG PNs: 07K906055xx series. "
               "Bosch HW: 0261S06690 / 0261S07862 / 0261S08021. "
