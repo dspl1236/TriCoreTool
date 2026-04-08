@@ -119,7 +119,14 @@ VARIANTS: dict[str, ECUVariant] = {
     ),
     "MED17.1.6": ECUVariant(
         "MED17.1.6", Processor.TC1797, FuelType.GASOLINE_DI,
-        applications=["Audi/Porsche 4.2 FSI V8", "Lamborghini"],
+        applications=[
+            "Audi/Porsche 4.2 FSI V8", "Lamborghini",
+            "Porsche Cayenne 958 S E-Hybrid 3.0T SC (CGFA) 2015-2018",
+            "Audi S4/S5 B8 3.0T SC (CGFA-family)",
+        ],
+        notes="TC1797: 4096KB PFLASH + 64KB EEPROM. "
+              "Cayenne S E-Hybrid VAG PN 06E906023AG. "
+              "Supercharged 3.0L V6 EA837 platform.",
     ),
     "MED17.1.10": ECUVariant(
         "MED17.1.10", Processor.TC1796, FuelType.GASOLINE_DI,
@@ -146,7 +153,18 @@ VARIANTS: dict[str, ECUVariant] = {
     "MED17.5": ECUVariant(
         "MED17.5", Processor.TC1766, FuelType.GASOLINE_DI,
         immo_gen=ImmoGeneration.WFS4,
-        applications=["VW/Audi EA888 Gen2 2.0T", "Seat", "Skoda"],
+        applications=[
+            "VW/Audi EA888 Gen1/Gen2 2.0T",
+            "VW Passat B6/B7 2.0 TSI (CCTA) 200HP 2008-2012",
+            "VW CC 2.0 TSI (CCTA/CBFA)",
+            "VW GTI MK5/MK6 2.0 TSI",
+            "Audi A3/TT 2.0 TFSI",
+            "Seat", "Skoda",
+        ],
+        notes="TC1766: 1504KB PFLASH + 32KB EEPROM. "
+              "VAG PNs: 06J906026xx series. "
+              "Bosch HW: 0261S04xxx / 0261S06xxx. "
+              "EA888 Gen1 — K03 turbo, chain-driven.",
     ),
     "MED17.5.1": ECUVariant(
         "MED17.5.1", Processor.TC1766, FuelType.GASOLINE_DI,
@@ -208,7 +226,16 @@ VARIANTS: dict[str, ECUVariant] = {
     # ---- ME17.x (port injection, no DI) ----
     "ME17.5.6": ECUVariant(
         "ME17.5.6", Processor.TC1766, FuelType.GASOLINE_PORT,
-        applications=["VW 2.5L 5-cyl (07K)"],
+        applications=[
+            "VW 2.5L 5-cyl (07K) — Jetta, Passat, Golf, Beetle",
+            "VW Passat B7 NMS 2.5L (CBTA/CBUA) 2012-2014",
+            "VW Jetta MK6 2.5L (CBTA/CBUA)",
+        ],
+        notes="TC1766: 1504KB PFLASH + 32KB EEPROM. "
+              "Port injection (no DI). NA 5-cylinder. "
+              "VAG PNs: 07K906055xx series. "
+              "Bosch HW: 0261S06690 / 0261S07862 / 0261S08021. "
+              "Limited aftermarket tuning support (APR does not cover).",
     ),
     "ME17.5.20": ECUVariant(
         "ME17.5.20", Processor.TC1766, FuelType.GASOLINE_PORT,

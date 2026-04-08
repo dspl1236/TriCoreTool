@@ -1,5 +1,81 @@
 # TriCoreTool Knowledge Base
 
+## Owner Vehicles (Primary Test Platforms)
+
+### 1. 2009 VW Passat 2.0 TSI — CCTA / MED17.5
+
+| Field | Value |
+|-------|-------|
+| Year | 2009 |
+| Model | VW Passat B6 |
+| Engine | EA888 Gen1 2.0L TSI (CCTA) |
+| Power | 200 HP / 207 lb-ft |
+| ECU | Bosch MED17.5 |
+| Processor | TC1766 |
+| PFLASH | 1504 KB |
+| EEPROM | 32 KB |
+| Fuel System | Gasoline Direct Injection (GDI) |
+| Turbo | BorgWarner K03 |
+| VAG PN pattern | 06J 906 026 xx |
+| Bosch HW pattern | 0261S04xxx / 0261S06xxx |
+| IMMO Generation | WFS4 (VIN, CS, MAC, PIN) |
+| Tuning support | Excellent — APR, Unitronic, Eurodyne, Revo all support |
+
+**Tuning notes:** The CCTA on MED17.5 responds very well to Stage 1 (typically +60-80HP
+from boost/timing/fueling changes alone). Stage 2 with downpipe adds another 20-30HP.
+K04 turbo swap gets to ~300HP range. Launch control and no-lift-shift available through
+aftermarket tunes.
+
+### 2. 2013 VW Passat 2.5 — CBTA / ME17.5.6
+
+| Field | Value |
+|-------|-------|
+| Year | 2013 |
+| Model | VW Passat B7 NMS (North American) |
+| Engine | 2.5L inline-5 (CBTA) |
+| Power | 170 HP / 177 lb-ft |
+| ECU | Bosch ME17.5.6 |
+| Processor | TC1766 |
+| PFLASH | 1504 KB |
+| EEPROM | 32 KB |
+| Fuel System | Port Fuel Injection (PFI) — no DI |
+| Turbo | N/A — naturally aspirated |
+| VAG PN pattern | 07K 906 055 xx |
+| Bosch HW pattern | 0261S06690 / 0261S07862 / 0261S08021 |
+| IMMO Generation | WFS4 or WFS5 (TBD from dump) |
+| Tuning support | Very limited — no major aftermarket support |
+
+**Tuning notes:** The 2.5L 5-cyl is a port-injected NA engine, so tuning gains are
+modest compared to the turbocharged variants. The ME17.5.6 is under-explored by the
+aftermarket community. IMMO delete is the primary use case for this ECU (engine swap
+donor situations). The "ME" prefix (vs "MED") confirms no direct injection hardware.
+
+### 3. 2016 Porsche Cayenne S E-Hybrid 3.0T — CGFA / MED17.1.6
+
+| Field | Value |
+|-------|-------|
+| Year | 2016 |
+| Model | Porsche Cayenne 958.2 S E-Hybrid |
+| Engine | EA837 3.0L Supercharged V6 (CGFA) |
+| Power | 333 HP (ICE) / 416 HP combined with electric |
+| ECU | Bosch MED17.1.6 |
+| Processor | TC1797 |
+| PFLASH | 4096 KB |
+| EEPROM | 64 KB |
+| Fuel System | Gasoline Direct Injection (GDI) |
+| Forced Induction | Eaton TVS supercharger |
+| VAG PN pattern | 06E 906 023 xx |
+| IMMO Generation | WFS5 or WFS6 (TBD — Porsche may differ from VAG) |
+| Tuning support | Limited — APR doesn't support, some boutique tuners do |
+
+**Tuning notes:** The CGFA is essentially the same EA837 3.0T SC V6 from the Audi S4/S5
+B8/B8.5, but running in a Porsche ECU calibration with hybrid integration. Supercharger
+pulley swap is a common hardware mod. The MED17.1.6 on TC1797 has 4MB of flash — the
+largest in our fleet. Porsche IMMO may use a different scheme than standard VAG WFS.
+This is the least-documented of the three ECUs and the most interesting RE target.
+
+---
+
 ## Architecture Overview
 
 ### Bosch Naming Convention
