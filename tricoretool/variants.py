@@ -1,0 +1,268 @@
+"""
+ECU variant database for TriCore-based Bosch ECUs.
+
+Maps ECU subvariant designations to processor types, flash sizes,
+and vehicle application metadata.
+"""
+
+from dataclasses import dataclass, field
+from enum import Enum
+from typing import Optional
+
+
+class Processor(Enum):
+    """Infineon TriCore processor variants used in x17 ECUs."""
+    TC1766 = "TC1766"
+    TC1767 = "TC1767"
+    TC1782 = "TC1782"
+    TC1784 = "TC1784"
+    TC1793 = "TC1793"
+    TC1796 = "TC1796"
+    TC1797 = "TC1797"
+    TC1798 = "TC1798"
+    UNKNOWN = "UNKNOWN"
+
+
+class FuelType(Enum):
+    """Fuel system type indicated by ECU family prefix."""
+    GASOLINE_DI = "GDI"        # MED17 — Motronic Electronic Direct
+    GASOLINE_PORT = "PFI"      # ME17 — Motronic Electronic (port injection)
+    GASOLINE_VALVETRONIC = "VVT"  # MEV17 / MEVD17 — BMW Valvetronic
+    DIESEL_CR = "Diesel CR"    # EDC17 — Electronic Diesel Control
+
+
+class ImmoGeneration(Enum):
+    """VAG immobilizer generation."""
+    WFS4 = "WFS4"   # Immo4: VIN, CS, MAC, PIN
+    WFS5 = "WFS5"   # Immo5: VIN, CS, MAC, Power Class
+    WFS6 = "WFS6"   # Immo6: VIN, Encrypted VIN, MAC, Power Class, FAZIT
+    UNKNOWN = "UNKNOWN"
+
+
+@dataclass
+class ProcessorSpec:
+    """Hardware specifications for a TriCore processor variant."""
+    name: str
+    pflash_kb: int          # Program flash size in KB
+    dflash_kb: int          # Data flash (EEPROM) size in KB
+    pflash_base: int = 0x80000000  # Cached PFLASH base address
+    pflash_base_nc: int = 0xA0000000  # Non-cached PFLASH base address
+
+    @property
+    def pflash_bytes(self) -> int:
+        return self.pflash_kb * 1024
+
+    @property
+    def dflash_bytes(self) -> int:
+        return self.dflash_kb * 1024
+
+    @property
+    def pflash_end(self) -> int:
+        return self.pflash_base + self.pflash_bytes
+
+
+PROCESSOR_SPECS = {
+    Processor.TC1766: ProcessorSpec("TC1766", pflash_kb=1504, dflash_kb=32),
+    Processor.TC1767: ProcessorSpec("TC1767", pflash_kb=2048, dflash_kb=64),
+    Processor.TC1782: ProcessorSpec("TC1782", pflash_kb=2560, dflash_kb=128),
+    Processor.TC1784: ProcessorSpec("TC1784", pflash_kb=2560, dflash_kb=128),
+    Processor.TC1793: ProcessorSpec("TC1793", pflash_kb=4096, dflash_kb=192),
+    Processor.TC1796: ProcessorSpec("TC1796", pflash_kb=2048, dflash_kb=128),
+    Processor.TC1797: ProcessorSpec("TC1797", pflash_kb=4096, dflash_kb=64),
+    Processor.TC1798: ProcessorSpec("TC1798", pflash_kb=4096, dflash_kb=192),
+}
+
+
+@dataclass
+class ECUVariant:
+    """Definition of a specific ECU subvariant."""
+    name: str                       # e.g. "MED17.5.2"
+    processor: Processor
+    fuel_type: FuelType
+    immo_gen: ImmoGeneration = ImmoGeneration.UNKNOWN
+    has_external_flash: bool = False
+    external_flash_kb: int = 0
+    notes: str = ""
+    applications: list[str] = field(default_factory=list)
+
+    @property
+    def spec(self) -> ProcessorSpec:
+        return PROCESSOR_SPECS[self.processor]
+
+    @property
+    def total_flash_kb(self) -> int:
+        return self.spec.pflash_kb + self.external_flash_kb
+
+
+# =============================================================================
+# Variant Database
+# =============================================================================
+# Sources: PCMFlash module lists, Alientech driver lists, AutoTuner support
+# lists, community XDF repositories, ecuedit.com, MHH Auto forums.
+#
+# NOTE: Processor assignments are from confirmed community sources.
+# Entries marked UNKNOWN need verification from actual hardware.
+# =============================================================================
+
+VARIANTS: dict[str, ECUVariant] = {
+    # ---- MED17.1.x family (TC1796 / TC1797) ----
+    "MED17.1": ECUVariant(
+        "MED17.1", Processor.TC1796, FuelType.GASOLINE_DI,
+        immo_gen=ImmoGeneration.WFS4,
+        applications=["VW/Audi EA113 2.0 TFSI", "VW/Audi EA888 Gen1"],
+    ),
+    "MED17.1.1": ECUVariant(
+        "MED17.1.1", Processor.TC1796, FuelType.GASOLINE_DI,
+        immo_gen=ImmoGeneration.WFS5,
+        notes="High TPROT version, bench access may be restricted",
+        applications=["VW/Audi 2.0 TFSI updated"],
+    ),
+    "MED17.1.6": ECUVariant(
+        "MED17.1.6", Processor.TC1797, FuelType.GASOLINE_DI,
+        applications=["Audi/Porsche 4.2 FSI V8", "Lamborghini"],
+    ),
+    "MED17.1.10": ECUVariant(
+        "MED17.1.10", Processor.TC1796, FuelType.GASOLINE_DI,
+        applications=["VAG various"],
+    ),
+    "MED17.1.21": ECUVariant(
+        "MED17.1.21", Processor.TC1797, FuelType.GASOLINE_DI,
+        applications=["VW GTE plug-in hybrid"],
+    ),
+    "MED17.1.27": ECUVariant(
+        "MED17.1.27", Processor.TC1797, FuelType.GASOLINE_DI,
+        applications=["VAG various"],
+    ),
+    "MED17.1.61": ECUVariant(
+        "MED17.1.61", Processor.TC1797, FuelType.GASOLINE_DI,
+        applications=["Audi performance variants"],
+    ),
+    "MED17.1.62": ECUVariant(
+        "MED17.1.62", Processor.TC1797, FuelType.GASOLINE_DI,
+        applications=["Audi RS3 2.5L TFSI 5-cyl", "Audi TT-RS 2.5L TFSI"],
+    ),
+
+    # ---- MED17.5.x family (TC1766) ----
+    "MED17.5": ECUVariant(
+        "MED17.5", Processor.TC1766, FuelType.GASOLINE_DI,
+        immo_gen=ImmoGeneration.WFS4,
+        applications=["VW/Audi EA888 Gen2 2.0T", "Seat", "Skoda"],
+    ),
+    "MED17.5.1": ECUVariant(
+        "MED17.5.1", Processor.TC1766, FuelType.GASOLINE_DI,
+        applications=["VAG EA888 Gen2 variants"],
+    ),
+    "MED17.5.2": ECUVariant(
+        "MED17.5.2", Processor.TC1766, FuelType.GASOLINE_DI,
+        applications=["VW/Audi EA888 Gen2 2.0T variants"],
+    ),
+    "MED17.5.5": ECUVariant(
+        "MED17.5.5", Processor.TC1766, FuelType.GASOLINE_DI,
+        immo_gen=ImmoGeneration.WFS5,
+        notes="High TPROT version, bench access may be restricted",
+        applications=["VW EA211 1.4 TSI", "Audi 1.4 TFSI"],
+    ),
+    "MED17.5.20": ECUVariant(
+        "MED17.5.20", Processor.TC1766, FuelType.GASOLINE_DI,
+        applications=["VAG Gen3 variants"],
+    ),
+    "MED17.5.21": ECUVariant(
+        "MED17.5.21", Processor.TC1766, FuelType.GASOLINE_DI,
+        applications=["VAG Gen3 variants"],
+    ),
+    "MED17.5.24": ECUVariant(
+        "MED17.5.24", Processor.TC1766, FuelType.GASOLINE_DI,
+        applications=["VAG variants"],
+    ),
+    "MED17.5.25": ECUVariant(
+        "MED17.5.25", Processor.TC1766, FuelType.GASOLINE_DI,
+        applications=["VAG variants"],
+    ),
+    "MED17.5.26": ECUVariant(
+        "MED17.5.26", Processor.TC1766, FuelType.GASOLINE_DI,
+        applications=["VAG variants"],
+    ),
+
+    # ---- MED17.2.x (Ford / BMW / Mini) ----
+    "MED17.2": ECUVariant(
+        "MED17.2", Processor.TC1767, FuelType.GASOLINE_DI,
+        applications=["Ford EcoBoost"],
+    ),
+
+    # ---- MED17.7.x (Mercedes) ----
+    "MED17.7.2": ECUVariant(
+        "MED17.7.2", Processor.TC1797, FuelType.GASOLINE_DI,
+        applications=["Mercedes various"],
+    ),
+
+    # ---- MED17.8.x (Aston Martin, Jaguar, etc.) ----
+    "MED17.8.3": ECUVariant(
+        "MED17.8.3", Processor.TC1797, FuelType.GASOLINE_DI,
+        applications=["Aston Martin", "McLaren"],
+    ),
+    "MED17.8.31": ECUVariant(
+        "MED17.8.31", Processor.TC1797, FuelType.GASOLINE_DI,
+        applications=["Aston Martin", "Jaguar"],
+    ),
+
+    # ---- ME17.x (port injection, no DI) ----
+    "ME17.5.6": ECUVariant(
+        "ME17.5.6", Processor.TC1766, FuelType.GASOLINE_PORT,
+        applications=["VW 2.5L 5-cyl (07K)"],
+    ),
+    "ME17.5.20": ECUVariant(
+        "ME17.5.20", Processor.TC1766, FuelType.GASOLINE_PORT,
+        applications=["VAG port injection variants"],
+    ),
+    "ME17.5.22": ECUVariant(
+        "ME17.5.22", Processor.TC1766, FuelType.GASOLINE_PORT,
+        applications=["VAG port injection variants"],
+    ),
+    "ME17.5.24": ECUVariant(
+        "ME17.5.24", Processor.TC1766, FuelType.GASOLINE_PORT,
+        applications=["VAG port injection variants"],
+    ),
+    "ME17.5.25": ECUVariant(
+        "ME17.5.25", Processor.TC1766, FuelType.GASOLINE_PORT,
+        applications=["VAG port injection variants"],
+    ),
+
+    # ---- MEVD17.x (BMW Valvetronic + DI) ----
+    "MEVD17.2.4": ECUVariant(
+        "MEVD17.2.4", Processor.TC1797, FuelType.GASOLINE_VALVETRONIC,
+        applications=["BMW N55"],
+    ),
+    "MEVD17.2.9": ECUVariant(
+        "MEVD17.2.9", Processor.TC1797, FuelType.GASOLINE_VALVETRONIC,
+        applications=["BMW N20/N26"],
+    ),
+}
+
+
+def detect_variant_by_filesize(data: bytes) -> list[Processor]:
+    """Return possible processor types based on flash dump file size."""
+    size_kb = len(data) // 1024
+    matches = []
+    for proc, spec in PROCESSOR_SPECS.items():
+        if spec.pflash_kb == size_kb:
+            matches.append(proc)
+        if spec.dflash_kb == size_kb:
+            matches.append(proc)
+    return list(set(matches))
+
+
+def detect_variant_by_string(data: bytes) -> Optional[ECUVariant]:
+    """Scan binary for ECU variant identification strings."""
+    # Look for "MED17." or "ME17." or "MEVD17." or "EDC17." in ASCII
+    text = data.decode("latin-1", errors="replace")
+
+    for variant_name in sorted(VARIANTS.keys(), key=len, reverse=True):
+        if variant_name in text:
+            return VARIANTS[variant_name]
+
+    return None
+
+
+def get_variant(name: str) -> Optional[ECUVariant]:
+    """Look up a variant by name (case-insensitive)."""
+    return VARIANTS.get(name) or VARIANTS.get(name.upper())
