@@ -966,3 +966,45 @@ Touareg, Audi A4). All are 2048KB (TC1796).
 | 074906032AT | Crafter 2.5 TDI | CECA | EDC17C46? |
 | 7L0907401H | Touareg 3.0 TDI V6 | CASA | EDC17CB02 |
 | 8K0907401EV | Audi A4 3.0 TDI 233HP | ASB | EDC17CP04 |
+
+---
+
+## EDC17 Diesel Support — Findings from 11-File Batch Scan
+
+**Tested files:** VW Passat/Tiguan/Golf6/Jetta 2.0 TDI (EDC17CP14), Audi A4
+2.0/3.0 TDI, VW Touareg 3.0 V6, Audi Q7, VW Crafter/T5 2.5 TDI.
+
+### Block Structure Differences (Gasoline vs Diesel)
+
+| Feature | MED17.5 (Gasoline) | EDC17CP14 (Diesel) |
+|---------|--------------------|--------------------|
+| Cal area | 0x040000-0x07FFFF | 0x1A0000-0x1FFFFF |
+| ASW size | ~256KB | ~1.4MB |
+| Variant DS | None | 0x180000-0x19FFFF |
+| Bosch blocks | 8 (full dump) | 7 (full dump) |
+| Checksum structures | 13 | 12 |
+| Speed limiter | 0x06xxxx (Pattern A) | 0x1Dxxxx-0x1Exxxx (Pattern B) |
+| Torque control | 17-pt stride-16 table | Injection quantity maps |
+
+### Diesel Speed Limiter Findings
+
+All 5 tested 2.0 TDI EDC17CP14 binaries have Pattern B (doubled-value)
+speed limiters at 200.0 km/h. Addresses vary per SW version:
+
+| VAG PN | Address | Value |
+|--------|---------|-------|
+| 03L906022BL | 0x1E60FC | 200.0 km/h |
+| 03L906022BM | 0x1E4FD8 | 200.0 km/h |
+| 03L906022G (Tiguan) | 0x1E36C4 | 200.0 km/h |
+| 03L906022G (Golf6) | 0x1E5674 | 200.0 km/h |
+| 03L906022J (Jetta) | 0x1DCF40 | 200.0 km/h |
+
+Same PN (03L906022G) can have different addresses if SW version differs.
+
+### Crafter/T5 2.5 TDI
+These are NOT TriCore/EDC17 — they're older EDC16 (no Bosch blocks found,
+zero checksums). Speed limiter candidates are false positives in non-TriCore data.
+
+### Checksum Correction
+ConnorHowell's tool works correctly on diesel EDC17 — verified 12/12 valid
+on the Audi A4 full dump (2176KB = PFLASH + EEPROM).

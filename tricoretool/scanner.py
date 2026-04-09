@@ -184,6 +184,11 @@ def find_speed_limiter(data: bytes) -> list[MapCandidate]:
         0x05E760, 0x05B618, 0x05B61A, 0x05C0F8, 0x057966,
     }
 
+    # Known false-positive VALUES — constants that happen to fall in speed range
+    # 16380 (0x3FFC) = 16KB block boundary, common in diesel EDC17 calibration
+    # 16384 (0x4000) = 16KB block size
+    FALSE_POS_VALS = {16380, 16384}
+
     # Scale search range to file size
     # Gasoline MED17: cal at 0x40000-0x80000 (1504KB) or 0x40000-0xC0000 (2048KB)
     # Diesel EDC17:   cal at 0x1A0000-0x1FFFFF (2048KB)
@@ -199,6 +204,10 @@ def find_speed_limiter(data: bytes) -> list[MapCandidate]:
 
         # Speed limiter range: 150-260 km/h × 100
         if not (15000 <= val <= 26000):
+            continue
+
+        # Filter known false-positive values
+        if val in FALSE_POS_VALS:
             continue
 
         # Strict pre-context: require 5+ consecutive zero words before
@@ -308,7 +317,7 @@ def find_torque_limiter_pair(data: bytes) -> list[MapCandidate]:
     # Search the calibration area
     # Scale search range to file size
     tq_start = 0x30000
-    tq_end = min(len(data) - 300, max(0x70000, len(data) * 2 // 3))
+    tq_end = min(len(data) - 300, max(0x70000, len(data) - 0x10000))
 
     for i in range(tq_start, tq_end, 2):
         # Dedup: skip if too close to last match
