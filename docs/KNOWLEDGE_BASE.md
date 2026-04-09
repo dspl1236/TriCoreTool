@@ -839,3 +839,53 @@ This confirms that **Layer 2 pattern matching (structural fingerprints) is the
 correct approach for unknown binaries**, not absolute address lookup. Layer 1
 (known profiles) works only for exact VAG PN + SW version matches.
 
+
+---
+
+## 1798-File VW Collection Analysis
+
+### Collection Inventory
+
+| Flash Size | CPU | File Count | Notes |
+|-----------|-----|-----------|-------|
+| 1504KB | TC1766 | 13 | 5 MED17.5, 4 MED17.5.5, 4 unknown/diesel |
+| 2048KB | TC1796/MPC5xx | 742 | Mix of MED17.5(.5), MED9.5, EDC17, and unknown |
+| 4096KB | TC1797 | 15 | Crafter/Golf/Touareg, mostly diesel |
+| 512KB | ME7/older | 487 | Pre-TriCore files, not in scope |
+| Other | Various | 541 | Various sizes, includes DSG, older ECUs |
+
+### Gasoline MED17 Files (37 confirmed)
+
+**MED17.5 (2.0TSI EA888 / 1.8TSI):** 06J906026xx — Golf GTI, Passat, Scirocco R, Tiguan
+**MED17.5.5 (1.4TSI EA111):** 03C906016xx / 03C906027xx — Golf, Scirocco, Tiguan
+**MED17.5.1 (1.8TSI):** 03C906032C — Touran
+
+### Scanner False Positive Analysis (Speed Limiter)
+
+Mass scanning of 37 MED17 gasoline files revealed ~15x false positive rate.
+Key false positive patterns:
+
+- Values at 0x067740 (214.8), 0x0678D0 (156.4), 0x067B14 (248.7),
+  0x067B54 (169.0) appear at the SAME address across 5+ files with SAME value.
+  These are firmware structural constants, not calibration data.
+- The confirmed speed limiter (201.2 km/h at 0x06318A in 06J906026AF)
+  does NOT appear in any other file — confirms addresses shift between SW versions.
+- Torque limiter addresses (0x04056C, 0x05AB40) also do NOT match across
+  different SW versions — values at those addresses in other files are random.
+
+**Conclusion:** Fixed addresses are useless across SW versions. Pattern matching
+must rely on structural fingerprints (surrounding context), not absolute offsets.
+Cross-file frequency filtering can eliminate false positives: if the same (addr, value)
+pair appears in many unrelated SW versions, it's structural code, not calibration.
+
+### VAG Part Number Families in Collection
+
+| PN Family | ECU Variant | Engine | Count |
+|-----------|-------------|--------|-------|
+| 06J906026xx | MED17.5 | 2.0TSI/1.8TSI EA888 | ~11 |
+| 03C906016xx | MED17.5.5 | 1.4TSI EA111 | ~14 |
+| 03C906027xx | MED17.5.5 | 1.4TSI EA111 (newer) | ~8 |
+| 03C906056xx | MED9.5 | 1.6FSI/2.0FSI | ~21 |
+| 06F906056xx | MED9.5 | 2.0FSI | ~2 |
+| 04E906016xx | MED17.1.1? | 1.4TSI EA211 (TC1797) | ~2 |
+

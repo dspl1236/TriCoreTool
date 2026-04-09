@@ -285,13 +285,70 @@ def detect_variant_by_filesize(data: bytes) -> list[Processor]:
 
 
 def detect_variant_by_string(data: bytes) -> Optional[ECUVariant]:
-    """Scan binary for ECU variant identification strings."""
-    # Look for "MED17." or "ME17." or "MEVD17." or "EDC17." in ASCII
+    """
+    Scan binary for ECU variant identification strings.
+
+    Searches for variant names using multiple patterns found in real firmware:
+    1. Direct match: "MED17.5" as substring anywhere in binary
+    2. Slash-separated descriptor: "MED17/5/MED17.5//D175X5CH" (end of flash)
+    3. Bosch SW block with spaces: "MED17 CB.02.04.03" → infer from file size
+    4. CTPROT block: "MED17.5 L CTPROT_V01"
+    """
     text = data.decode("latin-1", errors="replace")
 
+    # Pass 1: Direct match (longest first to prefer "MED17.5.5" over "MED17.5")
     for variant_name in sorted(VARIANTS.keys(), key=len, reverse=True):
         if variant_name in text:
             return VARIANTS[variant_name]
+
+    # Pass 2: Look for slash-separated variant descriptor
+    # Pattern: "MED17/5/MED17.5//" or "ME17/5/ME17.5.6//"
+    import re
+    slash_pattern = re.compile(
+        r'((?:MED|ME|MEVD|EDC)17[\./]\d[\./]'
+        r'(?:MED|ME|MEVD|EDC)17\.\d+(?:\.\d+)*)'
+    )
+    match = slash_pattern.search(text)
+    if match:
+        # Extract the full variant name from the second occurrence
+        inner = match.group(0)
+        # Find "MED17.x.x" or "ME17.x.x" pattern within
+        name_match = re.search(
+            r'((?:MED|ME|MEVD|EDC)17\.\d+(?:\.\d+)*)', inner
+        )
+        if name_match:
+            name = name_match.group(1)
+            if name in VARIANTS:
+                return VARIANTS[name]
+
+    # Pass 3: Infer subvariant from file size when we find "MED17" or "ME17"
+    # but not the full subvariant string
+    has_med17 = "MED17" in text and "EDC17" not in text.split("MED17")[0][-5:]
+    has_me17 = "ME17" in text and "MED17" not in text
+    has_edc17 = "EDC17" in text or "MEDC17" in text
+
+    file_size = len(data)
+
+    if has_med17 and not has_edc17:
+        # MED17 gasoline direct injection
+        if file_size == 1540096:
+            return VARIANTS.get("MED17.5")  # TC1766
+        elif file_size == 2097152:
+            return VARIANTS.get("MED17.1")  # TC1796
+        elif file_size == 4194304:
+            return VARIANTS.get("MED17.1.6")  # TC1797
+
+    if has_me17:
+        if file_size == 1540096:
+            return VARIANTS.get("ME17.5.6")  # TC1766
+
+    if has_edc17:
+        if file_size == 1540096:
+            return VARIANTS.get("MED17.5.5")  # TC1766 diesel variant
+        elif file_size == 2097152:
+            return VARIANTS.get("MED17.1")  # TC1796
+        elif file_size == 4194304:
+            return VARIANTS.get("MED17.1.6")  # TC1797
 
     return None
 
