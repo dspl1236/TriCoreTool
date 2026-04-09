@@ -228,6 +228,24 @@ VARIANTS: dict[str, ECUVariant] = {
         applications=["Aston Martin", "Jaguar"],
     ),
 
+    # ---- MED17.1.62 (EA855 EVO 2.5 TFSI) ----
+    "MED17.1.62": ECUVariant(
+        "MED17.1.62", Processor.TC1797, FuelType.GASOLINE_DI,
+        applications=[
+            "Audi RS3 8V 2.5L TFSI (DAZA/DNWA) 2017-2020",
+            "Audi TT-RS 8S 2.5L TFSI (DAZA/DNWA) 2017-2020",
+            "Audi RSQ3 F3 2.5L TFSI (DAZA/DNWA) 2020+",
+        ],
+        notes="EA855 EVO 5-cylinder turbo, 400HP stock. "
+              "TC1797: 4MB PFLASH. "
+              "VAG HW PNs: 07K907309E/F. "
+              "VAG SW PNs: 8V0907404x (RS3), 8S0907404x (TT-RS), 83A907404x (RSQ3). "
+              "Bosch internal: D17162A01C000 / D17162A02C000. "
+              "FRF files use AES-128-CBC encryption (key TBD). "
+              "Funktionsrahmen available: EA855 EVO Sport vlmspec. "
+              "Tuning: EMD Auto DS1, APR, Unitronic, IE all support.",
+    ),
+
     # ---- ME17.x (port injection, no DI) ----
     "ME17.5.6": ECUVariant(
         "ME17.5.6", Processor.TC1766, FuelType.GASOLINE_PORT,
@@ -333,6 +351,12 @@ def detect_variant_by_string(data: bytes) -> Optional[ECUVariant]:
     # Pass 1: Direct match (longest first to prefer "MED17.5.5" over "MED17.5")
     for variant_name in sorted(VARIANTS.keys(), key=len, reverse=True):
         if variant_name in text:
+            return VARIANTS[variant_name]
+
+    # Pass 1b: Match with spaces (Bosch often stores as "MED 17.1.62")
+    for variant_name in sorted(VARIANTS.keys(), key=len, reverse=True):
+        spaced = variant_name[:3] + " " + variant_name[3:]  # "MED 17.1.62"
+        if spaced in text:
             return VARIANTS[variant_name]
 
     # Pass 2: Look for slash-separated variant descriptor

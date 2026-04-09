@@ -263,6 +263,7 @@ def find_speed_limiter(data: bytes) -> list[MapCandidate]:
     SPEED_CONTEXT_TAILS = [
         bytes([0x06, 0x00, 0x06, 0x00, 0xB8, 0x0B]),  # CCTA/07K (201.2 km/h variants)
         bytes([0x00, 0x00, 0x00, 0x00, 0xC1, 0x07]),  # 07K (250 km/h variants, 1985rpm)
+        bytes([0x05, 0x00, 0x80, 0x0C, 0x60, 0x0E]),  # MED17.1.62 TT-RS/RS3 (DAZA/DNWA)
     ]
 
     for i in range(search_start, search_end, 2):
