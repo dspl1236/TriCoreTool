@@ -54,24 +54,36 @@
     "description": "Two consecutive identical uint16 values, preceded by small/zero values",
     "populations": {
       "7196": {
-        "description": "Early CCTA (B, AFB) and 07K M variants \u2014 high rev NA/early turbo",
-        "count": 16
+        "description": "Early CCTA (B, AFB, D), 07K M \u2014 0x1C1C repeating-byte edge case",
+        "count": 18
       },
       "6400": {
-        "description": "Late CCTA (ER) and 07K A/BJ/CK \u2014 later turbo calibrations",
-        "count": 14
+        "description": "Late CCTA (ER), 07K BJ/CK/G/H, TT MK2 \u2014 most common newer",
+        "count": 10
       },
       "6480": {
-        "description": "Mid CCTA (DA, FM, EH) and 8J0 TT",
-        "count": 10
+        "description": "Mid CCTA (DN)",
+        "count": 1
       },
       "6554": {
         "description": "CCTA DC variant",
-        "count": 1
+        "count": 0
       },
       "6064": {
         "description": "1K0907115AB Audi A3/TT base",
         "count": 1
+      },
+      "5734": {
+        "description": "Late CCTA (DA EF/EH/FM/GD) \u2014 lowest CCTA rev limit",
+        "count": 4
+      },
+      "5988": {
+        "description": "CCTA DC/DT, 8J0 AE, 1K0 AB",
+        "count": 5
+      },
+      "5911": {
+        "description": "07K DL/EC, TT-RS MED17.1.62",
+        "count": 3
       }
     }
   },
@@ -129,5 +141,35 @@
       "false_positives": "Alternating 0,1,0,1 pattern \u2014 interleaved data, filter out"
     },
     "dtc_count_trend": "Newer firmware has dramatically more DTCs (760 early \u2192 2800+ late CCTA)"
+  },
+  "boost_target": {
+    "type": "uint16_le_array",
+    "scaling": "mbar direct (1000 = 1.0 bar = ambient, 2000 = 1.0 bar boost)",
+    "detection": "contiguous_uint16_array_900_3200_range",
+    "description": "KF_LDRSOLL / Boost request setpoint map \u2014 RPM x load",
+    "sizes_seen": {
+      "40pts": "Simple map (5x8), seen in 07K_M",
+      "60pts": "Standard (10x6 or 12x5), common CCTA early",
+      "66-72pts": "Medium (11x6 or 12x6), CCTA mid-gen",
+      "107-129pts": "Large (varies), CCTA late-gen / ER / DA",
+      "196pts": "Extended (14x14), 07K late variants",
+      "483pts": "Full (21x23?), TT-RS MK2 2.5 TFSI \u2014 largest map seen"
+    },
+    "value_ranges": {
+      "07K_M_stock": "1074-1718 mbar (NA 2.5L \u2014 low boost/vacuum map)",
+      "CCTA_AF_stock": "1050-2400 mbar (2.0 TSI stock boost ~1.4 bar gauge)",
+      "CCTA_ER_stock": "1024-3014 mbar (higher-power variant, ~2.0 bar gauge)",
+      "CCTA_D_stock": "1310-2912 mbar (standard CCTA)",
+      "TT-RS_AJ": "904-3200 mbar (2.5 TFSI \u2014 full boost range to ~2.2 bar gauge)",
+      "07K_DL_stock": "2867-3195 mbar (high-boost 5-cyl variant)"
+    }
+  },
+  "detection_summary": {
+    "total_files": 48,
+    "speed_limiter": "46/48 (96%)",
+    "rev_limiter": "48/48 (100%)",
+    "torque_limiter": "48/48 (100%)",
+    "dtc_blocks": "48/48 (100%)",
+    "boost_maps": "41/48 (85%)"
   }
 }
