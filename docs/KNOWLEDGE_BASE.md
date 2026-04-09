@@ -1008,3 +1008,115 @@ zero checksums). Speed limiter candidates are false positives in non-TriCore dat
 ### Checksum Correction
 ConnorHowell's tool works correctly on diesel EDC17 — verified 12/12 valid
 on the Audi A4 full dump (2176KB = PFLASH + EEPROM).
+
+---
+
+## SGO Container Format — Fully Decoded
+
+### Structure
+```
+SGML Object File    (17 bytes, plaintext magic)
+Header fields       (LE uint32 at fixed offsets: 0x29=metastart, 0x2D=sgolen)
+XOR 0xFF metadata   ([SOURCE], [CHECKSUM], [FORMAT], [START_ADDRESS], [END_ADDRESS])
+Flash segments      (N sections, each with descriptor + BCB-compressed blob)
+```
+
+### Flash Segment Descriptor (25 bytes)
+```
+Offset  Size  Field
+0x00    3B    Flash address (BE uint24)
+0x03    1B    Crypt flag (1=BCB+XOR, 0x11=BCB+XOR with flag 2)
+0x04    3B    Decompressed length (BE uint24)
+0x07    3B    Erase start (BE uint24)
+0x0A    3B    Erase end (BE uint24)
+0x0D    3B    Prog start (BE uint24)
+0x10    3B    Prog end (BE uint24)
+0x15    4B    Compressed blob length (LE uint32)
+0x19    ...   BCB-compressed data
+```
+
+### BCB Type1 Compression Algorithm
+1. Strip to `\x1A\x01` marker
+2. XOR-decode with key (auto-cracked via byte frequency analysis)
+3. Parse 2-byte big-endian block headers: `bits[15:14]=flag, bits[13:0]=length`
+   - Flag 0: literal — copy next N bytes verbatim
+   - Flag 1: RLE — repeat next byte N times
+   - Flag 2: back-reference — copy N bytes from output[-offset] (2-byte BE offset follows)
+   - Flag 3: end marker — next 3 bytes are 24-bit additive checksum
+4. Back-reference copies byte-by-byte (allows overlapping, like LZ77)
+
+### Known BCB XOR Keys
+| Key | ECU Types | Source |
+|-----|-----------|--------|
+| `BiWbBuD101` | MED17.5, ME17.5.6, EDC17CP14 | Auto-cracked, universal |
+| `CodeRobert` | 1K0907115 (Audi TT/A3) | Auto-cracked from section 4 |
+
+### FlashDaten Extraction Results
+- **32/32 SGO files extracted** (16 CCTA + 14 07K + 2 1K0)
+- All checksums valid after extraction
+- Two flash sizes: 1,540,096B (TC1766) and 2,097,152B (TC1796)
+- SGO files from FlashDaten DVD: `Flashdaten_Volkswagen_20201020_op5fy`
+- 82 CCTA SGOs and 74 07K SGOs available in full FlashDaten set
+
+---
+
+## Context-Fingerprint Speed Limiter — Cross-Version Analysis
+
+### The Problem
+Speed limiter addresses shift between firmware SW versions. Across 32 files,
+we found **18 unique addresses**. Hard-coding addresses is impossible for a
+tool that handles arbitrary firmware.
+
+### The Solution
+The byte pattern *following* the speed limiter value is stable across versions.
+We call this "context fingerprint" matching (Pattern C).
+
+### Confirmed Context Tails
+| Tail Bytes | Description | Files Matched |
+|---|---|---|
+| `06 00 06 00 B8 0B` | Standard limiter (6, 6, 3000 RPM) | 22/32 |
+| `00 00 00 00 C1 07` | 07K variant (0, 0, 1985 RPM) | 10/32 |
+| **Total** | | **32/32** |
+
+### Speed Limiter Values by Market
+| Value | Market | Example PNs |
+|---|---|---|
+| 190.0 km/h | EU restricted | DN, EF, GD |
+| 200.0 km/h | Some EU | EH |
+| 201.2 km/h | Your car (AF, CT, H) | AF, CT, H, M, AA, DC, DT |
+| 210.0 km/h | Some markets | AA, FM |
+| 250.0 km/h | Unrestricted | A, BM, ER, most 07K |
+
+---
+
+## DTC Swap Kit — Technical Details
+
+### DFC Block Types
+| Type | Size Range | ON Ratio | Pattern | Purpose |
+|---|---|---|---|---|
+| Primary DFC table | 200-2000B | 20-80% | Mixed runs | Per-fault enable/disable |
+| Secondary DFC | 200-400B | 20-50% | Mixed runs | Additional fault table |
+| Enable blocks (CD_) | 50-500B | 90-100% | Mostly ON | Category enable switches |
+| False positive | any | ~50% | Alternating 0,1,0,1 | Interleaved data — not DFC |
+
+### Alternating Pattern Filter
+A block with > 90% alternating bytes (0,1,0,1...) is interleaved data,
+not a real DFC table. The `_is_alternating()` filter prevents false
+classification. This was discovered when early AF firmware showed a 939B
+"DFC block" that was actually two interleaved arrays.
+
+### DTC Counts Across Firmware Families
+| PN Base | Active DTCs | Enable Blocks | Notes |
+|---|---|---|---|
+| 06J906026AF (~2008) | 773 | 0 | Early CCTA, simple DFC |
+| 06J906026DN (~2012+) | 2,646 | 17 | Newer CCTA, complex DFC |
+| 06J906026FM (~2013) | 2,830 | 17 | Latest CCTA, most DTCs |
+| 07K906055M | 1,703 | 13 | 07K 2.5L |
+| 1K0907115AB | 766 | 0 | Audi TT/A3 |
+
+### Swap Kit Results
+After applying `dtc_swap_kit()` + `correct_checksums()`:
+- All active DFC bytes zeroed
+- All enable block bytes zeroed
+- Checksums repaired (CRC32 + RSA correction)
+- Output is OBD-flash ready
