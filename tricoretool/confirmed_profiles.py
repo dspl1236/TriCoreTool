@@ -523,6 +523,152 @@ SCANNER_DISCOVERED_PROFILES = {
 }
 
 # =============================================================================
+# FlashDaten SGO-confirmed profiles (batch-extracted Oct 2020 VW snapshot)
+# =============================================================================
+# These profiles were discovered by batch-extracting 28 VW FlashDaten SGO files
+# using BCB Type1 decompression (key: BiWbBuD101) and scanning with Pattern C
+# (context fingerprint: uint16 speed followed by known tail bytes).
+#
+# Confidence: "flashdaten" — confirmed by multi-version consistency within
+# the same PN family. Address is stable across firmware versions for each PN.
+
+FLASHDATEN_PROFILES = {
+    # --- CCTA 2.0 TSI family (06J906026xx) ---
+    "06J906026AFB": {
+        "description": "CCTA 2.0TSI, MED17.5 (same as AF hw rev)",
+        "speed_limiter": 0x06318A,
+        "speed_value": 201.2,
+        "speed_encoding": "uint16_le_x100_ctx_A",
+        "firmware_count": 3,
+        "confidence": "flashdaten — 3 FW versions, address stable",
+    },
+    "06J906026B": {
+        "description": "CCTA/CAEB 1.8/2.0 TFSI early, MED17.5",
+        "speed_limiter": 0x060B86,
+        "speed_value": 250.0,
+        "speed_encoding": "uint16_le_x100_ctx_A",
+        "firmware_count": 3,
+        "confidence": "flashdaten — 3 FW versions, address stable",
+    },
+    "06J906026D": {
+        "description": "Scirocco/Tiguan 2.0 TFSI, MED17.5",
+        "speed_limiter": 0x06139A,
+        "speed_values": [210.0, 250.0],
+        "speed_encoding": "uint16_le_x100_ctx_A",
+        "firmware_count": 2,
+        "confidence": "flashdaten — 2 FW versions, address stable, values differ by market",
+    },
+    "06J906026ER": {
+        "description": "Passat 1.8 TFSI 2011+, MED17.5",
+        "speed_limiter": 0x064CD4,
+        "speed_value": 250.0,
+        "speed_encoding": "uint16_le_x100_ctx_A",
+        "firmware_count": 1,
+        "confidence": "flashdaten — 1 FW version",
+    },
+    "06J906026FM": {
+        "description": "TSI variant (FM suffix), MED17.5",
+        "speed_limiter": 0x064CEC,
+        "speed_value": 210.0,
+        "speed_encoding": "uint16_le_x100_ctx_A",
+        "firmware_count": 1,
+        "confidence": "flashdaten — 1 FW version",
+    },
+    # --- 2.5L 5-cyl family (07K906055xx) ---
+    "07K906055A": {
+        "description": "Rabbit/Golf 2.5L CBTA early, MED17.5",
+        "speed_limiter": 0x059F90,
+        "speed_value": 250.0,
+        "speed_encoding": "uint16_le_x100_ctx_B",
+        "firmware_count": 1,
+        "confidence": "flashdaten — 1 FW version",
+    },
+    "07K906055AAB": {
+        "description": "2.5L 5-cyl NA (AA hw rev), MED17.5",
+        "speed_limiter": 0x056A32,
+        "speed_value": 201.2,
+        "speed_encoding": "uint16_le_x100_ctx_A",
+        "firmware_count": 1,
+        "confidence": "flashdaten — 1 FW version",
+    },
+    "07K906055BJ": {
+        "description": "2.5L 5-cyl NA (BJ), MED17.5",
+        "speed_limiter": 0x05A03C,
+        "speed_value": 250.0,
+        "speed_encoding": "uint16_le_x100_ctx_B",
+        "firmware_count": 1,
+        "confidence": "flashdaten — 1 FW version",
+    },
+    "07K906055CK": {
+        "description": "2.5L 5-cyl NA (CK), MED17.5, 2MB",
+        "speed_limiter": 0x05D158,
+        "speed_value": 250.0,
+        "speed_encoding": "uint16_le_x100_ctx_B",
+        "firmware_count": 1,
+        "confidence": "flashdaten — 1 FW version, 2MB flash",
+    },
+    "07K906055CT": {
+        "description": "2.5L 5-cyl NA (CT), MED17.5, 2MB",
+        "speed_limiter": 0x05D158,
+        "speed_value": 250.0,
+        "speed_encoding": "uint16_le_x100_ctx_B",
+        "firmware_count": 1,
+        "confidence": "flashdaten — shares address with CK",
+    },
+    "07K906055DL": {
+        "description": "2.5L 5-cyl NA (DL), MED17.5, 2MB",
+        "speed_limiter": 0x05986C,
+        "speed_value": 250.0,
+        "speed_encoding": "uint16_le_x100_ctx_B",
+        "firmware_count": 1,
+        "confidence": "flashdaten — shares address with L suffix",
+    },
+    "07K906055EC": {
+        "description": "2.5L 5-cyl NA (EC), MED17.5, 2MB",
+        "speed_limiter": 0x0598E0,
+        "speed_value": 250.0,
+        "speed_encoding": "uint16_le_x100_ctx_B",
+        "firmware_count": 1,
+        "confidence": "flashdaten — 1 FW version, 2MB flash",
+    },
+    "07K906055G": {
+        "description": "2.5L 5-cyl NA (G), MED17.5, 2MB",
+        "speed_limiter": 0x05C764,
+        "speed_value": 250.0,
+        "speed_encoding": "uint16_le_x100_ctx_B",
+        "firmware_count": 1,
+        "confidence": "flashdaten — 1 FW version, 2MB flash",
+    },
+    "07K906055H": {
+        "description": "2.5L 5-cyl NA (H), MED17.5, 2MB",
+        "speed_limiter": 0x059EE8,
+        "speed_value": 250.0,
+        "speed_encoding": "uint16_le_x100_ctx_B",
+        "firmware_count": 1,
+        "confidence": "flashdaten — 1 FW version, 2MB flash",
+    },
+    "07K906055L": {
+        "description": "2.5L 5-cyl NA (L), MED17.5, 2MB",
+        "speed_limiter": 0x05986C,
+        "speed_value": 250.0,
+        "speed_encoding": "uint16_le_x100_ctx_B",
+        "firmware_count": 1,
+        "confidence": "flashdaten — shares address with DL suffix",
+    },
+}
+
+# Same VAG PN can exist on different flash sizes (TC1766=1504KB, TC1796=2048KB).
+# Calibration addresses SHIFT between flash sizes even when the PN is the same.
+# The PatchEngine's validate_original check catches this — patches are rejected
+# if the stock value doesn't match at the expected address.
+#
+# Known examples:
+#   07K906055M: 1504KB (Andrew's Passat) — speed limiter 0x056F62
+#   07K906055Q: 2048KB (Rabbit CBTA)     — speed limiter 0x0569D2  (shift: -1424)
+#   Context bytes are IDENTICAL — same cal data, different flash layout.
+#
+
+# =============================================================================
 # Flash size variants — CRITICAL for address safety
 # =============================================================================
 # Same VAG PN can exist on different flash sizes (TC1766=1504KB, TC1796=2048KB).

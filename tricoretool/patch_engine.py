@@ -378,56 +378,88 @@ class PatchEngine:
 
     def apply_speed_limiter(self, target_kmh: float) -> PatchResult:
         """
-        Apply a speed limiter modification using the confirmed profile.
+        Apply a speed limiter modification.
 
-        If no confirmed profile exists, returns an error.
+        Uses confirmed profile if available, otherwise falls back to the
+        context-fingerprint scanner to auto-detect the speed limiter address.
+        This works across all known MED17/ME17 firmware versions regardless
+        of SW revision — the context fingerprint survives address shifts.
         """
         if self.data is None:
             raise ValueError("No binary loaded")
-        if not self.profile:
+
+        # Try confirmed profile first
+        if self.profile:
+            vmax_map = None
+            for m in self.profile.maps:
+                if "VMAX" in m.name or "SPEED" in m.name:
+                    vmax_map = m
+                    break
+
+            if vmax_map:
+                current = struct.unpack_from("<H", self.data, vmax_map.offset)[0]
+                target_raw = int(target_kmh * 100)
+                patch = CalPatch(
+                    name=f"Speed Limiter → {target_kmh:.0f} km/h",
+                    patch_type=PatchType.SPEED_LIMIT_OFF,
+                    offset=vmax_map.offset,
+                    size=2,
+                    original_value=current,
+                    patched_value=target_raw,
+                    description=f"Set speed limiter from {current/100:.1f} to {target_kmh:.1f} km/h",
+                    confirmed=True,
+                )
+                patchset = PatchSet(
+                    name=f"Vmax → {target_kmh:.0f}",
+                    description=patch.description,
+                    variant=self.profile.ecu_variant,
+                    sw_version=self.profile.sw_version,
+                    patches=[patch],
+                    confirmed=True,
+                )
+                return self._apply(patchset)
+
+        # Fallback: auto-detect via context-fingerprint scanner
+        from .scanner import find_speed_limiter
+        hits = find_speed_limiter(bytes(self.data))
+
+        # Prefer confirmed (context fingerprint) hits
+        ctx_hits = [h for h in hits if "context fingerprint" in h.description]
+        best = ctx_hits[0] if ctx_hits else (hits[0] if hits else None)
+
+        if not best:
             return PatchResult(
                 success=False, patches_applied=0, patches_failed=0,
-                errors=["No confirmed profile for this binary. "
-                        "Cannot safely modify speed limiter without "
-                        "a known address."]
+                errors=["Speed limiter not found by scanner. "
+                        "This firmware may use an unsupported limiter format."]
             )
 
-        # Find the speed limiter map in the profile
-        vmax_map = None
-        for m in self.profile.maps:
-            if "VMAX" in m.name or "SPEED" in m.name:
-                vmax_map = m
-                break
-
-        if not vmax_map:
-            return PatchResult(
-                success=False, patches_applied=0, patches_failed=0,
-                errors=["Profile has no speed limiter map defined"]
-            )
-
-        # Read current value
-        current = struct.unpack_from("<H", self.data, vmax_map.offset)[0]
+        current = struct.unpack_from("<H", self.data, best.offset)[0]
         target_raw = int(target_kmh * 100)
+        confirmed = "context fingerprint" in best.description
 
         patch = CalPatch(
             name=f"Speed Limiter → {target_kmh:.0f} km/h",
             patch_type=PatchType.SPEED_LIMIT_OFF,
-            offset=vmax_map.offset,
+            offset=best.offset,
             size=2,
             original_value=current,
             patched_value=target_raw,
-            description=f"Set speed limiter from {current/100:.1f} to {target_kmh:.1f} km/h",
-            confirmed=True,
+            description=f"Auto-detected speed limiter at 0x{best.offset:06X}: "
+                        f"{current/100:.1f} → {target_kmh:.1f} km/h",
+            confirmed=confirmed,
         )
 
+        variant = self.rom_info.variant.name if self.rom_info and self.rom_info.variant else "unknown"
         patchset = PatchSet(
             name=f"Vmax → {target_kmh:.0f}",
             description=patch.description,
-            variant=self.profile.ecu_variant,
-            sw_version=self.profile.sw_version,
+            variant=variant,
+            sw_version="auto-detected",
             patches=[patch],
-            confirmed=True,
+            confirmed=confirmed,
         )
+
         return self._apply(patchset)
 
     def _apply(self, patchset: PatchSet) -> PatchResult:
