@@ -1,0 +1,133 @@
+{
+  "version": "0.3.0",
+  "description": "MED17/ME17 calibration map address database built from 50-file cross-variant analysis",
+  "variants_covered": [
+    "MED17.5",
+    "ME17.5.6",
+    "MED17.1",
+    "MED17.1.62"
+  ],
+  "speed_limiter": {
+    "type": "uint16_le",
+    "scaling": "value / 100 = km/h",
+    "detection": "context_fingerprint",
+    "context_tails": [
+      {
+        "bytes": "06000600b80b",
+        "variants": [
+          "MED17.5",
+          "ME17.5.6"
+        ],
+        "description": "CCTA/07K standard"
+      },
+      {
+        "bytes": "00000000c107",
+        "variants": [
+          "ME17.5.6"
+        ],
+        "description": "07K 250 km/h"
+      },
+      {
+        "bytes": "0500800c600e",
+        "variants": [
+          "MED17.1.62"
+        ],
+        "description": "TT-RS/RS3 DAZA/DNWA"
+      }
+    ],
+    "pre_context": "8+ zero bytes before value",
+    "values_seen": {
+      "190.0": "EU restricted (DE markets: DN, EF, GD)",
+      "200.0": "Some EU (EH, MED17.1.62 TT-RS)",
+      "201.2": "North American (AF, CT, H, M, AA, DC, DT)",
+      "210.0": "Some markets (AA, FM)",
+      "250.0": "Unrestricted (BM, ER, most 07K)",
+      "254.0": "TT-RS MK2 (8J0907115AJ)",
+      "275.0": "Stage 1 tune (AF modded)",
+      "300.0": "TT-S (8J0907115BC)"
+    }
+  },
+  "rev_limiter": {
+    "type": "uint16_le",
+    "scaling": "RPM direct",
+    "detection": "doubled_value_pattern",
+    "description": "Two consecutive identical uint16 values, preceded by small/zero values",
+    "populations": {
+      "7196": {
+        "description": "Early CCTA (B, AFB) and 07K M variants \u2014 high rev NA/early turbo",
+        "count": 16
+      },
+      "6400": {
+        "description": "Late CCTA (ER) and 07K A/BJ/CK \u2014 later turbo calibrations",
+        "count": 14
+      },
+      "6480": {
+        "description": "Mid CCTA (DA, FM, EH) and 8J0 TT",
+        "count": 10
+      },
+      "6554": {
+        "description": "CCTA DC variant",
+        "count": 1
+      },
+      "6064": {
+        "description": "1K0907115AB Audi A3/TT base",
+        "count": 1
+      }
+    }
+  },
+  "torque_limiter": {
+    "type": "uint16_le_array",
+    "scaling": "value / 10 = Nm (or value = Nm depending on variant)",
+    "detection": "17_point_stride16_table",
+    "description": "17 uint16 values at 16-byte stride, values 2000-6000 range",
+    "address_stable_per_pn": true,
+    "examples": {
+      "06J906026B": "0x030D5C",
+      "06J906026AFB": "0x031506",
+      "06J906026DA": "0x0365FA",
+      "07K906055M": "0x031022",
+      "8J0907115AJ": "0x041180",
+      "07K907309F": "0x1983AE"
+    }
+  },
+  "stage1_tune_anatomy": {
+    "description": "Analysis of stock vs Stage 1 tune on 06J906026AF CCTA MED17.5",
+    "total_changes": 191,
+    "total_bytes": 910,
+    "categories": {
+      "speed_limiter": {
+        "changes": 11,
+        "description": "Main VMAX 201.2\u2192275.0 + 10 torque-speed thresholds"
+      },
+      "ignition_timing": {
+        "changes": 66,
+        "description": "Evenly spaced 2B changes at 16B intervals \u2014 timing advance"
+      },
+      "torque_constants": {
+        "changes": 42,
+        "description": "32-bit float constants \u2014 boost/torque request limits"
+      },
+      "lambda_fueling": {
+        "changes": 26,
+        "description": "Single-byte lambda adjustments (128\u2192122 = slight enrichment)"
+      },
+      "rpm_load_tables": {
+        "changes": 13,
+        "description": "Torque request curves \u2014 WOT limits raised"
+      },
+      "boost_targets": {
+        "changes": 3,
+        "description": "Boost request parameters modified"
+      }
+    }
+  },
+  "dtc_blocks": {
+    "detection": "contiguous_01_00_arrays",
+    "classification": {
+      "primary_dfc": "Non-alternating 0/1 array, 200-2000B, 20-80% ON ratio",
+      "enable_blocks": "Near-100% ON arrays, 50-500B \u2014 category enable switches",
+      "false_positives": "Alternating 0,1,0,1 pattern \u2014 interleaved data, filter out"
+    },
+    "dtc_count_trend": "Newer firmware has dramatically more DTCs (760 early \u2192 2800+ late CCTA)"
+  }
+}
