@@ -742,3 +742,39 @@ every calibration reference in the entire ROM can be resolved to an absolute add
 - VIN locations: 0x0000A0/0x000120/0x0001A0 (3 copies, eBay unit)
 - VAG PN in EEPROM: 0x000315/0x000328
 
+
+---
+
+## Large Binary Collection Analysis (1798 Original VW Files)
+
+Scanned 772 TriCore-sized files from a bulk VW original firmware collection:
+- 157 gasoline (TSI/TFSI/FSI) — our primary targets
+- 597 diesel (TDI) — EDC17 variants, future expansion
+- 18 other/unclassified
+
+### Cross-Variant Scanner Validation
+
+Tested Layer 2 pattern scanner against 12 unknown gasoline binaries:
+
+| ECU | Model | Size | Torque Pairs Found | Speed Limiter Candidates |
+|-----|-------|------|--------------------|------------------------|
+| MED17.5 | Golf GTI 2.0 TSI (×3) | 1504KB | 2 (high conf) | 10-14 |
+| MED17.5 | Passat 1.8 TFSI | 1504KB | 2 (high conf) | 10 |
+| MED17.5.5 | Golf 1.4 TSI | 1504KB | 0 | 12 |
+| MED9/ME7 | Golf5 2.0 TFSI (×4) | 2048KB | 0 | 0-1 |
+| TC1797 | Golf 1.4 TSI | 4096KB | 0 | 0 |
+
+**Key findings:**
+1. Torque limiter pair detection generalizes across MED17.5 SW versions
+2. 2048KB "TFSI" files from 2005-2007 are MED9.1 (MPC5xx), not MED17 — scanner
+   correctly produces no TriCore matches for non-TriCore firmware
+3. MED17.5.5 (1.4 TSI) has different torque limiter structure — may not use
+   17-point stride, needs separate fingerprint
+4. 4096KB TC1797 files need different search ranges (larger calibration area)
+
+### File Size → ECU Platform Disambiguation
+
+WARNING: 2048KB can be either TC1796 (MED17.1) or MPC5554 (MED9.1).
+Must check for "MEDC17" string to distinguish. Files without this string
+at expected offsets are likely MED9/ME7 era despite matching flash size.
+
