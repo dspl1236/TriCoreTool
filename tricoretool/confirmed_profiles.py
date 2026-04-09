@@ -485,15 +485,15 @@ SCANNER_DISCOVERED_PROFILES = {
         "torque_primary": 0x040518,
         "torque_shadow": 0x050FB8,
         "torque_avg_nm": 305,
-        "speed_limiter": None,
-        "confidence": "scanner — 4 files consistent",
+        "speed_limiter": 0x060A2C,  # 200.0 km/h, Pattern B, 2 files consistent
+        "confidence": "scanner — 4 files torque, 2 files speed",
     },
     "06J906026D": {
         "description": "Scirocco R / Tiguan 2.0 TFSI, MED17.5",
         "torque_primary": 0x040524,
         "torque_shadow": 0x058D30,  # 0x058E50 in some SW versions
         "torque_avg_nm": 334,
-        "speed_limiter": None,
+        "speed_limiter": None,  # Pattern A found 210.0 km/h — multiple candidates
         "confidence": "scanner — 3 files consistent, vals=[4000,3300×16]",
     },
     "06J906026ER": {
@@ -501,7 +501,7 @@ SCANNER_DISCOVERED_PROFILES = {
         "torque_primary": 0x0404D0,
         "torque_shadow": 0x05C9F0,
         "torque_avg_nm": 301,
-        "speed_limiter": None,
+        "speed_limiter": 0x064B6C,  # 200.0 km/h, Pattern B, 1 file
         "confidence": "scanner — 1 file",
     },
     "1K0907115AA": {
@@ -509,7 +509,7 @@ SCANNER_DISCOVERED_PROFILES = {
         "torque_primary": 0x04043E,
         "torque_shadow": 0x05E30A,
         "torque_avg_nm": 330,
-        "speed_limiter": None,  # Uses 200.0 km/h, different fingerprint
-        "confidence": "scanner — 5+ files consistent",
+        "speed_limiter": 0x065B38,  # 200.0 km/h, Pattern B, 5 files consistent!
+        "confidence": "scanner — 5+ files torque+speed consistent",
     },
 }
