@@ -1,0 +1,2594 @@
+{
+  "name": "06J906026AF Full Stage 1 (WinOLS 397321)",
+  "variant": "MED17.5",
+  "sw_version": "06J906026AF_CB.02.04.03",
+  "description": "Generated from binary diff: 140 regions, 431 individual changes",
+  "diffs": [
+    {
+      "comment": "Region 1 @ 0x04056C \u2014 2-byte change",
+      "addr": "0x8004056C",
+      "value_old": "A00F",
+      "value_new": "6810"
+    },
+    {
+      "comment": "Region 2 @ 0x04057C \u2014 2-byte change",
+      "addr": "0x8004057C",
+      "value_old": "E40C",
+      "value_new": "6810"
+    },
+    {
+      "comment": "Region 3 @ 0x04058C \u2014 2-byte change",
+      "addr": "0x8004058C",
+      "value_old": "E40C",
+      "value_new": "6810"
+    },
+    {
+      "comment": "Region 4 @ 0x04059C \u2014 2-byte change",
+      "addr": "0x8004059C",
+      "value_old": "E40C",
+      "value_new": "6810"
+    },
+    {
+      "comment": "Region 5 @ 0x0405AC \u2014 2-byte change",
+      "addr": "0x800405AC",
+      "value_old": "E40C",
+      "value_new": "6810"
+    },
+    {
+      "comment": "Region 6 @ 0x0405BC \u2014 2-byte change",
+      "addr": "0x800405BC",
+      "value_old": "E40C",
+      "value_new": "6810"
+    },
+    {
+      "comment": "Region 7 @ 0x0405CC \u2014 2-byte change",
+      "addr": "0x800405CC",
+      "value_old": "E40C",
+      "value_new": "6810"
+    },
+    {
+      "comment": "Region 8 @ 0x0405DC \u2014 2-byte change",
+      "addr": "0x800405DC",
+      "value_old": "E40C",
+      "value_new": "6810"
+    },
+    {
+      "comment": "Region 9 @ 0x0405EC \u2014 2-byte change",
+      "addr": "0x800405EC",
+      "value_old": "E40C",
+      "value_new": "6810"
+    },
+    {
+      "comment": "Region 10 @ 0x0405FC \u2014 2-byte change",
+      "addr": "0x800405FC",
+      "value_old": "E40C",
+      "value_new": "6810"
+    },
+    {
+      "comment": "Region 11 @ 0x04060C \u2014 2-byte change",
+      "addr": "0x8004060C",
+      "value_old": "E40C",
+      "value_new": "6810"
+    },
+    {
+      "comment": "Region 12 @ 0x04061C \u2014 2-byte change",
+      "addr": "0x8004061C",
+      "value_old": "E40C",
+      "value_new": "6810"
+    },
+    {
+      "comment": "Region 13 @ 0x04062C \u2014 2-byte change",
+      "addr": "0x8004062C",
+      "value_old": "E40C",
+      "value_new": "6810"
+    },
+    {
+      "comment": "Region 14 @ 0x04063C \u2014 2-byte change",
+      "addr": "0x8004063C",
+      "value_old": "E40C",
+      "value_new": "6810"
+    },
+    {
+      "comment": "Region 15 @ 0x04064C \u2014 2-byte change",
+      "addr": "0x8004064C",
+      "value_old": "E40C",
+      "value_new": "6810"
+    },
+    {
+      "comment": "Region 16 @ 0x04065C \u2014 2-byte change",
+      "addr": "0x8004065C",
+      "value_old": "E40C",
+      "value_new": "6810"
+    },
+    {
+      "comment": "Region 17 @ 0x04066C \u2014 2-byte change",
+      "addr": "0x8004066C",
+      "value_old": "E40C",
+      "value_new": "6810"
+    },
+    {
+      "comment": "Region 18 @ 0x04D49C",
+      "addr": "0x8004D49C",
+      "value_old": "807A",
+      "value_new": "7A7A"
+    },
+    {
+      "comment": "Region 18 @ 0x04D4A2",
+      "addr": "0x8004D4A2",
+      "value_old": "8074",
+      "value_new": "7A74"
+    },
+    {
+      "comment": "Region 18 @ 0x04D4A8",
+      "addr": "0x8004D4A8",
+      "value_old": "8074",
+      "value_new": "7970"
+    },
+    {
+      "comment": "Region 18 @ 0x04D4AE",
+      "addr": "0x8004D4AE",
+      "value_old": "8074",
+      "value_new": "7770"
+    },
+    {
+      "comment": "Region 18 @ 0x04D4B4",
+      "addr": "0x8004D4B4",
+      "value_old": "8074",
+      "value_new": "7670"
+    },
+    {
+      "comment": "Region 18 @ 0x04D4BA",
+      "addr": "0x8004D4BA",
+      "value_old": "7A74",
+      "value_new": "7470"
+    },
+    {
+      "comment": "Region 18 @ 0x04D4C0",
+      "addr": "0x8004D4C0",
+      "value_old": "7A74",
+      "value_new": "7470"
+    },
+    {
+      "comment": "Region 18 @ 0x04D4C6",
+      "addr": "0x8004D4C6",
+      "value_old": "7A74",
+      "value_new": "7470"
+    },
+    {
+      "comment": "Region 18 @ 0x04D4CC",
+      "addr": "0x8004D4CC",
+      "value_old": "7A74",
+      "value_new": "7470"
+    },
+    {
+      "comment": "Region 18 @ 0x04D4D2",
+      "addr": "0x8004D4D2",
+      "value_old": "7A74",
+      "value_new": "7470"
+    },
+    {
+      "comment": "Region 18 @ 0x04D4D8",
+      "addr": "0x8004D4D8",
+      "value_old": "7A74",
+      "value_new": "7470"
+    },
+    {
+      "comment": "Region 18 @ 0x04D4DE",
+      "addr": "0x8004D4DE",
+      "value_old": "7A74",
+      "value_new": "7470"
+    },
+    {
+      "comment": "Region 19 @ 0x050E79",
+      "addr": "0x80050E79",
+      "value_old": "1314",
+      "value_new": "2327"
+    },
+    {
+      "comment": "Region 19 @ 0x050E7B",
+      "addr": "0x80050E7B",
+      "value_old": "1618",
+      "value_new": "303A"
+    },
+    {
+      "comment": "Region 19 @ 0x050E7D",
+      "addr": "0x80050E7D",
+      "value_old": "383C",
+      "value_new": "4249"
+    },
+    {
+      "comment": "Region 19 @ 0x050E7F",
+      "addr": "0x80050E7F",
+      "value_old": "3E40",
+      "value_new": "4F52"
+    },
+    {
+      "comment": "Region 19 @ 0x050E81",
+      "addr": "0x80050E81",
+      "value_old": "4040",
+      "value_new": "5353"
+    },
+    {
+      "comment": "Region 19 @ 0x050E83",
+      "addr": "0x80050E83",
+      "value_old": "4040",
+      "value_new": "FFFF"
+    },
+    {
+      "comment": "Region 19 @ 0x050E85",
+      "addr": "0x80050E85",
+      "value_old": "1113",
+      "value_new": "2326"
+    },
+    {
+      "comment": "Region 19 @ 0x050E87",
+      "addr": "0x80050E87",
+      "value_old": "171C",
+      "value_new": "2F39"
+    },
+    {
+      "comment": "Region 19 @ 0x050E89",
+      "addr": "0x80050E89",
+      "value_old": "363B",
+      "value_new": "4249"
+    },
+    {
+      "comment": "Region 19 @ 0x050E8B",
+      "addr": "0x80050E8B",
+      "value_old": "3D40",
+      "value_new": "4E51"
+    },
+    {
+      "comment": "Region 19 @ 0x050E8D",
+      "addr": "0x80050E8D",
+      "value_old": "4040",
+      "value_new": "5252"
+    },
+    {
+      "comment": "Region 19 @ 0x050E8F",
+      "addr": "0x80050E8F",
+      "value_old": "4040",
+      "value_new": "FFFF"
+    },
+    {
+      "comment": "Region 19 @ 0x050E91",
+      "addr": "0x80050E91",
+      "value_old": "1112",
+      "value_new": "2325"
+    },
+    {
+      "comment": "Region 19 @ 0x050E93",
+      "addr": "0x80050E93",
+      "value_old": "181D",
+      "value_new": "2D38"
+    },
+    {
+      "comment": "Region 19 @ 0x050E95",
+      "addr": "0x80050E95",
+      "value_old": "3339",
+      "value_new": "4149"
+    },
+    {
+      "comment": "Region 19 @ 0x050E97",
+      "addr": "0x80050E97",
+      "value_old": "3C3E",
+      "value_new": "4E51"
+    },
+    {
+      "comment": "Region 19 @ 0x050E99",
+      "addr": "0x80050E99",
+      "value_old": "4040",
+      "value_new": "5252"
+    },
+    {
+      "comment": "Region 19 @ 0x050E9B",
+      "addr": "0x80050E9B",
+      "value_old": "4040",
+      "value_new": "FFFF"
+    },
+    {
+      "comment": "Region 19 @ 0x050E9D",
+      "addr": "0x80050E9D",
+      "value_old": "1111",
+      "value_new": "2323"
+    },
+    {
+      "comment": "Region 19 @ 0x050E9F",
+      "addr": "0x80050E9F",
+      "value_old": "1821",
+      "value_new": "2B35"
+    },
+    {
+      "comment": "Region 19 @ 0x050EA1",
+      "addr": "0x80050EA1",
+      "value_old": "2F36",
+      "value_new": "3F49"
+    },
+    {
+      "comment": "Region 19 @ 0x050EA3",
+      "addr": "0x80050EA3",
+      "value_old": "3A3C",
+      "value_new": "4C50"
+    },
+    {
+      "comment": "Region 19 @ 0x050EA5",
+      "addr": "0x80050EA5",
+      "value_old": "3F40",
+      "value_new": "5151"
+    },
+    {
+      "comment": "Region 19 @ 0x050EA7",
+      "addr": "0x80050EA7",
+      "value_old": "4040",
+      "value_new": "FFFF"
+    },
+    {
+      "comment": "Region 19 @ 0x050EA9",
+      "addr": "0x80050EA9",
+      "value_old": "1213",
+      "value_new": "2323"
+    },
+    {
+      "comment": "Region 19 @ 0x050EAB",
+      "addr": "0x80050EAB",
+      "value_old": "161D",
+      "value_new": "2A34"
+    },
+    {
+      "comment": "Region 19 @ 0x050EAD",
+      "addr": "0x80050EAD",
+      "value_old": "2E33",
+      "value_new": "3E47"
+    },
+    {
+      "comment": "Region 19 @ 0x050EAF",
+      "addr": "0x80050EAF",
+      "value_old": "383B",
+      "value_new": "4B50"
+    },
+    {
+      "comment": "Region 19 @ 0x050EB1",
+      "addr": "0x80050EB1",
+      "value_old": "3F40",
+      "value_new": "5151"
+    },
+    {
+      "comment": "Region 19 @ 0x050EB3",
+      "addr": "0x80050EB3",
+      "value_old": "4040",
+      "value_new": "FFFF"
+    },
+    {
+      "comment": "Region 19 @ 0x050EB5",
+      "addr": "0x80050EB5",
+      "value_old": "0E0E",
+      "value_new": "2323"
+    },
+    {
+      "comment": "Region 19 @ 0x050EB7",
+      "addr": "0x80050EB7",
+      "value_old": "1416",
+      "value_new": "272F"
+    },
+    {
+      "comment": "Region 19 @ 0x050EB9",
+      "addr": "0x80050EB9",
+      "value_old": "252D",
+      "value_new": "3A43"
+    },
+    {
+      "comment": "Region 19 @ 0x050EBB",
+      "addr": "0x80050EBB",
+      "value_old": "353A",
+      "value_new": "4950"
+    },
+    {
+      "comment": "Region 19 @ 0x050EBD",
+      "addr": "0x80050EBD",
+      "value_old": "3D3F",
+      "value_new": "5151"
+    },
+    {
+      "comment": "Region 19 @ 0x050EBF",
+      "addr": "0x80050EBF",
+      "value_old": "4040",
+      "value_new": "FFFF"
+    },
+    {
+      "comment": "Region 19 @ 0x050EC1",
+      "addr": "0x80050EC1",
+      "value_old": "0D0F",
+      "value_new": "2323"
+    },
+    {
+      "comment": "Region 19 @ 0x050EC3",
+      "addr": "0x80050EC3",
+      "value_old": "1215",
+      "value_new": "232B"
+    },
+    {
+      "comment": "Region 19 @ 0x050EC5",
+      "addr": "0x80050EC5",
+      "value_old": "1F2A",
+      "value_new": "3640"
+    },
+    {
+      "comment": "Region 19 @ 0x050EC7",
+      "addr": "0x80050EC7",
+      "value_old": "3238",
+      "value_new": "4650"
+    },
+    {
+      "comment": "Region 19 @ 0x050EC9",
+      "addr": "0x80050EC9",
+      "value_old": "3D3F",
+      "value_new": "5051"
+    },
+    {
+      "comment": "Region 19 @ 0x050ECB",
+      "addr": "0x80050ECB",
+      "value_old": "4040",
+      "value_new": "FFFF"
+    },
+    {
+      "comment": "Region 19 @ 0x050ECD",
+      "addr": "0x80050ECD",
+      "value_old": "0B0C",
+      "value_new": "2323"
+    },
+    {
+      "comment": "Region 19 @ 0x050ECF",
+      "addr": "0x80050ECF",
+      "value_old": "1013",
+      "value_new": "2329"
+    },
+    {
+      "comment": "Region 19 @ 0x050ED1",
+      "addr": "0x80050ED1",
+      "value_old": "1A22",
+      "value_new": "2E3D"
+    },
+    {
+      "comment": "Region 19 @ 0x050ED3",
+      "addr": "0x80050ED3",
+      "value_old": "2E37",
+      "value_new": "444C"
+    },
+    {
+      "comment": "Region 19 @ 0x050ED5",
+      "addr": "0x80050ED5",
+      "value_old": "3E3E",
+      "value_new": "5051"
+    },
+    {
+      "comment": "Region 19 @ 0x050ED7",
+      "addr": "0x80050ED7",
+      "value_old": "3F3F",
+      "value_new": "FFFF"
+    },
+    {
+      "comment": "Region 19 @ 0x050ED9",
+      "addr": "0x80050ED9",
+      "value_old": "090B",
+      "value_new": "2323"
+    },
+    {
+      "comment": "Region 19 @ 0x050EDB",
+      "addr": "0x80050EDB",
+      "value_old": "0C0F",
+      "value_new": "2327"
+    },
+    {
+      "comment": "Region 19 @ 0x050EDD",
+      "addr": "0x80050EDD",
+      "value_old": "1316",
+      "value_new": "292E"
+    },
+    {
+      "comment": "Region 19 @ 0x050EDF",
+      "addr": "0x80050EDF",
+      "value_old": "2C31",
+      "value_new": "3D46"
+    },
+    {
+      "comment": "Region 19 @ 0x050EE1",
+      "addr": "0x80050EE1",
+      "value_old": "3B3C",
+      "value_new": "4D50"
+    },
+    {
+      "comment": "Region 19 @ 0x050EE3",
+      "addr": "0x80050EE3",
+      "value_old": "3C3D",
+      "value_new": "FFFF"
+    },
+    {
+      "comment": "Region 19 @ 0x050EE5",
+      "addr": "0x80050EE5",
+      "value_old": "080A",
+      "value_new": "2323"
+    },
+    {
+      "comment": "Region 19 @ 0x050EE7",
+      "addr": "0x80050EE7",
+      "value_old": "0B0B",
+      "value_new": "2323"
+    },
+    {
+      "comment": "Region 19 @ 0x050EE9",
+      "addr": "0x80050EE9",
+      "value_old": "0D10",
+      "value_new": "272A"
+    },
+    {
+      "comment": "Region 19 @ 0x050EEB",
+      "addr": "0x80050EEB",
+      "value_old": "121F",
+      "value_new": "3036"
+    },
+    {
+      "comment": "Region 19 @ 0x050EED",
+      "addr": "0x80050EED",
+      "value_old": "323E",
+      "value_new": "454D"
+    },
+    {
+      "comment": "Region 19 @ 0x050EEF",
+      "addr": "0x80050EEF",
+      "value_old": "4143",
+      "value_new": "FFFF"
+    },
+    {
+      "comment": "Region 20 @ 0x055A2C",
+      "addr": "0x80055A2C",
+      "value_old": "3075",
+      "value_new": "007D"
+    },
+    {
+      "comment": "Region 20 @ 0x055A2E",
+      "addr": "0x80055A2E",
+      "value_old": "3075",
+      "value_new": "007D"
+    },
+    {
+      "comment": "Region 20 @ 0x055A30",
+      "addr": "0x80055A30",
+      "value_old": "3075",
+      "value_new": "007D"
+    },
+    {
+      "comment": "Region 20 @ 0x055A32",
+      "addr": "0x80055A32",
+      "value_old": "3075",
+      "value_new": "007D"
+    },
+    {
+      "comment": "Region 21 @ 0x056D04",
+      "addr": "0x80056D04",
+      "value_old": "6E6B",
+      "value_new": "6F6D"
+    },
+    {
+      "comment": "Region 21 @ 0x056D06",
+      "addr": "0x80056D06",
+      "value_old": "6764",
+      "value_new": "6A68"
+    },
+    {
+      "comment": "Region 21 @ 0x056D0E",
+      "addr": "0x80056D0E",
+      "value_old": "6F6C",
+      "value_new": "6F6E"
+    },
+    {
+      "comment": "Region 21 @ 0x056D10",
+      "addr": "0x80056D10",
+      "value_old": "6966",
+      "value_new": "6C6A"
+    },
+    {
+      "comment": "Region 21 @ 0x056D12",
+      "addr": "0x80056D12",
+      "value_old": "6360",
+      "value_new": "6967"
+    },
+    {
+      "comment": "Region 21 @ 0x056D1A",
+      "addr": "0x80056D1A",
+      "value_old": "6B67",
+      "value_new": "6B6B"
+    },
+    {
+      "comment": "Region 21 @ 0x056D1C",
+      "addr": "0x80056D1C",
+      "value_old": "6461",
+      "value_new": "6968"
+    },
+    {
+      "comment": "Region 21 @ 0x056D1E",
+      "addr": "0x80056D1E",
+      "value_old": "5E5B",
+      "value_new": "6867"
+    },
+    {
+      "comment": "Region 22 @ 0x056D92",
+      "addr": "0x80056D92",
+      "value_old": "7E7D",
+      "value_new": "817D"
+    },
+    {
+      "comment": "Region 22 @ 0x056D94",
+      "addr": "0x80056D94",
+      "value_old": "756E",
+      "value_new": "7772"
+    },
+    {
+      "comment": "Region 22 @ 0x056D96",
+      "addr": "0x80056D96",
+      "value_old": "6C68",
+      "value_new": "7470"
+    },
+    {
+      "comment": "Region 22 @ 0x056D9E",
+      "addr": "0x80056D9E",
+      "value_old": "7C78",
+      "value_new": "7E79"
+    },
+    {
+      "comment": "Region 22 @ 0x056DA0",
+      "addr": "0x80056DA0",
+      "value_old": "736D",
+      "value_new": "7574"
+    },
+    {
+      "comment": "Region 22 @ 0x056DA2",
+      "addr": "0x80056DA2",
+      "value_old": "6965",
+      "value_new": "726E"
+    },
+    {
+      "comment": "Region 22 @ 0x056DAA",
+      "addr": "0x80056DAA",
+      "value_old": "7973",
+      "value_new": "7A75"
+    },
+    {
+      "comment": "Region 22 @ 0x056DAC",
+      "addr": "0x80056DAC",
+      "value_old": "6F6B",
+      "value_new": "7271"
+    },
+    {
+      "comment": "Region 22 @ 0x056DAE",
+      "addr": "0x80056DAE",
+      "value_old": "6763",
+      "value_new": "6F6B"
+    },
+    {
+      "comment": "Region 22 @ 0x056DB6",
+      "addr": "0x80056DB6",
+      "value_old": "7570",
+      "value_new": "7673"
+    },
+    {
+      "comment": "Region 22 @ 0x056DB8",
+      "addr": "0x80056DB8",
+      "value_old": "6C68",
+      "value_new": "706F"
+    },
+    {
+      "comment": "Region 22 @ 0x056DBA",
+      "addr": "0x80056DBA",
+      "value_old": "6561",
+      "value_new": "6D69"
+    },
+    {
+      "comment": "Region 22 @ 0x056DC2",
+      "addr": "0x80056DC2",
+      "value_old": "726D",
+      "value_new": "7371"
+    },
+    {
+      "comment": "Region 22 @ 0x056DC4",
+      "addr": "0x80056DC4",
+      "value_old": "6966",
+      "value_new": "6F6D"
+    },
+    {
+      "comment": "Region 22 @ 0x056DC6",
+      "addr": "0x80056DC6",
+      "value_old": "635F",
+      "value_new": "6A67"
+    },
+    {
+      "comment": "Region 22 @ 0x056DCE",
+      "addr": "0x80056DCE",
+      "value_old": "6F6A",
+      "value_new": "726F"
+    },
+    {
+      "comment": "Region 22 @ 0x056DD0",
+      "addr": "0x80056DD0",
+      "value_old": "6562",
+      "value_new": "6D6B"
+    },
+    {
+      "comment": "Region 22 @ 0x056DD2",
+      "addr": "0x80056DD2",
+      "value_old": "605D",
+      "value_new": "6965"
+    },
+    {
+      "comment": "Region 22 @ 0x056DDA",
+      "addr": "0x80056DDA",
+      "value_old": "6A65",
+      "value_new": "6E6C"
+    },
+    {
+      "comment": "Region 22 @ 0x056DDC",
+      "addr": "0x80056DDC",
+      "value_old": "6260",
+      "value_new": "6968"
+    },
+    {
+      "comment": "Region 22 @ 0x056DDE",
+      "addr": "0x80056DDE",
+      "value_old": "5E5C",
+      "value_new": "6765"
+    },
+    {
+      "comment": "Region 23 @ 0x057FAB",
+      "addr": "0x80057FAB",
+      "value_old": "7A74",
+      "value_new": "8080"
+    },
+    {
+      "comment": "Region 23 @ 0x057FAD",
+      "addr": "0x80057FAD",
+      "value_old": "7474",
+      "value_new": "8080"
+    },
+    {
+      "comment": "Region 23 @ 0x057FAF",
+      "addr": "0x80057FAF",
+      "value_old": "7467",
+      "value_new": "8080"
+    },
+    {
+      "comment": "Region 23 @ 0x057FB1",
+      "addr": "0x80057FB1",
+      "value_old": "6767",
+      "value_new": "8080"
+    },
+    {
+      "comment": "Region 23 @ 0x057FB3",
+      "addr": "0x80057FB3",
+      "value_old": "674D",
+      "value_new": "8080"
+    },
+    {
+      "comment": "Region 23 @ 0x057FB5",
+      "addr": "0x80057FB5",
+      "value_old": "4D4D",
+      "value_new": "8080"
+    },
+    {
+      "comment": "Region 24 @ 0x0581CA",
+      "addr": "0x800581CA",
+      "value_old": "A0A0",
+      "value_new": "FFFF"
+    },
+    {
+      "comment": "Region 24 @ 0x0581CC",
+      "addr": "0x800581CC",
+      "value_old": "A08C",
+      "value_new": "FFFF"
+    },
+    {
+      "comment": "Region 24 @ 0x0581CE",
+      "addr": "0x800581CE",
+      "value_old": "807F",
+      "value_new": "FFFF"
+    },
+    {
+      "comment": "Region 24 @ 0x0581D0",
+      "addr": "0x800581D0",
+      "value_old": "7E7D",
+      "value_new": "FFFF"
+    },
+    {
+      "comment": "Region 24 @ 0x0581D2",
+      "addr": "0x800581D2",
+      "value_old": "A0A0",
+      "value_new": "FFFF"
+    },
+    {
+      "comment": "Region 24 @ 0x0581D4",
+      "addr": "0x800581D4",
+      "value_old": "A08C",
+      "value_new": "FFFF"
+    },
+    {
+      "comment": "Region 24 @ 0x0581D6",
+      "addr": "0x800581D6",
+      "value_old": "8078",
+      "value_new": "FFFF"
+    },
+    {
+      "comment": "Region 24 @ 0x0581D8",
+      "addr": "0x800581D8",
+      "value_old": "7776",
+      "value_new": "FFFF"
+    },
+    {
+      "comment": "Region 24 @ 0x0581DA",
+      "addr": "0x800581DA",
+      "value_old": "9494",
+      "value_new": "FFFF"
+    },
+    {
+      "comment": "Region 24 @ 0x0581DC",
+      "addr": "0x800581DC",
+      "value_old": "9487",
+      "value_new": "FFFF"
+    },
+    {
+      "comment": "Region 24 @ 0x0581DE",
+      "addr": "0x800581DE",
+      "value_old": "7B74",
+      "value_new": "FFFF"
+    },
+    {
+      "comment": "Region 24 @ 0x0581E0",
+      "addr": "0x800581E0",
+      "value_old": "7372",
+      "value_new": "FFFF"
+    },
+    {
+      "comment": "Region 24 @ 0x0581E2",
+      "addr": "0x800581E2",
+      "value_old": "8A8A",
+      "value_new": "FFFF"
+    },
+    {
+      "comment": "Region 24 @ 0x0581E4",
+      "addr": "0x800581E4",
+      "value_old": "8A81",
+      "value_new": "FFFF"
+    },
+    {
+      "comment": "Region 24 @ 0x0581E6",
+      "addr": "0x800581E6",
+      "value_old": "7670",
+      "value_new": "FFFF"
+    },
+    {
+      "comment": "Region 24 @ 0x0581E8",
+      "addr": "0x800581E8",
+      "value_old": "6F6E",
+      "value_new": "FFFF"
+    },
+    {
+      "comment": "Region 24 @ 0x0581EA",
+      "addr": "0x800581EA",
+      "value_old": "7E7E",
+      "value_new": "FFFF"
+    },
+    {
+      "comment": "Region 24 @ 0x0581EC",
+      "addr": "0x800581EC",
+      "value_old": "7E79",
+      "value_new": "FFFF"
+    },
+    {
+      "comment": "Region 24 @ 0x0581EE",
+      "addr": "0x800581EE",
+      "value_old": "726C",
+      "value_new": "FFFF"
+    },
+    {
+      "comment": "Region 24 @ 0x0581F0",
+      "addr": "0x800581F0",
+      "value_old": "6A69",
+      "value_new": "FFFF"
+    },
+    {
+      "comment": "Region 24 @ 0x0581F2",
+      "addr": "0x800581F2",
+      "value_old": "7777",
+      "value_new": "FFFF"
+    },
+    {
+      "comment": "Region 24 @ 0x0581F4",
+      "addr": "0x800581F4",
+      "value_old": "7773",
+      "value_new": "FFFF"
+    },
+    {
+      "comment": "Region 24 @ 0x0581F6",
+      "addr": "0x800581F6",
+      "value_old": "6E69",
+      "value_new": "FFFF"
+    },
+    {
+      "comment": "Region 24 @ 0x0581F8",
+      "addr": "0x800581F8",
+      "value_old": "6665",
+      "value_new": "FFFF"
+    },
+    {
+      "comment": "Region 24 @ 0x0581FA",
+      "addr": "0x800581FA",
+      "value_old": "7070",
+      "value_new": "FFFF"
+    },
+    {
+      "comment": "Region 24 @ 0x0581FC",
+      "addr": "0x800581FC",
+      "value_old": "706D",
+      "value_new": "FFFF"
+    },
+    {
+      "comment": "Region 24 @ 0x0581FE",
+      "addr": "0x800581FE",
+      "value_old": "6965",
+      "value_new": "FFFF"
+    },
+    {
+      "comment": "Region 24 @ 0x058200",
+      "addr": "0x80058200",
+      "value_old": "6261",
+      "value_new": "FFFF"
+    },
+    {
+      "comment": "Region 24 @ 0x058202",
+      "addr": "0x80058202",
+      "value_old": "6767",
+      "value_new": "FFFF"
+    },
+    {
+      "comment": "Region 24 @ 0x058204",
+      "addr": "0x80058204",
+      "value_old": "6765",
+      "value_new": "FFFF"
+    },
+    {
+      "comment": "Region 24 @ 0x058206",
+      "addr": "0x80058206",
+      "value_old": "615E",
+      "value_new": "FFFF"
+    },
+    {
+      "comment": "Region 24 @ 0x058208",
+      "addr": "0x80058208",
+      "value_old": "5B5A",
+      "value_new": "FFFF"
+    },
+    {
+      "comment": "Region 25 @ 0x0584F2",
+      "addr": "0x800584F2",
+      "value_old": "E1E1",
+      "value_new": "FFFF"
+    },
+    {
+      "comment": "Region 25 @ 0x0584F4",
+      "addr": "0x800584F4",
+      "value_old": "E1E1",
+      "value_new": "FFFF"
+    },
+    {
+      "comment": "Region 25 @ 0x0584F6",
+      "addr": "0x800584F6",
+      "value_old": "E1E1",
+      "value_new": "FFFF"
+    },
+    {
+      "comment": "Region 25 @ 0x0584F8",
+      "addr": "0x800584F8",
+      "value_old": "E1E1",
+      "value_new": "FFFF"
+    },
+    {
+      "comment": "Region 26 @ 0x05851C",
+      "addr": "0x8005851C",
+      "value_old": "000F",
+      "value_new": "D60F"
+    },
+    {
+      "comment": "Region 26 @ 0x05851E",
+      "addr": "0x8005851E",
+      "value_old": "AB15",
+      "value_new": "5616"
+    },
+    {
+      "comment": "Region 26 @ 0x058520",
+      "addr": "0x80058520",
+      "value_old": "0017",
+      "value_new": "2B19"
+    },
+    {
+      "comment": "Region 26 @ 0x058522",
+      "addr": "0x80058522",
+      "value_old": "8016",
+      "value_new": "4C1A"
+    },
+    {
+      "comment": "Region 26 @ 0x058524",
+      "addr": "0x80058524",
+      "value_old": "2B16",
+      "value_new": "611B"
+    },
+    {
+      "comment": "Region 26 @ 0x058526",
+      "addr": "0x80058526",
+      "value_old": "0016",
+      "value_new": "501C"
+    },
+    {
+      "comment": "Region 26 @ 0x058528",
+      "addr": "0x80058528",
+      "value_old": "AB15",
+      "value_new": "371D"
+    },
+    {
+      "comment": "Region 26 @ 0x05852A",
+      "addr": "0x8005852A",
+      "value_old": "AB15",
+      "value_new": "0E1E"
+    },
+    {
+      "comment": "Region 26 @ 0x05852C",
+      "addr": "0x8005852C",
+      "value_old": "AB15",
+      "value_new": "EA1E"
+    },
+    {
+      "comment": "Region 26 @ 0x05852E",
+      "addr": "0x8005852E",
+      "value_old": "AB15",
+      "value_new": "981F"
+    },
+    {
+      "comment": "Region 26 @ 0x058530",
+      "addr": "0x80058530",
+      "value_old": "8016",
+      "value_new": "3E20"
+    },
+    {
+      "comment": "Region 26 @ 0x058532",
+      "addr": "0x80058532",
+      "value_old": "5617",
+      "value_new": "C220"
+    },
+    {
+      "comment": "Region 26 @ 0x058534",
+      "addr": "0x80058534",
+      "value_old": "AB15",
+      "value_new": "DE20"
+    },
+    {
+      "comment": "Region 26 @ 0x058536",
+      "addr": "0x80058536",
+      "value_old": "8014",
+      "value_new": "2F1F"
+    },
+    {
+      "comment": "Region 26 @ 0x058538",
+      "addr": "0x80058538",
+      "value_old": "8013",
+      "value_new": "C61C"
+    },
+    {
+      "comment": "Region 26 @ 0x05853A",
+      "addr": "0x8005853A",
+      "value_old": "AB10",
+      "value_new": "B318"
+    },
+    {
+      "comment": "Region 27 @ 0x05855E",
+      "addr": "0x8005855E",
+      "value_old": "000F",
+      "value_new": "D60F"
+    },
+    {
+      "comment": "Region 27 @ 0x058560",
+      "addr": "0x80058560",
+      "value_old": "AB15",
+      "value_new": "5616"
+    },
+    {
+      "comment": "Region 27 @ 0x058562",
+      "addr": "0x80058562",
+      "value_old": "0017",
+      "value_new": "2B19"
+    },
+    {
+      "comment": "Region 27 @ 0x058564",
+      "addr": "0x80058564",
+      "value_old": "8016",
+      "value_new": "4C1A"
+    },
+    {
+      "comment": "Region 27 @ 0x058566",
+      "addr": "0x80058566",
+      "value_old": "2B16",
+      "value_new": "611B"
+    },
+    {
+      "comment": "Region 27 @ 0x058568",
+      "addr": "0x80058568",
+      "value_old": "0016",
+      "value_new": "501C"
+    },
+    {
+      "comment": "Region 27 @ 0x05856A",
+      "addr": "0x8005856A",
+      "value_old": "AB15",
+      "value_new": "371D"
+    },
+    {
+      "comment": "Region 27 @ 0x05856C",
+      "addr": "0x8005856C",
+      "value_old": "AB15",
+      "value_new": "0E1E"
+    },
+    {
+      "comment": "Region 27 @ 0x05856E",
+      "addr": "0x8005856E",
+      "value_old": "AB15",
+      "value_new": "EA1E"
+    },
+    {
+      "comment": "Region 27 @ 0x058570",
+      "addr": "0x80058570",
+      "value_old": "AB15",
+      "value_new": "981F"
+    },
+    {
+      "comment": "Region 27 @ 0x058572",
+      "addr": "0x80058572",
+      "value_old": "8016",
+      "value_new": "3E20"
+    },
+    {
+      "comment": "Region 27 @ 0x058574",
+      "addr": "0x80058574",
+      "value_old": "5617",
+      "value_new": "C220"
+    },
+    {
+      "comment": "Region 27 @ 0x058576",
+      "addr": "0x80058576",
+      "value_old": "AB15",
+      "value_new": "DE20"
+    },
+    {
+      "comment": "Region 27 @ 0x058578",
+      "addr": "0x80058578",
+      "value_old": "8014",
+      "value_new": "2F1F"
+    },
+    {
+      "comment": "Region 27 @ 0x05857A",
+      "addr": "0x8005857A",
+      "value_old": "8013",
+      "value_new": "C61C"
+    },
+    {
+      "comment": "Region 27 @ 0x05857C",
+      "addr": "0x8005857C",
+      "value_old": "AB10",
+      "value_new": "B318"
+    },
+    {
+      "comment": "Region 28 @ 0x0585A0",
+      "addr": "0x800585A0",
+      "value_old": "000F",
+      "value_new": "D60F"
+    },
+    {
+      "comment": "Region 28 @ 0x0585A2",
+      "addr": "0x800585A2",
+      "value_old": "AB15",
+      "value_new": "5616"
+    },
+    {
+      "comment": "Region 28 @ 0x0585A4",
+      "addr": "0x800585A4",
+      "value_old": "8017",
+      "value_new": "2B19"
+    },
+    {
+      "comment": "Region 28 @ 0x0585A6",
+      "addr": "0x800585A6",
+      "value_old": "2B18",
+      "value_new": "4C1A"
+    },
+    {
+      "comment": "Region 28 @ 0x0585A8",
+      "addr": "0x800585A8",
+      "value_old": "D617",
+      "value_new": "611B"
+    },
+    {
+      "comment": "Region 28 @ 0x0585AA",
+      "addr": "0x800585AA",
+      "value_old": "AB17",
+      "value_new": "501C"
+    },
+    {
+      "comment": "Region 28 @ 0x0585AC",
+      "addr": "0x800585AC",
+      "value_old": "8017",
+      "value_new": "371D"
+    },
+    {
+      "comment": "Region 28 @ 0x0585AE",
+      "addr": "0x800585AE",
+      "value_old": "0017",
+      "value_new": "0E1E"
+    },
+    {
+      "comment": "Region 28 @ 0x0585B0",
+      "addr": "0x800585B0",
+      "value_old": "0017",
+      "value_new": "EA1E"
+    },
+    {
+      "comment": "Region 28 @ 0x0585B2",
+      "addr": "0x800585B2",
+      "value_old": "D616",
+      "value_new": "981F"
+    },
+    {
+      "comment": "Region 28 @ 0x0585B4",
+      "addr": "0x800585B4",
+      "value_old": "5617",
+      "value_new": "3E20"
+    },
+    {
+      "comment": "Region 28 @ 0x0585B6",
+      "addr": "0x800585B6",
+      "value_old": "D617",
+      "value_new": "C220"
+    },
+    {
+      "comment": "Region 28 @ 0x0585B8",
+      "addr": "0x800585B8",
+      "value_old": "5616",
+      "value_new": "DE20"
+    },
+    {
+      "comment": "Region 28 @ 0x0585BA",
+      "addr": "0x800585BA",
+      "value_old": "AB14",
+      "value_new": "2F1F"
+    },
+    {
+      "comment": "Region 28 @ 0x0585BC",
+      "addr": "0x800585BC",
+      "value_old": "0013",
+      "value_new": "C61C"
+    },
+    {
+      "comment": "Region 28 @ 0x0585BE",
+      "addr": "0x800585BE",
+      "value_old": "AB10",
+      "value_new": "4D17"
+    },
+    {
+      "comment": "Region 29 @ 0x05A2A6 \u2014 2-byte change",
+      "addr": "0x8005A2A6",
+      "value_old": "4FED",
+      "value_new": "60F5"
+    },
+    {
+      "comment": "Region 30 @ 0x05A2BE \u2014 2-byte change",
+      "addr": "0x8005A2BE",
+      "value_old": "5EEE",
+      "value_new": "78F6"
+    },
+    {
+      "comment": "Region 31 @ 0x05A2D6 \u2014 2-byte change",
+      "addr": "0x8005A2D6",
+      "value_old": "F4EF",
+      "value_new": "1CF8"
+    },
+    {
+      "comment": "Region 32 @ 0x05A2EE \u2014 2-byte change",
+      "addr": "0x8005A2EE",
+      "value_old": "99F2",
+      "value_new": "D8FA"
+    },
+    {
+      "comment": "Region 33 @ 0x05A306 \u2014 2-byte change",
+      "addr": "0x8005A306",
+      "value_old": "E3F3",
+      "value_new": "2DFC"
+    },
+    {
+      "comment": "Region 34 @ 0x05A31E \u2014 2-byte change",
+      "addr": "0x8005A31E",
+      "value_old": "1EF5",
+      "value_new": "73FD"
+    },
+    {
+      "comment": "Region 35 @ 0x05A336 \u2014 2-byte change",
+      "addr": "0x8005A336",
+      "value_old": "3AF6",
+      "value_new": "FFFF"
+    },
+    {
+      "comment": "Region 36 @ 0x05A34E \u2014 2-byte change",
+      "addr": "0x8005A34E",
+      "value_old": "23F7",
+      "value_new": "FFFF"
+    },
+    {
+      "comment": "Region 37 @ 0x05A366 \u2014 2-byte change",
+      "addr": "0x8005A366",
+      "value_old": "52F8",
+      "value_new": "FFFF"
+    },
+    {
+      "comment": "Region 38 @ 0x05A37E \u2014 2-byte change",
+      "addr": "0x8005A37E",
+      "value_old": "52F8",
+      "value_new": "FFFF"
+    },
+    {
+      "comment": "Region 39 @ 0x05A396 \u2014 2-byte change",
+      "addr": "0x8005A396",
+      "value_old": "52F8",
+      "value_new": "FFFF"
+    },
+    {
+      "comment": "Region 40 @ 0x05A3AE \u2014 2-byte change",
+      "addr": "0x8005A3AE",
+      "value_old": "52F8",
+      "value_new": "FFFF"
+    },
+    {
+      "comment": "Region 41 @ 0x05A3C6 \u2014 2-byte change",
+      "addr": "0x8005A3C6",
+      "value_old": "52F8",
+      "value_new": "FFFF"
+    },
+    {
+      "comment": "Region 42 @ 0x05A3DE \u2014 2-byte change",
+      "addr": "0x8005A3DE",
+      "value_old": "52F8",
+      "value_new": "FFFF"
+    },
+    {
+      "comment": "Region 43 @ 0x05A3F6 \u2014 2-byte change",
+      "addr": "0x8005A3F6",
+      "value_old": "52F8",
+      "value_new": "FFFF"
+    },
+    {
+      "comment": "Region 44 @ 0x05A40E \u2014 2-byte change",
+      "addr": "0x8005A40E",
+      "value_old": "52F8",
+      "value_new": "FFFF"
+    },
+    {
+      "comment": "Region 45 @ 0x05A51E",
+      "addr": "0x8005A51E",
+      "value_old": "E20F",
+      "value_new": "5910"
+    },
+    {
+      "comment": "Region 45 @ 0x05A520",
+      "addr": "0x8005A520",
+      "value_old": "1213",
+      "value_new": "AA13"
+    },
+    {
+      "comment": "Region 45 @ 0x05A522",
+      "addr": "0x8005A522",
+      "value_old": "3D16",
+      "value_new": "F516"
+    },
+    {
+      "comment": "Region 45 @ 0x05A524",
+      "addr": "0x8005A524",
+      "value_old": "5719",
+      "value_new": "2F1A"
+    },
+    {
+      "comment": "Region 45 @ 0x05A526",
+      "addr": "0x8005A526",
+      "value_old": "66",
+      "value_new": "DD"
+    },
+    {
+      "comment": "Region 46 @ 0x05A536",
+      "addr": "0x8005A536",
+      "value_old": "AB0F",
+      "value_new": "4B10"
+    },
+    {
+      "comment": "Region 46 @ 0x05A538",
+      "addr": "0x8005A538",
+      "value_old": "DD12",
+      "value_new": "9E13"
+    },
+    {
+      "comment": "Region 46 @ 0x05A53A",
+      "addr": "0x8005A53A",
+      "value_old": "0F16",
+      "value_new": "F016"
+    },
+    {
+      "comment": "Region 46 @ 0x05A53C",
+      "addr": "0x8005A53C",
+      "value_old": "2919",
+      "value_new": "2A1A"
+    },
+    {
+      "comment": "Region 46 @ 0x05A53E",
+      "addr": "0x8005A53E",
+      "value_old": "4F",
+      "value_new": "F0"
+    },
+    {
+      "comment": "Region 47 @ 0x05A54C",
+      "addr": "0x8005A54C",
+      "value_old": "8A0C",
+      "value_new": "270D"
+    },
+    {
+      "comment": "Region 47 @ 0x05A54E",
+      "addr": "0x8005A54E",
+      "value_old": "7F0F",
+      "value_new": "6110"
+    },
+    {
+      "comment": "Region 47 @ 0x05A550",
+      "addr": "0x8005A550",
+      "value_old": "A612",
+      "value_new": "DC13"
+    },
+    {
+      "comment": "Region 47 @ 0x05A552",
+      "addr": "0x8005A552",
+      "value_old": "DF15",
+      "value_new": "2117"
+    },
+    {
+      "comment": "Region 47 @ 0x05A554",
+      "addr": "0x8005A554",
+      "value_old": "F618",
+      "value_new": "251A"
+    },
+    {
+      "comment": "Region 47 @ 0x05A556",
+      "addr": "0x8005A556",
+      "value_old": "45",
+      "value_new": "F3"
+    },
+    {
+      "comment": "Region 48 @ 0x05A564",
+      "addr": "0x8005A564",
+      "value_old": "680C",
+      "value_new": "030D"
+    },
+    {
+      "comment": "Region 48 @ 0x05A566",
+      "addr": "0x8005A566",
+      "value_old": "560F",
+      "value_new": "3510"
+    },
+    {
+      "comment": "Region 48 @ 0x05A568",
+      "addr": "0x8005A568",
+      "value_old": "7312",
+      "value_new": "A513"
+    },
+    {
+      "comment": "Region 48 @ 0x05A56A",
+      "addr": "0x8005A56A",
+      "value_old": "AD15",
+      "value_new": "4217"
+    },
+    {
+      "comment": "Region 48 @ 0x05A56C",
+      "addr": "0x8005A56C",
+      "value_old": "C518",
+      "value_new": "461A"
+    },
+    {
+      "comment": "Region 48 @ 0x05A56E",
+      "addr": "0x8005A56E",
+      "value_old": "361C",
+      "value_new": "8D1D"
+    },
+    {
+      "comment": "Region 49 @ 0x05A57C",
+      "addr": "0x8005A57C",
+      "value_old": "500C",
+      "value_new": "EA0C"
+    },
+    {
+      "comment": "Region 49 @ 0x05A57E",
+      "addr": "0x8005A57E",
+      "value_old": "320F",
+      "value_new": "0F10"
+    },
+    {
+      "comment": "Region 49 @ 0x05A580",
+      "addr": "0x8005A580",
+      "value_old": "4512",
+      "value_new": "7513"
+    },
+    {
+      "comment": "Region 49 @ 0x05A582",
+      "addr": "0x8005A582",
+      "value_old": "7915",
+      "value_new": "0A17"
+    },
+    {
+      "comment": "Region 49 @ 0x05A584",
+      "addr": "0x8005A584",
+      "value_old": "9918",
+      "value_new": "971A"
+    },
+    {
+      "comment": "Region 49 @ 0x05A586",
+      "addr": "0x8005A586",
+      "value_old": "271C",
+      "value_new": "281E"
+    },
+    {
+      "comment": "Region 50 @ 0x05A594",
+      "addr": "0x8005A594",
+      "value_old": "330C",
+      "value_new": "CC0C"
+    },
+    {
+      "comment": "Region 50 @ 0x05A596",
+      "addr": "0x8005A596",
+      "value_old": "020F",
+      "value_new": "0310"
+    },
+    {
+      "comment": "Region 50 @ 0x05A598",
+      "addr": "0x8005A598",
+      "value_old": "F011",
+      "value_new": "7613"
+    },
+    {
+      "comment": "Region 50 @ 0x05A59A",
+      "addr": "0x8005A59A",
+      "value_old": "1C15",
+      "value_new": "4817"
+    },
+    {
+      "comment": "Region 50 @ 0x05A59C",
+      "addr": "0x8005A59C",
+      "value_old": "4318",
+      "value_new": "321B"
+    },
+    {
+      "comment": "Region 50 @ 0x05A59E",
+      "addr": "0x8005A59E",
+      "value_old": "0E1C",
+      "value_new": "F41E"
+    },
+    {
+      "comment": "Region 51 @ 0x05A5AC",
+      "addr": "0x8005A5AC",
+      "value_old": "170C",
+      "value_new": "AE0C"
+    },
+    {
+      "comment": "Region 51 @ 0x05A5AE",
+      "addr": "0x8005A5AE",
+      "value_old": "D60E",
+      "value_new": "D40F"
+    },
+    {
+      "comment": "Region 51 @ 0x05A5B0",
+      "addr": "0x8005A5B0",
+      "value_old": "AD11",
+      "value_new": "2D13"
+    },
+    {
+      "comment": "Region 51 @ 0x05A5B2",
+      "addr": "0x8005A5B2",
+      "value_old": "D014",
+      "value_new": "F416"
+    },
+    {
+      "comment": "Region 51 @ 0x05A5B4",
+      "addr": "0x8005A5B4",
+      "value_old": "FB17",
+      "value_new": "E11A"
+    },
+    {
+      "comment": "Region 51 @ 0x05A5B6",
+      "addr": "0x8005A5B6",
+      "value_old": "031C",
+      "value_new": "E71F"
+    },
+    {
+      "comment": "Region 52 @ 0x05A5C4",
+      "addr": "0x8005A5C4",
+      "value_old": "F10B",
+      "value_new": "890C"
+    },
+    {
+      "comment": "Region 52 @ 0x05A5C6",
+      "addr": "0x8005A5C6",
+      "value_old": "AE0E",
+      "value_new": "A90F"
+    },
+    {
+      "comment": "Region 52 @ 0x05A5C8",
+      "addr": "0x8005A5C8",
+      "value_old": "7C11",
+      "value_new": "F812"
+    },
+    {
+      "comment": "Region 52 @ 0x05A5CA",
+      "addr": "0x8005A5CA",
+      "value_old": "9614",
+      "value_new": "B416"
+    },
+    {
+      "comment": "Region 52 @ 0x05A5CC",
+      "addr": "0x8005A5CC",
+      "value_old": "C917",
+      "value_new": "A91A"
+    },
+    {
+      "comment": "Region 52 @ 0x05A5CE",
+      "addr": "0x8005A5CE",
+      "value_old": "FA1B",
+      "value_new": "DD1F"
+    },
+    {
+      "comment": "Region 53 @ 0x05A5DC",
+      "addr": "0x8005A5DC",
+      "value_old": "C30B",
+      "value_new": "560C"
+    },
+    {
+      "comment": "Region 53 @ 0x05A5DE",
+      "addr": "0x8005A5DE",
+      "value_old": "870E",
+      "value_new": "800F"
+    },
+    {
+      "comment": "Region 53 @ 0x05A5E0",
+      "addr": "0x8005A5E0",
+      "value_old": "5D11",
+      "value_new": "D612"
+    },
+    {
+      "comment": "Region 53 @ 0x05A5E2",
+      "addr": "0x8005A5E2",
+      "value_old": "7214",
+      "value_new": "8D16"
+    },
+    {
+      "comment": "Region 53 @ 0x05A5E4",
+      "addr": "0x8005A5E4",
+      "value_old": "AB17",
+      "value_new": "881A"
+    },
+    {
+      "comment": "Region 53 @ 0x05A5E6",
+      "addr": "0x8005A5E6",
+      "value_old": "F51B",
+      "value_new": "D71F"
+    },
+    {
+      "comment": "Region 54 @ 0x05A5F4",
+      "addr": "0x8005A5F4",
+      "value_old": "A90B",
+      "value_new": "3B0C"
+    },
+    {
+      "comment": "Region 54 @ 0x05A5F6",
+      "addr": "0x8005A5F6",
+      "value_old": "700E",
+      "value_new": "670F"
+    },
+    {
+      "comment": "Region 54 @ 0x05A5F8",
+      "addr": "0x8005A5F8",
+      "value_old": "4C11",
+      "value_new": "C412"
+    },
+    {
+      "comment": "Region 54 @ 0x05A5FA",
+      "addr": "0x8005A5FA",
+      "value_old": "6614",
+      "value_new": "7F16"
+    },
+    {
+      "comment": "Region 54 @ 0x05A5FC",
+      "addr": "0x8005A5FC",
+      "value_old": "A417",
+      "value_new": "801A"
+    },
+    {
+      "comment": "Region 54 @ 0x05A5FE",
+      "addr": "0x8005A5FE",
+      "value_old": "F31B",
+      "value_new": "AA1F"
+    },
+    {
+      "comment": "Region 55 @ 0x05A60C",
+      "addr": "0x8005A60C",
+      "value_old": "9F0B",
+      "value_new": "300C"
+    },
+    {
+      "comment": "Region 55 @ 0x05A60E",
+      "addr": "0x8005A60E",
+      "value_old": "670E",
+      "value_new": "5E0F"
+    },
+    {
+      "comment": "Region 55 @ 0x05A610",
+      "addr": "0x8005A610",
+      "value_old": "4911",
+      "value_new": "C112"
+    },
+    {
+      "comment": "Region 55 @ 0x05A612",
+      "addr": "0x8005A612",
+      "value_old": "6914",
+      "value_new": "8316"
+    },
+    {
+      "comment": "Region 55 @ 0x05A614",
+      "addr": "0x8005A614",
+      "value_old": "AD17",
+      "value_new": "8A1A"
+    },
+    {
+      "comment": "Region 55 @ 0x05A616",
+      "addr": "0x8005A616",
+      "value_old": "F51B",
+      "value_new": "561F"
+    },
+    {
+      "comment": "Region 56 @ 0x05A624",
+      "addr": "0x8005A624",
+      "value_old": "9F0B",
+      "value_new": "300C"
+    },
+    {
+      "comment": "Region 56 @ 0x05A626",
+      "addr": "0x8005A626",
+      "value_old": "690E",
+      "value_new": "600F"
+    },
+    {
+      "comment": "Region 56 @ 0x05A628",
+      "addr": "0x8005A628",
+      "value_old": "5111",
+      "value_new": "C912"
+    },
+    {
+      "comment": "Region 56 @ 0x05A62A",
+      "addr": "0x8005A62A",
+      "value_old": "7B14",
+      "value_new": "9716"
+    },
+    {
+      "comment": "Region 56 @ 0x05A62C",
+      "addr": "0x8005A62C",
+      "value_old": "C117",
+      "value_new": "A01A"
+    },
+    {
+      "comment": "Region 56 @ 0x05A62E",
+      "addr": "0x8005A62E",
+      "value_old": "F91B",
+      "value_new": "DB1E"
+    },
+    {
+      "comment": "Region 57 @ 0x05A63C",
+      "addr": "0x8005A63C",
+      "value_old": "A10B",
+      "value_new": "320C"
+    },
+    {
+      "comment": "Region 57 @ 0x05A63E",
+      "addr": "0x8005A63E",
+      "value_old": "700E",
+      "value_new": "670F"
+    },
+    {
+      "comment": "Region 57 @ 0x05A640",
+      "addr": "0x8005A640",
+      "value_old": "5F11",
+      "value_new": "D812"
+    },
+    {
+      "comment": "Region 57 @ 0x05A642",
+      "addr": "0x8005A642",
+      "value_old": "9214",
+      "value_new": "B016"
+    },
+    {
+      "comment": "Region 57 @ 0x05A644",
+      "addr": "0x8005A644",
+      "value_old": "D717",
+      "value_new": "B91A"
+    },
+    {
+      "comment": "Region 57 @ 0x05A646",
+      "addr": "0x8005A646",
+      "value_old": "FD1B",
+      "value_new": "DF1D"
+    },
+    {
+      "comment": "Region 58 @ 0x05AB40 \u2014 2-byte change",
+      "addr": "0x8005AB40",
+      "value_old": "A00F",
+      "value_new": "6810"
+    },
+    {
+      "comment": "Region 59 @ 0x05AB50 \u2014 2-byte change",
+      "addr": "0x8005AB50",
+      "value_old": "E40C",
+      "value_new": "6810"
+    },
+    {
+      "comment": "Region 60 @ 0x05AB60 \u2014 2-byte change",
+      "addr": "0x8005AB60",
+      "value_old": "E40C",
+      "value_new": "6810"
+    },
+    {
+      "comment": "Region 61 @ 0x05AB70 \u2014 2-byte change",
+      "addr": "0x8005AB70",
+      "value_old": "E40C",
+      "value_new": "6810"
+    },
+    {
+      "comment": "Region 62 @ 0x05AB80 \u2014 2-byte change",
+      "addr": "0x8005AB80",
+      "value_old": "E40C",
+      "value_new": "6810"
+    },
+    {
+      "comment": "Region 63 @ 0x05AB90 \u2014 2-byte change",
+      "addr": "0x8005AB90",
+      "value_old": "E40C",
+      "value_new": "6810"
+    },
+    {
+      "comment": "Region 64 @ 0x05ABA0 \u2014 2-byte change",
+      "addr": "0x8005ABA0",
+      "value_old": "E40C",
+      "value_new": "6810"
+    },
+    {
+      "comment": "Region 65 @ 0x05ABB0 \u2014 2-byte change",
+      "addr": "0x8005ABB0",
+      "value_old": "E40C",
+      "value_new": "6810"
+    },
+    {
+      "comment": "Region 66 @ 0x05ABC0 \u2014 2-byte change",
+      "addr": "0x8005ABC0",
+      "value_old": "E40C",
+      "value_new": "6810"
+    },
+    {
+      "comment": "Region 67 @ 0x05ABD0 \u2014 2-byte change",
+      "addr": "0x8005ABD0",
+      "value_old": "E40C",
+      "value_new": "6810"
+    },
+    {
+      "comment": "Region 68 @ 0x05ABE0 \u2014 2-byte change",
+      "addr": "0x8005ABE0",
+      "value_old": "E40C",
+      "value_new": "6810"
+    },
+    {
+      "comment": "Region 69 @ 0x05ABF0 \u2014 2-byte change",
+      "addr": "0x8005ABF0",
+      "value_old": "E40C",
+      "value_new": "6810"
+    },
+    {
+      "comment": "Region 70 @ 0x05AC00 \u2014 2-byte change",
+      "addr": "0x8005AC00",
+      "value_old": "E40C",
+      "value_new": "6810"
+    },
+    {
+      "comment": "Region 71 @ 0x05AC10 \u2014 2-byte change",
+      "addr": "0x8005AC10",
+      "value_old": "E40C",
+      "value_new": "6810"
+    },
+    {
+      "comment": "Region 72 @ 0x05AC20 \u2014 2-byte change",
+      "addr": "0x8005AC20",
+      "value_old": "E40C",
+      "value_new": "6810"
+    },
+    {
+      "comment": "Region 73 @ 0x05AC30 \u2014 2-byte change",
+      "addr": "0x8005AC30",
+      "value_old": "E40C",
+      "value_new": "6810"
+    },
+    {
+      "comment": "Region 74 @ 0x05AC40 \u2014 2-byte change",
+      "addr": "0x8005AC40",
+      "value_old": "E40C",
+      "value_new": "6810"
+    },
+    {
+      "comment": "Region 75 @ 0x05D4E1",
+      "addr": "0x8005D4E1",
+      "value_old": "FCF9",
+      "value_new": "FEFD"
+    },
+    {
+      "comment": "Region 75 @ 0x05D4E3",
+      "addr": "0x8005D4E3",
+      "value_old": "F7F5",
+      "value_new": "FBF9"
+    },
+    {
+      "comment": "Region 75 @ 0x05D4E5",
+      "addr": "0x8005D4E5",
+      "value_old": "F41F",
+      "value_new": "F81F"
+    },
+    {
+      "comment": "Region 75 @ 0x05D4ED",
+      "addr": "0x8005D4ED",
+      "value_old": "01FD",
+      "value_new": "0200"
+    },
+    {
+      "comment": "Region 75 @ 0x05D4EF",
+      "addr": "0x8005D4EF",
+      "value_old": "FBF9",
+      "value_new": "00FF"
+    },
+    {
+      "comment": "Region 75 @ 0x05D4F1",
+      "addr": "0x8005D4F1",
+      "value_old": "F828",
+      "value_new": "FE28"
+    },
+    {
+      "comment": "Region 75 @ 0x05D4F9",
+      "addr": "0x8005D4F9",
+      "value_old": "0701",
+      "value_new": "0803"
+    },
+    {
+      "comment": "Region 75 @ 0x05D4FB",
+      "addr": "0x8005D4FB",
+      "value_old": "FEFC",
+      "value_new": "0202"
+    },
+    {
+      "comment": "Region 75 @ 0x05D4FD",
+      "addr": "0x8005D4FD",
+      "value_old": "FA2B",
+      "value_new": "012B"
+    },
+    {
+      "comment": "Region 75 @ 0x05D505",
+      "addr": "0x8005D505",
+      "value_old": "0A04",
+      "value_new": "0B06"
+    },
+    {
+      "comment": "Region 75 @ 0x05D507",
+      "addr": "0x8005D507",
+      "value_old": "00FE",
+      "value_new": "0404"
+    },
+    {
+      "comment": "Region 75 @ 0x05D509",
+      "addr": "0x8005D509",
+      "value_old": "FC2E",
+      "value_new": "022E"
+    },
+    {
+      "comment": "Region 75 @ 0x05D511",
+      "addr": "0x8005D511",
+      "value_old": "0C06",
+      "value_new": "0D08"
+    },
+    {
+      "comment": "Region 75 @ 0x05D513",
+      "addr": "0x8005D513",
+      "value_old": "0200",
+      "value_new": "0605"
+    },
+    {
+      "comment": "Region 75 @ 0x05D515",
+      "addr": "0x8005D515",
+      "value_old": "FE2E",
+      "value_new": "032E"
+    },
+    {
+      "comment": "Region 75 @ 0x05D51D",
+      "addr": "0x8005D51D",
+      "value_old": "0E08",
+      "value_new": "0F0A"
+    },
+    {
+      "comment": "Region 75 @ 0x05D51F",
+      "addr": "0x8005D51F",
+      "value_old": "0401",
+      "value_new": "0806"
+    },
+    {
+      "comment": "Region 75 @ 0x05D521",
+      "addr": "0x8005D521",
+      "value_old": "FF2E",
+      "value_new": "052E"
+    },
+    {
+      "comment": "Region 75 @ 0x05D529",
+      "addr": "0x8005D529",
+      "value_old": "110A",
+      "value_new": "120C"
+    },
+    {
+      "comment": "Region 75 @ 0x05D52B",
+      "addr": "0x8005D52B",
+      "value_old": "0603",
+      "value_new": "0A08"
+    },
+    {
+      "comment": "Region 75 @ 0x05D52D",
+      "addr": "0x8005D52D",
+      "value_old": "012E",
+      "value_new": "082E"
+    },
+    {
+      "comment": "Region 75 @ 0x05D535",
+      "addr": "0x8005D535",
+      "value_old": "160F",
+      "value_new": "1711"
+    },
+    {
+      "comment": "Region 75 @ 0x05D537",
+      "addr": "0x8005D537",
+      "value_old": "0A07",
+      "value_new": "0E0C"
+    },
+    {
+      "comment": "Region 75 @ 0x05D539",
+      "addr": "0x8005D539",
+      "value_old": "042E",
+      "value_new": "0A2E"
+    },
+    {
+      "comment": "Region 75 @ 0x05D541",
+      "addr": "0x8005D541",
+      "value_old": "1C13",
+      "value_new": "1D15"
+    },
+    {
+      "comment": "Region 75 @ 0x05D543",
+      "addr": "0x8005D543",
+      "value_old": "0E0A",
+      "value_new": "110F"
+    },
+    {
+      "comment": "Region 75 @ 0x05D545",
+      "addr": "0x8005D545",
+      "value_old": "062F",
+      "value_new": "0C2F"
+    },
+    {
+      "comment": "Region 75 @ 0x05D54D",
+      "addr": "0x8005D54D",
+      "value_old": "1E16",
+      "value_new": "1F18"
+    },
+    {
+      "comment": "Region 75 @ 0x05D54F",
+      "addr": "0x8005D54F",
+      "value_old": "110C",
+      "value_new": "1411"
+    },
+    {
+      "comment": "Region 75 @ 0x05D551",
+      "addr": "0x8005D551",
+      "value_old": "082F",
+      "value_new": "0E2F"
+    },
+    {
+      "comment": "Region 75 @ 0x05D559",
+      "addr": "0x8005D559",
+      "value_old": "1F18",
+      "value_new": "201A"
+    },
+    {
+      "comment": "Region 75 @ 0x05D55B",
+      "addr": "0x8005D55B",
+      "value_old": "130E",
+      "value_new": "1613"
+    },
+    {
+      "comment": "Region 75 @ 0x05D55D",
+      "addr": "0x8005D55D",
+      "value_old": "092F",
+      "value_new": "102F"
+    },
+    {
+      "comment": "Region 75 @ 0x05D565",
+      "addr": "0x8005D565",
+      "value_old": "201A",
+      "value_new": "211C"
+    },
+    {
+      "comment": "Region 75 @ 0x05D567",
+      "addr": "0x8005D567",
+      "value_old": "1510",
+      "value_new": "1815"
+    },
+    {
+      "comment": "Region 75 @ 0x05D569",
+      "addr": "0x8005D569",
+      "value_old": "0B2F",
+      "value_new": "112F"
+    },
+    {
+      "comment": "Region 75 @ 0x05D571",
+      "addr": "0x8005D571",
+      "value_old": "211B",
+      "value_new": "221D"
+    },
+    {
+      "comment": "Region 75 @ 0x05D573",
+      "addr": "0x8005D573",
+      "value_old": "1712",
+      "value_new": "1A17"
+    },
+    {
+      "comment": "Region 75 @ 0x05D575",
+      "addr": "0x8005D575",
+      "value_old": "0D30",
+      "value_new": "1330"
+    },
+    {
+      "comment": "Region 75 @ 0x05D57D",
+      "addr": "0x8005D57D",
+      "value_old": "221D",
+      "value_new": "231F"
+    },
+    {
+      "comment": "Region 75 @ 0x05D57F",
+      "addr": "0x8005D57F",
+      "value_old": "1915",
+      "value_new": "1B17"
+    },
+    {
+      "comment": "Region 75 @ 0x05D581",
+      "addr": "0x8005D581",
+      "value_old": "0F30",
+      "value_new": "1430"
+    },
+    {
+      "comment": "Region 75 @ 0x05D589",
+      "addr": "0x8005D589",
+      "value_old": "231E",
+      "value_new": "2420"
+    },
+    {
+      "comment": "Region 75 @ 0x05D58B",
+      "addr": "0x8005D58B",
+      "value_old": "1A16",
+      "value_new": "1C18"
+    },
+    {
+      "comment": "Region 75 @ 0x05D58D",
+      "addr": "0x8005D58D",
+      "value_old": "12",
+      "value_new": "14"
+    },
+    {
+      "comment": "Region 76 @ 0x05D5A2 \u2014 4-byte change",
+      "addr": "0x8005D5A2",
+      "value_old": "F8F6F5F4",
+      "value_new": "FAF8F7F6"
+    },
+    {
+      "comment": "Region 77 @ 0x05D5AE \u2014 4-byte change",
+      "addr": "0x8005D5AE",
+      "value_old": "FAF7F6F5",
+      "value_new": "FCFBFAF9"
+    },
+    {
+      "comment": "Region 78 @ 0x05D5BA \u2014 4-byte change",
+      "addr": "0x8005D5BA",
+      "value_old": "FEFAF8F6",
+      "value_new": "00FEFEFC"
+    },
+    {
+      "comment": "Region 79 @ 0x05D5C6 \u2014 4-byte change",
+      "addr": "0x8005D5C6",
+      "value_old": "02FEFBF8",
+      "value_new": "03010000"
+    },
+    {
+      "comment": "Region 80 @ 0x05D5D2 \u2014 4-byte change",
+      "addr": "0x8005D5D2",
+      "value_old": "0400FDFA",
+      "value_new": "05020101"
+    },
+    {
+      "comment": "Region 81 @ 0x05D5DE \u2014 4-byte change",
+      "addr": "0x8005D5DE",
+      "value_old": "0602FFFC",
+      "value_new": "07040202"
+    },
+    {
+      "comment": "Region 82 @ 0x05D5EA \u2014 4-byte change",
+      "addr": "0x8005D5EA",
+      "value_old": "080401FE",
+      "value_new": "09060403"
+    },
+    {
+      "comment": "Region 83 @ 0x05D5F6 \u2014 4-byte change",
+      "addr": "0x8005D5F6",
+      "value_old": "0C080401",
+      "value_new": "0D0A0705"
+    },
+    {
+      "comment": "Region 84 @ 0x05D602 \u2014 4-byte change",
+      "addr": "0x8005D602",
+      "value_old": "110B0602",
+      "value_new": "120D0907"
+    },
+    {
+      "comment": "Region 85 @ 0x05D60E \u2014 4-byte change",
+      "addr": "0x8005D60E",
+      "value_old": "16110B06",
+      "value_new": "17130E0B"
+    },
+    {
+      "comment": "Region 86 @ 0x05D61A \u2014 4-byte change",
+      "addr": "0x8005D61A",
+      "value_old": "1A140E09",
+      "value_new": "1B16110E"
+    },
+    {
+      "comment": "Region 87 @ 0x05D626 \u2014 4-byte change",
+      "addr": "0x8005D626",
+      "value_old": "1C16100B",
+      "value_new": "1D181310"
+    },
+    {
+      "comment": "Region 88 @ 0x05D632 \u2014 4-byte change",
+      "addr": "0x8005D632",
+      "value_old": "1D17110C",
+      "value_new": "1E191411"
+    },
+    {
+      "comment": "Region 89 @ 0x05D63E \u2014 4-byte change",
+      "addr": "0x8005D63E",
+      "value_old": "1D17110C",
+      "value_new": "1E191411"
+    },
+    {
+      "comment": "Region 90 @ 0x05D64A \u2014 4-byte change",
+      "addr": "0x8005D64A",
+      "value_old": "1D17110C",
+      "value_new": "1E191411"
+    },
+    {
+      "comment": "Region 91 @ 0x05F768 \u2014 1-byte change",
+      "addr": "0x8005F768",
+      "value_old": "77",
+      "value_new": "DB"
+    },
+    {
+      "comment": "Region 92 @ 0x05F788 \u2014 2-byte change",
+      "addr": "0x8005F788",
+      "value_old": "E40C",
+      "value_new": "2D0E"
+    },
+    {
+      "comment": "Region 93 @ 0x05F7A6 \u2014 4-byte change",
+      "addr": "0x8005F7A6",
+      "value_old": "880BE40C",
+      "value_new": "660C3C0F"
+    },
+    {
+      "comment": "Region 94 @ 0x05F7C6 \u2014 4-byte change",
+      "addr": "0x8005F7C6",
+      "value_old": "620BE40C",
+      "value_new": "400C3C0F"
+    },
+    {
+      "comment": "Region 95 @ 0x05F7E6 \u2014 4-byte change",
+      "addr": "0x8005F7E6",
+      "value_old": "200BE40C",
+      "value_new": "FE0B3C0F"
+    },
+    {
+      "comment": "Region 96 @ 0x05F806 \u2014 4-byte change",
+      "addr": "0x8005F806",
+      "value_old": "C50A120C",
+      "value_new": "A30B3C0F"
+    },
+    {
+      "comment": "Region 97 @ 0x05F8BE \u2014 1-byte change",
+      "addr": "0x8005F8BE",
+      "value_old": "77",
+      "value_new": "DB"
+    },
+    {
+      "comment": "Region 98 @ 0x05F8DE \u2014 2-byte change",
+      "addr": "0x8005F8DE",
+      "value_old": "E40C",
+      "value_new": "2D0E"
+    },
+    {
+      "comment": "Region 99 @ 0x05F8FC \u2014 4-byte change",
+      "addr": "0x8005F8FC",
+      "value_old": "880BE40C",
+      "value_new": "660C3C0F"
+    },
+    {
+      "comment": "Region 100 @ 0x05F91C \u2014 4-byte change",
+      "addr": "0x8005F91C",
+      "value_old": "620BE40C",
+      "value_new": "400C3C0F"
+    },
+    {
+      "comment": "Region 101 @ 0x05F93C \u2014 4-byte change",
+      "addr": "0x8005F93C",
+      "value_old": "200BE40C",
+      "value_new": "FE0B3C0F"
+    },
+    {
+      "comment": "Region 102 @ 0x05F95C \u2014 4-byte change",
+      "addr": "0x8005F95C",
+      "value_old": "C50A120C",
+      "value_new": "A30B3C0F"
+    },
+    {
+      "comment": "Region 103 @ 0x05FA14 \u2014 1-byte change",
+      "addr": "0x8005FA14",
+      "value_old": "4F",
+      "value_new": "DB"
+    },
+    {
+      "comment": "Region 104 @ 0x05FA34 \u2014 2-byte change",
+      "addr": "0x8005FA34",
+      "value_old": "E40C",
+      "value_new": "2D0E"
+    },
+    {
+      "comment": "Region 105 @ 0x05FA52 \u2014 4-byte change",
+      "addr": "0x8005FA52",
+      "value_old": "E20BE40C",
+      "value_new": "660C3C0F"
+    },
+    {
+      "comment": "Region 106 @ 0x05FA72 \u2014 4-byte change",
+      "addr": "0x8005FA72",
+      "value_old": "D00BE40C",
+      "value_new": "400C3C0F"
+    },
+    {
+      "comment": "Region 107 @ 0x05FA92 \u2014 4-byte change",
+      "addr": "0x8005FA92",
+      "value_old": "8E0BE40C",
+      "value_new": "FE0B3C0F"
+    },
+    {
+      "comment": "Region 108 @ 0x05FAB2 \u2014 4-byte change",
+      "addr": "0x8005FAB2",
+      "value_old": "C50AEA0B",
+      "value_new": "A30B3C0F"
+    },
+    {
+      "comment": "Region 109 @ 0x05FB6A \u2014 1-byte change",
+      "addr": "0x8005FB6A",
+      "value_old": "4F",
+      "value_new": "DB"
+    },
+    {
+      "comment": "Region 110 @ 0x05FB8A \u2014 2-byte change",
+      "addr": "0x8005FB8A",
+      "value_old": "E40C",
+      "value_new": "2D0E"
+    },
+    {
+      "comment": "Region 111 @ 0x05FBA8 \u2014 4-byte change",
+      "addr": "0x8005FBA8",
+      "value_old": "E20BE40C",
+      "value_new": "660C3C0F"
+    },
+    {
+      "comment": "Region 112 @ 0x05FBC8 \u2014 4-byte change",
+      "addr": "0x8005FBC8",
+      "value_old": "D00BE40C",
+      "value_new": "400C3C0F"
+    },
+    {
+      "comment": "Region 113 @ 0x05FBE8 \u2014 4-byte change",
+      "addr": "0x8005FBE8",
+      "value_old": "8E0BE40C",
+      "value_new": "FE0B3C0F"
+    },
+    {
+      "comment": "Region 114 @ 0x05FC08 \u2014 4-byte change",
+      "addr": "0x8005FC08",
+      "value_old": "C50AEA0B",
+      "value_new": "A30B3C0F"
+    },
+    {
+      "comment": "Region 115 @ 0x05FE16 \u2014 1-byte change",
+      "addr": "0x8005FE16",
+      "value_old": "77",
+      "value_new": "DA"
+    },
+    {
+      "comment": "Region 116 @ 0x05FE36 \u2014 2-byte change",
+      "addr": "0x8005FE36",
+      "value_old": "E40C",
+      "value_new": "2A0E"
+    },
+    {
+      "comment": "Region 117 @ 0x05FE54 \u2014 4-byte change",
+      "addr": "0x8005FE54",
+      "value_old": "880BE40C",
+      "value_new": "650C390F"
+    },
+    {
+      "comment": "Region 118 @ 0x05FE74 \u2014 4-byte change",
+      "addr": "0x8005FE74",
+      "value_old": "620BE40C",
+      "value_new": "3F0C390F"
+    },
+    {
+      "comment": "Region 119 @ 0x05FE94 \u2014 4-byte change",
+      "addr": "0x8005FE94",
+      "value_old": "200BE40C",
+      "value_new": "FB0B390F"
+    },
+    {
+      "comment": "Region 120 @ 0x05FEB4 \u2014 4-byte change",
+      "addr": "0x8005FEB4",
+      "value_old": "C50A120C",
+      "value_new": "A10B3B0F"
+    },
+    {
+      "comment": "Region 121 @ 0x05FF6C \u2014 1-byte change",
+      "addr": "0x8005FF6C",
+      "value_old": "4F",
+      "value_new": "DB"
+    },
+    {
+      "comment": "Region 122 @ 0x05FF8C \u2014 2-byte change",
+      "addr": "0x8005FF8C",
+      "value_old": "E40C",
+      "value_new": "2D0E"
+    },
+    {
+      "comment": "Region 123 @ 0x05FFAA \u2014 4-byte change",
+      "addr": "0x8005FFAA",
+      "value_old": "E20BE40C",
+      "value_new": "660C3C0F"
+    },
+    {
+      "comment": "Region 124 @ 0x05FFCA \u2014 4-byte change",
+      "addr": "0x8005FFCA",
+      "value_old": "D00BE40C",
+      "value_new": "400C3C0F"
+    },
+    {
+      "comment": "Region 125 @ 0x05FFEA \u2014 4-byte change",
+      "addr": "0x8005FFEA",
+      "value_old": "8E0BE40C",
+      "value_new": "FE0B3C0F"
+    },
+    {
+      "comment": "Region 126 @ 0x06000A \u2014 4-byte change",
+      "addr": "0x8006000A",
+      "value_old": "C50AEA0B",
+      "value_new": "A30B3C0F"
+    },
+    {
+      "comment": "Region 127 @ 0x0600C2 \u2014 1-byte change",
+      "addr": "0x800600C2",
+      "value_old": "77",
+      "value_new": "D9"
+    },
+    {
+      "comment": "Region 128 @ 0x0600E2 \u2014 2-byte change",
+      "addr": "0x800600E2",
+      "value_old": "E40C",
+      "value_new": "2A0E"
+    },
+    {
+      "comment": "Region 129 @ 0x060100 \u2014 4-byte change",
+      "addr": "0x80060100",
+      "value_old": "880BE40C",
+      "value_new": "640C380F"
+    },
+    {
+      "comment": "Region 130 @ 0x060120 \u2014 4-byte change",
+      "addr": "0x80060120",
+      "value_old": "620BE40C",
+      "value_new": "3F0C380F"
+    },
+    {
+      "comment": "Region 131 @ 0x060140 \u2014 4-byte change",
+      "addr": "0x80060140",
+      "value_old": "200BE40C",
+      "value_new": "FA0B380F"
+    },
+    {
+      "comment": "Region 132 @ 0x060160 \u2014 4-byte change",
+      "addr": "0x80060160",
+      "value_old": "C50A120C",
+      "value_new": "A00B3A0F"
+    },
+    {
+      "comment": "Region 133 @ 0x06036E \u2014 1-byte change",
+      "addr": "0x8006036E",
+      "value_old": "77",
+      "value_new": "DB"
+    },
+    {
+      "comment": "Region 134 @ 0x06038C \u2014 4-byte change",
+      "addr": "0x8006038C",
+      "value_old": "C40BE40C",
+      "value_new": "000C2D0E"
+    },
+    {
+      "comment": "Region 135 @ 0x0603AC \u2014 4-byte change",
+      "addr": "0x800603AC",
+      "value_old": "880BE40C",
+      "value_new": "660C3C0F"
+    },
+    {
+      "comment": "Region 136 @ 0x0603CC \u2014 4-byte change",
+      "addr": "0x800603CC",
+      "value_old": "620BE40C",
+      "value_new": "400C3C0F"
+    },
+    {
+      "comment": "Region 137 @ 0x0603EC \u2014 4-byte change",
+      "addr": "0x800603EC",
+      "value_old": "200BE40C",
+      "value_new": "FE0B3C0F"
+    },
+    {
+      "comment": "Region 138 @ 0x06040C \u2014 4-byte change",
+      "addr": "0x8006040C",
+      "value_old": "C50A120C",
+      "value_new": "A30B3C0F"
+    },
+    {
+      "comment": "Region 139 @ 0x061F04 \u2014 2-byte change",
+      "addr": "0x80061F04",
+      "value_old": "F00A",
+      "value_new": "6810"
+    },
+    {
+      "comment": "Region 140 @ 0x06318A \u2014 2-byte change",
+      "addr": "0x8006318A",
+      "value_old": "984E",
+      "value_new": "6C6B"
+    }
+  ]
+}

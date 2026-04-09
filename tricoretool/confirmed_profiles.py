@@ -344,8 +344,24 @@ FIRMWARE_PROFILES: dict[str, FirmwareProfile] = {
 
 
 def get_profile(vag_pn: str) -> Optional[FirmwareProfile]:
-    """Look up a firmware profile by VAG part number."""
-    return FIRMWARE_PROFILES.get(vag_pn.replace(" ", "").upper())
+    """
+    Look up a firmware profile by VAG part number.
+
+    Tries exact match first, then progressively shorter prefixes to handle
+    hardware revision suffixes (e.g. 06J906026AFB → 06J906026AF).
+    VAG PNs often have trailing letters for HW revisions that don't
+    change the firmware calibration.
+    """
+    pn = vag_pn.replace(" ", "").upper()
+    # Exact match first
+    if pn in FIRMWARE_PROFILES:
+        return FIRMWARE_PROFILES[pn]
+    # Try shorter prefixes (drop 1-3 trailing chars)
+    for trim in range(1, 4):
+        prefix = pn[:-trim] if len(pn) > trim else ""
+        if prefix in FIRMWARE_PROFILES:
+            return FIRMWARE_PROFILES[prefix]
+    return None
 
 
 def get_profile_by_bosch(bosch_hw: str) -> Optional[FirmwareProfile]:
