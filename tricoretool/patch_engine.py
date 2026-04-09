@@ -494,9 +494,110 @@ class PatchEngine:
             else:
                 lines.append("Profile: None (use scanner for map discovery)")
 
+        if self.scan_results:
+            sr = self.scan_results
+            # Global registers
+            if sr.global_registers:
+                lines.append("\nGlobal Registers:")
+                for gr in sr.global_registers:
+                    lines.append(f"  {gr.name} = 0x{gr.value:08X}")
+            # Speed limiter
+            if sr.speed_limiters:
+                lines.append(f"\nSpeed Limiter Candidates ({len(sr.speed_limiters)}):")
+                for c in sr.speed_limiters:
+                    val = struct.unpack_from("<H", self.data, c.offset)[0]
+                    lines.append(f"  0x{c.offset:06X}: {val/100:.1f} km/h [{c.confidence}]")
+            # Torque pairs
+            high_tq = [c for c in sr.torque_limiters if c.confidence == "high"]
+            if high_tq:
+                lines.append(f"\nTorque Limiter Pairs ({len(high_tq)//2} found):")
+                for c in high_tq:
+                    lines.append(f"  0x{c.offset:06X}: {c.description[:60]}")
+
         mods = self.diff_from_original()
         if mods:
             total_bytes = sum(r.length for r in mods)
             lines.append(f"\nModifications: {len(mods)} regions, {total_bytes} bytes changed")
 
         return "\n".join(lines)
+
+    def auto_report(self) -> str:
+        """
+        Generate a comprehensive analysis report for the loaded binary.
+
+        Runs identification, scanner, and profile matching. Returns a
+        formatted report suitable for display or saving to file.
+        """
+        if self.data is None:
+            return "No binary loaded."
+
+        lines = [
+            "=" * 60,
+            "  TriCoreTool Analysis Report",
+            "=" * 60,
+            "",
+        ]
+
+        # Identification
+        info = self.rom_info
+        lines.append("IDENTIFICATION")
+        lines.append(f"  File:     {Path(self._filename).name}")
+        lines.append(f"  Size:     {len(self.data):,} bytes ({len(self.data)//1024} KB)")
+        if info:
+            lines.append(f"  Variant:  {info.variant.name if info.variant else 'Unknown'}")
+            lines.append(f"  VAG PN:   {info.vag_part_number or 'Not found'}")
+
+        # Profile
+        lines.append("")
+        lines.append("PROFILE MATCH")
+        if self.profile:
+            p = self.profile
+            lines.append(f"  Status:      CONFIRMED ✓")
+            lines.append(f"  ECU:         {p.ecu_variant} ({p.processor})")
+            lines.append(f"  SW Version:  {p.sw_version}")
+            lines.append(f"  Description: {p.description[:70]}")
+            lines.append(f"  Maps:        {len(p.maps)} confirmed addresses")
+            lines.append(f"  Patch Sets:  {len(p.patches)} available")
+        else:
+            lines.append(f"  Status: No confirmed profile — scanner mode only")
+
+        # Scanner results
+        if not self.scan_results:
+            self.scan()
+
+        if self.scan_results:
+            sr = self.scan_results
+            lines.append("")
+            lines.append("SCANNER RESULTS")
+
+            if sr.speed_limiters:
+                lines.append(f"  Speed Limiter: {len(sr.speed_limiters)} candidate(s)")
+                for c in sr.speed_limiters:
+                    val = struct.unpack_from("<H", self.data, c.offset)[0]
+                    lines.append(f"    0x{c.offset:06X} = {val/100:.1f} km/h [{c.confidence}]")
+            else:
+                lines.append(f"  Speed Limiter: none found")
+
+            high_tq = [c for c in sr.torque_limiters if c.confidence == "high"]
+            if high_tq:
+                lines.append(f"  Torque Pairs:  {len(high_tq)//2} confirmed pair(s)")
+                for c in high_tq:
+                    lines.append(f"    0x{c.offset:06X}: {c.description[:55]}")
+            else:
+                med_tq = [c for c in sr.torque_limiters if c.confidence == "medium"]
+                lines.append(f"  Torque Pairs:  0 confirmed, {len(med_tq)} candidates")
+
+        # Available patches
+        patches = self.available_patches()
+        if patches:
+            lines.append("")
+            lines.append("AVAILABLE PATCHES")
+            for name, ps in patches.items():
+                status = "✓ CONFIRMED" if ps.confirmed else "? UNCONFIRMED"
+                lines.append(f"  {name:20s} [{status}] {ps.name}")
+                lines.append(f"  {'':20s} {len(ps.patches)} patches — {ps.description[:50]}")
+
+        lines.append("")
+        lines.append("=" * 60)
+        return "\n".join(lines)
+
