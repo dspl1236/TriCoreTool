@@ -307,9 +307,27 @@ class PatchEngine:
         self._filename: str = ""
 
     def load(self, path: str) -> ROMInfo:
-        """Load a binary file and identify it."""
+        """
+        Load a binary file and identify it.
+
+        Transparently handles:
+          - Raw BIN/MPC dumps (direct load)
+          - VW FlashDaten SGO containers (auto-detects and extracts)
+        """
         with open(path, "rb") as f:
             raw = f.read()
+
+        # Auto-detect SGO containers and extract PFLASH
+        from .sgo_unpack import is_sgo_file, unpack_sgo
+        if is_sgo_file(raw):
+            result = unpack_sgo(raw)
+            if result.success:
+                raw = result.binary
+                self._sgo_result = result
+            else:
+                raise ValueError(
+                    f"SGO extraction failed: {result.error}"
+                )
 
         self.original = raw
         self.data = bytearray(raw)

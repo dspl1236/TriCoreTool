@@ -180,6 +180,52 @@ def cmd_export_json(args):
     print(f"✓ JSON patch saved to {args.output}")
 
 
+def cmd_sgo_extract(args):
+    """Extract raw BIN from SGO container(s)."""
+    from tricoretool.sgo_unpack import extract_sgo_to_file
+    from pathlib import Path
+
+    inputs = []
+    path = Path(args.file)
+    if path.is_dir():
+        inputs = sorted(path.glob("*.sgo"))
+        if not inputs:
+            print(f"No .sgo files found in {path}")
+            return
+        print(f"Batch mode: {len(inputs)} SGO files in {path}\n")
+    else:
+        inputs = [path]
+
+    successes = 0
+    failures = 0
+
+    for sgo_path in inputs:
+        out_dir = args.output if args.output else str(sgo_path.parent)
+        out_name = sgo_path.stem + ".bin"
+        out_path = str(Path(out_dir) / out_name)
+
+        result = extract_sgo_to_file(str(sgo_path), out_path,
+                                     verbose=not args.quiet)
+        if result:
+            successes += 1
+            if args.identify:
+                from tricoretool.identify import identify_rom
+                with open(result, "rb") as f:
+                    data = f.read()
+                info = identify_rom(data)
+                variant = info.variant.name if info.variant else "unknown"
+                pn = info.vag_part_number or "?"
+                print(f"    → {variant}, PN: {pn}")
+        else:
+            failures += 1
+        if not args.quiet:
+            print()
+
+    if len(inputs) > 1:
+        print(f"Done: {successes} extracted, {failures} failed "
+              f"(of {len(inputs)} total)")
+
+
 def main():
     parser = argparse.ArgumentParser(
         prog="tricoretool",
@@ -224,6 +270,16 @@ def main():
     p_xdf.add_argument("file", help="Path to binary file")
     p_xdf.add_argument("-o", "--output", help="Output XDF file path")
 
+    # sgo-extract
+    p_sgo = sub.add_parser("sgo-extract",
+                           help="Extract raw BIN from SGO container(s)")
+    p_sgo.add_argument("file", help="SGO file or directory for batch mode")
+    p_sgo.add_argument("-o", "--output", help="Output directory")
+    p_sgo.add_argument("-q", "--quiet", action="store_true",
+                       help="Suppress progress output")
+    p_sgo.add_argument("--identify", action="store_true",
+                       help="Identify each extracted binary")
+
     args = parser.parse_args()
 
     if args.version:
@@ -247,6 +303,7 @@ def main():
         "diff": cmd_diff,
         "checksum": cmd_checksum,
         "export-xdf": cmd_export_xdf,
+        "sgo-extract": cmd_sgo_extract,
     }
 
     if args.command in commands:

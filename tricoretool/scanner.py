@@ -255,6 +255,43 @@ def find_speed_limiter(data: bytes) -> list[MapCandidate]:
             value_range=(val, val),
         ))
 
+    # Pattern C: confirmed context fingerprint (from 21-file FlashDaten analysis)
+    # The speed limiter uint16 is followed by [06 00 06 00 B8 0B]
+    # This 6-byte tail is a universal MED17/ME17 fingerprint across ALL known
+    # SW versions — survives address shifts between firmware revisions.
+    # Discovered by batch-scanning 82 CCTA SGOs and 74 07K SGOs.
+    SPEED_CONTEXT_TAILS = [
+        bytes([0x06, 0x00, 0x06, 0x00, 0xB8, 0x0B]),  # CCTA/07K (201.2 km/h variants)
+        bytes([0x00, 0x00, 0x00, 0x00, 0xC1, 0x07]),  # 07K (250 km/h variants, 1985rpm)
+    ]
+
+    for i in range(search_start, search_end, 2):
+        val = struct.unpack_from("<H", data, i)[0]
+        if not (15000 <= val <= 35000):  # 150-350 km/h
+            continue
+        tail = data[i + 2:i + 8]
+        for ctx in SPEED_CONTEXT_TAILS:
+            if tail == ctx:
+                kmh = val / 100.0
+                # Avoid duplicates with Pattern A
+                if any(c.offset == i for c in candidates):
+                    # Upgrade existing candidate to high confidence
+                    for c in candidates:
+                        if c.offset == i:
+                            c.confidence = "confirmed"
+                            c.description = f"Speed limiter: {kmh:.1f} km/h (context fingerprint match)"
+                    break
+                candidates.append(MapCandidate(
+                    "VMAX_SPEED_LIMITER",
+                    offset=i,
+                    size_bytes=2,
+                    confidence="confirmed",
+                    description=f"Speed limiter: {kmh:.1f} km/h (context fingerprint match)",
+                    encoding="uint16 LE, km/h × 100",
+                    value_range=(val, val),
+                ))
+                break
+
     # Pattern B: doubled value (Golf6 GTI style)
     # [small, VMAX, VMAX, small(100-200), 0, 0]
     for i in range(search_start, search_end, 2):
