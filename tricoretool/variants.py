@@ -150,7 +150,22 @@ VARIANTS: dict[str, ECUVariant] = {
     ),
     "MED17.1.62": ECUVariant(
         "MED17.1.62", Processor.TC1797, FuelType.GASOLINE_DI,
-        applications=["Audi RS3 2.5L TFSI 5-cyl", "Audi TT-RS 2.5L TFSI"],
+        applications=[
+            "Audi RS3 8V 2.5L TFSI 5-cyl (DAZA) 400HP 2017-2020",
+            "Audi RS3 8V 2.5L TFSI 5-cyl (DNWA) 400HP 2019+",
+            "Audi TT-RS 8S 2.5L TFSI (DAZA/DNWA) 400HP 2017+",
+            "Audi RSQ3 F3/83 2.5L TFSI (DAZA/DNWA) 400HP 2020+",
+        ],
+        notes="TC1797: 4096KB PFLASH + 64KB EEPROM. "
+              "Cal area at 0x180000-0x200000 (512KB). "
+              "VAG HW PNs: 07K907309E/F. "
+              "VAG SW PNs: 8V0907404x (RS3), 8S0907404x (TT-RS), 83A907404x (RSQ3). "
+              "FRF containers use ECM=0xAA (AES-128-CBC + LZSS). "
+              "Older SGO format also available for some variants. "
+              "Speed limiter context tail: [05 00 80 0C 60 0E]. "
+              "DFC primary block: ~1231B with 852 active DTCs. "
+              "60 enable blocks. DTC swap kit disables ~12,484 functions. "
+              "Funktionsrahmen: D17162A01C000 MY17C2 (EA855 EVO Sport).",
     ),
 
     # ---- MED17.5.x family (TC1766) ----
