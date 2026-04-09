@@ -811,3 +811,31 @@ Must check binary content, not just file size, to determine architecture.
   `identify_rom` returned "?" confirming non-MED17
 - TC1797 4096KB files: scanner search ranges need expansion (currently
   limited to 0x30000-0x70000 for torque, 0x50000-0x80000 for speed)
+
+### Cross-VAG-PN Address Shift Analysis (MED17.5 Gasoline)
+
+Torque limiter addresses across 5 MED17.5 files with different VAG PNs:
+
+| VAG PN | SW Version | Torque Primary | Torque Shadow | Vmax |
+|--------|-----------|----------------|---------------|------|
+| 06J906026AF | CB.02.04.03 | 0x04056C | 0x05AB40 | 0x06318A |
+| 06J906026B | CB.02.04.03 | 0x040518 | 0x050FB8 | — |
+| 06J906026ER | CB.02.08.01 | 0x0404D0 | 0x05C9F0 | — |
+| 1K0907115AA | unknown | 0x0404D6 | 0x05D43E | 0x072F80 |
+| 1K0907115AA | CB.02.04.03 | 0x04043E | 0x05EBF8 | — |
+
+**Critical insight: addresses shift between VAG PNs even on the same SW version.**
+- Primary torque: 0x04043E–0x04056C (~300 byte spread)
+- Shadow torque: 0x050FB8–0x05EBF8 (~56KB spread!)
+- Speed limiter: 0x06318A vs 0x072F80 (64KB apart)
+
+**But the structural pattern is invariant:**
+- ALL files have 17-point, 16-byte stride torque limiter
+- ALL files have a matching MoF shadow copy
+- Primary is always in 0x040xxx range
+- Shadow is always in 0x05xxxx range
+
+This confirms that **Layer 2 pattern matching (structural fingerprints) is the
+correct approach for unknown binaries**, not absolute address lookup. Layer 1
+(known profiles) works only for exact VAG PN + SW version matches.
+
