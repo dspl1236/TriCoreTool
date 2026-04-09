@@ -1,0 +1,364 @@
+"""
+Confirmed calibration patch profiles — real addresses from binary analysis.
+
+Each profile is locked to a specific VAG part number + software version.
+Addresses were derived by diffing stock vs tuned binaries (WinOLS Stage1,
+Stage1+Vmax) and cross-referencing with community DAMOS data.
+
+Verification method:
+  - 3-point validation: stock value, Stage1 value, Stage1+Vmax value
+  - Torque limiter pair confirmed by matching MoF shadow changes
+  - Speed limiter encoding confirmed by 3 distinct target values
+
+DO NOT apply patches from one SW version to another without verifying
+addresses first. Even minor SW revisions can shift map locations.
+"""
+
+import struct
+from dataclasses import dataclass, field
+from typing import Optional
+
+from .cal_patches import CalPatch, PatchType, PatchSet
+
+
+# =============================================================================
+# Confirmed map address structure
+# =============================================================================
+
+@dataclass
+class MapAddress:
+    """A confirmed map location within a specific firmware."""
+    name: str               # Bosch Funktionsrahmen name or descriptive name
+    offset: int             # Byte offset in PFLASH dump
+    size_bytes: int         # Total map size in bytes
+    element_size: int = 2   # Size of each element (1, 2, or 4 bytes)
+    rows: int = 1           # Number of rows (Y axis points)
+    cols: int = 1           # Number of columns (X axis points)
+    stride: int = 0         # Byte stride between elements (0 = packed)
+    encoding: str = ""      # Human-readable encoding note
+    unit: str = ""          # Engineering unit
+    notes: str = ""
+
+
+@dataclass
+class FirmwareProfile:
+    """
+    Complete calibration profile for a specific firmware version.
+
+    Locked to VAG PN + SW version. Contains confirmed map addresses,
+    patch definitions, and metadata.
+    """
+    vag_pn: str             # e.g. "06J906026AF"
+    bosch_hw: str           # e.g. "0261201954"
+    sw_version: str         # e.g. "CB.02.04.03"
+    ecu_variant: str        # e.g. "MED17.5"
+    processor: str          # e.g. "TC1766"
+    flash_size: int         # PFLASH size in bytes
+    description: str = ""
+    maps: list[MapAddress] = field(default_factory=list)
+    patches: dict[str, PatchSet] = field(default_factory=dict)
+    notes: str = ""
+
+
+# =============================================================================
+# 06J906026AF — MED17.5, CCTA 2.0TSI, SW CB.02.04.03
+# =============================================================================
+# Source: KTag bench reads of owner vehicle + eBay donor unit
+# Verification: stock vs WinOLS Stage1 vs WinOLS Stage1+Vmax diff
+# VINs: WVWNL93C49E537185 (owner), WVWNL73C99E548140 (eBay)
+# Both units have identical firmware — only IMMO mirror at 0x017F01 differs
+# =============================================================================
+
+_06J906026AF_MAPS = [
+    # ---- Confirmed by 3-point diff (stock / Stage1 / Vmax) ----
+
+    MapAddress(
+        "VMAX_SPEED_LIMITER",
+        offset=0x06318A,
+        size_bytes=2,
+        element_size=2, rows=1, cols=1,
+        encoding="uint16 LE, value = km/h × 100",
+        unit="km/h × 100",
+        notes="CONFIRMED: stock=20120 (201.2 km/h), "
+              "Stage1=27500 (275 km/h), Vmax=32000 (320 km/h). "
+              "3-point validation from 3 independent files.",
+    ),
+    MapAddress(
+        "TORQUE_LIMITER_PRIMARY",
+        offset=0x04056C,
+        size_bytes=17 * 2,  # 17 RPM breakpoints
+        element_size=2, rows=1, cols=17,
+        stride=16,  # 16-byte stride between elements
+        encoding="uint16 LE, 16-byte stride (14 bytes padding between values)",
+        unit="Nm × 10 (est.)",
+        notes="CONFIRMED: 17 RPM breakpoints. Stock: first=4000, rest=3300. "
+              "Stage1: all set to 4200. Must be modified together with MoF shadow.",
+    ),
+    MapAddress(
+        "TORQUE_LIMITER_MOF_SHADOW",
+        offset=0x05AB40,
+        size_bytes=17 * 2,
+        element_size=2, rows=1, cols=17,
+        stride=16,
+        encoding="uint16 LE, 16-byte stride (matches primary)",
+        unit="Nm × 10 (est.)",
+        notes="CONFIRMED: MoF torque monitoring shadow copy. Stage1 file "
+              "modified this IDENTICALLY to primary — confirms pairing. "
+              "MUST match primary or ECU enters limp mode.",
+    ),
+
+    # ---- High confidence from Stage1 diff pattern analysis ----
+
+    MapAddress(
+        "KFMIRL_CANDIDATE",
+        offset=0x04D49C,
+        size_bytes=68,
+        encoding="uint8 values",
+        unit="load %",
+        notes="68-byte change region. Pattern consistent with KFMIRL/KFMIOP "
+              "(torque↔load inverse). Small value adjustments.",
+    ),
+    MapAddress(
+        "KFZW_CANDIDATE",
+        offset=0x050E79,
+        size_bytes=120,
+        encoding="uint8 values (likely offset binary, 0x80 = 0°)",
+        unit="degrees",
+        notes="120-byte change region. Large map, consistent with KFZW "
+              "base ignition timing. Values increased = more advance.",
+    ),
+    MapAddress(
+        "BOOST_FILL_TARGET",
+        offset=0x05A2A6,
+        size_bytes=16 * 2,
+        element_size=2, rows=1, cols=16,
+        stride=24,  # 24-byte stride between 2-byte values
+        encoding="uint16 LE, 24-byte stride",
+        unit="mbar or % fill",
+        notes="16-point map with increasing target values. Stock→Stage1 "
+              "shows ~5-8% increase per breakpoint. Boost or cylinder fill target.",
+    ),
+    MapAddress(
+        "IGNITION_TEMP_COMP",
+        offset=0x05A51E,
+        size_bytes=13 * 12,
+        element_size=2, rows=13, cols=6,
+        encoding="uint16 LE",
+        unit="degrees",
+        notes="13-row × 6-col 2D map. Temperature-compensated ignition timing. "
+              "Stage1 shows 1-3° advance increase across most cells.",
+    ),
+    MapAddress(
+        "KNOCK_CORRECTION",
+        offset=0x05D4E1,
+        size_bytes=173,
+        encoding="int8 (signed)",
+        unit="degrees (retard)",
+        notes="173-byte region. Correction values shifted slightly in Stage1. "
+              "Consistent with knock retard limit relaxation.",
+    ),
+    MapAddress(
+        "WASTEGATE_DUTY_MAPS",
+        offset=0x05F768,
+        size_bytes=0x06040F - 0x05F768 + 1,  # ~3240 bytes
+        encoding="Mixed: scalars + 2D maps",
+        unit="% duty",
+        notes="8 repeating map groups indexed by intake temperature. "
+              "Each group contains wastegate duty cycle target and limit values. "
+              "Stage1 raised all groups ~10-15% for higher boost.",
+    ),
+]
+
+_06J906026AF_PATCHES = {
+    "VMAX_275": PatchSet(
+        name="Speed Limiter → 275 km/h",
+        description="Raise speed limiter from stock 201 km/h to 275 km/h.",
+        variant="MED17.5",
+        sw_version="06J906026AF_CB.02.04.03",
+        patches=[
+            CalPatch(
+                "Vmax Speed Limiter",
+                PatchType.SPEED_LIMIT_OFF,
+                offset=0x06318A,
+                size=2,
+                original_value=0x4E98,  # 20120 = 201.2 km/h
+                patched_value=0x6B6C,   # 27500 = 275.0 km/h
+                description="Speed limiter raised to 275 km/h (Stage1 value)",
+                confirmed=True,
+            ),
+        ],
+        confirmed=True,
+    ),
+    "VMAX_OFF": PatchSet(
+        name="Speed Limiter Remove (320 km/h)",
+        description="Effectively remove speed limiter (set to 320 km/h).",
+        variant="MED17.5",
+        sw_version="06J906026AF_CB.02.04.03",
+        patches=[
+            CalPatch(
+                "Vmax Speed Limiter Remove",
+                PatchType.SPEED_LIMIT_OFF,
+                offset=0x06318A,
+                size=2,
+                original_value=0x4E98,  # 20120
+                patched_value=0x7D00,   # 32000 = 320.0 km/h
+                description="Speed limiter set to 320 km/h (Vmax file value)",
+                confirmed=True,
+            ),
+        ],
+        confirmed=True,
+    ),
+    "TORQUE_STAGE1": PatchSet(
+        name="Torque Limiter Stage 1 (~420 Nm)",
+        description="Raise torque limiter from ~330 Nm to ~420 Nm across RPM range. "
+                    "Modifies BOTH primary and MoF shadow — CRITICAL for avoiding limp mode.",
+        variant="MED17.5",
+        sw_version="06J906026AF_CB.02.04.03",
+        patches=[
+            # Primary torque limiter — first breakpoint (different stock value)
+            CalPatch(
+                "Torque Limiter Primary [0] (idle)",
+                PatchType.TORQUE_LIMIT,
+                offset=0x04056C,
+                size=2,
+                original_value=0x0FA0,  # 4000
+                patched_value=0x1068,   # 4200
+                description="Primary torque limiter RPM point 0",
+                confirmed=True,
+            ),
+            # MoF shadow — first breakpoint
+            CalPatch(
+                "Torque Limiter MoF Shadow [0] (idle)",
+                PatchType.TORQUE_LIMIT,
+                offset=0x05AB40,
+                size=2,
+                original_value=0x0FA0,  # 4000
+                patched_value=0x1068,   # 4200
+                description="MoF shadow torque limiter RPM point 0 — MUST match primary",
+                confirmed=True,
+            ),
+            # Primary — remaining 16 breakpoints (all 0x0CE4 → 0x1068)
+            *[CalPatch(
+                f"Torque Limiter Primary [{i+1}]",
+                PatchType.TORQUE_LIMIT,
+                offset=0x04057C + (i * 16),
+                size=2,
+                original_value=0x0CE4,  # 3300
+                patched_value=0x1068,   # 4200
+                description=f"Primary torque limiter RPM point {i+1}",
+                confirmed=True,
+            ) for i in range(16)],
+            # MoF shadow — remaining 16 breakpoints
+            *[CalPatch(
+                f"Torque Limiter MoF Shadow [{i+1}]",
+                PatchType.TORQUE_LIMIT,
+                offset=0x05AB50 + (i * 16),
+                size=2,
+                original_value=0x0CE4,  # 3300
+                patched_value=0x1068,   # 4200
+                description=f"MoF shadow torque limiter RPM point {i+1} — MUST match primary",
+                confirmed=True,
+            ) for i in range(16)],
+        ],
+        confirmed=True,
+    ),
+}
+
+PROFILE_06J906026AF = FirmwareProfile(
+    vag_pn="06J906026AF",
+    bosch_hw="0261201954",
+    sw_version="CB.02.04.03",
+    ecu_variant="MED17.5",
+    processor="TC1766",
+    flash_size=1540096,
+    description="2009 VW Passat/CC 2.0TSI CCTA — owner vehicle + eBay donor. "
+                "Both units verified identical firmware (only IMMO mirror differs). "
+                "KTag bench reads, WinOLS Stage1 and Stage1+Vmax diffs.",
+    maps=_06J906026AF_MAPS,
+    patches=_06J906026AF_PATCHES,
+    notes="IMMO mirror region at 0x017F01-0x017F74 (77 bytes) — "
+          "contains VIN-derived CS/MAC, differs between units but "
+          "calibration code is byte-for-byte identical.\n"
+          "EEPROM is 32KB, WFS4 immobilizer.\n"
+          "VIN locations in EEPROM: 0x0000A0 / 0x000120 / 0x0001A0 (eBay unit), "
+          "0x0040A0 / 0x004120 / 0x0041A0 (owner unit — 0x4000 offset from KTag read).\n"
+          "VAG PN in EEPROM at: 0x000315 / 0x000328 (eBay), 0x004315 / 0x004328 (owner).",
+)
+
+
+# =============================================================================
+# EEPROM IMMO data — confirmed from diff analysis
+# =============================================================================
+
+@dataclass
+class EEPROMImmoMap:
+    """Confirmed IMMO data locations in EEPROM from binary diffing."""
+    ecu_variant: str
+    eeprom_size: int
+    immo_gen: str
+    vin_offsets: list[int]          # Where VIN strings appear
+    vag_pn_offsets: list[int]       # Where VAG part number appears
+    immo_diff_byte_count: int       # How many bytes change in IMMO OFF
+    immo_diff_pattern: str          # Description of the change pattern
+    notes: str = ""
+
+
+EEPROM_IMMO_MAPS = {
+    "06J906026AF_32KB_WFS4": EEPROMImmoMap(
+        ecu_variant="MED17.5",
+        eeprom_size=32768,
+        immo_gen="WFS4",
+        vin_offsets=[0x0000A0, 0x000120, 0x0001A0],
+        vag_pn_offsets=[0x000315, 0x000328],
+        immo_diff_byte_count=189,
+        immo_diff_pattern="Changes at repeating 0x80-byte intervals across EEPROM. "
+                          "Modifies CS/MAC data blocks, not a single status byte. "
+                          "Pattern: bytes at 0x82-0x83, 0x8A, 0xFC-0xFF, 0x102-0x103, 0x10A "
+                          "repeat at +0x80 increments through the file.",
+        notes="Diffed from eBay ECU stock (026AF.EPR) vs immo_off.eep. "
+              "Owner car EEPROM has +0x4000 offset (KTag read artifact).",
+    ),
+    "1K0907115AL_128KB_WFS5": EEPROMImmoMap(
+        ecu_variant="MED17.1",
+        eeprom_size=131072,
+        immo_gen="WFS5",
+        vin_offsets=[0x0100A0, 0x010120, 0x0101A0],
+        vag_pn_offsets=[0x010315, 0x010328],
+        immo_diff_byte_count=147,
+        immo_diff_pattern="ALL changes are single-byte: 0xB2 → 0xBF at offset 0x__8A "
+                          "within each 128-byte EEPROM block. Extremely clean pattern — "
+                          "one byte per block at a fixed position.",
+        notes="Diffed from 1k0907115al.EPR vs 1k0907115al_immo off.bin. "
+              "TC1796 (2048KB PFLASH). This is a Golf/Jetta MED17.1, not owner vehicle.",
+    ),
+}
+
+
+# =============================================================================
+# Profile registry
+# =============================================================================
+
+FIRMWARE_PROFILES: dict[str, FirmwareProfile] = {
+    "06J906026AF": PROFILE_06J906026AF,
+}
+
+
+def get_profile(vag_pn: str) -> Optional[FirmwareProfile]:
+    """Look up a firmware profile by VAG part number."""
+    return FIRMWARE_PROFILES.get(vag_pn.replace(" ", "").upper())
+
+
+def get_profile_by_bosch(bosch_hw: str) -> Optional[FirmwareProfile]:
+    """Look up a firmware profile by Bosch hardware number."""
+    for profile in FIRMWARE_PROFILES.values():
+        if profile.bosch_hw == bosch_hw:
+            return profile
+    return None
+
+
+def list_confirmed_patches(vag_pn: str) -> list[str]:
+    """Return names of confirmed patch sets for a firmware version."""
+    profile = get_profile(vag_pn)
+    if not profile:
+        return []
+    return [k for k, v in profile.patches.items() if v.confirmed]
