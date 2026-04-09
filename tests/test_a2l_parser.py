@@ -162,3 +162,39 @@ class TestBitmask:
 
     def test_bit7(self):
         assert _bitmask_to_bit("0x80") == 7
+
+
+class TestXDFParser:
+    """Tests for the TunerPro XDF parser."""
+
+    @pytest.fixture
+    def xdf_path(self):
+        path = "/home/claude/MxT/example/med17/404H/404H_normal.xdf"
+        import os
+        if not os.path.exists(path):
+            pytest.skip("MxT example XDF not available")
+        return path
+
+    def test_parse_xdf(self, xdf_path):
+        from tricoretool.xdf_parser import parse_xdf
+        xdf = parse_xdf(xdf_path)
+        assert xdf.map_count > 100  # Should have thousands of maps
+
+    def test_find_speed_maps(self, xdf_path):
+        from tricoretool.xdf_parser import parse_xdf
+        xdf = parse_xdf(xdf_path)
+        speed = xdf.find_map("speed limit")
+        assert len(speed) >= 1
+
+    def test_maps_in_range(self, xdf_path):
+        from tricoretool.xdf_parser import parse_xdf
+        xdf = parse_xdf(xdf_path)
+        # Cal area range
+        maps = xdf.maps_in_range(0x030000, 0x070000)
+        assert len(maps) > 0
+
+    def test_base_offset(self, xdf_path):
+        from tricoretool.xdf_parser import parse_xdf
+        xdf = parse_xdf(xdf_path)
+        assert xdf.base_offset > 0
+        assert xdf.base_subtract is True

@@ -506,7 +506,19 @@ class IdentifyTab(QWidget):
             f"{tq} torque pairs, {len(results.switch_clusters)} switch clusters"
         )
 
+        # If no confirmed profile, try provisional
+        if not self.engine.profile:
+            prov = self.engine.generate_provisional_profile()
+            if prov:
+                self.console.append(
+                    f"⚡ Provisional speed limiter: {prov.patches[0].description}"
+                )
+
         self.progress.setValue(100)
+
+        # Show auto_report
+        self.console.append("")
+        self.console.append(self.engine.auto_report())
 
         # Update info cards
         self._populate_info(info)

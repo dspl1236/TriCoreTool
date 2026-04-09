@@ -184,7 +184,14 @@ def find_speed_limiter(data: bytes) -> list[MapCandidate]:
         0x05E760, 0x05B618, 0x05B61A, 0x05C0F8, 0x057966,
     }
 
-    for i in range(0x40000, min(len(data) - 20, 0x80000), 2):
+    # Scale search range to file size
+    # 1504KB (TC1766): cal area ~0x40000-0x80000
+    # 2048KB (TC1796): cal area ~0x40000-0xC0000
+    # 4096KB (TC1797): cal area ~0x40000-0x180000
+    search_start = 0x40000
+    search_end = min(len(data) - 20, max(0x80000, len(data) * 2 // 3))
+
+    for i in range(search_start, search_end, 2):
         if i in FALSE_POS_ADDRS:
             continue
 
@@ -258,7 +265,11 @@ def find_torque_limiter_pair(data: bytes) -> list[MapCandidate]:
     last_match = -100  # For dedup — skip offsets within 32 bytes of last match
 
     # Search the calibration area
-    for i in range(0x30000, min(len(data) - 300, 0x70000), 2):
+    # Scale search range to file size
+    tq_start = 0x30000
+    tq_end = min(len(data) - 300, max(0x70000, len(data) * 2 // 3))
+
+    for i in range(tq_start, tq_end, 2):
         # Dedup: skip if too close to last match
         if i - last_match < 32:
             continue
