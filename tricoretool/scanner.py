@@ -483,12 +483,69 @@ def find_diagnostic_switch_clusters(data: bytes,
 # =============================================================================
 
 @dataclass
+class DTCBlockInfo:
+    """Information about a DFC (Diagnostic Function Control) switch block."""
+    address: int
+    length: int
+    enabled_count: int      # Switches set to 0x01 (diagnostic ON)
+    disabled_count: int     # Switches set to 0x00 (diagnostic OFF)
+    switches: bytes         # Raw switch byte data
+
+    @property
+    def ratio(self) -> float:
+        return self.enabled_count / self.length if self.length > 0 else 0
+
+
+def find_dtc_blocks(data: bytes, cal_start: int = 0x40000,
+                    cal_end: int = 0) -> list[DTCBlockInfo]:
+    """
+    Find DFC (Diagnostic Function Control) switch blocks.
+
+    These are contiguous arrays of 0x00/0x01 bytes in the calibration area
+    that control per-DTC enable/disable. Found in all MED17/ME17/EDC17 variants.
+
+    Two types exist:
+    - DFC table: 400-2000B mixed block (~45% ON) — per-fault enable/disable
+    - Enable arrays: 50-350B pure-ON blocks — diagnostic function enables (CD_ codewords)
+
+    Returns blocks sorted by size (largest first).
+    """
+    if cal_end == 0:
+        cal_end = min(len(data), 0x80000)
+
+    blocks = []
+    i = cal_start
+    while i < cal_end:
+        if data[i] in (0, 1):
+            start = i
+            while i < cal_end and data[i] in (0, 1):
+                i += 1
+            length = i - start
+            if length >= 50:
+                chunk = data[start:start + length]
+                ones = sum(1 for b in chunk if b == 1)
+                blocks.append(DTCBlockInfo(
+                    address=start,
+                    length=length,
+                    enabled_count=ones,
+                    disabled_count=length - ones,
+                    switches=bytes(chunk),
+                ))
+        else:
+            i += 1
+
+    blocks.sort(key=lambda b: b.length, reverse=True)
+    return blocks
+
+
+@dataclass
 class ScanResults:
     """Complete results from scanning a MED17 binary."""
     global_registers: list[GlobalRegister] = field(default_factory=list)
     speed_limiters: list[MapCandidate] = field(default_factory=list)
     torque_limiters: list[MapCandidate] = field(default_factory=list)
     switch_clusters: list[MapCandidate] = field(default_factory=list)
+    dtc_blocks: list[DTCBlockInfo] = field(default_factory=list)
     all_candidates: list[MapCandidate] = field(default_factory=list)
 
 
@@ -524,8 +581,12 @@ def scan_binary(data: bytes) -> ScanResults:
         results.switch_clusters = find_diagnostic_switch_clusters(
             data, cal_start=0x1A0000, cal_end=0x1FFFFF
         )
+        results.dtc_blocks = find_dtc_blocks(
+            data, cal_start=0x1A0000, cal_end=0x1FFFFF
+        )
     else:
         results.switch_clusters = find_diagnostic_switch_clusters(data)
+        results.dtc_blocks = find_dtc_blocks(data)
 
     # Combine all
     results.all_candidates = (

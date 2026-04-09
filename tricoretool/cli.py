@@ -226,6 +226,142 @@ def cmd_sgo_extract(args):
               f"(of {len(inputs)} total)")
 
 
+def cmd_dtc(args):
+    """DTC switch analysis and patching."""
+    from tricoretool.patch_engine import PatchEngine
+    from tricoretool.dtc_patches import (
+        classify_dtc_blocks, dtc_all_off, dtc_enable_blocks_off,
+        dtc_swap_kit, diff_dtc_blocks, SWAP_PRESETS,
+    )
+
+    engine = PatchEngine()
+    engine.load(args.file)
+
+    analysis = classify_dtc_blocks(bytes(engine.data))
+
+    print(f"DTC Analysis: {args.file}")
+    print(f"  Variant: {engine.rom_info.variant.name if engine.rom_info and engine.rom_info.variant else '?'}")
+    print(f"  PN: {engine.rom_info.vag_part_number if engine.rom_info else '?'}")
+    print()
+
+    if analysis.primary_block:
+        b = analysis.primary_block
+        print(f"Primary DFC Table:")
+        print(f"  Address: 0x{b.address:06X}  Length: {b.length}B")
+        print(f"  Enabled: {b.enabled_count}  Disabled: {b.disabled_count}  "
+              f"({b.ratio:.0%} active)")
+
+    if analysis.secondary_block:
+        b = analysis.secondary_block
+        print(f"\nSecondary DFC Table:")
+        print(f"  Address: 0x{b.address:06X}  Length: {b.length}B")
+        print(f"  Enabled: {b.enabled_count}  Disabled: {b.disabled_count}")
+
+    if analysis.enable_blocks:
+        print(f"\nDiagnostic Enable Blocks ({len(analysis.enable_blocks)}):")
+        for b in analysis.enable_blocks:
+            disabled = [i for i, v in enumerate(b.switches) if v == 0]
+            d_str = f", {len(disabled)} disabled" if disabled else " (all ON)"
+            print(f"  0x{b.address:06X}: {b.length}B{d_str}")
+
+    total_active = sum(b.enabled_count for b in analysis.all_blocks)
+    total_bytes = sum(b.length for b in analysis.all_blocks)
+    print(f"\nTotal: {len(analysis.all_blocks)} blocks, "
+          f"{total_bytes} switches ({total_active} active)")
+
+    if not analysis.all_blocks:
+        print("\nNo DFC blocks found in calibration area.")
+        return
+
+    # Apply preset if requested
+    if args.preset:
+        preset_name = args.preset.upper()
+        if preset_name == "ALL_OFF":
+            result = dtc_all_off(engine.data, analysis)
+        elif preset_name == "EMISSIONS_OFF":
+            result = dtc_enable_blocks_off(engine.data, analysis)
+        elif preset_name in ("SWAP_KIT", "SWAP"):
+            result = dtc_swap_kit(engine.data, analysis)
+        else:
+            print(f"\nUnknown preset: {args.preset}")
+            print("Available presets:")
+            for key, info in SWAP_PRESETS.items():
+                print(f"  {key:<16s} {info['description']}")
+            return
+
+        print(f"\n{result.description}")
+        for w in result.warnings:
+            print(f"  ⚠ {w}")
+
+        if result.success:
+            # Fix checksums
+            if args.fix_checksums:
+                from tricoretool.checksum_correction import fix_checksums
+                cs = fix_checksums(engine.data)
+                print(f"\n  Checksums: {cs.fixed_count} corrected")
+
+            out = args.output or args.file.replace(".bin", "_dtc_off.bin").replace(
+                ".sgo", "_dtc_off.bin").replace(".MPC", "_dtc_off.MPC")
+            engine.save(out)
+            print(f"  Saved: {out}")
+
+    elif args.kill_all:
+        # Legacy flag — same as --preset ALL_OFF
+        result = dtc_swap_kit(engine.data, analysis)
+        print(f"\n{result.description}")
+        for w in result.warnings:
+            print(f"  ⚠ {w}")
+
+        out = args.output or args.file.replace(".bin", "_dtc_off.bin").replace(
+            ".sgo", "_dtc_off.bin")
+        engine.save(out)
+        print(f"  Saved: {out}")
+
+    elif args.diff:
+        # Diff DTC blocks against another binary
+        with open(args.diff, "rb") as f:
+            other = f.read()
+        diffs = diff_dtc_blocks(bytes(engine.data), other)
+        if not diffs:
+            print("\nNo DFC differences found.")
+        else:
+            print(f"\nDFC Differences ({len(diffs)} switches changed):")
+            newly_off = [d for d in diffs if d.now_disabled]
+            newly_on = [d for d in diffs if d.now_enabled]
+            if newly_off:
+                print(f"  Newly disabled ({len(newly_off)}):")
+                for d in newly_off[:20]:
+                    print(f"    DFC[{d.index:3d}]: ON → OFF")
+                if len(newly_off) > 20:
+                    print(f"    ... and {len(newly_off) - 20} more")
+            if newly_on:
+                print(f"  Newly enabled ({len(newly_on)}):")
+                for d in newly_on[:20]:
+                    print(f"    DFC[{d.index:3d}]: OFF → ON")
+
+    elif args.show_switches:
+        block = analysis.primary_block
+        if not block:
+            print("\nNo primary DFC block found.")
+            return
+
+        print(f"\nDFC switches at 0x{block.address:06X} ({block.length} entries):")
+        print(f"  {'Index':<8s} {'Offset':<10s} {'State'}")
+        print(f"  {'-'*35}")
+        for i in range(min(block.length, args.max_show)):
+            addr = block.address + i
+            val = block.switches[i]
+            state = "ON " if val == 1 else "OFF"
+            print(f"  [{i:4d}]   0x{addr:06X}   {state}")
+        if block.length > args.max_show:
+            print(f"  ... ({block.length - args.max_show} more, "
+                  f"use --max-show to increase)")
+    else:
+        print(f"\nUse --preset SWAP_KIT to disable all DTCs for engine swap")
+        print(f"Use --show-switches to list individual DFC entries")
+        print(f"Use --diff OTHER.bin to compare DFC tables")
+
+
 def main():
     parser = argparse.ArgumentParser(
         prog="tricoretool",
@@ -280,6 +416,24 @@ def main():
     p_sgo.add_argument("--identify", action="store_true",
                        help="Identify each extracted binary")
 
+    # dtc
+    p_dtc = sub.add_parser("dtc",
+                           help="DTC switch analysis and patching")
+    p_dtc.add_argument("file", help="Binary or SGO file")
+    p_dtc.add_argument("--preset", metavar="NAME",
+                       help="Apply DTC preset: ALL_OFF, EMISSIONS_OFF, SWAP_KIT")
+    p_dtc.add_argument("--kill-all", action="store_true",
+                       help="(Legacy) Same as --preset SWAP_KIT")
+    p_dtc.add_argument("--show-switches", action="store_true",
+                       help="Show individual switch states in DFC block")
+    p_dtc.add_argument("--max-show", type=int, default=200,
+                       help="Max switches to display (default 200)")
+    p_dtc.add_argument("--diff", metavar="OTHER",
+                       help="Diff DFC blocks against another binary")
+    p_dtc.add_argument("--fix-checksums", action="store_true",
+                       help="Correct checksums after patching")
+    p_dtc.add_argument("-o", "--output", help="Output file for modified binary")
+
     args = parser.parse_args()
 
     if args.version:
@@ -304,6 +458,7 @@ def main():
         "checksum": cmd_checksum,
         "export-xdf": cmd_export_xdf,
         "sgo-extract": cmd_sgo_extract,
+        "dtc": cmd_dtc,
     }
 
     if args.command in commands:
