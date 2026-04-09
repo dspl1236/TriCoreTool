@@ -918,3 +918,51 @@ data. When fknbrkn scans for `idc.get_wide_byte(line) == 0x91`, it only fires
 on bytes that IDA knows are the first byte of an instruction. Our raw scanner
 sees 8310 "movh.a a0" candidates in the binary — almost all are data bytes that
 happen to equal 0x91.
+
+---
+
+## EDC17 Diesel Analysis (from Andrew's Bins collection)
+
+9 EDC17 diesel binaries scanned (VW Passat, Tiguan, Golf, Jetta, T5, Crafter,
+Touareg, Audi A4). All are 2048KB (TC1796).
+
+**Key findings:**
+
+1. **Variant identification**: 7/9 identify as "MED17.1" — the EDC17CP14 shares
+   the same TriCore variant string detection. T5 and Crafter (EDC17C46/CP20)
+   have unknown variant strings not in our database.
+
+2. **Checksum structure**: All files have 2-3 checksum blocks. Mostly 3/3 valid.
+   Same ConnorHowell algorithm works for verification. Diesel uses the same
+   Bosch block structure as gasoline.
+
+3. **Speed limiters**: Only found in commercial vehicles (T5 and Crafter):
+   - 0x04013C = 163.8 km/h — commercial vehicle EU speed limiter
+   - 0x040154 = 245.8 km/h — secondary/unrestricted limiter
+   Passenger car diesels (Passat, Golf, Jetta, Touareg) have ZERO speed limiter
+   hits — diesel car limiters likely use injection quantity cutoff, not a
+   simple km/h threshold value.
+
+4. **Torque limiters**: ZERO high-confidence torque pairs across all files.
+   Diesel engines don't use the 17-point stride-16 pattern. Torque limiting
+   in diesel ECUs is done via injection quantity maps (KFMIRE/KFMIOP),
+   rail pressure limiters, and boost pressure caps — completely different
+   from the gasoline turbo torque limiter structure.
+
+5. **Practical implication**: TriCoreTool's scanner fingerprints are
+   gasoline-specific. EDC17 diesel tuning would require different fingerprints
+   for injection quantity maps, rail pressure limiters, EGR maps, and DPF
+   regeneration parameters. The checksum correction works unchanged.
+
+**EDC17 sub-variants seen:**
+
+| VAG PN | Vehicle | Engine | EDC17 Variant |
+|--------|---------|--------|---------------|
+| 03L906022G | Tiguan/Golf6 2.0 TDI | CBAB/CBDB | EDC17CP14 |
+| 03L906022BL | Passat 2.0 CR 140HP | CBAB | EDC17CP14 |
+| 03L906022BM | Passat 2.0 TDI 170HP | CBBB | EDC17CP14 |
+| 03L906022J | Jetta 2.0 TDI CBEA | CBEA | EDC17CP14 |
+| 070906016EB | T5 2.5 TDI 174HP | BPC | EDC17CP20? |
+| 074906032AT | Crafter 2.5 TDI | CECA | EDC17C46? |
+| 7L0907401H | Touareg 3.0 TDI V6 | CASA | EDC17CB02 |
+| 8K0907401EV | Audi A4 3.0 TDI 233HP | ASB | EDC17CP04 |
