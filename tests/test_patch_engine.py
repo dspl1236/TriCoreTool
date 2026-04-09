@@ -1,6 +1,7 @@
 """Tests for the patch engine."""
 
 import json
+import os
 import struct
 import tempfile
 import pytest
@@ -336,13 +337,20 @@ class TestCreateProfileFromDiff:
         assert result["patchset"] is not None
 
 
+CCTA_BIN = "/home/claude/dumps/2_0_TSI/2.0 TSI/026af/ebay ECU/026AF.MPC"
+O7K_BIN = "/home/claude/dumps/07k/07k/07k.MPC"
+
+_has_bins = os.path.exists(CCTA_BIN)
+
+
+@pytest.mark.skipif(not _has_bins, reason="Real binary files not available")
 class TestChecksumCorrection:
     """Tests for the checksum correction integration."""
 
     def test_verify_checksums_stock(self):
         """Stock CCTA binary should have 12/13 valid checksums."""
         engine = PatchEngine()
-        engine.load("/home/claude/dumps/2_0_TSI/2.0 TSI/026af/ebay ECU/026AF.MPC")
+        engine.load(CCTA_BIN)
         status = engine.verify_checksums()
         assert status.total_blocks == 8
         assert status.total_structures == 13
@@ -351,7 +359,7 @@ class TestChecksumCorrection:
     def test_patch_breaks_checksum(self):
         """Patching should break the Dataset #0 CRC32."""
         engine = PatchEngine()
-        engine.load("/home/claude/dumps/2_0_TSI/2.0 TSI/026af/ebay ECU/026AF.MPC")
+        engine.load(CCTA_BIN)
         before = engine.verify_checksums()
 
         engine.apply_patchset("VMAX_275")
@@ -361,7 +369,7 @@ class TestChecksumCorrection:
     def test_fix_checksums_restores_validity(self):
         """fix_checksums() should restore all checksums after patching."""
         engine = PatchEngine()
-        engine.load("/home/claude/dumps/2_0_TSI/2.0 TSI/026af/ebay ECU/026AF.MPC")
+        engine.load(CCTA_BIN)
         engine.apply_patchset("VMAX_275")
 
         status = engine.fix_checksums()
@@ -371,7 +379,7 @@ class TestChecksumCorrection:
     def test_save_with_correct_checksums(self, tmp_path):
         """save(correct_checksums=True) should produce a valid binary."""
         engine = PatchEngine()
-        engine.load("/home/claude/dumps/2_0_TSI/2.0 TSI/026af/ebay ECU/026AF.MPC")
+        engine.load(CCTA_BIN)
         engine.apply_patchset("VMAX_275")
 
         out = str(tmp_path / "patched.bin")
@@ -386,7 +394,7 @@ class TestChecksumCorrection:
     def test_07k_verify(self):
         """07K binary should also have 12/13 valid checksums."""
         engine = PatchEngine()
-        engine.load("/home/claude/dumps/07k/07k/07k.MPC")
+        engine.load(O7K_BIN)
         status = engine.verify_checksums()
         assert status.total_blocks == 8
         assert status.total_structures == 13

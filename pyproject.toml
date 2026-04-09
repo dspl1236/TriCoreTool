@@ -4,15 +4,16 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "tricoretool"
-version = "0.1.0"
+version = "0.2.0"
 description = "Tuning suite for Bosch MED17/ME17/EDC17 TriCore ECUs"
 readme = "README.md"
 license = {text = "MIT"}
 requires-python = ">=3.10"
 authors = [{name = "dspl1236"}]
+dependencies = ["rich"]
 
 [project.optional-dependencies]
-gui = ["PyQt6"]
+gui = ["PyQt5"]
 dev = ["pytest", "pytest-cov"]
 
 [tool.setuptools.packages.find]
