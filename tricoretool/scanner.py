@@ -337,6 +337,107 @@ def find_speed_limiter(data: bytes) -> list[MapCandidate]:
     return candidates
 
 
+
+def find_rev_limiter(data: bytes) -> list[MapCandidate]:
+    """
+    Find rev limiter candidates by context fingerprint.
+
+    Two confirmed patterns discovered from cross-variant analysis of 48 firmware files:
+
+    Pattern 1 (older firmware, ~7196 RPM):
+      Pre: [xxxx, small, 0, 0]  Value: [rev, rev]  Post: [0x0606, 0x0606, 0x0606]
+      
+    Pattern 2 (newer firmware, ~6400 RPM):
+      Pre: [4800, 4800, 4800, 0]  Value: [rev, rev]  Post: [rev, rev, rev]
+      
+    Rev limiter is stored as uint16 LE = RPM direct (e.g., 6400 = 6400 RPM).
+    The doubled value (same RPM appears at offset and offset+2) is the primary indicator.
+    """
+    candidates = []
+    
+    cal_start = 0x40000
+    cal_end = min(len(data), 0x0A0000)
+    if len(data) > 0x180000:
+        cal_end = min(len(data), 0x200000)
+    
+    for i in range(cal_start, cal_end - 12, 2):
+        val = struct.unpack_from("<H", data, i)[0]
+        if not (5500 <= val <= 9000):
+            continue
+        
+        # Filter: reject values where both bytes are identical (0x1A1A, 0x2323 etc)
+        # UNLESS the post-context has the characteristic rev limiter ramp-down pattern
+        # (real rev limiters like 7196=0x1C1C have identical bytes but valid context)
+        if (val & 0xFF) == ((val >> 8) & 0xFF):
+            # Check post context — real rev limiters have structured post data
+            if i + 12 <= len(data):
+                p1 = struct.unpack_from("<H", data, i + 4)[0]
+                p2 = struct.unpack_from("<H", data, i + 6)[0]
+                # Real: post has ramp values (0x0606=1542) or more rev values
+                # Fake: post has same repeating byte or random data
+                if p1 == p2 and p1 != val and p1 < val:
+                    pass  # Looks like real ramp-down — allow through
+                elif p1 == val:
+                    pass  # More rev values — allow through
+                else:
+                    continue  # Reject — likely repeating data block
+        
+        # Must be doubled (same value at i+2)
+        val2 = struct.unpack_from("<H", data, i + 2)[0]
+        if val != val2:
+            continue
+        
+        if i < 8:
+            continue
+            
+        # Pattern 2: pre = [4800, 4800, 4800, 0]
+        pre = [struct.unpack_from("<H", data, i - 8 + j*2)[0] for j in range(4)]
+        post = [struct.unpack_from("<H", data, i + 4 + j*2)[0] for j in range(4)] if i + 12 <= len(data) else []
+        
+        if pre[0] == pre[1] == pre[2] and pre[3] == 0 and 3000 <= pre[0] <= 6000:
+            # Pattern 2 confirmed
+            confidence = "confirmed"
+            if post and all(p == val for p in post[:3]):
+                confidence = "confirmed"
+            candidates.append(MapCandidate(
+                "REV_LIMITER",
+                offset=i,
+                size_bytes=2,
+                confidence=confidence,
+                description=f"Rev limiter: {val} RPM (context pattern 2, pre={pre[0]})",
+                encoding="uint16 LE, RPM direct",
+                value_range=(val, val),
+            ))
+            continue
+        
+        # Pattern 1: pre = [xxxx, small(<=100), 0, 0], post has repeating small vals (0x0606)
+        if pre[2] == 0 and pre[3] == 0 and pre[1] <= 200:
+            # Post should be: [rev, small_repeated, small_repeated, small_repeated]
+            if post and post[0] == val:
+                candidates.append(MapCandidate(
+                    "REV_LIMITER",
+                    offset=i,
+                    size_bytes=2,
+                    confidence="confirmed",
+                    description=f"Rev limiter: {val} RPM (context pattern 1, pre1={pre[1]})",
+                    encoding="uint16 LE, RPM direct",
+                    value_range=(val, val),
+                ))
+            elif post and len(post) >= 3 and post[0] == post[1] and post[0] <= 3000:
+                # Post is the ramp-down values (e.g., 0x0606=1542 repeated)
+                candidates.append(MapCandidate(
+                    "REV_LIMITER",
+                    offset=i,
+                    size_bytes=2,
+                    confidence="confirmed",
+                    description=f"Rev limiter: {val} RPM (context pattern 1, ramp={post[0]})",
+                    encoding="uint16 LE, RPM direct",
+                    value_range=(val, val),
+                ))
+    
+    return candidates
+
+
 def find_torque_limiter_pair(data: bytes) -> list[MapCandidate]:
     """
     Find torque limiter pairs (primary + MoF shadow) by structural fingerprint.
@@ -544,6 +645,7 @@ class ScanResults:
     """Complete results from scanning a MED17 binary."""
     global_registers: list[GlobalRegister] = field(default_factory=list)
     speed_limiters: list[MapCandidate] = field(default_factory=list)
+    rev_limiters: list[MapCandidate] = field(default_factory=list)
     torque_limiters: list[MapCandidate] = field(default_factory=list)
     switch_clusters: list[MapCandidate] = field(default_factory=list)
     dtc_blocks: list[DTCBlockInfo] = field(default_factory=list)
@@ -572,6 +674,7 @@ def scan_binary(data: bytes) -> ScanResults:
 
     # Step 2: Find speed limiters (works for both gasoline and diesel)
     results.speed_limiters = find_speed_limiter(data)
+    results.rev_limiters = find_rev_limiter(data)
 
     # Step 3: Find torque limiter pairs (gasoline-specific 17-pt stride-16)
     results.torque_limiters = find_torque_limiter_pair(data)
