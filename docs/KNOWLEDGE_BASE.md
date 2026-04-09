@@ -641,3 +641,104 @@ The generation after x17 uses:
 - Different memory maps and access methods
 - More complex security (HSM, secure boot)
 - TriCoreTool may expand to cover these in the future
+
+---
+
+## Community Open-Source Tools Reference
+
+### EliasTuning (github.com/orgs/EliasTuning)
+
+| Repo | Purpose | Key Insight for TriCoreTool |
+|------|---------|---------------------------|
+| **GlobalsFinder** | Ghidra headless automation for MED9/MED17. Imports at 0x80000000 with `tricore:LE:32:tc179x`, disassembles, finds A0/A1/A8 global regs via decompiler. | Algorithm for automatic calibration base address discovery. |
+| **A2L-Transfer** | 8-step pipeline: Ghidra import → BinDiff → transfer A2L definitions between SW versions. | DAMOS portability across firmware revisions. |
+| **A2L-Convert** | A2L parser → JSON → C headers. Maps Bosch internal types (KwUb, KwSw, KwWU16) to C types. | A2L ingestion for map address extraction. |
+| **MED9-Patches** | JSON patch format: `{addr, value_old, value_new, comment}` with base address 0x00400000 subtraction. | Clean interoperable patch format. Codeword names in comments (e.g. `CWLDANZ`). |
+| **PQ35-ClusterSimulator** | CAN message generator for PQ35 clusters: Motor_1/2/5, Bremse1/2, Getriebe2, BSG_Kombi. | Directly useful for swap bench testing — feed fake CAN to keep MED17 happy. |
+| **KWP2000-CAN** | KWP2000 diagnostic protocol over CAN with J2534 support. | Complementary to KWPBridge (K-line KWP1281). |
+
+### fknbrkn (github.com/fknbrkn)
+
+| Repo | Purpose | Key Insight |
+|------|---------|-------------|
+| **IDA-PRO---MED17-python-script** | Most complete MED17 IDA automation. Versions for IDA 7.4+, 8, 9. Full global register resolution chain: `fillGlobalRegs()` → `directLinks()` → `indirect()` → `find_a9()` → `secondLayerLinks()` → `load_a2l()`. | The algorithm for Layer 3 automatic map discovery. A0/A1/A8/A9 resolution via `movh.a` (opcode 0x91) + HIS/LOS pair scanning. A9 special methods for pointer-table base. |
+| **med17-CALLA-instrtuction-calculator** | TriCore `CALLA` instruction encoder for code injection patches. | Needed when writing custom code into 0xFF free space (like MED9 boost gauge patch). |
+
+### TracqiTechnology/MxT (ME7Tuner)
+
+Most complete open-source ME7/MED17 calibration tool. Kotlin/Compose Desktop.
+
+**Key technical details:**
+- ME7→MED17 map name mapping: KFMIOP→KFLMIOP, KFMIRL→KFLMIRL (confirmed in code)
+- DS1 tunes reduce KFLMIOP/KFLMIRL to scalar — auto-detected, switches UI mode
+- MED17 dual injection: KRKTE_PFI + KRKTE_GDI, TVUB_PFI + TVUB_GDI
+- Adaptive VE model replaces static KFURL/KFPBRK (fupsrls_w ≈ 0.091 for 2.5T)
+- Bundled XDF + stock BIN for 6 MED17.1.62 (RS3/TT-RS) SW versions
+- ScorpionEFI log parser for MED17 (vs ME7Logger for ME7)
+- Optimizer: 3-phase boost control → VE model → intervention check
+
+### ConnorHowell/medc17-checksum-tool (now private/deleted)
+
+Referenced in community discussions. Key algorithms preserved in TriCoreTool:
+- CRC32 with GF(2) Gaussian elimination (not brute-force)
+- RSA Bleichenbacher e=3 signature forging for TPROT blocks
+- CVN dynamic discovery via DS0 marker pattern
+- Known gaps: sync blocks, variant datasets (0x80), MoF checksum
+
+---
+
+## TriCore Global Register Architecture
+
+From fknbrkn's IDA script and EliasTuning's Ghidra scripts, the MED17 firmware
+uses four global address registers as base pointers:
+
+| Register | Typical Use | How to Find |
+|----------|------------|-------------|
+| **A0** | Calibration data base | `movh.a a0, #HIS` + `lea a0, [a0]LOS` near boot |
+| **A1** | Pointer table base (map index) | Same pattern as A0 |
+| **A8** | RAM / runtime data base | Same pattern, address in 0xC0/0xD0 range |
+| **A9** | Secondary pointer table | Hardest to find — fknbrkn uses 4 fallback methods |
+
+**Finding global registers in raw binary (no disassembler needed):**
+1. Scan for byte `0x91` (TriCore `movh.a` opcode)
+2. Extract the register field and 16-bit immediate (HIS value)
+3. Check the next instruction for `lea` combining with LOS value
+4. `base_address = (HIS << 16) + LOS`
+5. All `[reg]offset` accesses in the firmware are `base_address + offset`
+
+This is the key to Layer 3 automatic map discovery — once you know A0 and A1,
+every calibration reference in the entire ROM can be resolved to an absolute address.
+
+---
+
+## Confirmed Binary Analysis Results
+
+### 06J906026AF (MED17.5, CCTA 2.0TSI, SW CB.02.04.03)
+
+**Source files analyzed:**
+- KTag bench reads: owner car + eBay donor (identical firmware, 77-byte IMMO diff)
+- WinOLS Stage 1 tune (397321)
+- WinOLS Stage 1 + Vmax tune (397321)
+
+**Confirmed map addresses (3-point validated):**
+
+| Map | Address | Format | Stock → Tuned |
+|-----|---------|--------|--------------|
+| Speed limiter (Vmax) | 0x06318A | uint16 LE, km/h×100 | 20120→27500 (Stage1), 32000 (Vmax) |
+| Torque limiter primary | 0x04056C | 17×uint16, stride 16 | 3300→4200 Nm×10 |
+| Torque limiter MoF shadow | 0x05AB40 | 17×uint16, stride 16 | MUST match primary |
+
+**High-confidence candidates:**
+- KFMIRL/KFMIOP: 0x04D49C (68 bytes)
+- KFZW ignition: 0x050E79 (120 bytes)
+- Boost/fill target: 0x05A2A6 (16pt, stride 24)
+- Ignition temp-comp: 0x05A51E (13×6 2D)
+- Knock correction: 0x05D4E1 (173 bytes)
+- Wastegate duty (×8 temp groups): 0x05F768–0x06040F
+
+**EEPROM IMMO analysis:**
+- 32KB WFS4: 189 bytes changed in IMMO OFF, at 0x80-byte repeating intervals
+- 128KB WFS5 (1K0907115AL): 147 bytes, all 0xB2→0xBF at offset 0x__8A per block
+- VIN locations: 0x0000A0/0x000120/0x0001A0 (3 copies, eBay unit)
+- VAG PN in EEPROM: 0x000315/0x000328
+
