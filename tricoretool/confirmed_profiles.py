@@ -481,39 +481,35 @@ def list_confirmed_patches(vag_pn: str) -> list[str]:
 
 SCANNER_DISCOVERED_PROFILES = {
     "06J906026B": {
-        "description": "Passat 1.8 TFSI 2010, MED17.5, SW CB.02.04.03",
+        "description": "Passat/Golf 1.8 TFSI, MED17.5",
         "torque_primary": 0x040518,
         "torque_shadow": 0x050FB8,
         "torque_avg_nm": 305,
-        "speed_limiter": None,  # 20120 not found — may use different stock limit
-        "rev_limiter_candidate": 0x053BCA,  # 7200 RPM raw, 5 hits
-        "confidence": "scanner",
+        "speed_limiter": None,
+        "confidence": "scanner — 4 files consistent",
+    },
+    "06J906026D": {
+        "description": "Scirocco R / Tiguan 2.0 TFSI, MED17.5",
+        "torque_primary": 0x040524,
+        "torque_shadow": 0x058D30,  # 0x058E50 in some SW versions
+        "torque_avg_nm": 334,
+        "speed_limiter": None,
+        "confidence": "scanner — 3 files consistent, vals=[4000,3300×16]",
     },
     "06J906026ER": {
-        "description": "Passat 1.8 TFSI 2011, MED17.5, SW CB.02.08.01",
+        "description": "Passat 1.8 TFSI 2011, MED17.5",
         "torque_primary": 0x0404D0,
         "torque_shadow": 0x05C9F0,
         "torque_avg_nm": 301,
         "speed_limiter": None,
-        "rev_limiter_candidate": None,
-        "confidence": "scanner",
+        "confidence": "scanner — 1 file",
     },
-    "1K0907115AA_v1": {
-        "description": "Golf 6 GTI 2.0 TFSI 2010, MED17.5, SW CB.02.04.03",
+    "1K0907115AA": {
+        "description": "Golf 6 GTI 2.0 TFSI, MED17.5",
         "torque_primary": 0x04043E,
-        "torque_shadow": 0x05EBF8,
+        "torque_shadow": 0x05E30A,
         "torque_avg_nm": 330,
-        "speed_limiter": None,
-        "rev_limiter_candidate": 0x050710,  # 6900 RPM as RPM×4, 3 hits
-        "confidence": "scanner",
-    },
-    "1K0907115AA_v2": {
-        "description": "Golf GTI 2.0 TSI, MED17.5, SW unknown",
-        "torque_primary": 0x0404D6,
-        "torque_shadow": 0x05D43E,
-        "torque_avg_nm": 330,
-        "speed_limiter": 0x072F80,  # 20120 = 201.2 km/h confirmed
-        "rev_limiter_candidate": None,
-        "confidence": "scanner",
+        "speed_limiter": None,  # Uses 200.0 km/h, different fingerprint
+        "confidence": "scanner — 5+ files consistent",
     },
 }

@@ -828,6 +828,12 @@ class ExportTab(QWidget):
         btn3 = QPushButton("  📋  Export Diff Report (.txt)  ")
         btn3.clicked.connect(self._save_diff)
         layout.addWidget(btn3)
+        layout.addSpacing(6)
+
+        # Export XDF
+        btn4 = QPushButton("  📊  Export TunerPro XDF (.xdf)  ")
+        btn4.clicked.connect(self._save_xdf)
+        layout.addWidget(btn4)
 
         layout.addSpacing(16)
         self.status = QLabel("")
@@ -869,6 +875,18 @@ class ExportTab(QWidget):
                     f.write(f"  Stock:   {r.original[:16].hex().upper()}\n")
                     f.write(f"  Patched: {r.modified[:16].hex().upper()}\n\n")
             self.status.setText(f"✓ Diff report saved to {Path(path).name}")
+
+    def _save_xdf(self):
+        if not self.engine.profile:
+            self.status.setText("⚠ XDF export requires a confirmed profile")
+            return
+        path, _ = QFileDialog.getSaveFileName(self, "Save TunerPro XDF", "", "XDF Files (*.xdf)")
+        if path:
+            from tricoretool.xdf_parser import export_xdf
+            xdf_content = export_xdf(self.engine.profile)
+            with open(path, "w") as f:
+                f.write(xdf_content)
+            self.status.setText(f"✓ XDF saved to {Path(path).name}")
 
 
 # =============================================================================
