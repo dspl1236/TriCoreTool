@@ -110,10 +110,16 @@ def _decode_bcb(data_xored: bytes, key: bytes, expected_len: int) -> bytes:
     Decompress BCB Type1 data.
 
     Block format: 2-byte big-endian header
-      bits[15:14] = flag: 0=literal, 1=RLE, 3=end+checksum
-      bits[13:0]  = length
+      bits[15:14] = flag:
+        0 = literal (copy next 'length' bytes verbatim)
+        1 = RLE (repeat next byte 'length' times)
+        2 = back-reference (copy 'length' bytes from output[-offset],
+            where offset is the next 2-byte big-endian value)
+        3 = end marker + 3-byte (24-bit) additive checksum
 
-    After end block: 3-byte (24-bit) additive checksum.
+    Flag 2 copies byte-by-byte, allowing overlapping references
+    (e.g., offset=1 with length=100 repeats one byte 100 times,
+    similar to LZ77 overlapping match behavior).
     """
     raw = _strip_bcb_head(data_xored)
 
@@ -123,7 +129,7 @@ def _decode_bcb(data_xored: bytes, key: bytes, expected_len: int) -> bytes:
     p = 0
     result = bytearray()
 
-    while p < len(raw):
+    while p < len(raw) - 1:
         header = struct.unpack(">H", raw[p:p + 2])[0]
         p += 2
 
@@ -136,6 +142,19 @@ def _decode_bcb(data_xored: bytes, key: bytes, expected_len: int) -> bytes:
         elif flag == 1:  # RLE block
             result += bytearray([raw[p]] * length)
             p += 1
+        elif flag == 2:  # Back-reference (LZ77-style)
+            back_offset = struct.unpack(">H", raw[p:p + 2])[0]
+            p += 2
+            src_start = len(result) - back_offset
+            if src_start < 0:
+                raise RuntimeError(
+                    f"BCB back-reference underflow: offset={back_offset}, "
+                    f"output_size={len(result)}"
+                )
+            # Byte-by-byte copy allows overlapping references
+            for _ in range(length):
+                result.append(result[src_start])
+                src_start += 1
         elif flag == 3:  # End marker + checksum
             checksum = _get_word24(raw, p)
             if not _bcb_checksum(result, checksum):

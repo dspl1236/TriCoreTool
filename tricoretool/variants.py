@@ -361,6 +361,15 @@ def detect_variant_by_string(data: bytes) -> Optional[ECUVariant]:
     has_me17 = "ME17" in text and "MED17" not in text
     has_edc17 = "EDC17" in text or "MEDC17" in text
 
+    # Special case: "ME(D)/EDC17" is a combined gasoline/diesel platform string
+    # found in ME17.5.6 (07K 2.5L) and similar. It does NOT mean the ECU is diesel.
+    # Check for this pattern and treat as gasoline if "MED17" also appears nearby.
+    has_med_edc_combo = "ME(D)/EDC17" in text or "MEDC17" in text
+    if has_med_edc_combo and has_med17:
+        # This is a gasoline ECU with combined platform ID
+        has_edc17 = False
+        has_me17 = True
+
     file_size = len(data)
 
     if has_med17 and not has_edc17:
@@ -374,7 +383,9 @@ def detect_variant_by_string(data: bytes) -> Optional[ECUVariant]:
 
     if has_me17:
         if file_size == 1540096:
-            return VARIANTS.get("ME17.5.6")  # TC1766
+            return VARIANTS.get("ME17.5.6")  # TC1766 (07K 1504KB)
+        elif file_size == 2097152:
+            return VARIANTS.get("ME17.5.6")  # TC1796 (07K 2048KB variant)
 
     if has_edc17:
         # Try to find specific EDC17 sub-variant (e.g., EDC17CP14, EDC17C46)
