@@ -836,6 +836,42 @@ class ExportTab(QWidget):
         layout.addWidget(btn4)
 
         layout.addSpacing(16)
+
+        # Checksum section
+        chk_frame = QFrame()
+        chk_frame.setStyleSheet(
+            f"background-color: {COLORS['bg_card']}; "
+            f"border: 1px solid {COLORS['border']}; border-radius: 5px; padding: 10px;"
+        )
+        chk_layout = QVBoxLayout(chk_frame)
+        chk_header = QLabel("Checksum Correction")
+        chk_header.setStyleSheet(
+            f"color: {COLORS['blue']}; font-weight: bold; font-size: 11px; border: none;"
+        )
+        chk_layout.addWidget(chk_header)
+
+        chk_desc = QLabel(
+            "Required for OBD flash. Bench flash (KTag/Kess) bypasses verification."
+        )
+        chk_desc.setStyleSheet(f"color: {COLORS['text_muted']}; font-size: 11px; border: none;")
+        chk_desc.setWordWrap(True)
+        chk_layout.addWidget(chk_desc)
+
+        btn_row = QHBoxLayout()
+        self.verify_btn = QPushButton("Verify Checksums")
+        self.verify_btn.setObjectName("secondary")
+        self.verify_btn.clicked.connect(self._verify_checksums)
+        btn_row.addWidget(self.verify_btn)
+
+        self.fix_btn = QPushButton("Fix && Save Corrected")
+        self.fix_btn.clicked.connect(self._fix_and_save)
+        btn_row.addWidget(self.fix_btn)
+        btn_row.addStretch()
+        chk_layout.addLayout(btn_row)
+
+        layout.addWidget(chk_frame)
+
+        layout.addSpacing(8)
         self.status = QLabel("")
         self.status.setObjectName("subtitle")
         layout.addWidget(self.status)
@@ -887,6 +923,35 @@ class ExportTab(QWidget):
             with open(path, "w") as f:
                 f.write(xdf_content)
             self.status.setText(f"✓ XDF saved to {Path(path).name}")
+
+    def _verify_checksums(self):
+        if self.engine.data is None:
+            return
+        self.status.setText("Verifying checksums...")
+        QApplication.processEvents()
+        status = self.engine.verify_checksums()
+        self.status.setText(
+            f"Checksums: {status.valid_before}/{status.total_structures} valid"
+            + (" — all OK" if status.valid_before == status.total_structures
+               else f" — {status.total_structures - status.valid_before} need correction")
+        )
+
+    def _fix_and_save(self):
+        if self.engine.data is None:
+            return
+        path, _ = QFileDialog.getSaveFileName(
+            self, "Save Corrected Binary", "", "Binary Files (*.bin)")
+        if not path:
+            return
+        self.status.setText("Correcting checksums...")
+        QApplication.processEvents()
+        cs_status = self.engine.fix_checksums()
+        self.engine.save(path)
+        self.status.setText(
+            f"✓ {cs_status.corrected} checksums corrected, "
+            f"{cs_status.valid_after}/{cs_status.total_structures} valid. "
+            f"Saved to {Path(path).name}"
+        )
 
 
 # =============================================================================

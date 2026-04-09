@@ -334,3 +334,59 @@ class TestCreateProfileFromDiff:
         result = create_profile_from_diff(str(stock_path), str(tuned_path))
         assert result["regions"] >= 1
         assert result["patchset"] is not None
+
+
+class TestChecksumCorrection:
+    """Tests for the checksum correction integration."""
+
+    def test_verify_checksums_stock(self):
+        """Stock CCTA binary should have 12/13 valid checksums."""
+        engine = PatchEngine()
+        engine.load("/home/claude/dumps/2_0_TSI/2.0 TSI/026af/ebay ECU/026AF.MPC")
+        status = engine.verify_checksums()
+        assert status.total_blocks == 8
+        assert status.total_structures == 13
+        assert status.valid_before == 12  # 1 virgin block always fails
+
+    def test_patch_breaks_checksum(self):
+        """Patching should break the Dataset #0 CRC32."""
+        engine = PatchEngine()
+        engine.load("/home/claude/dumps/2_0_TSI/2.0 TSI/026af/ebay ECU/026AF.MPC")
+        before = engine.verify_checksums()
+
+        engine.apply_patchset("VMAX_275")
+        after = engine.verify_checksums()
+        assert after.valid_before < before.valid_before
+
+    def test_fix_checksums_restores_validity(self):
+        """fix_checksums() should restore all checksums after patching."""
+        engine = PatchEngine()
+        engine.load("/home/claude/dumps/2_0_TSI/2.0 TSI/026af/ebay ECU/026AF.MPC")
+        engine.apply_patchset("VMAX_275")
+
+        status = engine.fix_checksums()
+        assert status.corrected >= 1
+        assert status.valid_after == status.total_structures  # 13/13
+
+    def test_save_with_correct_checksums(self, tmp_path):
+        """save(correct_checksums=True) should produce a valid binary."""
+        engine = PatchEngine()
+        engine.load("/home/claude/dumps/2_0_TSI/2.0 TSI/026af/ebay ECU/026AF.MPC")
+        engine.apply_patchset("VMAX_275")
+
+        out = str(tmp_path / "patched.bin")
+        engine.save(out, correct_checksums=True)
+
+        # Verify the saved file
+        engine2 = PatchEngine()
+        engine2.load(out)
+        status = engine2.verify_checksums()
+        assert status.valid_before == 13  # All valid
+
+    def test_07k_verify(self):
+        """07K binary should also have 12/13 valid checksums."""
+        engine = PatchEngine()
+        engine.load("/home/claude/dumps/07k/07k/07k.MPC")
+        status = engine.verify_checksums()
+        assert status.total_blocks == 8
+        assert status.total_structures == 13

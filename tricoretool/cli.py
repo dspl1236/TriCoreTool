@@ -63,6 +63,13 @@ def cmd_patch(args):
     result = engine.apply_patchset(args.patch_name)
     if result.success:
         print(f"✓ Applied {result.patches_applied} patches")
+
+        if args.fix_checksums:
+            print("Correcting checksums...")
+            cs_status = engine.fix_checksums()
+            print(f"✓ Checksums: {cs_status.corrected} corrected, "
+                  f"{cs_status.valid_after}/{cs_status.total_structures} valid")
+
         out = args.output or args.file + ".patched"
         engine.save(out)
         print(f"✓ Saved to {out}")
