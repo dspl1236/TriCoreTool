@@ -185,11 +185,11 @@ def find_speed_limiter(data: bytes) -> list[MapCandidate]:
     }
 
     # Scale search range to file size
-    # 1504KB (TC1766): cal area ~0x40000-0x80000
-    # 2048KB (TC1796): cal area ~0x40000-0xC0000
-    # 4096KB (TC1797): cal area ~0x40000-0x180000
+    # Gasoline MED17: cal at 0x40000-0x80000 (1504KB) or 0x40000-0xC0000 (2048KB)
+    # Diesel EDC17:   cal at 0x1A0000-0x1FFFFF (2048KB)
+    # We search both ranges to handle gasoline and diesel with one pass
     search_start = 0x40000
-    search_end = min(len(data) - 20, max(0x80000, len(data) * 2 // 3))
+    search_end = min(len(data) - 20, max(0x80000, len(data) - 0x10000))
 
     for i in range(search_start, search_end, 2):
         if i in FALSE_POS_ADDRS:
@@ -448,23 +448,38 @@ class ScanResults:
 
 def scan_binary(data: bytes) -> ScanResults:
     """
-    Perform a comprehensive structural scan of a MED17/ME17 binary.
+    Perform a comprehensive structural scan of a MED17/ME17/EDC17 binary.
 
     This is the entry point for Layer 2 pattern matching.
+    Automatically detects gasoline vs diesel layout and adjusts search ranges.
     """
     results = ScanResults()
+
+    # Detect if this is a diesel binary (cal area at 0x1A0000+)
+    # Diesel EDC17 has Bosch blocks starting at 0x180000+
+    is_diesel = len(data) >= 0x1C0000 and any(
+        data[off:off+4] == b'\x60\x00\x00\x00' or  # Dataset #0 block ID
+        data[off:off+4] == b'\x80\x00\x00\x00'      # Variant dataset ID
+        for off in (0x180000, 0x1A0000) if off + 4 <= len(data)
+    )
 
     # Step 1: Find global registers
     results.global_registers = find_global_registers(data)
 
-    # Step 2: Find speed limiters
+    # Step 2: Find speed limiters (works for both gasoline and diesel)
     results.speed_limiters = find_speed_limiter(data)
 
-    # Step 3: Find torque limiter pairs
+    # Step 3: Find torque limiter pairs (gasoline-specific 17-pt stride-16)
     results.torque_limiters = find_torque_limiter_pair(data)
 
     # Step 4: Find diagnostic switch clusters
-    results.switch_clusters = find_diagnostic_switch_clusters(data)
+    if is_diesel:
+        # Diesel cal area starts at 0x1A0000
+        results.switch_clusters = find_diagnostic_switch_clusters(
+            data, cal_start=0x1A0000, cal_end=0x1FFFFF
+        )
+    else:
+        results.switch_clusters = find_diagnostic_switch_clusters(data)
 
     # Combine all
     results.all_candidates = (

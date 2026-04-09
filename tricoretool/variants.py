@@ -269,6 +269,40 @@ VARIANTS: dict[str, ECUVariant] = {
         "MEVD17.2.9", Processor.TC1797, FuelType.GASOLINE_VALVETRONIC,
         applications=["BMW N20/N26"],
     ),
+
+    # ---- EDC17 (Diesel Common Rail) ----
+    "EDC17CP14": ECUVariant(
+        "EDC17CP14", Processor.TC1796, FuelType.DIESEL_CR,
+        applications=["VAG 2.0 TDI CR (CBAB/CBBB/CAGA/CAHA/CFGB/CBEA)"],
+        notes="Most common VAG diesel. Cal area 0x1A0000-0x1FFFFF. "
+              "PNs: 03L906022xx. Injection quantity-based torque control.",
+    ),
+    "EDC17CP04": ECUVariant(
+        "EDC17CP04", Processor.TC1796, FuelType.DIESEL_CR,
+        applications=["VAG 3.0 V6 TDI CR (CASA/CATA/BKS/BMK)"],
+        notes="Audi A4/A6/Q7 V6 diesel. PNs: 8K0907401, 4L0907401.",
+    ),
+    "EDC17CP20": ECUVariant(
+        "EDC17CP20", Processor.TC1797, FuelType.DIESEL_CR,
+        applications=["VAG 2.0 TDI CR Gen3 (CJAA/CKRA)"],
+    ),
+    "EDC17CP44": ECUVariant(
+        "EDC17CP44", Processor.TC1797, FuelType.DIESEL_CR,
+        applications=["VAG 3.0 V6 TDI Gen2"],
+    ),
+    "EDC17C46": ECUVariant(
+        "EDC17C46", Processor.TC1793, FuelType.DIESEL_CR,
+        applications=["VAG 2.0 TDI CR (CFFB/CFHC)"],
+    ),
+    "EDC17C54": ECUVariant(
+        "EDC17C54", Processor.TC1793, FuelType.DIESEL_CR,
+        applications=["VAG 2.0 TDI CR Gen2 (CRBC/CRFC)"],
+    ),
+    "EDC17CB02": ECUVariant(
+        "EDC17CB02", Processor.TC1796, FuelType.DIESEL_CR,
+        applications=["VW Touareg 3.0 V6 TDI (BKS)"],
+        notes="PN: 7L0907401. Confirmed from Bins collection.",
+    ),
 }
 
 
@@ -343,12 +377,19 @@ def detect_variant_by_string(data: bytes) -> Optional[ECUVariant]:
             return VARIANTS.get("ME17.5.6")  # TC1766
 
     if has_edc17:
+        # Try to find specific EDC17 sub-variant (e.g., EDC17CP14, EDC17C46)
+        import re as _re
+        for m in _re.finditer(r'EDC17[A-Z]*\d+', text):
+            edc_name = m.group(0)
+            if edc_name in VARIANTS:
+                return VARIANTS[edc_name]
+        # Fallback by file size
         if file_size == 1540096:
-            return VARIANTS.get("MED17.5.5")  # TC1766 diesel variant
-        elif file_size == 2097152:
-            return VARIANTS.get("MED17.1")  # TC1796
+            return VARIANTS.get("EDC17CP14")  # TC1766 diesel
+        elif file_size in (2097152, 2228224):
+            return VARIANTS.get("EDC17CP14")  # TC1796 diesel (most common)
         elif file_size == 4194304:
-            return VARIANTS.get("MED17.1.6")  # TC1797
+            return VARIANTS.get("EDC17CP44")  # TC1797 diesel
 
     return None
 
