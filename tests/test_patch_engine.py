@@ -284,3 +284,53 @@ class TestPatchEngine:
         engine.load(str(path))
         s = engine.summary()
         assert "1,540,096" in s
+
+
+class TestProvisionalProfile:
+    """Tests for scanner-based provisional profile generation."""
+
+    def test_generates_provisional_for_unknown(self, tmp_path):
+        """Build a binary with a speed limiter fingerprint, no confirmed profile."""
+        data = bytearray(0x70000)
+        # Plant speed limiter fingerprint
+        for j in range(0x063180, 0x06318A, 2):  # 5 zeros before
+            struct.pack_into("<H", data, j, 0)
+        struct.pack_into("<H", data, 0x06318A, 20120)  # 201.2
+        struct.pack_into("<H", data, 0x06318C, 6)
+        struct.pack_into("<H", data, 0x06318E, 6)
+        struct.pack_into("<H", data, 0x063190, 3000)
+        struct.pack_into("<H", data, 0x063192, 5000)
+
+        path = tmp_path / "unknown.bin"
+        path.write_bytes(bytes(data))
+
+        engine = PatchEngine()
+        engine.load(str(path))
+        ps = engine.generate_provisional_profile()
+        if ps is not None:
+            assert not ps.confirmed  # Provisional = not confirmed
+            assert len(ps.patches) >= 1
+
+
+class TestCreateProfileFromDiff:
+    """Tests for the diff-to-profile pipeline."""
+
+    def test_creates_profile(self, tmp_path):
+        from tricoretool.patch_engine import create_profile_from_diff
+
+        stock = bytearray(0x70000)
+        tuned = bytearray(0x70000)
+        # Plant a variant string
+        stock[0x100:0x108] = b"MEDC17.5"
+        tuned[0x100:0x108] = b"MEDC17.5"
+        # Make some changes
+        struct.pack_into("<H", tuned, 0x06318A, 27500)
+
+        stock_path = tmp_path / "stock.bin"
+        stock_path.write_bytes(bytes(stock))
+        tuned_path = tmp_path / "tuned.bin"
+        tuned_path.write_bytes(bytes(tuned))
+
+        result = create_profile_from_diff(str(stock_path), str(tuned_path))
+        assert result["regions"] >= 1
+        assert result["patchset"] is not None

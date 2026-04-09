@@ -601,3 +601,157 @@ class PatchEngine:
         lines.append("=" * 60)
         return "\n".join(lines)
 
+    def generate_provisional_profile(self) -> Optional[PatchSet]:
+        """
+        Generate a provisional speed limiter patch from scanner results.
+
+        For unknown binaries without a confirmed profile, this creates
+        a patchable speed limiter modification using the best scanner candidate.
+        Returns None if no suitable candidate found.
+        """
+        if self.data is None:
+            return None
+
+        if not self.scan_results:
+            self.scan()
+
+        if not self.scan_results or not self.scan_results.speed_limiters:
+            return None
+
+        # Pick the best speed limiter candidate
+        # Prefer 201.2 km/h (German stock limit), then highest score
+        best = None
+        for c in self.scan_results.speed_limiters:
+            val = struct.unpack_from("<H", self.data, c.offset)[0]
+            kmh = val / 100.0
+            if best is None:
+                best = c
+            elif abs(kmh - 201.2) < 1.0:
+                best = c
+                break  # Exact German stock limit match
+
+        if not best:
+            return None
+
+        current_val = struct.unpack_from("<H", self.data, best.offset)[0]
+
+        return PatchSet(
+            name=f"Speed Limiter (provisional, scanner-detected)",
+            description=f"Scanner-detected speed limiter at 0x{best.offset:06X} "
+                        f"({current_val / 100:.1f} km/h). NOT diff-validated — "
+                        f"use with caution.",
+            variant=self.rom_info.variant.name if self.rom_info and self.rom_info.variant else "",
+            sw_version="scanner-provisional",
+            patches=[
+                CalPatch(
+                    f"Speed Limiter @ 0x{best.offset:06X}",
+                    PatchType.SPEED_LIMIT_OFF,
+                    offset=best.offset,
+                    size=2,
+                    original_value=current_val,
+                    patched_value=0x61A8,  # 25000 = 250 km/h default
+                    description=f"Scanner-detected: {current_val / 100:.1f} → 250 km/h",
+                    confirmed=True,  # Value validated against binary
+                ),
+            ],
+            confirmed=False,  # Not diff-validated
+        )
+
+
+# =============================================================================
+# Diff-to-profile pipeline
+# =============================================================================
+
+def create_profile_from_diff(stock_path: str, tuned_path: str,
+                              profile_name: str = "") -> dict:
+    """
+    Create a complete firmware profile by diffing stock vs tuned binaries.
+
+    This is the primary workflow for building new confirmed profiles:
+    1. Load both binaries
+    2. Identify the stock binary
+    3. Diff to find all changes
+    4. Classify regions (speed limiter, torque, ignition, etc.)
+    5. Generate profile with confirmed patches
+
+    Returns a dict with profile info, map candidates, and patches.
+    """
+    with open(stock_path, "rb") as f:
+        stock = f.read()
+    with open(tuned_path, "rb") as f:
+        tuned = f.read()
+
+    if len(stock) != len(tuned):
+        raise ValueError(f"Size mismatch: stock={len(stock)}, tuned={len(tuned)}")
+
+    # Identify
+    info = identify_rom(stock)
+    variant = info.variant.name if info.variant else "unknown"
+    vag_pn = info.vag_part_number or "unknown"
+
+    # Diff
+    regions = diff_binaries(stock, tuned)
+    total_bytes = sum(r.length for r in regions)
+
+    # Classify regions
+    classified = []
+    for r in regions:
+        cls = _auto_classify_region(r, stock)
+        classified.append({
+            "offset": r.offset,
+            "length": r.length,
+            "classification": cls,
+            "stock_hex": r.original[:16].hex().upper(),
+            "tuned_hex": r.modified[:16].hex().upper(),
+        })
+
+    # Generate full patchset
+    patchset = diff_to_patchset(
+        stock, tuned,
+        name=profile_name or f"{vag_pn} tune diff",
+        variant=variant,
+        sw_version=vag_pn,
+    )
+
+    # Run scanner on stock to find structural features
+    from .scanner import scan_binary
+    scan = scan_binary(stock)
+
+    return {
+        "variant": variant,
+        "vag_pn": vag_pn,
+        "stock_size": len(stock),
+        "regions": len(regions),
+        "total_bytes_changed": total_bytes,
+        "classified_regions": classified,
+        "patchset": patchset,
+        "scanner": {
+            "speed_limiters": len(scan.speed_limiters),
+            "torque_pairs": sum(1 for c in scan.torque_limiters if c.confidence == "high"),
+        },
+    }
+
+
+def _auto_classify_region(region, full_data: bytes) -> str:
+    """Classify a diff region by its characteristics."""
+    if region.length == 1:
+        if set(region.original + region.modified) <= {0x00, 0x01}:
+            return "diagnostic_switch"
+
+    if region.length == 2:
+        sv = int.from_bytes(region.original, "little")
+        mv = int.from_bytes(region.modified, "little")
+        if 15000 <= sv <= 26000 and mv > sv:
+            return "speed_limiter"
+        if 2000 <= sv <= 6000 and 2000 <= mv <= 6000:
+            return "torque_value"
+
+    if region.length >= 64:
+        return "large_map"
+    if region.length >= 16:
+        return "map_segment"
+    if region.length >= 4:
+        return "calibration_value"
+
+    return "unknown"
+

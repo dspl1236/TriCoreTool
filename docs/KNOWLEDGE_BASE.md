@@ -889,3 +889,32 @@ pair appears in many unrelated SW versions, it's structural code, not calibratio
 | 06F906056xx | MED9.5 | 2.0FSI | ~2 |
 | 04E906016xx | MED17.1.1? | 1.4TSI EA211 (TC1797) | ~2 |
 
+
+---
+
+## Layer 3 Findings — MED17.5 Calibration Access Pattern
+
+**Key discovery:** MED17.5 firmware does NOT use direct PFLASH addressing for
+calibration data. Scanning the entire ASW code area finds ZERO movh.a instructions
+with HIS values pointing to the calibration area (0x8004xxxx-0x8008xxxx).
+
+**Implication:** Calibration data is accessed through RAM-based pointers:
+1. At boot, cal data is copied from PFLASH (0x80040000+) to RAM (0xD0xxxxxx)
+2. Global registers (A0 at ~0xCCFFFFA0) point to RAM, not PFLASH
+3. All runtime cal access is `ld [A0 + offset]` where A0 → RAM
+
+This means Layer 3 in pure Python WITHOUT a disassembler cannot directly find
+calibration addresses. The RAM→PFLASH mapping is needed, which requires tracing
+the boot copy routine.
+
+**Practical consequence:** Layer 2 (structural fingerprinting) is the primary
+automatic detection method for raw binaries. Layer 3 requires Ghidra or IDA
+as a prerequisite — the TriCore decoder module can be used WITH Ghidra scripts
+(EliasTuning/GlobalsFinder or fknbrkn/IDA-PRO) to enhance the disassembly, but
+cannot replace them for cold-start map discovery.
+
+**The fknbrkn approach works because:** IDA has already distinguished code from
+data. When fknbrkn scans for `idc.get_wide_byte(line) == 0x91`, it only fires
+on bytes that IDA knows are the first byte of an instruction. Our raw scanner
+sees 8310 "movh.a a0" candidates in the binary — almost all are data bytes that
+happen to equal 0x91.
