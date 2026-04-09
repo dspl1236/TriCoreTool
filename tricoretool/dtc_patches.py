@@ -344,6 +344,35 @@ class DFCDiff:
         return self.modified_value == 0
 
 
+
+
+def dtc_emissions_off(data: bytearray, analysis) -> DTCPatchResult:
+    """
+    Disable only enable blocks (category-level DTC switches).
+    
+    This turns off DTC monitoring categories (emissions, trans, etc)
+    but preserves the primary DFC so individual DTCs can still be
+    re-enabled selectively if needed.
+    
+    Less aggressive than swap_kit — good for cat-delete or
+    exhaust modifications where you want to keep basic diagnostics.
+    """
+    disabled = 0
+    for block in analysis.enable_blocks:
+        for i in range(block.length):
+            addr = block.address + i
+            if addr < len(data) and data[addr] == 0x01:
+                data[addr] = 0x00
+                disabled += 1
+    
+    return DTCPatchResult(
+        success=True,
+        bytes_changed=disabled,
+        dtcs_disabled=disabled,
+        blocks_modified=len(analysis.enable_blocks),
+        description=f"Emissions-off: {disabled} enable flags cleared across {len(analysis.enable_blocks)} blocks",
+    )
+
 def diff_dtc_blocks(stock: bytes, modified: bytes) -> list[DFCDiff]:
     """
     Compare DFC blocks between stock and modified firmware.

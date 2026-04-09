@@ -362,6 +362,107 @@ def cmd_dtc(args):
         print(f"Use --diff OTHER.bin to compare DFC tables")
 
 
+def cmd_swap(args):
+    """Engine/chassis swap profiles and patching."""
+    from tricoretool.swap_profiles import (
+        list_swap_profiles, get_swap_profile, SWAP_PROFILES,
+    )
+
+    if args.list:
+        print("Available swap profiles:\n")
+        for name, desc in list_swap_profiles().items():
+            print(f"  {name:<25s} {desc}")
+        return
+
+    if args.profile:
+        profile = get_swap_profile(args.profile)
+        if not profile:
+            print(f"Unknown profile: {args.profile}")
+            print(f"Available: {', '.join(SWAP_PROFILES.keys())}")
+            return
+
+        print(f"{'='*60}")
+        print(f"  {profile.name}")
+        print(f"  Difficulty: {profile.difficulty.value}")
+        print(f"{'='*60}")
+        print(f"\n{profile.description}\n")
+        print(f"Source ECU: {profile.source_ecu_variant} ({profile.source_ecu_pn_pattern})")
+        print(f"Source engine: {profile.source_engine}")
+        print(f"Source trans: {profile.source_trans.value} → Target: {profile.target_trans.value}")
+        print(f"Target chassis: {profile.target_chassis}")
+
+        print(f"\nPatches ({len(profile.patches)}):")
+        for i, p in enumerate(profile.patches, 1):
+            status = "✓" if p.verified else "?"
+            print(f"\n  [{status}] Step {i}: {p.name} [{p.category}]")
+            print(f"      {p.description.split(chr(10))[0]}")
+            if p.tricoretool_command:
+                print(f"      Command: {p.tricoretool_command}")
+            if p.manual_steps:
+                for line in p.manual_steps.split('\n')[:3]:
+                    print(f"      {line}")
+
+        if profile.can_bus_notes:
+            print(f"\nCAN Bus Notes:")
+            for line in profile.can_bus_notes.split('\n'):
+                print(f"  {line}")
+        if profile.wiring_notes:
+            print(f"\nWiring Notes:")
+            for line in profile.wiring_notes.split('\n'):
+                print(f"  {line}")
+        if profile.known_issues:
+            print(f"\nKnown Issues:")
+            for line in profile.known_issues.split('\n'):
+                print(f"  ⚠ {line}")
+        return
+
+    if args.apply:
+        profile = get_swap_profile(args.apply)
+        if not profile:
+            print(f"Unknown profile: {args.apply}")
+            return
+        if not args.file:
+            print("Specify a binary file to patch: tricoretool swap --apply PROFILE file.bin")
+            return
+
+        from tricoretool.patch_engine import PatchEngine
+        from tricoretool.dtc_patches import classify_dtc_blocks, dtc_swap_kit
+        from tricoretool.checksum_correction import correct_checksums
+
+        engine = PatchEngine()
+        engine.load(args.file)
+
+        print(f"Applying swap profile: {profile.name}")
+        print(f"  Loaded: {engine.rom_info.vag_part_number}")
+
+        # Apply DTC swap kit
+        analysis = classify_dtc_blocks(bytes(engine.data))
+        result = dtc_swap_kit(engine.data, analysis)
+        print(f"  DTC swap kit: {result.dtcs_disabled} DTCs disabled")
+
+        # Fix checksums
+        cs = correct_checksums(engine.data)
+        print(f"  Checksums: {cs.valid_after}/{cs.total_structures} valid")
+
+        out = args.output or args.file.replace(".bin", "_swap.bin").replace(
+            ".MPC", "_swap.MPC").replace(".sgo", "_swap.bin")
+        engine.save(out)
+        print(f"  Saved: {out}")
+
+        # Show remaining manual steps
+        manual = [p for p in profile.patches if p.manual_steps and p.category != "DTC"]
+        if manual:
+            print(f"\n  Remaining manual steps:")
+            for p in manual:
+                print(f"    [{p.category}] {p.name}")
+        return
+
+    print("Usage:")
+    print("  tricoretool swap --list                    # List profiles")
+    print("  tricoretool swap --profile B6_TSI_TO_B7_25L  # Show profile details")
+    print("  tricoretool swap --apply PROFILE file.bin  # Apply swap patches")
+
+
 def main():
     parser = argparse.ArgumentParser(
         prog="tricoretool",
@@ -434,6 +535,18 @@ def main():
                        help="Correct checksums after patching")
     p_dtc.add_argument("-o", "--output", help="Output file for modified binary")
 
+    # swap
+    p_swap = sub.add_parser("swap",
+                            help="Engine/chassis swap profiles and patching")
+    p_swap.add_argument("--list", action="store_true",
+                        help="List available swap profiles")
+    p_swap.add_argument("--profile", metavar="NAME",
+                        help="Show details for a specific swap profile")
+    p_swap.add_argument("--apply", metavar="NAME",
+                        help="Apply swap profile patches to a binary")
+    p_swap.add_argument("file", nargs="?", help="Binary file to patch")
+    p_swap.add_argument("-o", "--output", help="Output file path")
+
     args = parser.parse_args()
 
     if args.version:
@@ -459,6 +572,7 @@ def main():
         "export-xdf": cmd_export_xdf,
         "sgo-extract": cmd_sgo_extract,
         "dtc": cmd_dtc,
+        "swap": cmd_swap,
     }
 
     if args.command in commands:
