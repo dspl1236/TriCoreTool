@@ -1,3 +1,3 @@
-"""Launch TriCoreTool GUI with: python -m tricoretool"""
-from tricoretool.gui import main
+"""Launch TriCoreTool: GUI if no args, CLI if args given."""
+from tricoretool.cli import main
 main()

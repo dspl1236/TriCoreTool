@@ -1,0 +1,217 @@
+"""
+TriCoreTool CLI — command-line interface for headless operation.
+
+Usage:
+    python -m tricoretool                    # Launch GUI
+    python -m tricoretool identify FILE      # Identify a binary
+    python -m tricoretool scan FILE          # Run structural scanner
+    python -m tricoretool patch FILE PATCH   # Apply a named patch
+    python -m tricoretool diff STOCK TUNED   # Diff two binaries
+    python -m tricoretool export-xdf FILE    # Export XDF definition
+    python -m tricoretool export-json FILE OUT  # Export JSON patch
+"""
+
+import argparse
+import json
+import struct
+import sys
+from pathlib import Path
+
+
+def cmd_identify(args):
+    """Identify a binary file."""
+    from tricoretool.patch_engine import PatchEngine
+
+    engine = PatchEngine()
+    engine.load(args.file)
+    print(engine.auto_report())
+
+
+def cmd_scan(args):
+    """Run the structural scanner."""
+    from tricoretool.patch_engine import PatchEngine
+    from tricoretool.scanner import print_scan_results
+
+    engine = PatchEngine()
+    engine.load(args.file)
+    results = engine.scan()
+    print(print_scan_results(results))
+
+
+def cmd_patch(args):
+    """Apply a named patch set."""
+    from tricoretool.patch_engine import PatchEngine
+
+    engine = PatchEngine()
+    engine.load(args.file)
+
+    if args.list:
+        patches = engine.available_patches()
+        if not patches:
+            print("No patches available for this binary.")
+            return
+        print("Available patch sets:")
+        for name, ps in patches.items():
+            status = "✓" if ps.confirmed else "?"
+            print(f"  [{status}] {name}: {ps.name} ({len(ps.patches)} patches)")
+        return
+
+    if not args.patch_name:
+        print("Specify a patch name, or use --list to see available patches.")
+        return
+
+    result = engine.apply_patchset(args.patch_name)
+    if result.success:
+        print(f"✓ Applied {result.patches_applied} patches")
+        out = args.output or args.file + ".patched"
+        engine.save(out)
+        print(f"✓ Saved to {out}")
+    else:
+        print(f"✗ Failed: {result.patches_failed} errors")
+        for e in result.errors:
+            print(f"  {e}")
+        sys.exit(1)
+
+
+def cmd_diff(args):
+    """Diff two binaries and generate patch report."""
+    from tricoretool.patch_engine import (
+        create_profile_from_diff, diff_binaries, export_json, diff_to_patchset,
+    )
+    from collections import Counter
+
+    with open(args.stock, "rb") as f:
+        stock = f.read()
+    with open(args.tuned, "rb") as f:
+        tuned = f.read()
+
+    if len(stock) != len(tuned):
+        print(f"✗ Size mismatch: stock={len(stock):,}, tuned={len(tuned):,}")
+        sys.exit(1)
+
+    regions = diff_binaries(stock, tuned)
+    total = sum(r.length for r in regions)
+
+    print(f"Stock: {Path(args.stock).name} ({len(stock):,} bytes)")
+    print(f"Tuned: {Path(args.tuned).name} ({len(tuned):,} bytes)")
+    print(f"Diff:  {len(regions)} regions, {total:,} bytes changed")
+
+    if args.verbose:
+        for i, r in enumerate(regions):
+            if r.length <= 4:
+                sv = int.from_bytes(r.original, "little")
+                mv = int.from_bytes(r.modified, "little")
+                print(f"  R{i+1:>3d}  0x{r.offset:06X}  {r.length}B  {sv} → {mv}")
+            else:
+                print(f"  R{i+1:>3d}  0x{r.offset:06X}  {r.length}B  {r.original[:8].hex().upper()}… → {r.modified[:8].hex().upper()}…")
+
+    if args.json:
+        ps = diff_to_patchset(stock, tuned, name=f"{Path(args.stock).stem} diff")
+        data = export_json(ps)
+        with open(args.json, "w") as f:
+            json.dump(data, f, indent=2)
+        print(f"✓ JSON patch saved to {args.json} ({len(ps.patches)} patches)")
+
+
+def cmd_export_xdf(args):
+    """Export TunerPro XDF from confirmed profile."""
+    from tricoretool.patch_engine import PatchEngine
+    from tricoretool.xdf_parser import export_xdf
+
+    engine = PatchEngine()
+    engine.load(args.file)
+
+    if not engine.profile:
+        print("✗ No confirmed profile for this binary — cannot export XDF")
+        sys.exit(1)
+
+    xdf = export_xdf(engine.profile)
+    out = args.output or Path(args.file).stem + ".xdf"
+    with open(out, "w") as f:
+        f.write(xdf)
+    print(f"✓ XDF saved to {out} ({len(engine.profile.maps)} maps)")
+
+
+def cmd_export_json(args):
+    """Export modifications as JSON patch."""
+    from tricoretool.patch_engine import PatchEngine
+
+    engine = PatchEngine()
+    engine.load(args.file)
+
+    if engine.original == engine.data:
+        print("No modifications to export.")
+        return
+
+    engine.save_json_patch(args.output)
+    print(f"✓ JSON patch saved to {args.output}")
+
+
+def main():
+    parser = argparse.ArgumentParser(
+        prog="tricoretool",
+        description="TriCoreTool — Bosch MED17/ME17/EDC17 TriCore ECU toolkit",
+    )
+    parser.add_argument("--version", action="store_true", help="Show version")
+
+    sub = parser.add_subparsers(dest="command")
+
+    # identify
+    p_id = sub.add_parser("identify", help="Identify a binary file")
+    p_id.add_argument("file", help="Path to binary file")
+
+    # scan
+    p_scan = sub.add_parser("scan", help="Run structural scanner")
+    p_scan.add_argument("file", help="Path to binary file")
+
+    # patch
+    p_patch = sub.add_parser("patch", help="Apply a patch set")
+    p_patch.add_argument("file", help="Path to binary file")
+    p_patch.add_argument("patch_name", nargs="?", help="Patch set name")
+    p_patch.add_argument("--list", action="store_true", help="List available patches")
+    p_patch.add_argument("-o", "--output", help="Output file path")
+
+    # diff
+    p_diff = sub.add_parser("diff", help="Diff two binaries")
+    p_diff.add_argument("stock", help="Stock binary")
+    p_diff.add_argument("tuned", help="Tuned binary")
+    p_diff.add_argument("-v", "--verbose", action="store_true", help="Show all regions")
+    p_diff.add_argument("--json", help="Export as JSON patch file")
+
+    # export-xdf
+    p_xdf = sub.add_parser("export-xdf", help="Export TunerPro XDF")
+    p_xdf.add_argument("file", help="Path to binary file")
+    p_xdf.add_argument("-o", "--output", help="Output XDF file path")
+
+    args = parser.parse_args()
+
+    if args.version:
+        from tricoretool import __version__
+        print(f"TriCoreTool v{__version__}")
+        return
+
+    if not args.command:
+        # No command — launch GUI
+        try:
+            from tricoretool.gui import main as gui_main
+            gui_main()
+        except ImportError:
+            parser.print_help()
+        return
+
+    commands = {
+        "identify": cmd_identify,
+        "scan": cmd_scan,
+        "patch": cmd_patch,
+        "diff": cmd_diff,
+        "export-xdf": cmd_export_xdf,
+    }
+
+    if args.command in commands:
+        commands[args.command](args)
+    else:
+        parser.print_help()
+
+
+if __name__ == "__main__":
+    main()

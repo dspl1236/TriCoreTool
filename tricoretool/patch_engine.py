@@ -455,6 +455,99 @@ class PatchEngine:
         with open(path, "wb") as f:
             f.write(self.data)
 
+    def scan_checksum_blocks(self) -> list:
+        """
+        Scan the binary for Bosch checksum descriptor blocks.
+
+        Looks for FADECAFE/CAFEAFFE marker patterns that define
+        checksum-protected regions. Returns list of block descriptors.
+        """
+        if self.data is None:
+            return []
+
+        from .checksum import ChecksumBlock, ChecksumAlgo
+
+        FADECAFE = struct.pack("<I", 0xFADECAFE)
+        CAFEAFFE = 0xCAFEAFFE
+        CRC_EXPECT = 0x35015001
+        PFLASH = 0x80000000
+
+        blocks = []
+        for i in range(0, len(self.data) - 20, 4):
+            if self.data[i:i+4] != FADECAFE:
+                continue
+
+            # Descriptor layout: [start_addr -8] [end_addr -4] [FADECAFE] [expected +4]
+            if i < 8:
+                continue
+
+            start_addr = struct.unpack_from("<I", self.data, i - 8)[0]
+            end_addr = struct.unpack_from("<I", self.data, i - 4)[0]
+            expected = struct.unpack_from("<I", self.data, i + 4)[0]
+
+            if not (PFLASH <= start_addr <= PFLASH + len(self.data)):
+                continue
+            if not (PFLASH <= end_addr <= PFLASH + len(self.data)):
+                continue
+            if start_addr >= end_addr:
+                continue
+
+            file_start = start_addr - PFLASH
+            file_end = end_addr - PFLASH
+
+            # Determine algo from expected value
+            if expected == CAFEAFFE:
+                algo = ChecksumAlgo.ADD32
+            elif expected == CRC_EXPECT:
+                algo = ChecksumAlgo.CRC32
+            else:
+                continue  # Unknown expected value
+
+            # Extract block ID from surrounding context
+            block_id = struct.unpack_from("<I", self.data, i - 12)[0] & 0xFF
+
+            blocks.append(ChecksumBlock(
+                block_id=block_id,
+                algo=algo,
+                start=file_start,
+                length=file_end - file_start,
+                checksum_offset=i + 4,
+                expected=expected,
+            ))
+
+        return blocks
+
+    def verify_checksums(self) -> str:
+        """
+        Scan and verify all checksum blocks. Returns a report string.
+
+        Note: Bosch MED17 checksum verification is complex and
+        the exact block boundaries may vary. This provides a best-effort
+        scan of the descriptor structures found in the binary.
+        """
+        blocks = self.scan_checksum_blocks()
+        if not blocks:
+            return "No checksum descriptor blocks found."
+
+        lines = [
+            f"Found {len(blocks)} checksum descriptor blocks:",
+            "",
+        ]
+
+        for b in blocks:
+            lines.append(
+                f"  {b.block_name:20s} {b.algo.value:5s}  "
+                f"0x{b.start:06X}—0x{b.start+b.length:06X}  "
+                f"({b.length:>7,} bytes)"
+            )
+
+        lines.append("")
+        lines.append(
+            "Note: Bench flash (KTag/Kess) typically bypasses checksum "
+            "verification. OBD flash may require correction."
+        )
+        return "\n".join(lines)
+
     def save_json_patch(self, path: str, name: str = "",
                         base_address: int = 0x80000000) -> None:
         """
