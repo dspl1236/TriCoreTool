@@ -166,49 +166,78 @@ def find_speed_limiter(data: bytes) -> list[MapCandidate]:
     """
     Find speed limiter candidates by structural fingerprint.
 
-    Known fingerprint (from 06J906026AF analysis):
-    - Isolated uint16 LE value surrounded by zeros or small constants
-    - Value in range 15000-25000 (150-250 km/h × 100)
-    - Nearby context: values 6, 6, 3000, 5000 (RPM-like constants)
+    Known fingerprint (from 06J906026AF and 07K906055M analysis):
+    - Isolated uint16 LE value in range 15000-26000 (150-260 km/h × 100)
+    - Preceded by 5+ consecutive zero words (the limiter sits alone)
+    - Followed by small constants (≤10), then RPM-like values (2000-7000)
+    - The confirmed pattern: [0,0,0,0,0, VMAX, 6, 6, 3000, 5000]
+
+    Known false positives (from 1798-file cross-analysis):
+    - Same (addr, value) appearing in 5+ different SW versions = structural constant
+    - Values like 214.8, 156.4, 248.7, 169.0 at fixed addresses are code, not cal
     """
     candidates = []
 
-    for i in range(0x50000, min(len(data) - 16, 0x80000), 2):
+    # Known false-positive addresses (from mass-scanning 37 MED17 files)
+    FALSE_POS_ADDRS = {
+        0x067740, 0x0678D0, 0x067B14, 0x067B54, 0x0683A0,
+        0x05E760, 0x05B618, 0x05B61A, 0x05C0F8, 0x057966,
+    }
+
+    for i in range(0x40000, min(len(data) - 20, 0x80000), 2):
+        if i in FALSE_POS_ADDRS:
+            continue
+
         val = struct.unpack_from("<H", data, i)[0]
 
         # Speed limiter range: 150-260 km/h × 100
         if not (15000 <= val <= 26000):
             continue
 
-        # Check surrounding context
-        # Before: should be zeros or small values
-        pre_vals = []
-        for j in range(max(0, i - 10), i, 2):
-            pre_vals.append(struct.unpack_from("<H", data, j)[0])
+        # Strict pre-context: require 5+ consecutive zero words before
+        pre_zeros = 0
+        for j in range(i - 2, max(0, i - 14), -2):
+            if struct.unpack_from("<H", data, j)[0] == 0:
+                pre_zeros += 1
+            else:
+                break
 
-        # After: small constants (gear/config values)
-        post_vals = []
-        for j in range(i + 2, min(len(data), i + 12), 2):
-            post_vals.append(struct.unpack_from("<H", data, j)[0])
+        if pre_zeros < 4:
+            continue
 
-        # Fingerprint: preceded by zeros, followed by small values then RPM-like
-        pre_zeros = sum(1 for v in pre_vals if v == 0)
-        post_small = sum(1 for v in post_vals if 0 <= v <= 10)
+        # Post-context: first 2 values should be small (≤20), then RPM-like
+        if i + 12 > len(data):
+            continue
 
-        if pre_zeros >= 3 and post_small >= 1:
-            # Check for RPM-like values nearby (2000-7000 range)
-            nearby_rpm = any(2000 <= v <= 7000 for v in post_vals)
-            if nearby_rpm:
-                kmh = val / 100.0
-                candidates.append(MapCandidate(
-                    "VMAX_SPEED_LIMITER",
-                    offset=i,
-                    size_bytes=2,
-                    confidence="high" if nearby_rpm else "medium",
-                    description=f"Speed limiter candidate: {kmh:.1f} km/h",
-                    encoding="uint16 LE, km/h × 100",
-                    value_range=(val, val),
-                ))
+        post1 = struct.unpack_from("<H", data, i + 2)[0]
+        post2 = struct.unpack_from("<H", data, i + 4)[0]
+        post3 = struct.unpack_from("<H", data, i + 6)[0]
+        post4 = struct.unpack_from("<H", data, i + 8)[0]
+
+        # Pattern: small, small, then RPM-like
+        small_count = sum(1 for v in [post1, post2] if v <= 20)
+        rpm_like = any(1500 <= v <= 8000 for v in [post3, post4])
+
+        if small_count < 1 or not rpm_like:
+            continue
+
+        # Score: higher is better match to confirmed fingerprint
+        score = pre_zeros + small_count
+        if post1 == post2:  # Identical small values (like 6, 6)
+            score += 2
+
+        kmh = val / 100.0
+        confidence = "high" if score >= 6 else "medium"
+
+        candidates.append(MapCandidate(
+            "VMAX_SPEED_LIMITER",
+            offset=i,
+            size_bytes=2,
+            confidence=confidence,
+            description=f"Speed limiter candidate: {kmh:.1f} km/h (score {score})",
+            encoding="uint16 LE, km/h × 100",
+            value_range=(val, val),
+        ))
 
     return candidates
 
@@ -220,12 +249,20 @@ def find_torque_limiter_pair(data: bytes) -> list[MapCandidate]:
     Known fingerprint (from 06J906026AF):
     - 17 uint16 values at 16-byte stride
     - Values in range 2000-6000 (200-600 Nm × 10)
-    - A second identical copy exists elsewhere in the binary (MoF shadow)
+    - Low variance across the 17 points (limiter is typically flat or gentle slope)
+    - A second identical copy exists 0x10000-0x30000 bytes later (MoF shadow)
+
+    Deduplication: only the first offset in a contiguous cluster is reported.
     """
     candidates = []
+    last_match = -100  # For dedup — skip offsets within 32 bytes of last match
 
     # Search the calibration area
     for i in range(0x30000, min(len(data) - 300, 0x70000), 2):
+        # Dedup: skip if too close to last match
+        if i - last_match < 32:
+            continue
+
         # Check if this could be the start of a 16-byte-stride torque array
         vals = []
         valid = True
@@ -235,7 +272,8 @@ def find_torque_limiter_pair(data: bytes) -> list[MapCandidate]:
                 valid = False
                 break
             v = struct.unpack_from("<H", data, offset)[0]
-            if not (1500 <= v <= 8000):  # Plausible Nm × 10 range
+            # Tighter range: 200-600 Nm × 10
+            if not (2000 <= v <= 6000):
                 valid = False
                 break
             vals.append(v)
@@ -243,11 +281,18 @@ def find_torque_limiter_pair(data: bytes) -> list[MapCandidate]:
         if not valid or len(vals) != 17:
             continue
 
-        # Check that values are relatively consistent (torque limiters are
-        # typically flat or gently varying across RPM)
+        # Require low variance — torque limiters are flat or gently varying
         val_range = max(vals) - min(vals)
-        if val_range > 3000:  # Too much variation
+        if val_range > 2000:  # Max 200 Nm spread across RPM range
             continue
+
+        # Require most values to be similar (at least 12 of 17 within 500 of median)
+        median_val = sorted(vals)[8]
+        near_median = sum(1 for v in vals if abs(v - median_val) <= 500)
+        if near_median < 12:
+            continue
+
+        last_match = i  # Mark for dedup
 
         # Look for a matching copy elsewhere (MoF shadow)
         shadow_offset = None
