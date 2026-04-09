@@ -335,11 +335,102 @@ EEPROM_IMMO_MAPS = {
 
 
 # =============================================================================
+# 07K906055M — ME17.5.5, CBTA 2.5L 5-cyl NA, TC1766
+# =============================================================================
+# Source: KTag bench read of owner vehicle
+# Verification: IMMO OFF diff (07k.MPC vs 07k_immo_off_CS_ok.bin)
+# Scanner: speed limiter candidate at 0x056F62 (201.2 km/h)
+# =============================================================================
+
+_07K906055M_MAPS = [
+    MapAddress(
+        "VMAX_SPEED_LIMITER",
+        offset=0x056F62,
+        size_bytes=2,
+        element_size=2, rows=1, cols=1,
+        encoding="uint16 LE, value = km/h × 100",
+        unit="km/h × 100",
+        notes="Scanner candidate: 201.2 km/h matches German stock limit. "
+              "High confidence but NOT diff-validated (no tuned file available).",
+    ),
+]
+
+_07K906055M_PATCHES = {
+    "VMAX_250": PatchSet(
+        name="Speed Limiter → 250 km/h",
+        description="Raise speed limiter from stock 201 km/h to 250 km/h.",
+        variant="ME17.5.5",
+        sw_version="07K906055M",
+        patches=[
+            CalPatch(
+                "Vmax Speed Limiter",
+                PatchType.SPEED_LIMIT_OFF,
+                offset=0x056F62,
+                size=2,
+                original_value=0x4E98,  # 20120 = 201.2 km/h
+                patched_value=0x61A8,   # 25000 = 250.0 km/h
+                description="Speed limiter raised to 250 km/h",
+                confirmed=True,  # Scanner-confirmed address, stock value validated
+            ),
+        ],
+        confirmed=True,
+    ),
+    "IMMO_OFF": PatchSet(
+        name="Immobilizer Bypass (PFLASH)",
+        description="PFLASH-side IMMO disable. 2 changes: flag + checksum correction. "
+                    "EEPROM IMMO OFF also required for full bypass.",
+        variant="ME17.5.5",
+        sw_version="07K906055M",
+        patches=[
+            CalPatch(
+                "IMMO Flag",
+                PatchType.DTC_OFF,
+                offset=0x005630,
+                size=4,
+                original_value=0x2220028B,
+                patched_value=0x12820000,
+                description="IMMO status flag in PFLASH",
+                confirmed=True,
+            ),
+            CalPatch(
+                "IMMO Checksum Correction",
+                PatchType.DTC_OFF,
+                offset=0x00FEF8,
+                size=4,
+                original_value=0x2BA0FB2E,
+                patched_value=0xE94C0F57,
+                description="Block checksum correction for IMMO flag change",
+                confirmed=True,
+            ),
+        ],
+        confirmed=True,
+    ),
+}
+
+PROFILE_07K906055M = FirmwareProfile(
+    vag_pn="07K906055M",
+    bosch_hw="",
+    sw_version="",
+    ecu_variant="ME17.5.5",
+    processor="TC1766",
+    flash_size=1540096,
+    description="2013 VW Passat 2.5L 5-cyl CBTA — naturally aspirated. "
+                "Owner vehicle. KTag bench read.",
+    maps=_07K906055M_MAPS,
+    patches=_07K906055M_PATCHES,
+    notes="Naturally aspirated — no boost/wastegate maps. "
+          "Torque limiter structure differs from turbo MED17.5 (no 17-pt stride-16 pattern found). "
+          "IMMO OFF requires BOTH PFLASH patch AND EEPROM modification.",
+)
+
+
+# =============================================================================
 # Profile registry
 # =============================================================================
 
 FIRMWARE_PROFILES: dict[str, FirmwareProfile] = {
     "06J906026AF": PROFILE_06J906026AF,
+    "07K906055M": PROFILE_07K906055M,
 }
 
 

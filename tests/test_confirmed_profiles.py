@@ -183,3 +183,38 @@ class TestEEPROMImmoMaps:
                 assert 0 <= off < m.eeprom_size, (
                     f"{key}: VAG PN offset 0x{off:X} out of range"
                 )
+
+
+class TestProfile07K906055M:
+    """Tests for the 07K 2.5L ME17.5.5 profile."""
+
+    def test_profile_exists(self):
+        p = get_profile("07K906055M")
+        assert p is not None
+        assert p.ecu_variant == "ME17.5.5"
+        assert p.processor == "TC1766"
+
+    def test_vmax_patch(self):
+        ps = FIRMWARE_PROFILES["07K906055M"].patches["VMAX_250"]
+        assert ps.confirmed
+        assert len(ps.patches) == 1
+        p = ps.patches[0]
+        assert p.offset == 0x056F62
+        assert p.original_value == 0x4E98  # 20120
+        assert p.patched_value == 0x61A8   # 25000
+
+    def test_immo_off_patch(self):
+        ps = FIRMWARE_PROFILES["07K906055M"].patches["IMMO_OFF"]
+        assert ps.confirmed
+        assert len(ps.patches) == 2
+        # Flag + correction
+        flag = ps.patches[0]
+        assert flag.offset == 0x005630
+        corr = ps.patches[1]
+        assert corr.offset == 0x00FEF8
+
+    def test_maps_exist(self):
+        p = FIRMWARE_PROFILES["07K906055M"]
+        assert len(p.maps) >= 1
+        vmax = next(m for m in p.maps if "VMAX" in m.name)
+        assert vmax.offset == 0x056F62

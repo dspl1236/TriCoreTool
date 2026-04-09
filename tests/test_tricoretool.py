@@ -439,7 +439,7 @@ class TestPackage:
     def test_version_exists(self):
         import tricoretool
         assert hasattr(tricoretool, '__version__')
-        assert tricoretool.__version__ == "0.1.0"
+        assert tricoretool.__version__ == "0.2.0"
 
     def test_variant_count(self):
         """Sanity check: we should have a reasonable number of variants."""

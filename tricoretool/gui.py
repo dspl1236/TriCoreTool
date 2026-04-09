@@ -860,6 +860,182 @@ class ExportTab(QWidget):
 
 
 # =============================================================================
+# Tab: Compare (binary diff → patch generation)
+# =============================================================================
+
+class CompareTab(QWidget):
+    """Compare two binaries and generate patches from the diff."""
+
+    def __init__(self, engine: PatchEngine):
+        super().__init__()
+        self.engine = engine
+
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(16, 16, 16, 16)
+
+        title = QLabel("Binary Compare → Patch Generator")
+        title.setObjectName("title")
+        layout.addWidget(title)
+
+        subtitle = QLabel(
+            "Load a stock and tuned binary to auto-generate patch definitions. "
+            "This is how confirmed profiles are built."
+        )
+        subtitle.setObjectName("subtitle")
+        layout.addWidget(subtitle)
+        layout.addSpacing(12)
+
+        # File selectors
+        file_grid = QGridLayout()
+        file_grid.addWidget(QLabel("Stock binary:"), 0, 0)
+        self.stock_label = QLabel("(none)")
+        self.stock_label.setObjectName("hex")
+        file_grid.addWidget(self.stock_label, 0, 1)
+        stock_btn = QPushButton("Browse")
+        stock_btn.setObjectName("secondary")
+        stock_btn.clicked.connect(self._load_stock)
+        file_grid.addWidget(stock_btn, 0, 2)
+
+        file_grid.addWidget(QLabel("Tuned binary:"), 1, 0)
+        self.tuned_label = QLabel("(none)")
+        self.tuned_label.setObjectName("hex")
+        file_grid.addWidget(self.tuned_label, 1, 1)
+        tuned_btn = QPushButton("Browse")
+        tuned_btn.setObjectName("secondary")
+        tuned_btn.clicked.connect(self._load_tuned)
+        file_grid.addWidget(tuned_btn, 1, 2)
+        layout.addLayout(file_grid)
+        layout.addSpacing(8)
+
+        # Diff button
+        btn_row = QHBoxLayout()
+        self.diff_btn = QPushButton("Generate Diff")
+        self.diff_btn.setEnabled(False)
+        self.diff_btn.clicked.connect(self._do_diff)
+        btn_row.addWidget(self.diff_btn)
+
+        self.export_btn = QPushButton("Export as JSON Patch")
+        self.export_btn.setObjectName("secondary")
+        self.export_btn.setEnabled(False)
+        self.export_btn.clicked.connect(self._export_json)
+        btn_row.addWidget(self.export_btn)
+        btn_row.addStretch()
+        layout.addLayout(btn_row)
+        layout.addSpacing(8)
+
+        # Results table
+        self.table = QTableWidget()
+        self.table.setColumnCount(5)
+        self.table.setHorizontalHeaderLabels([
+            "Offset", "Size", "Stock (hex)", "Tuned (hex)", "Classification"
+        ])
+        self.table.horizontalHeader().setStretchLastSection(True)
+        self.table.verticalHeader().setVisible(False)
+        self.table.setEditTriggers(QTableWidget.NoEditTriggers)
+        layout.addWidget(self.table)
+
+        # Summary
+        self.summary = QLabel("")
+        self.summary.setObjectName("subtitle")
+        layout.addWidget(self.summary)
+
+        self._stock_data = None
+        self._tuned_data = None
+        self._regions = None
+
+    def _load_stock(self):
+        path, _ = QFileDialog.getOpenFileName(self, "Open Stock Binary", "", "All Files (*)")
+        if path:
+            with open(path, "rb") as f:
+                self._stock_data = f.read()
+            self.stock_label.setText(f"{Path(path).name} ({len(self._stock_data):,} B)")
+            self._check_ready()
+
+    def _load_tuned(self):
+        path, _ = QFileDialog.getOpenFileName(self, "Open Tuned Binary", "", "All Files (*)")
+        if path:
+            with open(path, "rb") as f:
+                self._tuned_data = f.read()
+            self.tuned_label.setText(f"{Path(path).name} ({len(self._tuned_data):,} B)")
+            self._check_ready()
+
+    def _check_ready(self):
+        ready = (self._stock_data is not None and self._tuned_data is not None
+                 and len(self._stock_data) == len(self._tuned_data))
+        self.diff_btn.setEnabled(ready)
+        if (self._stock_data and self._tuned_data
+                and len(self._stock_data) != len(self._tuned_data)):
+            self.summary.setText(
+                f"⚠ Size mismatch: stock={len(self._stock_data):,}, "
+                f"tuned={len(self._tuned_data):,}"
+            )
+
+    def _do_diff(self):
+        from tricoretool.patch_engine import diff_binaries
+        self._regions = diff_binaries(self._stock_data, self._tuned_data)
+        total_bytes = sum(r.length for r in self._regions)
+
+        self.table.setRowCount(len(self._regions))
+        mono = QFont("Consolas", 10)
+
+        for row, r in enumerate(self._regions):
+            off = QTableWidgetItem(f"0x{r.offset:06X}")
+            off.setFont(mono)
+            off.setForeground(QColor(COLORS["yellow"]))
+            self.table.setItem(row, 0, off)
+
+            sz = QTableWidgetItem(f"{r.length}")
+            sz.setFont(mono)
+            self.table.setItem(row, 1, sz)
+
+            s_hex = QTableWidgetItem(r.original[:12].hex().upper())
+            s_hex.setFont(mono)
+            self.table.setItem(row, 2, s_hex)
+
+            t_hex = QTableWidgetItem(r.modified[:12].hex().upper())
+            t_hex.setFont(mono)
+            t_hex.setForeground(QColor(COLORS["green"]))
+            self.table.setItem(row, 3, t_hex)
+
+            # Auto-classify
+            cls = self._classify_region(r)
+            self.table.setItem(row, 4, QTableWidgetItem(cls))
+
+        self.summary.setText(
+            f"{len(self._regions)} regions, {total_bytes:,} bytes changed"
+        )
+        self.export_btn.setEnabled(True)
+
+    def _classify_region(self, region):
+        """Simple heuristic classification of a diff region."""
+        if region.length <= 2:
+            if region.length == 2:
+                sv = int.from_bytes(region.original, "little")
+                mv = int.from_bytes(region.modified, "little")
+                if 15000 <= sv <= 26000 and mv > sv:
+                    return "Speed limiter?"
+                if 1500 <= sv <= 8000 and 1500 <= mv <= 8000:
+                    return "Torque value?"
+            if region.length == 1 and set(region.original + region.modified) <= {0, 1}:
+                return "Diagnostic switch"
+        if region.length >= 32:
+            return f"Map ({region.length}B)"
+        return f"Calibration ({region.length}B)"
+
+    def _export_json(self):
+        if not self._regions:
+            return
+        from tricoretool.patch_engine import diff_to_patchset, export_json
+        ps = diff_to_patchset(self._stock_data, self._tuned_data, name="Binary Compare")
+        path, _ = QFileDialog.getSaveFileName(self, "Save JSON Patch", "", "JSON (*.json)")
+        if path:
+            import json
+            with open(path, "w") as f:
+                json.dump(export_json(ps), f, indent=2)
+            self.summary.setText(f"✓ Exported {len(ps.patches)} patches to {Path(path).name}")
+
+
+# =============================================================================
 # Tab: Log
 # =============================================================================
 
@@ -934,12 +1110,14 @@ class TriCoreToolWindow(QMainWindow):
         self.identify_tab = IdentifyTab(self.engine)
         self.maps_tab = MapsTab(self.engine)
         self.patch_tab = PatchTab(self.engine)
+        self.compare_tab = CompareTab(self.engine)
         self.export_tab = ExportTab(self.engine)
         self.log_tab = LogTab(self.engine)
 
         self.tabs.addTab(self.identify_tab, "◎  Identify")
         self.tabs.addTab(self.maps_tab, "▦  Maps")
         self.tabs.addTab(self.patch_tab, "⚡  Patch")
+        self.tabs.addTab(self.compare_tab, "⇄  Compare")
         self.tabs.addTab(self.export_tab, "↗  Export")
         self.tabs.addTab(self.log_tab, "▤  Log")
 
