@@ -778,3 +778,36 @@ WARNING: 2048KB can be either TC1796 (MED17.1) or MPC5554 (MED9.1).
 Must check for "MEDC17" string to distinguish. Files without this string
 at expected offsets are likely MED9/ME7 era despite matching flash size.
 
+
+---
+
+## 1798-File VW Firmware Collection Analysis
+
+Extracted from `Original_VW.zip` — 1798 firmware dumps across all VW/Audi platforms.
+
+### TriCore-sized files: 772 total
+- **157 gasoline** (TSI, TFSI, FSI)
+- **597 diesel** (TDI, BiTDI)
+- **18 unclassified** (missing engine type in filename)
+
+### File size → processor mapping:
+| File Size | Processor | PFLASH | Count | Notes |
+|-----------|-----------|--------|-------|-------|
+| 1,540,096 | TC1766 | 1504KB | ~50 | MED17.5, MED17.5.5, ME17.5.6 |
+| 2,097,152 | TC1796 OR MPC5xx | 2048KB | ~600 | MED17.1 OR MED9.1 — must check for "MEDC17" string |
+| 2,621,440 | TC1782? | 2560KB | ~5 | Rare variant |
+| 4,194,304 | TC1797/TC1793 | 4096KB | ~20 | MED17.1.6, MED17.1.62 etc. |
+
+### Critical disambiguation: 2048KB files
+2048KB files can be either:
+- **MED17.1** (TC1796, TriCore) — contains "MEDC17" string
+- **MED9.1** (MPC5554, PowerPC) — does NOT contain "MEDC17"
+Must check binary content, not just file size, to determine architecture.
+
+### Scanner validation across collection (12-file gasoline sample):
+- MED17.5 files (TC1766, 1504KB): torque pairs found in 4/5 files, correct
+  variant ID, 10-14 speed limiter candidates
+- MED9.1 files (MPC5xx, 2048KB): correctly produced no TriCore matches —
+  `identify_rom` returned "?" confirming non-MED17
+- TC1797 4096KB files: scanner search ranges need expansion (currently
+  limited to 0x30000-0x70000 for torque, 0x50000-0x80000 for speed)
