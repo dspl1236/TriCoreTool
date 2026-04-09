@@ -512,4 +512,26 @@ SCANNER_DISCOVERED_PROFILES = {
         "speed_limiter": 0x065B38,  # 200.0 km/h, Pattern B, 5 files consistent!
         "confidence": "scanner — 5+ files torque+speed consistent",
     },
+    "8P0907115Q": {
+        "description": "Audi TT 1.8 TFSI 160PS, MED17.5, 2048KB",
+        "torque_primary": 0x040564,  # 308 Nm avg — 8 bytes from CCTA's 0x04056C!
+        "torque_shadow": 0x05C898,
+        "torque_avg_nm": 308,
+        "speed_limiter": 0x05A438,  # 250.9 km/h stock (Autobahn car)
+        "confidence": "scanner — 1 file, torque pair confirmed",
+    },
 }
+
+# =============================================================================
+# Flash size variants — CRITICAL for address safety
+# =============================================================================
+# Same VAG PN can exist on different flash sizes (TC1766=1504KB, TC1796=2048KB).
+# Calibration addresses SHIFT between flash sizes even when the PN is the same.
+# The PatchEngine's validate_original check catches this — patches are rejected
+# if the stock value doesn't match at the expected address.
+#
+# Known examples:
+#   07K906055M: 1504KB (Andrew's Passat) — speed limiter 0x056F62
+#   07K906055Q: 2048KB (Rabbit CBTA)     — speed limiter 0x0569D2  (shift: -1424)
+#   Context bytes are IDENTICAL — same cal data, different flash layout.
+#

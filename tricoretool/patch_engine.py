@@ -638,15 +638,15 @@ class PatchEngine:
                 lines.append(f"  {'':20s} {len(ps.patches)} patches — {ps.description[:50]}")
 
         # Checksum blocks
-        from .checksum import find_checksum_blocks
-        blocks = find_checksum_blocks(bytes(self.data))
-        if blocks:
-            add_n = sum(1 for b in blocks if b.algo.value == "ADD32")
-            crc_n = sum(1 for b in blocks if b.algo.value == "CRC32")
+        from .checksum_correction import verify_checksums as _verify_cs
+        cs_status = _verify_cs(bytes(self.data))
+        if cs_status.total_structures > 0:
             lines.append("")
-            lines.append(f"CHECKSUM BLOCKS: {len(blocks)} found ({add_n} ADD32, {crc_n} CRC32)")
+            lines.append(f"CHECKSUM BLOCKS: {cs_status.total_blocks} blocks, "
+                         f"{cs_status.total_structures} structures "
+                         f"({cs_status.valid_before} valid)")
             lines.append(f"  Bench flash (KTag/Kess) bypasses verification.")
-            lines.append(f"  OBD flash may require correction — not yet implemented.")
+            lines.append(f"  OBD flash: use --fix-checksums for correction.")
 
         lines.append("")
         lines.append("=" * 60)
