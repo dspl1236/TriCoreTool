@@ -362,3 +362,51 @@ def list_confirmed_patches(vag_pn: str) -> list[str]:
     if not profile:
         return []
     return [k for k, v in profile.patches.items() if v.confirmed]
+
+
+# =============================================================================
+# Scanner-discovered profiles from 1798-file VW collection
+# =============================================================================
+# These profiles were found via Layer 2 pattern matching on stock binaries.
+# Addresses are validated by structural fingerprint (17-pt stride-16 torque
+# pair with MoF shadow match), NOT by diff against a known tune.
+# Confidence: "scanner" — structural match but no tune diff to confirm.
+
+SCANNER_DISCOVERED_PROFILES = {
+    "06J906026B": {
+        "description": "Passat 1.8 TFSI 2010, MED17.5, SW CB.02.04.03",
+        "torque_primary": 0x040518,
+        "torque_shadow": 0x050FB8,
+        "torque_avg_nm": 305,
+        "speed_limiter": None,  # 20120 not found — may use different stock limit
+        "rev_limiter_candidate": 0x053BCA,  # 7200 RPM raw, 5 hits
+        "confidence": "scanner",
+    },
+    "06J906026ER": {
+        "description": "Passat 1.8 TFSI 2011, MED17.5, SW CB.02.08.01",
+        "torque_primary": 0x0404D0,
+        "torque_shadow": 0x05C9F0,
+        "torque_avg_nm": 301,
+        "speed_limiter": None,
+        "rev_limiter_candidate": None,
+        "confidence": "scanner",
+    },
+    "1K0907115AA_v1": {
+        "description": "Golf 6 GTI 2.0 TFSI 2010, MED17.5, SW CB.02.04.03",
+        "torque_primary": 0x04043E,
+        "torque_shadow": 0x05EBF8,
+        "torque_avg_nm": 330,
+        "speed_limiter": None,
+        "rev_limiter_candidate": 0x050710,  # 6900 RPM as RPM×4, 3 hits
+        "confidence": "scanner",
+    },
+    "1K0907115AA_v2": {
+        "description": "Golf GTI 2.0 TSI, MED17.5, SW unknown",
+        "torque_primary": 0x0404D6,
+        "torque_shadow": 0x05D43E,
+        "torque_avg_nm": 330,
+        "speed_limiter": 0x072F80,  # 20120 = 201.2 km/h confirmed
+        "rev_limiter_candidate": None,
+        "confidence": "scanner",
+    },
+}
