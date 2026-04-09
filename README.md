@@ -5,11 +5,11 @@
 [![CI](https://github.com/dspl1236/TriCoreTool/actions/workflows/ci.yml/badge.svg)](https://github.com/dspl1236/TriCoreTool/actions)
 [![Download](https://img.shields.io/badge/Download-Windows%20EXE-blue)](https://github.com/dspl1236/TriCoreTool/releases/latest)
 
-Open-source toolkit for reverse engineering, patching, and checksum correction of Bosch TriCore-based engine control units. Handles raw BIN/MPC dumps and VW FlashDaten SGO containers natively. Built from real binary analysis of owner-vehicle bench reads and batch analysis of 48+ firmware versions from VW dealer FlashDaten.
+Open-source toolkit for reverse engineering, patching, and checksum correction of Bosch TriCore-based engine control units. Handles raw BIN/MPC dumps and VW FlashDaten SGO containers natively. Built around real binary analysis of 50+ firmware versions across 6 ECU variants.
 
 ## Download
 
-**Windows:** Download the latest `TriCoreTool.exe` from [**Releases**](https://github.com/dspl1236/TriCoreTool/releases/latest).
+**Windows:** Download `TriCoreTool.exe` from the [latest release](https://github.com/dspl1236/TriCoreTool/releases/latest).
 
 **From source:**
 ```bash
@@ -20,17 +20,35 @@ python -m tricoretool           # GUI
 python -m tricoretool --help    # CLI
 ```
 
-## Working Patches (End-to-End Verified)
+## What It Does
 
-Every patch loads a real file, applies the modification, fixes checksums, and outputs a flashable binary.
+### Patches (5 — modify files)
 
-| Patch | Description | Verified On |
-|-------|-------------|-------------|
-| **DTC Swap Kit** | Disable all diagnostic trouble codes for engine swaps | MED17.5, ME17.5.6, MED17.1, MED17.1.62 |
-| **DTC All Off** | Disable every DTC in the primary DFC table | MED17.5, ME17.5.6, MED17.1, MED17.1.62 |
-| **DTC Emissions Off** | Disable category-level DTC enable blocks only | ME17.5.6 (13 enable blocks) |
-| **Speed Limiter** | Set VMAX to any value (context-fingerprint targeted) | MED17.5, ME17.5.6, MED17.1, MED17.1.62 |
-| **Checksum Fix** | CRC32 + RSA correction for OBD flash | All variants, all files |
+| # | Patch | Command | What It Does |
+|---|-------|---------|--------------|
+| 1 | DTC ALL_OFF | `dtc --preset ALL_OFF` | Zero all DTC enable flags |
+| 2 | DTC SWAP_KIT | `dtc --preset SWAP_KIT` | Disable all DTCs for engine/chassis swaps |
+| 3 | DTC EMISSIONS_OFF | `dtc --preset EMISSIONS_OFF` | Disable category-level DTC switches only |
+| 4 | DTC ENABLE_OFF | `dtc --preset ENABLE_OFF` | Disable enable blocks only |
+| 5 | Checksum Fix | `checksum --fix` | Repair CRC32 + RSA checksums for OBD flash |
+
+### Scans (6 — read-only detection)
+
+| # | Scan | Command | Detection Rate |
+|---|------|---------|----------------|
+| 6 | Speed limiter | `scan` | 46/48 (96%) — 3 context fingerprints |
+| 7 | Rev limiter | `scan` | 48/48 (100%) — 2 context patterns |
+| 8 | Torque limiter | `scan` | 48/48 (100%) |
+| 9 | Boost targets | `scan` | 41/48 (85%) |
+| 10 | DTC blocks | `dtc --show-switches` | 48/48 (100%) |
+| 11 | ECU identify | `identify` | Auto-detect variant + VAG/Bosch PNs |
+
+### Tools (2)
+
+| # | Tool | Command | Description |
+|---|------|---------|-------------|
+| 12 | SGO extract | `sgo-extract` | Decrypt VW FlashDaten SGO containers (36/36) |
+| 13 | Swap profiles | `swap --list` | Guided engine swap recipes |
 
 ## Quick Start
 
@@ -40,89 +58,74 @@ tricoretool identify firmware.sgo
 
 # Extract SGO to raw BIN
 tricoretool sgo-extract firmware.sgo
+tricoretool sgo-extract FlashDaten_folder/ --identify   # batch mode
 
-# Scan for speed/rev limiters + DTC blocks + boost maps
+# Scan for speed/rev/torque limiters + DTC blocks
 tricoretool scan firmware.bin
 
 # DTC swap kit (disable all diagnostics for engine swap)
-tricoretool dtc firmware.bin --preset SWAP_KIT --fix-checksums -o swap_ready.bin
+tricoretool dtc firmware.bin --preset SWAP_KIT --fix-checksums -o patched.bin
 
-# Speed limiter patch
-tricoretool patch dump.MPC VMAX_275 --fix-checksums -o patched.bin
+# Verify/fix checksums (required for OBD flash)
+tricoretool checksum dump.MPC --fix -o corrected.bin
 
-# Engine swap profile
-tricoretool swap --list
+# Swap profile — see what's needed for a specific swap
+tricoretool swap --profile B6_TSI_TO_B7_25L
 tricoretool swap --apply B6_TSI_TO_B7_25L firmware.bin -o swap_ready.bin
 
-# Verify/fix checksums
-tricoretool checksum dump.MPC --fix -o corrected.bin
+# Diff two binaries
+tricoretool diff stock.MPC tuned.MPC
 ```
 
-## Scanner Coverage (48 firmware files)
+## Supported ECU Variants
 
-| Map | Detection Method | Rate | Unique Addresses |
-|-----|-----------------|------|-----------------|
-| Speed limiter | Context fingerprint (3 tails) | 96% (46/48) | 30 |
-| Rev limiter | Doubled-value + context pattern | 100% (48/48) | ~25 |
-| Torque limiter | 17-point stride-16 table | 100% (48/48) | 27 |
-| DTC blocks | Contiguous 0/1 enable arrays | 100% (48/48) | varies |
-| Boost targets | uint16 array 900-3200 mbar | 85% (41/48) | ~30 |
-
-### Speed Limiter Context Fingerprints
-
-| Context Tail | Variants | Markets |
-|---|---|---|
-| `06 00 06 00 B8 0B` | MED17.5 CCTA, ME17.5.6 07K | 190-275 km/h |
-| `00 00 00 00 C1 07` | ME17.5.6 07K | 250 km/h |
-| `05 00 80 0C 60 0E` | MED17.1.62 TT-RS/RS3 | 200-254 km/h |
-
-## Confirmed ECU Profiles
-
-| VAG PN | Variant | Engine | Applications |
-|--------|---------|--------|-------------|
-| 06J906026xx | MED17.5 | 2.0TSI CCTA (EA888) | Passat B6/CC, Golf/GTI, A3/TT |
-| 07K906055xx | ME17.5.6 | 2.5L CBTA (EA390) | Passat B7, Jetta, Golf, Rabbit |
-| 8J0907115AJ | MED17.1 | 2.5 TFSI | TT-RS MK2, RS3 8P |
-| 1K0907115xx | MED17.5 | Various | Audi A3, TT |
-| 07K907309x | MED17.1.62 | 2.5 TFSI DAZA/DNWA (EA855 EVO) | TT-RS MK3, RS3 8V, RSQ3 F3 |
-
-### FlashDaten Scan Results
-
-| Family | Files | Speed | Rev | DTCs | Boost Map |
-|--------|-------|-------|-----|------|-----------|
-| 06J906026 (CCTA 2.0TSI) | 19 | 190-275 km/h | 5734-7196 RPM | 759-2,830 | 60-129 pts |
-| 07K906055 (2.5L 5-cyl) | 15 | 201-250 km/h | 5911-7196 RPM | 1,250-2,202 | 40-196 pts |
-| 8J0907115 (TT/TT-S/TT-RS) | 8 | 202-300 km/h | 6400-6480 RPM | 713-2,943 | 107-483 pts |
-| 1K0907115 (Audi A3/TT) | 2 | 165-250 km/h | 5988-6064 RPM | 713-766 | 126 pts |
-| 07K907309 (TT-RS/RS3 MK3) | 1 | 200 km/h | — | 12,484 | — |
+| Variant | Processor | Applications | Files Tested |
+|---------|-----------|-------------|--------------|
+| MED17.5 | TC1766 | EA888 2.0TSI CCTA (Passat/CC/Golf/Tiguan) | 23 |
+| ME17.5.6 | TC1766/TC1796 | EA390 2.5L 5-cyl CBTA (Passat/Jetta/Rabbit) | 16 |
+| MED17.1 | TC1797 | Audi TT/A3, TT-RS MK2 2.5 TFSI CEPA | 2 |
+| MED17.1.62 | TC1797 | RS3 8V / TT-RS 8S 2.5 TFSI DAZA/DNWA 400HP | 1 |
+| 1K0907115 | TC1766 | Audi TT/A3 | 2 |
+| 8J0907115 | varies | Audi TT variants | 6 |
 
 ## Swap Profiles
 
-Pre-built engine swap recipes with step-by-step patching:
+Built-in guided recipes for common engine/chassis swaps:
 
-| Profile | Swap | Difficulty | Patches |
-|---------|------|-----------|---------|
-| `B6_TSI_TO_B7_25L` | B6 Passat 2.0TSI → B7 2.5L engine | Complex | IMMO, VIN, DTC, CS |
-| `CCTA_CAT_DELETE` | Cat/O2 delete for Stage 2+ | Simple | DTC, CS |
-| `07K_AUTO_TO_MANUAL` | 07K auto → manual conversion | Moderate | IMMO, DTC, CS |
+| Profile | Description |
+|---------|-------------|
+| `B6_TSI_TO_B7_25L` | B6 Passat 2.0TSI → B7 2.5L engine swap |
+| `CCTA_CAT_DELETE` | Cat/O2 delete for Stage 2+ tunes |
+| `07K_AUTO_TO_MANUAL` | 07K auto → manual transmission conversion |
 
-```bash
-tricoretool swap --list
-tricoretool swap --profile B6_TSI_TO_B7_25L
-```
+## Detection Rates (48 firmware files)
 
-## SGO Container Support
-
-Natively reads VW FlashDaten SGO files. Auto XOR key cracking, BCB Type1 decompression (literal, RLE, LZ77, end+checksum). Batch extraction: 32/32 files (100%).
+| Family | Files | Speed | Rev | Torque | DTC Range |
+|--------|-------|-------|-----|--------|-----------|
+| 06J906026 (CCTA 2.0TSI) | 19 | 19/19 | 19/19 | 19/19 | 759–2,830 |
+| 07K906055 (2.5L 5-cyl) | 16 | 16/16 | 16/16 | 16/16 | 1,250–2,202 |
+| 8J0907115 (Audi TT) | 8 | 6/8 | 8/8 | 8/8 | 712–2,943 |
+| 1K0907115 (Audi A3/TT) | 2 | 2/2 | 2/2 | 2/2 | 713–766 |
+| 07K907309 (TT-RS/RS3) | 1 | 1/1 | 1/1 | 1/1 | 12,484 |
 
 ## Checksum Correction
 
-Powered by [ConnorHowell/medc17-checksum-tool](https://github.com/ConnorHowell/medc17-checksum-tool) (MIT). CRC32 (RIPEMD-160 + RSA + GF(2) matrix) + ADD32/ADD16 arithmetic correction.
+Powered by [ConnorHowell/medc17-checksum-tool](https://github.com/ConnorHowell/medc17-checksum-tool) (MIT). CRC32 + RSA two-pass correction. Required for OBD flash; bench flash (KTag/Kess) bypasses verification.
+
+## Building Windows EXE
+
+```bash
+git clone https://github.com/dspl1236/TriCoreTool.git
+cd TriCoreTool
+pip install -r requirements.txt
+build_exe.bat
+# Output: dist/TriCoreTool.exe
+```
 
 ## Credits
 
 - [ConnorHowell/medc17-checksum-tool](https://github.com/ConnorHowell/medc17-checksum-tool) — CRC32/RSA checksum correction (MIT)
 - [prj/unpacksgo](https://github.com/prj/unpacksgo) — BCB Type1 decompression reference (AGPL-3.0)
-- [bri3d/VW_Flash](https://github.com/bri3d/VW_Flash) — FRF decryption, ODX parsing
-- [NefMoto](http://nefariousmotorsports.com/) — Community research, SGO format documentation
+- [bri3d/VW_Flash](https://github.com/bri3d/VW_Flash) — FRF decryption key
+- [NefMoto](http://nefariousmotorsports.com/) — Community research, checksum algorithms
 - [TunerPro XDF community](https://tunerpro.net/downloadBinDefs.htm#VW) — Map definitions
