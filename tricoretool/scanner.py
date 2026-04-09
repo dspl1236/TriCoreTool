@@ -246,6 +246,47 @@ def find_speed_limiter(data: bytes) -> list[MapCandidate]:
             value_range=(val, val),
         ))
 
+    # Pattern B: doubled value (Golf6 GTI style)
+    # [small, VMAX, VMAX, small(100-200), 0, 0]
+    for i in range(search_start, search_end, 2):
+        if i in FALSE_POS_ADDRS:
+            continue
+        val = struct.unpack_from("<H", data, i)[0]
+        if not (15000 <= val <= 26000):
+            continue
+        if i + 8 > len(data) or i < 2:
+            continue
+
+        # Check: same value at i+2 (doubled)
+        val2 = struct.unpack_from("<H", data, i + 2)[0]
+        if val != val2:
+            continue
+
+        # Check: small value (50-500) at i+4
+        post1 = struct.unpack_from("<H", data, i + 4)[0]
+        if not (50 <= post1 <= 500):
+            continue
+
+        # Check: value before is small (0-10)
+        pre1 = struct.unpack_from("<H", data, i - 2)[0]
+        if pre1 > 10:
+            continue
+
+        # Avoid duplicates with Pattern A
+        if any(c.offset == i for c in candidates):
+            continue
+
+        kmh = val / 100.0
+        candidates.append(MapCandidate(
+            "VMAX_SPEED_LIMITER",
+            offset=i,
+            size_bytes=2,
+            confidence="medium",
+            description=f"Speed limiter candidate: {kmh:.1f} km/h (pattern B, doubled)",
+            encoding="uint16 LE, km/h × 100",
+            value_range=(val, val),
+        ))
+
     return candidates
 
 

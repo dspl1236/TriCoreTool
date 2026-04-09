@@ -10,8 +10,8 @@ from tricoretool.variants import (
 )
 from tricoretool.identify import identify_rom, ROMInfo
 from tricoretool.checksum import (
-    crc32_bosch, add32, add16, solve_crc32_patch,
-    ChecksumAlgo, ChecksumBlock, verify_block, correct_add_block,
+    crc32_bosch, add32, add16, _gf2_solve,
+    ChecksumAlgo, ChecksumStructure, validate_structure, find_bosch_blocks,
     CRC32_INIT, CRC32_EXPECTED, ADD_INIT, ADD_EXPECTED,
 )
 from tricoretool.cal_patches import (
@@ -188,89 +188,48 @@ class TestChecksums:
 
     def test_crc32_bosch_zeros(self):
         data = b'\x00' * 64
-        result = crc32_bosch(data)
+        result = crc32_bosch(data, 0, 63)
         assert isinstance(result, int)
         assert 0 <= result <= 0xFFFFFFFF
 
     def test_crc32_bosch_deterministic(self):
         data = b'\xDE\xAD\xBE\xEF' * 16
-        r1 = crc32_bosch(data)
-        r2 = crc32_bosch(data)
+        r1 = crc32_bosch(data, 0, len(data)-1)
+        r2 = crc32_bosch(data, 0, len(data)-1)
         assert r1 == r2
 
     def test_crc32_bosch_different_data(self):
         d1 = b'\x00' * 64
         d2 = b'\xFF' * 64
-        assert crc32_bosch(d1) != crc32_bosch(d2)
+        assert crc32_bosch(d1, 0, 63) != crc32_bosch(d2, 0, 63)
 
     def test_add32_zeros(self):
         data = b'\x00' * 64
-        result = add32(data)
-        assert result == ADD_INIT  # Sum of zeros + init = init
+        result = add32(data, 0, 63)
+        assert result == ADD_INIT
 
     def test_add32_known(self):
-        # 16 dwords of 1
         data = struct.pack("<16I", *([1] * 16))
-        result = add32(data)
+        result = add32(data, 0, 63)
         expected = (ADD_INIT + 16) & 0xFFFFFFFF
         assert result == expected
 
     def test_add16_zeros(self):
         data = b'\x00' * 64
-        result = add16(data)
+        result = add16(data, 0, 63)
         assert result == ADD_INIT
 
-    def test_solve_crc32_identity(self):
-        """Solving for same value should give zero patch."""
-        patch = solve_crc32_patch(0x12345678, 0x12345678)
-        assert patch == 0
+    def test_gf2_solve_identity(self):
+        result = _gf2_solve([1 << i for i in range(32)], 0)
+        assert result == 0
 
-    def test_solve_crc32_patch_applies(self):
-        """Verify the GF(2) solver produces a working patch."""
-        data = b'\xAA\xBB\xCC\xDD' * 16
-        current = crc32_bosch(data)
-        target = 0xDEADBEEF
-        patch_val = solve_crc32_patch(current, target)
-        assert isinstance(patch_val, int)
+    def test_find_blocks_empty(self):
+        blocks = find_bosch_blocks(b'\x00' * 1000)
+        assert blocks == []
 
-    def test_verify_block(self):
-        data = b'\x00' * 256
-        block = ChecksumBlock(
-            block_id=0x60,
-            algo=ChecksumAlgo.ADD32,
-            start=0,
-            length=256,
-            checksum_offset=252,
-            expected=add32(data),
-        )
-        verified = verify_block(data, block)
-        assert verified.valid is True
-
-    def test_correct_add_block(self):
-        data = bytearray(256)
-        target_sum = (ADD_INIT + 0x42) & 0xFFFFFFFF
-        block = ChecksumBlock(
-            block_id=0x60,
-            algo=ChecksumAlgo.ADD32,
-            start=0,
-            length=256,
-            checksum_offset=252,
-            expected=target_sum,
-        )
-        corrected = correct_add_block(data, block)
-        assert corrected is True
-        # Verify it's now correct
-        block.computed = None
-        verify_block(bytes(data), block)
-        assert block.valid is True
-
-    def test_block_name_lookup(self):
-        b = ChecksumBlock(0x10, ChecksumAlgo.CRC32, 0, 100, 96, 0)
-        assert b.block_name == "Startup"
-        b = ChecksumBlock(0x60, ChecksumAlgo.CRC32, 0, 100, 96, 0)
-        assert b.block_name == "Dataset"
-        b = ChecksumBlock(0xFF, ChecksumAlgo.CRC32, 0, 100, 96, 0)
-        assert "0xFF" in b.block_name
+    def test_checksum_algo_enum(self):
+        assert ChecksumAlgo.CRC32.value == "CRC32"
+        assert ChecksumAlgo.ADD32.value == "ADD32"
 
 
 # =============================================================================

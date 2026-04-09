@@ -448,12 +448,52 @@ class PatchEngine:
             return []
         return diff_binaries(self.original, bytes(self.data))
 
-    def save(self, path: str) -> None:
-        """Save the current (possibly patched) binary to disk."""
+    def save(self, path: str, correct_checksums: bool = False) -> None:
+        """Save the current (possibly patched) binary to disk.
+
+        Args:
+            path: Output file path
+            correct_checksums: If True, correct all checksums before saving.
+                Required for OBD flash. Bench flash (KTag/Kess) bypasses
+                checksum verification so correction is optional.
+        """
         if self.data is None:
             raise ValueError("No binary loaded")
+        if correct_checksums:
+            self.fix_checksums()
         with open(path, "wb") as f:
             f.write(self.data)
+
+    def fix_checksums(self):
+        """
+        Correct all checksums in the loaded binary in-place.
+
+        Uses ConnorHowell's medc17-checksum-tool (MIT license):
+        - Two-pass: ADD32/ADD16 first, then CRC32
+        - CRC32: RIPEMD-160 hash + Bleichenbacher RSA signature forging + GF(2) solve
+        - Modifies self.data directly
+
+        Returns ChecksumStatus with results.
+        """
+        if self.data is None:
+            raise ValueError("No binary loaded")
+
+        from .checksum_correction import correct_checksums
+        self.data = bytearray(self.data)
+        status = correct_checksums(self.data)
+        return status
+
+    def verify_checksums(self):
+        """
+        Verify all checksums in the loaded binary without modifying it.
+
+        Returns ChecksumStatus with validation results.
+        """
+        if self.data is None:
+            raise ValueError("No binary loaded")
+
+        from .checksum_correction import verify_checksums
+        return verify_checksums(bytes(self.data))
 
     def scan_checksum_blocks(self) -> list:
         """
@@ -689,6 +729,17 @@ class PatchEngine:
                 status = "✓ CONFIRMED" if ps.confirmed else "? UNCONFIRMED"
                 lines.append(f"  {name:20s} [{status}] {ps.name}")
                 lines.append(f"  {'':20s} {len(ps.patches)} patches — {ps.description[:50]}")
+
+        # Checksum blocks
+        from .checksum import find_checksum_blocks
+        blocks = find_checksum_blocks(bytes(self.data))
+        if blocks:
+            add_n = sum(1 for b in blocks if b.algo.value == "ADD32")
+            crc_n = sum(1 for b in blocks if b.algo.value == "CRC32")
+            lines.append("")
+            lines.append(f"CHECKSUM BLOCKS: {len(blocks)} found ({add_n} ADD32, {crc_n} CRC32)")
+            lines.append(f"  Bench flash (KTag/Kess) bypasses verification.")
+            lines.append(f"  OBD flash may require correction — not yet implemented.")
 
         lines.append("")
         lines.append("=" * 60)

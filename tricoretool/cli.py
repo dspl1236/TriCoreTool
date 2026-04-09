@@ -132,6 +132,32 @@ def cmd_export_xdf(args):
     print(f"✓ XDF saved to {out} ({len(engine.profile.maps)} maps)")
 
 
+def cmd_checksum(args):
+    """Scan for checksum blocks and optionally correct."""
+    from tricoretool.checksum_correction import verify_checksums, correct_checksums
+
+    with open(args.file, "rb") as f:
+        data = f.read()
+
+    status = verify_checksums(data)
+    print(f"Blocks: {status.total_blocks}")
+    print(f"Checksums: {status.valid_before}/{status.total_structures} valid")
+    for d in status.details:
+        print(f"  {d}")
+
+    if hasattr(args, 'fix') and args.fix:
+        if status.valid_before == status.total_structures:
+            print("\nAll checksums already valid — no correction needed.")
+            return
+
+        data = bytearray(data)
+        result = correct_checksums(data, args.output or args.file + ".corrected")
+        print(f"\nCorrected: {result.corrected} checksums")
+        print(f"Valid after: {result.valid_after}/{result.total_structures}")
+        if result.output_path:
+            print(f"Saved to: {result.output_path}")
+
+
 def cmd_export_json(args):
     """Export modifications as JSON patch."""
     from tricoretool.patch_engine import PatchEngine
@@ -170,6 +196,8 @@ def main():
     p_patch.add_argument("patch_name", nargs="?", help="Patch set name")
     p_patch.add_argument("--list", action="store_true", help="List available patches")
     p_patch.add_argument("-o", "--output", help="Output file path")
+    p_patch.add_argument("--fix-checksums", action="store_true",
+                         help="Correct checksums after patching (required for OBD flash)")
 
     # diff
     p_diff = sub.add_parser("diff", help="Diff two binaries")
@@ -177,6 +205,12 @@ def main():
     p_diff.add_argument("tuned", help="Tuned binary")
     p_diff.add_argument("-v", "--verbose", action="store_true", help="Show all regions")
     p_diff.add_argument("--json", help="Export as JSON patch file")
+
+    # checksum
+    p_chk = sub.add_parser("checksum", help="Scan for checksum blocks")
+    p_chk.add_argument("file", help="Path to binary file")
+    p_chk.add_argument("--fix", action="store_true", help="Correct invalid checksums")
+    p_chk.add_argument("-o", "--output", help="Output path for corrected binary")
 
     # export-xdf
     p_xdf = sub.add_parser("export-xdf", help="Export TunerPro XDF")
@@ -204,6 +238,7 @@ def main():
         "scan": cmd_scan,
         "patch": cmd_patch,
         "diff": cmd_diff,
+        "checksum": cmd_checksum,
         "export-xdf": cmd_export_xdf,
     }
 
