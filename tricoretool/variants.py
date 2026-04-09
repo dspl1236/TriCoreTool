@@ -370,7 +370,16 @@ def detect_variant_by_string(data: bytes) -> Optional[ECUVariant]:
         has_edc17 = False
         has_me17 = True
 
+    # 07K-specific: VW 2.5L 5-cyl (07K906055xx) uses ME17.5.6 platform
+    # but ROM strings say "MED17" (Bosch used same platform code for DI and PI).
+    # Detect by VAG part number prefix in the binary.
     file_size = len(data)
+
+    if "07K906055" in text or "07K 906 055" in text:
+        if file_size == 1540096:
+            return VARIANTS.get("ME17.5.6")  # TC1766 (07K 1504KB)
+        elif file_size == 2097152:
+            return VARIANTS.get("ME17.5.6")  # TC1796 (07K 2048KB variant)
 
     if has_med17 and not has_edc17:
         # MED17 gasoline direct injection
