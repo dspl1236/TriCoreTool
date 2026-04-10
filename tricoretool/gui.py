@@ -1790,28 +1790,357 @@ class LogTab(QWidget):
 
 
 # =============================================================================
+# Advanced Map Editor
+# =============================================================================
+
+class MapEditorWidget(QWidget):
+    """Advanced map editor — cell-by-cell calibration table editing."""
+
+    def __init__(self, engine: PatchEngine):
+        super().__init__()
+        self.engine = engine
+        self.data = None
+        self._current_map = None
+
+        layout = QHBoxLayout(self)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.setSpacing(0)
+
+        # Left panel: map list
+        left = QWidget()
+        left.setMaximumWidth(320)
+        left.setStyleSheet(
+            f"background-color: {COLORS['bg_panel']}; "
+            f"border-right: 1px solid {COLORS['border']};")
+        left_layout = QVBoxLayout(left)
+        left_layout.setContentsMargins(8, 8, 8, 8)
+
+        lbl = QLabel("CALIBRATION MAPS")
+        lbl.setStyleSheet(
+            f"color: {COLORS['blue']}; font-weight: bold; "
+            f"font-size: 10px; letter-spacing: 1px;")
+        left_layout.addWidget(lbl)
+
+        self.scan_btn = QPushButton("Deep Scan (Layer 3)")
+        self.scan_btn.clicked.connect(self._run_deep_scan)
+        left_layout.addWidget(self.scan_btn)
+
+        self.map_list = QTableWidget()
+        self.map_list.setColumnCount(3)
+        self.map_list.setHorizontalHeaderLabels(["Type", "Address", "Size"])
+        self.map_list.horizontalHeader().setStretchLastSection(True)
+        self.map_list.verticalHeader().setVisible(False)
+        self.map_list.setSelectionBehavior(QTableWidget.SelectRows)
+        self.map_list.setEditTriggers(QTableWidget.NoEditTriggers)
+        self.map_list.clicked.connect(self._on_map_selected)
+        left_layout.addWidget(self.map_list)
+
+        self.map_info = QLabel("")
+        self.map_info.setWordWrap(True)
+        self.map_info.setStyleSheet(f"color: {COLORS['text_muted']}; font-size: 10px;")
+        left_layout.addWidget(self.map_info)
+
+        layout.addWidget(left)
+
+        # Right panel: data grid + hex view
+        right = QWidget()
+        right_layout = QVBoxLayout(right)
+        right_layout.setContentsMargins(8, 8, 8, 8)
+
+        # Toolbar
+        toolbar = QHBoxLayout()
+        self.map_title = QLabel("Select a map from the list")
+        self.map_title.setObjectName("title")
+        toolbar.addWidget(self.map_title)
+        toolbar.addStretch()
+
+        self.elem_size_label = QLabel("Element: 16-bit")
+        self.elem_size_label.setStyleSheet(f"color: {COLORS['text_muted']};")
+        toolbar.addWidget(self.elem_size_label)
+
+        self.cols_label = QLabel("Cols:")
+        toolbar.addWidget(self.cols_label)
+        self.cols_input = QLineEdit("16")
+        self.cols_input.setMaximumWidth(40)
+        self.cols_input.returnPressed.connect(self._reformat_grid)
+        toolbar.addWidget(self.cols_input)
+
+        self.save_map_btn = QPushButton("Save Changes")
+        self.save_map_btn.setEnabled(False)
+        self.save_map_btn.clicked.connect(self._save_map_changes)
+        toolbar.addWidget(self.save_map_btn)
+
+        right_layout.addLayout(toolbar)
+
+        # Data grid (editable table of values)
+        self.data_grid = QTableWidget()
+        self.data_grid.setEditTriggers(QTableWidget.DoubleClicked)
+        self.data_grid.itemChanged.connect(self._on_cell_edited)
+        self.data_grid.setStyleSheet(
+            f"QTableWidget {{ font-family: Consolas; font-size: 11px; "
+            f"gridline-color: {COLORS['border']}; }}")
+        right_layout.addWidget(self.data_grid)
+
+        # Hex view (read-only)
+        self.hex_view = QTextEdit()
+        self.hex_view.setReadOnly(True)
+        self.hex_view.setMaximumHeight(120)
+        self.hex_view.setStyleSheet(
+            f"font-family: Consolas; font-size: 10px; "
+            f"background-color: {COLORS['bg_panel']}; "
+            f"color: {COLORS['text_muted']};")
+        right_layout.addWidget(self.hex_view)
+
+        layout.addWidget(right, 1)
+
+        self._editing = False  # Prevent recursive itemChanged
+
+    def refresh(self):
+        """Populate map list from scanner results."""
+
+        self.map_list.setRowCount(0)
+        if not self.engine.data:
+            return
+
+        self.data = bytearray(self.engine.data)
+        data = bytes(self.data)
+        mono = QFont("Consolas", 10)
+
+        from tricoretool.scanner import (
+            find_boost_targets,
+            find_rev_limiter,
+            find_speed_limiter,
+            find_torque_request_map,
+        )
+
+        maps = []
+        for h in find_speed_limiter(data):
+            maps.append(("Speed", h.offset, h.size_bytes, 2, h.description))
+        for h in find_rev_limiter(data):
+            maps.append(("Rev", h.offset, h.size_bytes, 2, h.description))
+        for h in find_torque_request_map(data):
+            maps.append(("Torque", h.offset, h.size_bytes, 2, h.description))
+        for h in find_boost_targets(data):
+            maps.append(("Boost", h.offset, h.size_bytes, 2, h.description))
+
+        self._maps = maps
+        self.map_list.setRowCount(len(maps))
+        for i, (type_str, offset, size, elem_sz, desc) in enumerate(maps):
+            t = QTableWidgetItem(type_str)
+            t.setForeground(QColor(COLORS["blue_bright"]))
+            self.map_list.setItem(i, 0, t)
+
+            a = QTableWidgetItem(f"0x{offset:06X}")
+            a.setFont(mono)
+            a.setForeground(QColor(COLORS["yellow"]))
+            self.map_list.setItem(i, 1, a)
+
+            s = QTableWidgetItem(f"{size}B")
+            s.setFont(mono)
+            self.map_list.setItem(i, 2, s)
+
+    def _run_deep_scan(self):
+        """Run Layer 3 instruction analysis for additional map discovery."""
+        if not self.engine.data:
+            return
+
+        from tricoretool.tricore_decoder import layer3_analyze
+        results = layer3_analyze(bytes(self.engine.data))
+
+        if not results.global_regs:
+            self.map_info.setText("Layer 3: no global registers found")
+            return
+
+        # Add top referenced addresses as map candidates
+        existing_offsets = {m[1] for m in self._maps}
+        added = 0
+        for addr, count in results.address_histogram.most_common(50):
+            if addr in existing_offsets or addr < 0x30000:
+                continue
+            if count < 3:
+                continue
+            row = self.map_list.rowCount()
+            self.map_list.setRowCount(row + 1)
+            mono = QFont("Consolas", 10)
+
+            t = QTableWidgetItem("L3 ref")
+            t.setForeground(QColor(COLORS["text_muted"]))
+            self.map_list.setItem(row, 0, t)
+
+            a = QTableWidgetItem(f"0x{addr:06X}")
+            a.setFont(mono)
+            a.setForeground(QColor(COLORS["yellow"]))
+            self.map_list.setItem(row, 1, a)
+
+            s = QTableWidgetItem(f"{count}× ref")
+            s.setFont(mono)
+            self.map_list.setItem(row, 2, s)
+
+            self._maps.append(("L3 ref", addr, 64, 2, f"Referenced {count} times"))
+            existing_offsets.add(addr)
+            added += 1
+
+        self.map_info.setText(
+            f"Layer 3: {len(results.global_regs)} global regs, "
+            f"{len(results.unique_cal_addrs)} unique cal addresses, "
+            f"{added} new maps added"
+        )
+
+    def _on_map_selected(self):
+        """Display the selected map data in the grid."""
+        row = self.map_list.currentRow()
+        if row < 0 or row >= len(self._maps):
+            return
+
+        type_str, offset, size_bytes, elem_sz, desc = self._maps[row]
+        self._current_map = (offset, size_bytes, elem_sz)
+        self.map_title.setText(f"{type_str} at 0x{offset:06X}")
+        self.elem_size_label.setText(f"Element: {elem_sz * 8}-bit")
+        self.map_info.setText(desc[:120])
+        self.save_map_btn.setEnabled(True)
+
+        self._populate_grid(offset, size_bytes, elem_sz)
+        self._populate_hex(offset, size_bytes)
+
+    def _populate_grid(self, offset: int, size_bytes: int, elem_sz: int):
+        """Fill the editable grid with map values."""
+        import struct as _struct
+
+        self._editing = True
+        try:
+            cols = int(self.cols_input.text()) if self.cols_input.text().isdigit() else 16
+            n_elements = size_bytes // elem_sz
+            rows = (n_elements + cols - 1) // cols
+
+            self.data_grid.setRowCount(rows)
+            self.data_grid.setColumnCount(cols)
+
+            fmt = "<H" if elem_sz == 2 else ("<B" if elem_sz == 1 else "<I")
+
+            for i in range(n_elements):
+                r, c = divmod(i, cols)
+                addr = offset + i * elem_sz
+                if addr + elem_sz > len(self.data):
+                    break
+                val = _struct.unpack_from(fmt, self.data, addr)[0]
+                item = QTableWidgetItem(str(val))
+                item.setTextAlignment(Qt.AlignRight | Qt.AlignVCenter)
+                self.data_grid.setItem(r, c, item)
+
+            # Clear unused cells
+            for i in range(n_elements, rows * cols):
+                r, c = divmod(i, cols)
+                item = QTableWidgetItem("")
+                item.setFlags(item.flags() & ~Qt.ItemIsEditable)
+                self.data_grid.setItem(r, c, item)
+        finally:
+            self._editing = False
+
+    def _populate_hex(self, offset: int, size_bytes: int):
+        """Show hex dump of the map region."""
+        end = min(offset + size_bytes, len(self.data))
+        chunk = self.data[offset:end]
+        lines = []
+        for i in range(0, len(chunk), 16):
+            addr = offset + i
+            hex_part = " ".join(f"{b:02X}" for b in chunk[i:i + 16])
+            ascii_part = "".join(chr(b) if 32 <= b < 127 else "." for b in chunk[i:i + 16])
+            lines.append(f"0x{addr:06X}  {hex_part:<48s}  {ascii_part}")
+        self.hex_view.setPlainText("\n".join(lines))
+
+    def _reformat_grid(self):
+        """Re-display grid with new column count."""
+        if self._current_map:
+            self._populate_grid(*self._current_map)
+
+    def _on_cell_edited(self, item):
+        """Write edited cell value back to binary data."""
+        import struct as _struct
+        if self._editing or self._current_map is None:
+            return
+
+        offset, size_bytes, elem_sz = self._current_map
+        cols = int(self.cols_input.text()) if self.cols_input.text().isdigit() else 16
+        idx = item.row() * cols + item.column()
+        addr = offset + idx * elem_sz
+
+        if addr + elem_sz > len(self.data):
+            return
+
+        try:
+            val = int(item.text())
+            fmt = "<H" if elem_sz == 2 else ("<B" if elem_sz == 1 else "<I")
+            max_val = (1 << (elem_sz * 8)) - 1
+            val = max(0, min(val, max_val))
+            _struct.pack_into(fmt, self.data, addr, val)
+            self._populate_hex(offset, size_bytes)
+        except (ValueError, OverflowError):
+            pass  # Ignore invalid input
+
+    def _save_map_changes(self):
+        """Save the modified binary."""
+        if self.data is None:
+            return
+        out_path, _ = QFileDialog.getSaveFileName(
+            self, "Save modified binary", "", "Binary files (*.bin *.MPC);;All (*)")
+        if out_path:
+            with open(out_path, "wb") as f:
+                f.write(self.data)
+            self.map_info.setText(f"Saved to {Path(out_path).name}")
+
+
+# =============================================================================
 # Main Window
 # =============================================================================
 
 class TriCoreToolWindow(QMainWindow):
-    """Main application window."""
+    """Main application window with Patch Mode / Map Editor toggle."""
 
     def __init__(self):
         super().__init__()
         self.engine = PatchEngine()
+        self._editor_mode = False
 
         self.setWindowTitle(f"TriCoreTool v{__version__}")
         self.setMinimumSize(1000, 650)
         self.resize(1100, 700)
 
-        # Central widget with splitter
+        # Central widget
         central = QWidget()
         self.setCentralWidget(central)
-        main_layout = QHBoxLayout(central)
+        main_layout = QVBoxLayout(central)
         main_layout.setContentsMargins(0, 0, 0, 0)
         main_layout.setSpacing(0)
 
-        # Tab widget
+        # Mode toggle toolbar
+        mode_bar = QHBoxLayout()
+        mode_bar.setContentsMargins(8, 4, 8, 4)
+        self.mode_label = QLabel("PATCH MODE")
+        self.mode_label.setStyleSheet(
+            f"color: {COLORS['blue']}; font-weight: bold; "
+            f"font-size: 11px; letter-spacing: 1px;")
+        mode_bar.addWidget(self.mode_label)
+        mode_bar.addStretch()
+
+        self.mode_btn = QPushButton("  Switch to Map Editor  ")
+        self.mode_btn.clicked.connect(self._toggle_mode)
+        self.mode_btn.setStyleSheet(
+            f"background-color: {COLORS['bg_card']}; "
+            f"color: {COLORS['text']}; border: 1px solid {COLORS['border']}; "
+            f"border-radius: 3px; padding: 4px 12px; font-size: 11px;")
+        mode_bar.addWidget(self.mode_btn)
+        main_layout.addLayout(mode_bar)
+
+        # Stacked widget for mode switching
+        from PyQt5.QtWidgets import QStackedWidget
+        self.stack = QStackedWidget()
+
+        # Patch mode (main)
+        self.patch_mode = QWidget()
+        patch_layout = QHBoxLayout(self.patch_mode)
+        patch_layout.setContentsMargins(0, 0, 0, 0)
+        patch_layout.setSpacing(0)
+
         self.tabs = QTabWidget()
         self.tabs.setDocumentMode(True)
 
@@ -1833,11 +2162,18 @@ class TriCoreToolWindow(QMainWindow):
         self.tabs.addTab(self.export_tab, "↗  Export")
         self.tabs.addTab(self.log_tab, "▤  Log")
 
-        main_layout.addWidget(self.tabs, 1)
+        patch_layout.addWidget(self.tabs, 1)
 
-        # Sidebar
         self.sidebar = SidebarWidget()
-        main_layout.addWidget(self.sidebar)
+        patch_layout.addWidget(self.sidebar)
+
+        self.stack.addWidget(self.patch_mode)
+
+        # Map editor mode
+        self.map_editor = MapEditorWidget(self.engine)
+        self.stack.addWidget(self.map_editor)
+
+        main_layout.addWidget(self.stack, 1)
 
         # Status bar
         self.statusBar().showMessage(
@@ -1846,6 +2182,25 @@ class TriCoreToolWindow(QMainWindow):
 
         # Connections
         self.identify_tab.file_loaded.connect(self._on_file_loaded)
+
+    def _toggle_mode(self):
+        """Switch between Patch Mode and Map Editor."""
+        self._editor_mode = not self._editor_mode
+        if self._editor_mode:
+            self.stack.setCurrentIndex(1)
+            self.mode_label.setText("MAP EDITOR")
+            self.mode_label.setStyleSheet(
+                f"color: {COLORS['yellow']}; font-weight: bold; "
+                f"font-size: 11px; letter-spacing: 1px;")
+            self.mode_btn.setText("  Switch to Patch Mode  ")
+            self.map_editor.refresh()
+        else:
+            self.stack.setCurrentIndex(0)
+            self.mode_label.setText("PATCH MODE")
+            self.mode_label.setStyleSheet(
+                f"color: {COLORS['blue']}; font-weight: bold; "
+                f"font-size: 11px; letter-spacing: 1px;")
+            self.mode_btn.setText("  Switch to Map Editor  ")
 
     def _on_file_loaded(self, path: str):
         self.sidebar.update_info(self.engine)
@@ -1861,6 +2216,8 @@ class TriCoreToolWindow(QMainWindow):
         )
         # Switch to maps tab
         self.tabs.setCurrentIndex(1)
+        # Pre-populate map editor too
+        self.map_editor.refresh()
 
 
 def main():
