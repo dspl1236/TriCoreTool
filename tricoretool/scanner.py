@@ -727,6 +727,7 @@ class ScanResults:
     speed_limiters: list[MapCandidate] = field(default_factory=list)
     rev_limiters: list[MapCandidate] = field(default_factory=list)
     torque_limiters: list[MapCandidate] = field(default_factory=list)
+    torque_request_maps: list[MapCandidate] = field(default_factory=list)
     boost_targets: list[MapCandidate] = field(default_factory=list)
     switch_clusters: list[MapCandidate] = field(default_factory=list)
     dtc_blocks: list[DTCBlockInfo] = field(default_factory=list)
@@ -870,6 +871,9 @@ def scan_binary(data: bytes) -> ScanResults:
     # Step 3b: Find boost target maps
     results.boost_targets = find_boost_targets(data)
 
+    # Step 3c: Find torque request maps (MDFUE)
+    results.torque_request_maps = find_torque_request_map(data)
+
     # Step 4: Find diagnostic switch clusters
     if is_diesel:
         # Diesel cal area starts at 0x1A0000
@@ -887,6 +891,7 @@ def scan_binary(data: bytes) -> ScanResults:
     results.all_candidates = (
         results.speed_limiters
         + results.torque_limiters
+        + results.torque_request_maps
         + results.boost_targets
         + results.switch_clusters
     )
@@ -915,6 +920,7 @@ def print_scan_results(results: ScanResults) -> str:
     for category, items, label in [
         ("speed", results.speed_limiters, "Speed Limiter Candidates"),
         ("torque", results.torque_limiters, "Torque Limiter Candidates"),
+        ("torque_req", results.torque_request_maps, "Torque Request Maps (MDFUE)"),
         ("boost", results.boost_targets, "Boost Target Maps"),
         ("switch", results.switch_clusters, "Diagnostic Switch Clusters"),
     ]:

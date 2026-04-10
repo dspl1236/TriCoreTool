@@ -104,3 +104,139 @@ class TestFullScan:
         data = bytes(0x70000)
         results = scan_binary(data)
         assert isinstance(results.all_candidates, list)
+
+
+# ── Real Binary Scanner Tests ────────────────────────────────────────
+
+import os
+
+CCTA_AF = os.path.join(os.path.dirname(__file__), "..", "..", "sgo_output", "06J", "06J906026AF_4060.bin")
+O7K_M = os.path.join(os.path.dirname(__file__), "..", "..", "sgo_output", "07K", "07K906055M__9971.bin")
+O7K_CK = os.path.join(os.path.dirname(__file__), "..", "..", "sgo_output", "07K", "07K906055CK_5861.bin")
+TT_AJ = os.path.join(os.path.dirname(__file__), "..", "..", "sgo_output", "8J0", "8J0907115AJ_0090.bin")
+
+HAS_CCTA = os.path.exists(CCTA_AF)
+HAS_07K = os.path.exists(O7K_M)
+HAS_07K_2M = os.path.exists(O7K_CK)
+HAS_TT = os.path.exists(TT_AJ)
+
+skip_no_ccta = pytest.mark.skipif(not HAS_CCTA, reason="CCTA AF not available")
+skip_no_07k = pytest.mark.skipif(not HAS_07K, reason="07K M not available")
+skip_no_07k_2m = pytest.mark.skipif(not HAS_07K_2M, reason="07K CK (2MB) not available")
+skip_no_tt = pytest.mark.skipif(not HAS_TT, reason="TT AJ not available")
+
+
+def load(path):
+    with open(path, "rb") as f:
+        return f.read()
+
+
+class TestRealSpeedLimiter:
+    @skip_no_ccta
+    def test_ccta_af_201kmh(self):
+        hits = find_speed_limiter(load(CCTA_AF))
+        ctx = [h for h in hits if "context fingerprint" in h.description]
+        assert len(ctx) >= 1
+        val = struct.unpack_from("<H", load(CCTA_AF), ctx[0].offset)[0]
+        assert val == 20120  # 201.2 km/h
+
+    @skip_no_07k
+    def test_07k_m_201kmh(self):
+        hits = find_speed_limiter(load(O7K_M))
+        ctx = [h for h in hits if "context fingerprint" in h.description]
+        assert len(ctx) >= 1
+
+    @skip_no_07k_2m
+    def test_07k_2mb_250kmh(self):
+        hits = find_speed_limiter(load(O7K_CK))
+        ctx = [h for h in hits if "context fingerprint" in h.description]
+        assert len(ctx) >= 1
+        val = struct.unpack_from("<H", load(O7K_CK), ctx[0].offset)[0]
+        assert val == 25000  # 250.0 km/h
+
+
+class TestRealRevLimiter:
+    from tricoretool.scanner import find_rev_limiter
+
+    @skip_no_ccta
+    def test_ccta_af_7196(self):
+        from tricoretool.scanner import find_rev_limiter
+        hits = find_rev_limiter(load(CCTA_AF))
+        conf = [h for h in hits if h.confidence == "confirmed"]
+        assert len(conf) >= 1
+        val = struct.unpack_from("<H", load(CCTA_AF), conf[0].offset)[0]
+        assert val == 7196
+
+    @skip_no_07k_2m
+    def test_07k_2mb_6400(self):
+        from tricoretool.scanner import find_rev_limiter
+        hits = find_rev_limiter(load(O7K_CK))
+        conf = [h for h in hits if h.confidence == "confirmed"]
+        assert len(conf) >= 1
+        val = struct.unpack_from("<H", load(O7K_CK), conf[0].offset)[0]
+        assert val == 6400
+
+
+class TestRealTorqueRequest:
+    @skip_no_ccta
+    def test_ccta_af_finds_maps(self):
+        from tricoretool.scanner import find_torque_request_map
+        hits = find_torque_request_map(load(CCTA_AF))
+        assert len(hits) >= 1
+        assert hits[0].confidence == "confirmed"
+
+    @skip_no_07k
+    def test_07k_m_finds_maps(self):
+        from tricoretool.scanner import find_torque_request_map
+        hits = find_torque_request_map(load(O7K_M))
+        assert len(hits) >= 1
+
+    @skip_no_07k_2m
+    def test_07k_2mb_finds_maps(self):
+        from tricoretool.scanner import find_torque_request_map
+        hits = find_torque_request_map(load(O7K_CK))
+        assert len(hits) >= 1
+
+
+class TestRealBoostTargets:
+    @skip_no_ccta
+    def test_ccta_af_finds_boost(self):
+        from tricoretool.scanner import find_boost_targets
+        hits = find_boost_targets(load(CCTA_AF))
+        assert len(hits) >= 1
+        # CCTA is turbo — peak should be > 1500 mbar
+        assert hits[0].value_range[1] > 1500
+
+    @skip_no_07k
+    def test_07k_m_na_engine(self):
+        from tricoretool.scanner import find_boost_targets
+        hits = find_boost_targets(load(O7K_M))
+        # 07K NA — may find atmospheric maps (~1000 mbar)
+        if hits:
+            assert hits[0].value_range[1] <= 2200  # Not turbo boost levels
+
+    @skip_no_tt
+    def test_tt_aj_finds_boost(self):
+        from tricoretool.scanner import find_boost_targets
+        hits = find_boost_targets(load(TT_AJ))
+        assert len(hits) >= 1
+
+
+class TestRealScanBinary:
+    @skip_no_ccta
+    def test_ccta_af_full_scan(self):
+        results = scan_binary(load(CCTA_AF))
+        assert len(results.speed_limiters) >= 1
+        assert len(results.rev_limiters) >= 1
+        assert len(results.torque_limiters) >= 1
+        assert len(results.torque_request_maps) >= 1
+        assert len(results.boost_targets) >= 1
+        assert len(results.dtc_blocks) >= 1
+
+    @skip_no_ccta
+    def test_ccta_af_scan_has_torque_request(self):
+        """Verify torque request maps are now in scan results."""
+        results = scan_binary(load(CCTA_AF))
+        assert hasattr(results, 'torque_request_maps')
+        assert len(results.torque_request_maps) >= 1
+        assert results.torque_request_maps[0].name == "TORQUE_REQUEST"
