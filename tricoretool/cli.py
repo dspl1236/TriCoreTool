@@ -86,7 +86,7 @@ def cmd_diff(args):
     from tricoretool.patch_engine import (
         create_profile_from_diff, diff_binaries, export_json, diff_to_patchset,
     )
-    from collections import Counter
+    from collections import Counter, defaultdict
 
     with open(args.stock, "rb") as f:
         stock = f.read()
@@ -104,7 +104,10 @@ def cmd_diff(args):
     print(f"Tuned: {Path(args.tuned).name} ({len(tuned):,} bytes)")
     print(f"Diff:  {len(regions)} regions, {total:,} bytes changed")
 
-    if args.verbose:
+    if args.analyze:
+        _print_diff_analysis(regions, stock, tuned)
+
+    if args.verbose and not args.analyze:
         for i, r in enumerate(regions):
             if r.length <= 4:
                 sv = int.from_bytes(r.original, "little")
@@ -119,6 +122,107 @@ def cmd_diff(args):
         with open(args.json, "w") as f:
             json.dump(data, f, indent=2)
         print(f"✓ JSON patch saved to {args.json} ({len(ps.patches)} patches)")
+
+
+def _classify_change(offset, size, stock_bytes, tuned_bytes):
+    """Classify a diff region by type."""
+    if size == 1:
+        sv, tv = stock_bytes[0], tuned_bytes[0]
+        if 100 <= sv <= 140 and 100 <= tv <= 140:
+            return "LAMBDA", f"{sv} → {tv} (λ={sv/128:.3f} → {tv/128:.3f})"
+        return "CONST_8b", f"{sv} → {tv}"
+
+    if size == 2:
+        sv = struct.unpack_from("<H", stock_bytes, 0)[0]
+        tv = struct.unpack_from("<H", tuned_bytes, 0)[0]
+        if 15000 <= sv <= 35000 or 15000 <= tv <= 35000:
+            return "SPEED_LIMITER", f"{sv/100:.1f} → {tv/100:.1f} km/h"
+        if 5000 <= sv <= 9000 and 5000 <= tv <= 9000:
+            return "REV_LIMITER", f"{sv} → {tv} RPM"
+        if 800 <= sv <= 3500 and 800 <= tv <= 3500:
+            return "BOOST_POINT", f"{sv} → {tv} mbar (Δ{tv-sv:+d})"
+        if 2000 <= sv <= 5500 and 2000 <= tv <= 5500:
+            return "TORQUE_POINT", f"{sv/10:.0f} → {tv/10:.0f} Nm"
+        return "CONST_16b", f"{sv} → {tv}"
+
+    if size == 4:
+        sv = struct.unpack_from("<I", stock_bytes, 0)[0]
+        tv = struct.unpack_from("<I", tuned_bytes, 0)[0]
+        # Check for IEEE float
+        import struct as _s
+        try:
+            sf = _s.unpack_from("<f", stock_bytes, 0)[0]
+            tf = _s.unpack_from("<f", tuned_bytes, 0)[0]
+            if 0.01 < abs(sf) < 1e6 and 0.01 < abs(tf) < 1e6:
+                return "FLOAT_CONST", f"{sf:.4f} → {tf:.4f}"
+        except Exception:
+            pass
+        return "CONST_32b", f"0x{sv:08X} → 0x{tv:08X}"
+
+    if size >= 8 and size % 2 == 0:
+        n = min(size, 32) // 2
+        sv16 = [struct.unpack_from("<H", stock_bytes, j*2)[0] for j in range(n)]
+        tv16 = [struct.unpack_from("<H", tuned_bytes, j*2)[0] for j in range(n)]
+        s_min, s_max = min(sv16), max(sv16)
+        if 800 <= s_min and s_max <= 3500:
+            deltas = [t - s for s, t in zip(sv16, tv16)]
+            return "BOOST_MAP", f"{size//2}pts {s_min}-{s_max}→{min(tv16)}-{max(tv16)} mbar"
+        if 2000 <= s_min and s_max <= 5500:
+            return "TORQUE_MAP", f"{size//2}pts {s_min/10:.0f}-{s_max/10:.0f} Nm"
+        if s_max <= 500:
+            si8 = [struct.unpack_from("b", stock_bytes, j)[0] for j in range(min(size, 16))]
+            if all(-30 <= v <= 100 for v in si8):
+                return "IGNITION_MAP", f"{size}B {min(si8)/2:.0f}°–{max(si8)/2:.0f}°"
+        if 1000 <= s_min and s_max <= 10000:
+            return "RPM_TABLE", f"{size//2}pts {s_min}-{s_max}"
+
+    return f"DATA_{size}B", ""
+
+
+def _print_diff_analysis(regions, stock, tuned):
+    """Print classified diff analysis."""
+    from collections import defaultdict
+
+    groups = defaultdict(list)
+    for r in regions:
+        cat, detail = _classify_change(r.offset, r.length, r.original, r.modified)
+        groups[cat].append({"addr": r.offset, "size": r.length, "detail": detail})
+
+    print(f"\n{'─'*60}")
+    print(f"  CALIBRATION CHANGE ANALYSIS")
+    print(f"{'─'*60}")
+
+    # Print in logical order
+    order = ["SPEED_LIMITER", "REV_LIMITER", "BOOST_POINT", "BOOST_MAP",
+             "TORQUE_POINT", "TORQUE_MAP", "LAMBDA", "IGNITION_MAP",
+             "FLOAT_CONST", "RPM_TABLE"]
+    seen = set()
+
+    for cat in order:
+        if cat not in groups:
+            continue
+        seen.add(cat)
+        items = groups[cat]
+        total_bytes = sum(c["size"] for c in items)
+        print(f"\n  ■ {cat}: {len(items)} changes, {total_bytes} bytes")
+        for c in items[:6]:
+            d = f": {c['detail']}" if c['detail'] else ""
+            print(f"    0x{c['addr']:06X} ({c['size']:>4d}B){d}")
+        if len(items) > 6:
+            print(f"    ... +{len(items)-6} more")
+
+    # Remaining categories
+    for cat in sorted(groups.keys()):
+        if cat in seen:
+            continue
+        items = groups[cat]
+        total_bytes = sum(c["size"] for c in items)
+        print(f"\n  ■ {cat}: {len(items)} changes, {total_bytes} bytes")
+        for c in items[:4]:
+            d = f": {c['detail']}" if c['detail'] else ""
+            print(f"    0x{c['addr']:06X} ({c['size']:>4d}B){d}")
+        if len(items) > 4:
+            print(f"    ... +{len(items)-4} more")
 
 
 def cmd_export_xdf(args):
@@ -589,6 +693,8 @@ def main():
     p_diff.add_argument("stock", help="Stock binary")
     p_diff.add_argument("tuned", help="Tuned binary")
     p_diff.add_argument("-v", "--verbose", action="store_true", help="Show all regions")
+    p_diff.add_argument("-a", "--analyze", action="store_true",
+        help="Classify changes by type (speed/rev/torque/boost/lambda/ignition)")
     p_diff.add_argument("--json", help="Export as JSON patch file")
 
     # checksum
