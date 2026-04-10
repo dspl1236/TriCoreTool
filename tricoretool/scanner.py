@@ -455,12 +455,12 @@ def find_torque_request_map(data: bytes) -> list[MapCandidate]:
     candidates = []
     
     cal_start = 0x40000
-    cal_end = min(len(data), 0x0A0000)
+    cal_end = min(len(data), 0x180000)
     if len(data) > 0x180000:
-        cal_start = 0x180000
+        # Also scan 0x180000+ for MED17.1.62
         cal_end = min(len(data), 0x200000)
     
-    for stride, wot_col in [(16, 6), (24, 10)]:
+    for stride, wot_col in [(16, 6), (16, 5), (24, 10)]:
         cols = stride // 2
         for offset in range(cal_start, cal_end - stride * 10, 2):
             wot_val = struct.unpack_from("<H", data, offset + wot_col * 2)[0]
@@ -478,6 +478,24 @@ def find_torque_request_map(data: bytes) -> list[MapCandidate]:
                     break
             
             if row_count >= 10:
+                # Quality check: WOT column should be >= all preceding columns
+                # in most rows (MDFUE structure: values ramp up to WOT)
+                good_rows = 0
+                check_rows = 0
+                for qr in range(1, row_count):
+                    qr_wot = struct.unpack_from("<H", data, offset + qr * stride + wot_col * 2)[0]
+                    if qr_wot != wot_val:
+                        continue
+                    check_rows += 1
+                    preceding = [struct.unpack_from("<H", data, offset + qr * stride + c * 2)[0]
+                                 for c in range(wot_col)]
+                    if all(v <= qr_wot for v in preceding):
+                        good_rows += 1
+                
+                quality = good_rows / check_rows if check_rows > 0 else 0
+                if quality < 0.7:
+                    continue  # Skip noise hits
+                
                 # Deduplicate
                 if not any(abs(offset - c.offset) < 256 for c in candidates):
                     candidates.append(MapCandidate(
@@ -492,6 +510,10 @@ def find_torque_request_map(data: bytes) -> list[MapCandidate]:
                         encoding=f"uint16 LE, 1/10 Nm, {row_count}x{cols} @ stride {stride}",
                         value_range=(wot_val, wot_val),
                     ))
+    
+    # Sort: largest map first (most rows = most likely the primary MDFUE),
+    # then by lowest WOT for tie-breaking
+    candidates.sort(key=lambda c: (-c.size_bytes, c.value_range[0]))
     
     return candidates
 
@@ -705,9 +727,117 @@ class ScanResults:
     speed_limiters: list[MapCandidate] = field(default_factory=list)
     rev_limiters: list[MapCandidate] = field(default_factory=list)
     torque_limiters: list[MapCandidate] = field(default_factory=list)
+    boost_targets: list[MapCandidate] = field(default_factory=list)
     switch_clusters: list[MapCandidate] = field(default_factory=list)
     dtc_blocks: list[DTCBlockInfo] = field(default_factory=list)
     all_candidates: list[MapCandidate] = field(default_factory=list)
+
+
+def find_boost_targets(data: bytes) -> list[MapCandidate]:
+    """
+    Find boost request/setpoint maps (KF_LDRSOLL / LDRREQ).
+
+    Signature: contiguous uint16 arrays where all values fall in the
+    plausible manifold pressure range (800-3500 mbar). Boost maps have:
+    - At least 30 contiguous uint16 values in range
+    - Smooth variation (no wild jumps between adjacent cells)
+    - Values spanning at least 200 mbar (not a flat constant)
+
+    Returns maps sorted by size (largest = most likely real boost map).
+    """
+    candidates = []
+    seen_offsets = set()
+
+    # Scan calibration region
+    cal_start = 0x30000
+    cal_end = min(len(data) - 2, max(0x80000, len(data) - 0x10000))
+
+    MIN_POINTS = 30
+    MIN_VAL = 800   # mbar — below atmospheric vacuum
+    MAX_VAL = 3500  # mbar — ~2.5 bar gauge, beyond any stock map
+    MAX_JUMP = 600  # mbar between adjacent cells
+    MIN_SPAN = 200  # mbar total range (exclude flat constant arrays)
+
+    i = cal_start
+    while i < cal_end:
+        if i in seen_offsets:
+            i += 2
+            continue
+
+        v = struct.unpack_from("<H", data, i)[0]
+        if not (MIN_VAL <= v <= MAX_VAL):
+            i += 2
+            continue
+
+        # Walk forward collecting contiguous in-range values
+        run_start = i
+        vals = []
+        j = i
+        while j + 2 <= len(data) and j < cal_end + 1000:
+            val = struct.unpack_from("<H", data, j)[0]
+            if not (MIN_VAL <= val <= MAX_VAL):
+                break
+            # Check adjacent smoothness (skip for first value)
+            if vals and abs(val - vals[-1]) > MAX_JUMP:
+                break
+            vals.append(val)
+            j += 2
+
+        n_pts = len(vals)
+        if n_pts < MIN_POINTS:
+            i = j if j > i else i + 2
+            continue
+
+        # Check span
+        val_span = max(vals) - min(vals)
+        if val_span < MIN_SPAN:
+            i = j
+            continue
+
+        # Mark these offsets as used
+        for k in range(run_start, run_start + n_pts * 2, 2):
+            seen_offsets.add(k)
+
+        # Guess dimensions: try common row counts
+        rows, cols = n_pts, 1
+        for try_cols in [6, 8, 10, 12, 14, 5, 7, 9, 11, 23]:
+            if n_pts % try_cols == 0:
+                rows = n_pts // try_cols
+                cols = try_cols
+                break
+
+        avg_mbar = sum(vals) / len(vals)
+        max_mbar = max(vals)
+        is_turbo = max_mbar > 1500  # >0.5 bar boost
+
+        # Filter out monotonic ramps (axis breakpoints, ADC conversion tables)
+        ascending = sum(1 for k in range(len(vals) - 1) if vals[k + 1] >= vals[k])
+        descending = sum(1 for k in range(len(vals) - 1) if vals[k + 1] <= vals[k])
+        monotonic_ratio = max(ascending, descending) / max(len(vals) - 1, 1)
+        if monotonic_ratio > 0.92:
+            # >92% monotonic = axis breakpoint table, skip
+            i = j
+            continue
+
+        candidates.append(MapCandidate(
+            "BOOST_TARGET",
+            offset=run_start,
+            size_bytes=n_pts * 2,
+            confidence="high" if n_pts >= 40 and is_turbo else "medium",
+            description=(
+                f"Boost target map: {n_pts}pts ({rows}×{cols}), "
+                f"{min(vals)}-{max(vals)} mbar "
+                f"(~{(max_mbar - 1013) / 1000:.2f} bar gauge peak)"
+            ),
+            encoding=f"{n_pts} × uint16 LE contiguous",
+            value_range=(min(vals), max(vals)),
+        ))
+
+        i = j
+
+    # Sort by size descending (largest map is usually the real boost request)
+    candidates.sort(key=lambda c: c.size_bytes, reverse=True)
+    return candidates
 
 
 def scan_binary(data: bytes) -> ScanResults:
@@ -737,6 +867,9 @@ def scan_binary(data: bytes) -> ScanResults:
     # Step 3: Find torque limiter pairs (gasoline-specific 17-pt stride-16)
     results.torque_limiters = find_torque_limiter_pair(data)
 
+    # Step 3b: Find boost target maps
+    results.boost_targets = find_boost_targets(data)
+
     # Step 4: Find diagnostic switch clusters
     if is_diesel:
         # Diesel cal area starts at 0x1A0000
@@ -754,6 +887,7 @@ def scan_binary(data: bytes) -> ScanResults:
     results.all_candidates = (
         results.speed_limiters
         + results.torque_limiters
+        + results.boost_targets
         + results.switch_clusters
     )
 
@@ -781,6 +915,7 @@ def print_scan_results(results: ScanResults) -> str:
     for category, items, label in [
         ("speed", results.speed_limiters, "Speed Limiter Candidates"),
         ("torque", results.torque_limiters, "Torque Limiter Candidates"),
+        ("boost", results.boost_targets, "Boost Target Maps"),
         ("switch", results.switch_clusters, "Diagnostic Switch Clusters"),
     ]:
         lines.append(f"\n{label}: ({len(items)} found)")

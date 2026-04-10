@@ -311,6 +311,66 @@ def set_torque_request(data: bytearray, target_nm: float):
     return True, f"Torque request: {old_raw/10:.1f} → {target_nm:.1f} Nm ({count} rows)", h.offset, old_raw / 10.0
 
 
+def set_boost_target(data: bytearray, target_mbar: int = 0, scale_pct: float = 0.0):
+    """
+    Modify the boost request/setpoint map (KF_LDRSOLL / LDRREQ).
+
+    Two modes:
+    - target_mbar > 0: Set all boost values that exceed atmospheric (>1100)
+      to a flat target_mbar. E.g., target_mbar=2600 = ~1.6 bar gauge.
+    - scale_pct > 0: Scale all above-atmospheric values by percentage.
+      E.g., scale_pct=15 = +15% on all boost cells.
+
+    Only modifies cells above 1100 mbar (above atmospheric) to avoid
+    touching vacuum/idle pressure references.
+
+    Returns (success, description, address, old_peak_mbar).
+    """
+    import struct as _struct
+    from tricoretool.scanner import find_boost_targets as _fbt
+
+    hits = _fbt(bytes(data))
+    # Find first turbo-range map (peak > 1500 mbar)
+    turbo_hits = [h for h in hits if h.value_range and h.value_range[1] > 1500]
+    if not turbo_hits:
+        return False, "No turbo boost map found (peak > 1500 mbar)", 0, 0
+
+    h = turbo_hits[0]
+    n_pts = h.size_bytes // 2
+    old_peak = h.value_range[1]
+
+    ATMOS_THRESHOLD = 1100  # Only modify values above this
+
+    count = 0
+    new_peak = 0
+    for pt in range(n_pts):
+        addr = h.offset + pt * 2
+        if addr + 2 > len(data):
+            break
+        val = _struct.unpack_from("<H", data, addr)[0]
+        if val <= ATMOS_THRESHOLD:
+            continue
+
+        if target_mbar > 0:
+            new_val = target_mbar
+        elif scale_pct > 0:
+            new_val = int(val * (1.0 + scale_pct / 100.0))
+        else:
+            return False, "Must specify target_mbar or scale_pct", 0, 0
+
+        new_val = min(new_val, 4000)  # Safety cap at ~3 bar gauge
+        _struct.pack_into("<H", data, addr, new_val)
+        new_peak = max(new_peak, new_val)
+        count += 1
+
+    mode_desc = (f"flat {target_mbar}" if target_mbar > 0
+                 else f"+{scale_pct:.0f}%")
+    return (True,
+            f"Boost target: {old_peak} → {new_peak} mbar peak "
+            f"({mode_desc}, {count} cells modified)",
+            h.offset, old_peak)
+
+
 # Registry of all available calibration patches
 AVAILABLE_PATCHES = {
     "SPEED_LIMITER": {
@@ -330,5 +390,11 @@ AVAILABLE_PATCHES = {
         "description": "Set WOT torque request limit (MDFUE)",
         "parameter": "Nm (e.g. 420.0)",
         "verified": ["MED17.5", "ME17.5.6"],
+    },
+    "BOOST_TARGET": {
+        "function": set_boost_target,
+        "description": "Modify boost request map (KF_LDRSOLL)",
+        "parameter": "target_mbar (flat) or scale_pct (+%)",
+        "verified": ["MED17.5", "ME17.5.6", "MED17.1"],
     },
 }
