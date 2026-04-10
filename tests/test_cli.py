@@ -111,3 +111,32 @@ class TestCLIFRFExtract:
         assert "07K907309E" in out
         assert "4 blocks" in out
         assert os.path.exists(out_dir)
+
+
+class TestCLIDiff:
+    @skip_no_ccta
+    def test_diff_analyze(self, tmp_path):
+        """Patch a file, then diff --analyze should classify changes."""
+        patched = str(tmp_path / "patched.bin")
+        run_cli("cal", CCTA_AF, "--speed", "280", "--rev", "7500",
+                "--fix-checksums", "-o", patched)
+        
+        rc, out, _ = run_cli("diff", CCTA_AF, patched, "--analyze")
+        assert "SPEED_LIMITER" in out
+        assert "REV_LIMITER" in out
+        assert "280.0" in out
+        assert "7500" in out
+
+    @skip_no_ccta
+    def test_diff_four_patches(self, tmp_path):
+        """All 4 cal patches should appear in diff analysis."""
+        patched = str(tmp_path / "stage1.bin")
+        run_cli("cal", CCTA_AF, "--speed", "280", "--rev", "7500",
+                "--torque", "420", "--boost", "2800",
+                "--fix-checksums", "-o", patched)
+        
+        rc, out, _ = run_cli("diff", CCTA_AF, patched, "--analyze")
+        assert "SPEED_LIMITER" in out
+        assert "REV_LIMITER" in out
+        assert "BOOST_MAP" in out
+        assert "TORQUE_REQUEST_MOD" in out

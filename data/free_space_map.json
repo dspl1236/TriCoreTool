@@ -1,0 +1,134 @@
+{
+  "06J906026AA_4303.bin": {
+    "family": "06J",
+    "size": 1540096,
+    "total_free": 83897,
+    "biggest_block": {
+      "addr": "0x00FF00",
+      "size": 65792,
+      "region": "code"
+    },
+    "free_blocks": 9
+  },
+  "06J906026CT_4300.bin": {
+    "family": "06J",
+    "size": 1540096,
+    "total_free": 84395,
+    "biggest_block": {
+      "addr": "0x00FF00",
+      "size": 65792,
+      "region": "code"
+    },
+    "free_blocks": 9
+  },
+  "06J906026___6974.bin": {
+    "family": "06J",
+    "size": 1540096,
+    "total_free": 84078,
+    "biggest_block": {
+      "addr": "0x00FF00",
+      "size": 65792,
+      "region": "code"
+    },
+    "free_blocks": 9
+  },
+  "07K906055AA_1500.bin": {
+    "family": "07K",
+    "size": 1540096,
+    "total_free": 65992,
+    "biggest_block": {
+      "addr": "0x014000",
+      "size": 49152,
+      "region": "code"
+    },
+    "free_blocks": 5
+  },
+  "07K906055DC_5686.bin": {
+    "family": "07K",
+    "size": 2097152,
+    "total_free": 66069,
+    "biggest_block": {
+      "addr": "0x00FF00",
+      "size": 65792,
+      "region": "code"
+    },
+    "free_blocks": 4
+  },
+  "07K906055Q__9971.bin": {
+    "family": "07K",
+    "size": 1540096,
+    "total_free": 65992,
+    "biggest_block": {
+      "addr": "0x014000",
+      "size": 49152,
+      "region": "code"
+    },
+    "free_blocks": 5
+  },
+  "1K0907115AB_0030.bin": {
+    "family": "1K0",
+    "size": 1540096,
+    "total_free": 83726,
+    "biggest_block": {
+      "addr": "0x00FF00",
+      "size": 65792,
+      "region": "code"
+    },
+    "free_blocks": 10
+  },
+  "1K0907115J__0030.bin": {
+    "family": "1K0",
+    "size": 2097152,
+    "total_free": 384463,
+    "biggest_block": {
+      "addr": "0x000000",
+      "size": 131072,
+      "region": "boot"
+    },
+    "free_blocks": 21
+  },
+  "1K0907115___0070.bin": {
+    "family": "1K0",
+    "size": 2097152,
+    "total_free": 471375,
+    "biggest_block": {
+      "addr": "0x196844",
+      "size": 169884,
+      "region": "tail"
+    },
+    "free_blocks": 22
+  },
+  "8J0907115AE_0020.bin": {
+    "family": "8J0",
+    "size": 1540096,
+    "total_free": 149434,
+    "biggest_block": {
+      "addr": "0x00FF00",
+      "size": 65792,
+      "region": "code"
+    },
+    "free_blocks": 14
+  },
+  "8J0907115H__0020.bin": {
+    "family": "8J0",
+    "size": 2097152,
+    "total_free": 342191,
+    "biggest_block": {
+      "addr": "0x000000",
+      "size": 131072,
+      "region": "boot"
+    },
+    "free_blocks": 21
+  },
+  "8J0907115___0020.bin": {
+    "family": "8J0",
+    "size": 2097152,
+    "total_free": 342191,
+    "biggest_block": {
+      "addr": "0x000000",
+      "size": 131072,
+      "region": "boot"
+    },
+    "free_blocks": 21
+  }
+}
