@@ -206,118 +206,126 @@ def scan_for_codeword_switches(data: bytes, search_byte: int = 0x01,
             i += 1
     return candidates
 
-# =================================================================
-# Write-back patch functions (scanner-based, context fingerprint)
-# =================================================================
 
+# =============================================================================
+# Context-fingerprint based calibration patches (v0.3.0+)
+# =============================================================================
 
-import struct
-from tricoretool.scanner import find_speed_limiter, find_rev_limiter
-
-
-@dataclass
-class CalPatchResult:
-    """Result of a calibration patch operation."""
-    success: bool
-    map_name: str
-    address: int
-    old_value: float
-    new_value: float
-    bytes_changed: int
-    description: str
-
-
-def patch_speed_limiter(data: bytearray, target_kmh: float) -> CalPatchResult:
-    """Set speed limiter to target_kmh using context fingerprint detection."""
-    hits = find_speed_limiter(bytes(data))
-    ctx_hits = [h for h in hits if "context fingerprint" in h.description]
+def set_speed_limiter(data: bytearray, target_kmh: float):
+    """
+    Set the speed limiter to a specific value in km/h.
+    Uses context-fingerprint detection — works across all firmware versions.
+    Returns (success: bool, description: str, address: int, old_kmh: float).
+    """
+    import struct as _struct
+    from tricoretool.scanner import find_speed_limiter as _fsl
     
-    if not ctx_hits:
-        return CalPatchResult(
-            success=False, map_name="SPEED_LIMITER", address=0,
-            old_value=0, new_value=target_kmh, bytes_changed=0,
-            description="No speed limiter found by context fingerprint"
-        )
+    hits = _fsl(bytes(data))
+    ctx = [h for h in hits if "context fingerprint" in h.description]
+    if not ctx:
+        return False, "No speed limiter found via context fingerprint", 0, 0.0
     
-    h = ctx_hits[0]
-    old_raw = struct.unpack_from("<H", data, h.offset)[0]
+    h = ctx[0]
+    old_raw = _struct.unpack_from("<H", data, h.offset)[0]
     old_kmh = old_raw / 100.0
-    new_raw = max(0, min(65535, int(target_kmh * 100)))
-    struct.pack_into("<H", data, h.offset, new_raw)
+    new_raw = int(round(target_kmh * 100))
+    if new_raw < 0 or new_raw > 65535:
+        return False, f"Target {target_kmh} km/h out of uint16 range", 0, 0.0
     
-    return CalPatchResult(
-        success=True, map_name="SPEED_LIMITER", address=h.offset,
-        old_value=old_kmh, new_value=new_raw / 100.0, bytes_changed=2,
-        description=f"Speed limiter: {old_kmh:.1f} -> {new_raw/100:.1f} km/h @ 0x{h.offset:06X}"
-    )
+    _struct.pack_into("<H", data, h.offset, new_raw)
+    return True, f"Speed limiter: {old_kmh:.1f} → {target_kmh:.1f} km/h", h.offset, old_kmh
 
 
-def patch_rev_limiter(data: bytearray, target_rpm: int) -> CalPatchResult:
-    """Set rev limiter to target_rpm using context fingerprint detection."""
-    hits = find_rev_limiter(bytes(data))
+def set_rev_limiter(data: bytearray, target_rpm: int):
+    """
+    Set the rev limiter to a specific RPM value.
+    Uses context-fingerprint detection. Patches all consecutive identical values.
+    Returns (success: bool, description: str, address: int, old_rpm: int).
+    """
+    import struct as _struct
+    from tricoretool.scanner import find_rev_limiter as _frl
+    
+    hits = _frl(bytes(data))
     confirmed = [h for h in hits if h.confidence == "confirmed"]
-    
     if not confirmed:
-        return CalPatchResult(
-            success=False, map_name="REV_LIMITER", address=0,
-            old_value=0, new_value=target_rpm, bytes_changed=0,
-            description="No rev limiter found by context fingerprint"
-        )
+        return False, "No rev limiter found via context fingerprint", 0, 0
     
     h = confirmed[0]
-    old_rpm = struct.unpack_from("<H", data, h.offset)[0]
-    target_rpm = max(3000, min(9999, target_rpm))
+    old_rpm = _struct.unpack_from("<H", data, h.offset)[0]
+    if target_rpm < 3000 or target_rpm > 10000:
+        return False, f"Target {target_rpm} RPM out of safe range (3000-10000)", 0, 0
     
-    bytes_changed = 0
-    for i in range(0, 16, 2):
-        addr = h.offset + i
-        if addr + 2 > len(data): break
-        val = struct.unpack_from("<H", data, addr)[0]
-        if val == old_rpm:
-            struct.pack_into("<H", data, addr, target_rpm)
-            bytes_changed += 2
+    # Patch all consecutive identical values
+    addr = h.offset
+    count = 0
+    while addr < len(data) - 2:
+        v = _struct.unpack_from("<H", data, addr)[0]
+        if v == old_rpm:
+            _struct.pack_into("<H", data, addr, target_rpm)
+            count += 1
+            addr += 2
         else:
             break
     
-    return CalPatchResult(
-        success=True, map_name="REV_LIMITER", address=h.offset,
-        old_value=old_rpm, new_value=target_rpm, bytes_changed=bytes_changed,
-        description=f"Rev limiter: {old_rpm} -> {target_rpm} RPM @ 0x{h.offset:06X} ({bytes_changed//2} copies)"
-    )
+    return True, f"Rev limiter: {old_rpm} → {target_rpm} RPM ({count} values)", h.offset, old_rpm
 
 
-SPEED_PRESETS = {
-    "VMAX_250": 250.0,
-    "VMAX_275": 275.0,
-    "VMAX_300": 300.0,
-    "VMAX_OFF": 655.35,
+def set_torque_request(data: bytearray, target_nm: float):
+    """
+    Set the WOT torque request limit in the MDFUE torque map.
+    This is what Stage 1 tunes modify (e.g., 330→420 Nm for CCTA).
+    Returns (success: bool, description: str, address: int, old_nm: float).
+    """
+    import struct as _struct
+    from tricoretool.scanner import find_torque_request_map as _ftrq
+    import re
+
+    hits = _ftrq(bytes(data))
+    if not hits:
+        return False, "No torque request map found", 0, 0.0
+
+    h = hits[0]
+    m = re.search(r'(\d+)x(\d+).*stride=(\d+).*col (\d+) = ([\d.]+)', h.description)
+    if not m:
+        return False, "Cannot parse torque map dimensions", 0, 0.0
+
+    rows = int(m.group(1))
+    stride = int(m.group(3))
+    wot_col = int(m.group(4))
+    old_nm = float(m.group(5))
+    old_raw = int(old_nm * 10)
+    new_raw = int(target_nm * 10)
+
+    count = 0
+    for row in range(rows):
+        wot_addr = h.offset + row * stride + wot_col * 2
+        if wot_addr + 2 <= len(data):
+            current = _struct.unpack_from("<H", data, wot_addr)[0]
+            if current == old_raw:
+                _struct.pack_into("<H", data, wot_addr, new_raw)
+                count += 1
+
+    return True, f"Torque request: {old_nm:.0f} → {target_nm:.0f} Nm ({count} rows)", h.offset, old_nm
+
+
+# Registry of all available calibration patches
+AVAILABLE_PATCHES = {
+    "SPEED_LIMITER": {
+        "function": set_speed_limiter,
+        "description": "Set vehicle speed limiter (VMAX)",
+        "parameter": "km/h (e.g. 250.0)",
+        "verified": ["MED17.5", "ME17.5.6", "MED17.1", "MED17.1.62"],
+    },
+    "REV_LIMITER": {
+        "function": set_rev_limiter,
+        "description": "Set engine rev limiter",
+        "parameter": "RPM (e.g. 7500)",
+        "verified": ["MED17.5", "ME17.5.6", "MED17.1", "MED17.1.62"],
+    },
+    "TORQUE_REQUEST": {
+        "function": set_torque_request,
+        "description": "Set WOT torque request limit (MDFUE)",
+        "parameter": "Nm (e.g. 420.0)",
+        "verified": ["MED17.5", "ME17.5.6"],
+    },
 }
-
-REV_PRESETS = {
-    "REV_7200": 7200,
-    "REV_7500": 7500,
-    "REV_8000": 8000,
-    "REV_8500": 8500,
-}
-
-
-def list_cal_patches() -> dict:
-    patches = {}
-    for name, val in SPEED_PRESETS.items():
-        patches[name] = f"Speed limiter -> {val:.1f} km/h"
-    for name, val in REV_PRESETS.items():
-        patches[name] = f"Rev limiter -> {val} RPM"
-    return patches
-
-
-def apply_cal_preset(data: bytearray, preset_name: str) -> CalPatchResult:
-    if preset_name in SPEED_PRESETS:
-        return patch_speed_limiter(data, SPEED_PRESETS[preset_name])
-    elif preset_name in REV_PRESETS:
-        return patch_rev_limiter(data, REV_PRESETS[preset_name])
-    else:
-        return CalPatchResult(
-            success=False, map_name="UNKNOWN", address=0,
-            old_value=0, new_value=0, bytes_changed=0,
-            description=f"Unknown preset: {preset_name}"
-        )

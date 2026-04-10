@@ -438,6 +438,64 @@ def find_rev_limiter(data: bytes) -> list[MapCandidate]:
     return candidates
 
 
+
+def find_torque_request_map(data: bytes) -> list[MapCandidate]:
+    """
+    Find MDFUE torque request maps — the primary torque limit table
+    that Stage 1 tunes modify (e.g., 330→420 Nm for CCTA).
+
+    Structure: N rows × M columns at stride S bytes.
+    The WOT (wide-open throttle) column has a uniform high value = max torque.
+    Values are uint16 LE in 1/10 Nm (3300 = 330.0 Nm).
+
+    Two confirmed layouts:
+      Standard (MED17.5/ME17.5.6): stride=16, 8 cols, WOT at col 6
+      Extended (MED17.1 TT-RS): stride=24, 12 cols, WOT at col 10
+    """
+    candidates = []
+    
+    cal_start = 0x40000
+    cal_end = min(len(data), 0x0A0000)
+    if len(data) > 0x180000:
+        cal_start = 0x180000
+        cal_end = min(len(data), 0x200000)
+    
+    for stride, wot_col in [(16, 6), (24, 10)]:
+        cols = stride // 2
+        for offset in range(cal_start, cal_end - stride * 10, 2):
+            wot_val = struct.unpack_from("<H", data, offset + wot_col * 2)[0]
+            if not (2000 <= wot_val <= 5500):
+                continue
+            
+            row_count = 0
+            for row in range(30):
+                row_addr = offset + row * stride + wot_col * 2
+                if row_addr + 2 > len(data):
+                    break
+                if struct.unpack_from("<H", data, row_addr)[0] == wot_val:
+                    row_count += 1
+                else:
+                    break
+            
+            if row_count >= 10:
+                # Deduplicate
+                if not any(abs(offset - c.offset) < 256 for c in candidates):
+                    candidates.append(MapCandidate(
+                        "TORQUE_REQUEST",
+                        offset=offset,
+                        size_bytes=stride * row_count,
+                        confidence="confirmed",
+                        description=(
+                            f"Torque request map: {row_count}x{cols} (stride={stride}), "
+                            f"WOT col {wot_col} = {wot_val/10:.0f} Nm"
+                        ),
+                        encoding=f"uint16 LE, 1/10 Nm, {row_count}x{cols} @ stride {stride}",
+                        value_range=(wot_val, wot_val),
+                    ))
+    
+    return candidates
+
+
 def find_torque_limiter_pair(data: bytes) -> list[MapCandidate]:
     """
     Find torque limiter pairs (primary + MoF shadow) by structural fingerprint.
