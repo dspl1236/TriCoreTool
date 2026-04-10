@@ -836,7 +836,8 @@ class CalibrationTab(QWidget):
 
         # Re-read data fresh
         if self.file_path:
-            self.data = bytearray(open(self.file_path, "rb").read())
+            with open(self.file_path, "rb") as f:
+                self.data = bytearray(f.read())
 
         for name, setter, converter in [
             ("speed", set_speed_limiter, float),

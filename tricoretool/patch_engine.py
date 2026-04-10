@@ -305,6 +305,11 @@ class PatchEngine:
         self.scan_results: ScanResults | None = None
         self._filename: str = ""
 
+    @property
+    def file_path(self) -> str:
+        """Public access to the loaded file path."""
+        return self._filename
+
     def load(self, path: str) -> ROMInfo:
         """
         Load a binary file and identify it.
