@@ -1,0 +1,392 @@
+{
+  "8S0907404A_0006": {
+    "hw_number": null,
+    "blocks": [
+      {
+        "block": 1,
+        "size": 51584,
+        "encrypted": false,
+        "header": "b7e771a23363e62ece7b614fb64a3d57"
+      },
+      {
+        "block": 2,
+        "size": 1141232,
+        "encrypted": false,
+        "header": "d946995a32a9267803f4416244df9e4c"
+      },
+      {
+        "block": 3,
+        "size": 682544,
+        "encrypted": false,
+        "header": "e88a4e93641cb84899a2f79de240061b"
+      },
+      {
+        "block": 4,
+        "size": 163760,
+        "encrypted": false,
+        "header": "a5b04a9198d12ecbbc7b8970853b6522"
+      }
+    ],
+    "total_size": 2039120
+  },
+  "8S0907404A_0007": {
+    "hw_number": "07K907309E",
+    "blocks": [
+      {
+        "block": 1,
+        "size": 51584,
+        "encrypted": false,
+        "header": "b7e771a23363e62ece7b614fb64a3d57"
+      },
+      {
+        "block": 2,
+        "size": 1141680,
+        "encrypted": false,
+        "header": "d946995a32a9267803f4416244df9e4c"
+      },
+      {
+        "block": 3,
+        "size": 682528,
+        "encrypted": false,
+        "header": "e88a4e93641cb84899a2f79de240061b"
+      },
+      {
+        "block": 4,
+        "size": 163808,
+        "encrypted": false,
+        "header": "a5b04a9198d12ecbbc7b8970853b6522"
+      }
+    ],
+    "total_size": 2039600
+  },
+  "8S0907404A_0009": {
+    "hw_number": "07K907309E",
+    "blocks": [
+      {
+        "block": 1,
+        "size": 51584,
+        "encrypted": false,
+        "header": "b7e771a23363e62ece7b614fb64a3d57"
+      },
+      {
+        "block": 2,
+        "size": 1141776,
+        "encrypted": false,
+        "header": "d946995a32a9267803f4416244df9e4c"
+      },
+      {
+        "block": 3,
+        "size": 682576,
+        "encrypted": false,
+        "header": "e88a4e93641cb84899a2f79de240061b"
+      },
+      {
+        "block": 4,
+        "size": 164080,
+        "encrypted": false,
+        "header": "a5b04a9198d12ecbbc7b8970853b6522"
+      }
+    ],
+    "total_size": 2040016
+  },
+  "8S0907404A_0010": {
+    "hw_number": "07K907309E",
+    "blocks": [
+      {
+        "block": 1,
+        "size": 51584,
+        "encrypted": false,
+        "header": "b7e771a23363e62ece7b614fb64a3d57"
+      },
+      {
+        "block": 2,
+        "size": 1142688,
+        "encrypted": false,
+        "header": "d946995a32a9267803f4416244df9e4c"
+      },
+      {
+        "block": 3,
+        "size": 682128,
+        "encrypted": false,
+        "header": "e88a4e93641cb84899a2f79de240061b"
+      },
+      {
+        "block": 4,
+        "size": 164064,
+        "encrypted": false,
+        "header": "a5b04a9198d12ecbbc7b8970853b6522"
+      }
+    ],
+    "total_size": 2040464
+  },
+  "8S0907404E_0003": {
+    "hw_number": "07K907309E",
+    "blocks": [
+      {
+        "block": 1,
+        "size": 51584,
+        "encrypted": false,
+        "header": "b7e771a23363e62ece7b614fb64a3d57"
+      },
+      {
+        "block": 2,
+        "size": 1141680,
+        "encrypted": false,
+        "header": "d946995a32a9267803f4416244df9e4c"
+      },
+      {
+        "block": 3,
+        "size": 682528,
+        "encrypted": false,
+        "header": "e88a4e93641cb84899a2f79de240061b"
+      },
+      {
+        "block": 4,
+        "size": 164032,
+        "encrypted": false,
+        "header": "a5b04a9198d12ecbbc7b8970853b6522"
+      }
+    ],
+    "total_size": 2039824
+  },
+  "8S0907404E_0005": {
+    "hw_number": "07K907309E",
+    "blocks": [
+      {
+        "block": 1,
+        "size": 51568,
+        "encrypted": false,
+        "header": "b7e771a23363e62ece7b614fb64a3d57"
+      },
+      {
+        "block": 2,
+        "size": 1141760,
+        "encrypted": false,
+        "header": "d946995a32a9267803f4416244df9e4c"
+      },
+      {
+        "block": 3,
+        "size": 682560,
+        "encrypted": false,
+        "header": "e88a4e93641cb84899a2f79de240061b"
+      },
+      {
+        "block": 4,
+        "size": 164224,
+        "encrypted": false,
+        "header": "a5b04a9198d12ecbbc7b8970853b6522"
+      }
+    ],
+    "total_size": 2040112
+  },
+  "8S0907404E_0006": {
+    "hw_number": "07K907309E",
+    "blocks": [
+      {
+        "block": 1,
+        "size": 51584,
+        "encrypted": false,
+        "header": "b7e771a23363e62ece7b614fb64a3d57"
+      },
+      {
+        "block": 2,
+        "size": 1142688,
+        "encrypted": false,
+        "header": "d946995a32a9267803f4416244df9e4c"
+      },
+      {
+        "block": 3,
+        "size": 682112,
+        "encrypted": false,
+        "header": "e88a4e93641cb84899a2f79de240061b"
+      },
+      {
+        "block": 4,
+        "size": 164240,
+        "encrypted": false,
+        "header": "a5b04a9198d12ecbbc7b8970853b6522"
+      }
+    ],
+    "total_size": 2040624
+  },
+  "8S0907404G_0004": {
+    "hw_number": "07K907309E",
+    "blocks": [
+      {
+        "block": 1,
+        "size": 51584,
+        "encrypted": false,
+        "header": "b7e771a23363e62ece7b614fb64a3d57"
+      },
+      {
+        "block": 2,
+        "size": 1141776,
+        "encrypted": false,
+        "header": "d946995a32a9267803f4416244df9e4c"
+      },
+      {
+        "block": 3,
+        "size": 682576,
+        "encrypted": false,
+        "header": "e88a4e93641cb84899a2f79de240061b"
+      },
+      {
+        "block": 4,
+        "size": 166960,
+        "encrypted": false,
+        "header": "a5b04a9198d12ecbbc7b8970853b6522"
+      }
+    ],
+    "total_size": 2042896
+  },
+  "8S0907404G_0005": {
+    "hw_number": "07K907309E",
+    "blocks": [
+      {
+        "block": 1,
+        "size": 51584,
+        "encrypted": false,
+        "header": "b7e771a23363e62ece7b614fb64a3d57"
+      },
+      {
+        "block": 2,
+        "size": 1141776,
+        "encrypted": false,
+        "header": "d946995a32a9267803f4416244df9e4c"
+      },
+      {
+        "block": 3,
+        "size": 682576,
+        "encrypted": false,
+        "header": "e88a4e93641cb84899a2f79de240061b"
+      },
+      {
+        "block": 4,
+        "size": 166976,
+        "encrypted": false,
+        "header": "a5b04a9198d12ecbbc7b8970853b6522"
+      }
+    ],
+    "total_size": 2042912
+  },
+  "8S0907404H_0003": {
+    "hw_number": "07K907309F",
+    "blocks": [
+      {
+        "block": 1,
+        "size": 51584,
+        "encrypted": false,
+        "header": "b7e771a23363e62ece7b614fb64a3d57"
+      },
+      {
+        "block": 2,
+        "size": 1215312,
+        "encrypted": false,
+        "header": "d946995a32a9267803f4416244df9e4c"
+      },
+      {
+        "block": 3,
+        "size": 716016,
+        "encrypted": false,
+        "header": "e88a4e93641cb84899a2f79de240061b"
+      },
+      {
+        "block": 4,
+        "size": 173184,
+        "encrypted": false,
+        "header": "a5b04a9198d12ecbbc7b8970853b6522"
+      }
+    ],
+    "total_size": 2156096
+  },
+  "8S0907404J_0004": {
+    "hw_number": "07K907309E",
+    "blocks": [
+      {
+        "block": 1,
+        "size": 51584,
+        "encrypted": false,
+        "header": "b7e771a23363e62ece7b614fb64a3d57"
+      },
+      {
+        "block": 2,
+        "size": 1173872,
+        "encrypted": false,
+        "header": "d946995a32a9267803f4416244df9e4c"
+      },
+      {
+        "block": 3,
+        "size": 686384,
+        "encrypted": false,
+        "header": "e88a4e93641cb84899a2f79de240061b"
+      },
+      {
+        "block": 4,
+        "size": 168368,
+        "encrypted": false,
+        "header": "a5b04a9198d12ecbbc7b8970853b6522"
+      }
+    ],
+    "total_size": 2080208
+  },
+  "8S0907404K_0003": {
+    "hw_number": "07K907309E",
+    "blocks": [
+      {
+        "block": 1,
+        "size": 51584,
+        "encrypted": false,
+        "header": "b7e771a23363e62ece7b614fb64a3d57"
+      },
+      {
+        "block": 2,
+        "size": 1187344,
+        "encrypted": false,
+        "header": "d946995a32a9267803f4416244df9e4c"
+      },
+      {
+        "block": 3,
+        "size": 688336,
+        "encrypted": false,
+        "header": "e88a4e93641cb84899a2f79de240061b"
+      },
+      {
+        "block": 4,
+        "size": 167008,
+        "encrypted": false,
+        "header": "a5b04a9198d12ecbbc7b8970853b6522"
+      }
+    ],
+    "total_size": 2094272
+  },
+  "8S0907404M_0002": {
+    "hw_number": "07K907309E",
+    "blocks": [
+      {
+        "block": 1,
+        "size": 51584,
+        "encrypted": false,
+        "header": "b7e771a23363e62ece7b614fb64a3d57"
+      },
+      {
+        "block": 2,
+        "size": 1190448,
+        "encrypted": false,
+        "header": "d946995a32a9267803f4416244df9e4c"
+      },
+      {
+        "block": 3,
+        "size": 687808,
+        "encrypted": false,
+        "header": "e88a4e93641cb84899a2f79de240061b"
+      },
+      {
+        "block": 4,
+        "size": 167616,
+        "encrypted": false,
+        "header": "a5b04a9198d12ecbbc7b8970853b6522"
+      }
+    ],
+    "total_size": 2097456
+  }
+}
