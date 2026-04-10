@@ -53,7 +53,6 @@ jobs:
 
   build:
     needs: test
-    if: startsWith(github.ref, 'refs/tags/v')
     runs-on: windows-latest
 
     steps:
@@ -86,7 +85,14 @@ jobs:
             exit 1
           }
 
+      - name: Upload exe artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: TriCoreTool-Windows
+          path: dist/TriCoreTool.exe
+
       - name: Release
+        if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
           files: |
