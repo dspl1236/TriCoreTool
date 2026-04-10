@@ -19,11 +19,11 @@ Supported ECU types (via map configs):
   - EDC15, MED9, Simos, GS19, etc.
 """
 
-import struct
-import os
 import binascii
+import os
 import re
-from typing import Optional, List, Dict, Tuple, NamedTuple
+import struct
+from typing import NamedTuple
 
 
 class SGOSection(NamedTuple):
@@ -55,7 +55,7 @@ class SGOInfo(NamedTuple):
 class SGOResult(NamedTuple):
     """Result of SGO extraction."""
     info: SGOInfo
-    sections: List[SGOSection]
+    sections: list[SGOSection]
     binary: bytes           # Full PFLASH image (0xFF-padded)
     bcb_key: str            # The XOR key used for decompression
     success: bool
@@ -83,7 +83,13 @@ def _xor_decode(data: bytes, key: bytes) -> bytearray:
 
 
 def _strip_bcb_head(data: bytes) -> bytes:
-    idx = data.index(b"\x1A\x01")
+    try:
+        idx = data.index(b"\x1A\x01")
+    except ValueError:
+        raise RuntimeError(
+            "BCB header marker (0x1A01) not found — data may be "
+            "corrupt or not BCB-compressed"
+        )
     return data[idx + 2:]
 
 
@@ -223,6 +229,9 @@ def parse_sgo_header(img: bytes) -> SGOInfo:
     if not img[:16] == b"SGML Object File":
         raise ValueError("Not an SGO file (missing SGML Object File magic)")
 
+    if len(img) < 0x800:
+        raise ValueError(f"SGO file too small ({len(img)} bytes, minimum 2048)")
+
     file_size = len(img)
 
     # Decode XOR 0xFF metadata region
@@ -270,7 +279,7 @@ def parse_sgo_header(img: bytes) -> SGOInfo:
 # Main extraction
 # ---------------------------------------------------------------------------
 
-def unpack_sgo(img: bytes, key_override: Optional[str] = None,
+def unpack_sgo(img: bytes, key_override: str | None = None,
                verbose: bool = False) -> SGOResult:
     """
     Extract raw PFLASH binary from an SGO container.
@@ -290,7 +299,14 @@ def unpack_sgo(img: bytes, key_override: Optional[str] = None,
             success=False, error="Not an SGO file"
         )
 
-    info = parse_sgo_header(img)
+    try:
+        info = parse_sgo_header(img)
+    except ValueError as e:
+        return SGOResult(
+            info=SGOInfo("", "", "", 0, 0, len(img), 0),
+            sections=[], binary=b"", bcb_key="",
+            success=False, error=str(e)
+        )
 
     # Parse section table
     sgolen = _get_word32(img, 0x2D)
@@ -298,7 +314,7 @@ def unpack_sgo(img: bytes, key_override: Optional[str] = None,
     metalen = _get_word32(img, metastart)
     blockstart = metastart + metalen + 4
 
-    sections: List[SGOSection] = []
+    sections: list[SGOSection] = []
     section_idx = 0
     pos = blockstart
 
@@ -360,7 +376,7 @@ def unpack_sgo(img: bytes, key_override: Optional[str] = None,
 
     # Decompress all sections
     max_end = 0
-    decoded_sections: Dict[int, bytes] = {}
+    decoded_sections: dict[int, bytes] = {}
 
     for sec in sections:
         try:
@@ -405,8 +421,8 @@ def is_sgo_file(data: bytes) -> bool:
 # CLI helper
 # ---------------------------------------------------------------------------
 
-def extract_sgo_to_file(sgo_path: str, output_path: Optional[str] = None,
-                        verbose: bool = True) -> Optional[str]:
+def extract_sgo_to_file(sgo_path: str, output_path: str | None = None,
+                        verbose: bool = True) -> str | None:
     """
     Extract an SGO file to a raw BIN file.
 

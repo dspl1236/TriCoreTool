@@ -14,12 +14,9 @@ DO NOT apply patches from one SW version to another without verifying
 addresses first. Even minor SW revisions can shift map locations.
 """
 
-import struct
 from dataclasses import dataclass, field
-from typing import Optional
 
-from .cal_patches import CalPatch, PatchType, PatchSet
-
+from .cal_patches import CalPatch, PatchSet, PatchType
 
 # =============================================================================
 # Confirmed map address structure
@@ -434,7 +431,7 @@ FIRMWARE_PROFILES: dict[str, FirmwareProfile] = {
 }
 
 
-def get_profile(vag_pn: str) -> Optional[FirmwareProfile]:
+def get_profile(vag_pn: str) -> FirmwareProfile | None:
     """
     Look up a firmware profile by VAG part number.
 
@@ -455,7 +452,7 @@ def get_profile(vag_pn: str) -> Optional[FirmwareProfile]:
     return None
 
 
-def get_profile_by_bosch(bosch_hw: str) -> Optional[FirmwareProfile]:
+def get_profile_by_bosch(bosch_hw: str) -> FirmwareProfile | None:
     """Look up a firmware profile by Bosch hardware number."""
     for profile in FIRMWARE_PROFILES.values():
         if profile.bosch_hw == bosch_hw:

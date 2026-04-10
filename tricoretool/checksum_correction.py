@@ -12,10 +12,8 @@ Reference: github.com/ConnorHowell/medc17-checksum-tool
 """
 
 import sys
-import struct
-from pathlib import Path
 from dataclasses import dataclass
-from typing import Optional
+from pathlib import Path
 
 # Add ConnorHowell's tool to path
 _MEDC17_PATH = Path(__file__).parent.parent.parent / "medc17-checksum-tool"
@@ -55,13 +53,15 @@ def verify_checksums(data: bytes) -> ChecksumStatus:
     except ImportError:
         return ChecksumStatus(details=["medc17-checksum-tool not found"])
 
-    import tempfile, os
-    # Write data to temp file (parser needs a file path)
-    with tempfile.NamedTemporaryFile(suffix=".bin", delete=False) as f:
-        f.write(data)
-        tmp_path = f.name
+    import os
+    import tempfile
+    tmpdir = tempfile.mkdtemp(prefix="tricoretool_")
 
     try:
+        tmp_path = os.path.join(tmpdir, "verify.bin")
+        with open(tmp_path, "wb") as f:
+            f.write(data)
+
         parser = MEDC17BinaryParser(tmp_path)
         parser.data = data  # Skip file I/O
 
@@ -102,7 +102,8 @@ def verify_checksums(data: bytes) -> ChecksumStatus:
         return status
 
     finally:
-        os.unlink(tmp_path)
+        import shutil
+        shutil.rmtree(tmpdir, ignore_errors=True)
 
 
 def correct_checksums(data: bytearray, output_path: str = "") -> ChecksumStatus:
@@ -124,12 +125,15 @@ def correct_checksums(data: bytearray, output_path: str = "") -> ChecksumStatus:
     except ImportError:
         return ChecksumStatus(details=["medc17-checksum-tool not found"])
 
-    import tempfile, os
-    with tempfile.NamedTemporaryFile(suffix=".bin", delete=False) as f:
-        f.write(bytes(data))
-        tmp_path = f.name
+    import os
+    import tempfile
+    tmpdir = tempfile.mkdtemp(prefix="tricoretool_")
 
     try:
+        tmp_path = os.path.join(tmpdir, "input.bin")
+        with open(tmp_path, "wb") as f:
+            f.write(bytes(data))
+
         parser = MEDC17BinaryParser(tmp_path)
         parser.data = bytes(data)
 
@@ -151,7 +155,7 @@ def correct_checksums(data: bytearray, output_path: str = "") -> ChecksumStatus:
                     status.valid_before += 1
 
         # Run correction
-        save_path = output_path or tmp_path + ".corrected"
+        save_path = output_path or os.path.join(tmpdir, "corrected.bin")
         with redirect_stdout(io.StringIO()):
             status.corrected = parser.correct_all_checksums(save_path)
 
@@ -184,11 +188,8 @@ def correct_checksums(data: bytearray, output_path: str = "") -> ChecksumStatus:
         if output_path:
             status.output_path = output_path
 
-        # Clean up temp files
-        if os.path.exists(save_path) and save_path != output_path:
-            os.unlink(save_path)
-
         return status
 
     finally:
-        os.unlink(tmp_path)
+        import shutil
+        shutil.rmtree(tmpdir, ignore_errors=True)

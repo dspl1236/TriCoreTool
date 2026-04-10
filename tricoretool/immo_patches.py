@@ -14,7 +14,6 @@ known-good backup.
 
 from dataclasses import dataclass
 from enum import Enum
-from typing import Optional
 
 from .variants import ImmoGeneration
 
@@ -122,7 +121,7 @@ IMMO_PROFILES: dict[str, ImmoProfile] = {
 # IMMO analysis functions
 # =============================================================================
 
-def detect_immo_generation(eeprom: bytes) -> Optional[ImmoGeneration]:
+def detect_immo_generation(eeprom: bytes) -> ImmoGeneration | None:
     """
     Attempt to detect the IMMO generation from an EEPROM dump.
 

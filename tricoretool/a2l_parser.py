@@ -16,9 +16,7 @@ A2L files are essentially structured text with /begin.../end blocks.
 
 import re
 from dataclasses import dataclass, field
-from typing import Optional
 from pathlib import Path
-
 
 # =============================================================================
 # Data types
@@ -136,7 +134,7 @@ def _bitmask_to_bit(mask_str: str) -> int:
     return bit
 
 
-def _parse_characteristic_block(block: str) -> Optional[A2LCharacteristic]:
+def _parse_characteristic_block(block: str) -> A2LCharacteristic | None:
     """Parse a /begin CHARACTERISTIC ... /end CHARACTERISTIC block."""
     lines = [l.strip() for l in block.strip().split('\n') if l.strip()]
     if not lines:
@@ -193,7 +191,7 @@ def _parse_characteristic_block(block: str) -> Optional[A2LCharacteristic]:
     return None
 
 
-def _parse_measurement_block(block: str) -> Optional[A2LMeasurement]:
+def _parse_measurement_block(block: str) -> A2LMeasurement | None:
     """Parse a /begin MEASUREMENT ... /end MEASUREMENT block."""
     lines = [l.strip() for l in block.strip().split('\n') if l.strip()]
     if not lines:

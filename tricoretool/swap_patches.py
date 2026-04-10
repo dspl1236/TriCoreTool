@@ -20,7 +20,6 @@ community swap threads on vwvortex.com, nefmoto, MHH Auto.
 
 from dataclasses import dataclass, field
 from enum import Enum
-from typing import Optional
 
 
 class SwapCategory(Enum):
@@ -56,7 +55,7 @@ class SwapPatchItem:
     difficulty: SwapDifficulty
     description: str
     # Bosch codeword name if applicable (from Funktionsrahmen)
-    codeword: Optional[str] = None
+    codeword: str | None = None
     # Hardware wiring notes
     wiring_notes: str = ""
     # Which ECU families this applies to

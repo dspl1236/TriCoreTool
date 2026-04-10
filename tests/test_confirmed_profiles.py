@@ -1,15 +1,15 @@
 """Tests for confirmed firmware profiles from real binary analysis."""
 
 import struct
-import pytest
 
 from tricoretool.confirmed_profiles import (
-    FIRMWARE_PROFILES, EEPROM_IMMO_MAPS,
+    EEPROM_IMMO_MAPS,
+    FIRMWARE_PROFILES,
     PROFILE_06J906026AF,
-    get_profile, get_profile_by_bosch, list_confirmed_patches,
-    FirmwareProfile, MapAddress, EEPROMImmoMap,
+    get_profile,
+    get_profile_by_bosch,
+    list_confirmed_patches,
 )
-from tricoretool.cal_patches import PatchSet, CalPatch
 
 
 class TestProfile06J906026AF:

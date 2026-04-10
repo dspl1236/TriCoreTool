@@ -21,10 +21,8 @@ Key TriCore instruction formats used:
 """
 
 import struct
-from dataclasses import dataclass, field
-from typing import Optional
 from collections import Counter
-
+from dataclasses import dataclass, field
 
 # =============================================================================
 # TriCore instruction decoding

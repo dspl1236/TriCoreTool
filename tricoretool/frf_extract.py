@@ -8,13 +8,11 @@ Pipeline: FRF → XOR decrypt → ZIP → ODX XML → flash block extraction
 Flash blocks are AES-128-CBC + LZSS encrypted (method 0xAA) for MED17.x.
 """
 
+import binascii
 import io
 import os
-import struct
 import zipfile
-import binascii
 from dataclasses import dataclass, field
-from typing import Optional
 from xml.etree import ElementTree
 
 
@@ -38,15 +36,15 @@ class FlashBlock:
 class FRFExtractResult:
     """Result of FRF extraction."""
     success: bool
-    hw_number: Optional[str] = None
-    sw_number: Optional[str] = None
+    hw_number: str | None = None
+    sw_number: str | None = None
     blocks: list = field(default_factory=list)
-    odx_content: Optional[bytes] = None
-    error: Optional[str] = None
+    odx_content: bytes | None = None
+    error: str | None = None
 
 
 # Default FRF key (4095 bytes, from bri3d/VW_Flash)
-_FRF_KEY: Optional[bytes] = None
+_FRF_KEY: bytes | None = None
 
 
 def _load_frf_key() -> bytes:
@@ -72,7 +70,7 @@ def _load_frf_key() -> bytes:
     )
 
 
-def decrypt_frf(frf_data: bytes, key: Optional[bytes] = None) -> bytes:
+def decrypt_frf(frf_data: bytes, key: bytes | None = None) -> bytes:
     """
     Decrypt FRF data using the recursive XOR cipher.
 
@@ -97,7 +95,7 @@ def decrypt_frf(frf_data: bytes, key: Optional[bytes] = None) -> bytes:
     return bytes(output)
 
 
-def extract_odx_from_frf(frf_data: bytes, key: Optional[bytes] = None) -> bytes:
+def extract_odx_from_frf(frf_data: bytes, key: bytes | None = None) -> bytes:
     """Decrypt FRF and extract ODX content from the inner ZIP."""
     decrypted = decrypt_frf(frf_data, key)
 
@@ -113,6 +111,8 @@ def extract_odx_from_frf(frf_data: bytes, key: Optional[bytes] = None) -> bytes:
 
 def extract_flash_blocks(odx_content: bytes) -> FRFExtractResult:
     """Parse ODX XML and extract flash data blocks."""
+    # Note: Python's xml.etree.ElementTree does not resolve external entities
+    # by default, so it is safe against XXE without additional configuration.
     tree = ElementTree.fromstring(odx_content)
 
     hw_number = None
@@ -153,8 +153,8 @@ def extract_flash_blocks(odx_content: bytes) -> FRFExtractResult:
     )
 
 
-def process_frf(frf_path: str, output_dir: Optional[str] = None,
-                key: Optional[bytes] = None) -> FRFExtractResult:
+def process_frf(frf_path: str, output_dir: str | None = None,
+                key: bytes | None = None) -> FRFExtractResult:
     """
     Full pipeline: FRF file → decrypted ODX → extracted flash blocks.
 

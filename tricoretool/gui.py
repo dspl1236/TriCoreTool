@@ -8,30 +8,43 @@ Bosch-inspired dark industrial aesthetic. Wired directly to:
 """
 
 import sys
-import os
-import struct
-import json
 from pathlib import Path
 
+from PyQt5.QtCore import Qt, QTimer, pyqtSignal
+from PyQt5.QtGui import QColor, QFont
 from PyQt5.QtWidgets import (
-    QApplication, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout,
-    QTabWidget, QLabel, QPushButton, QFileDialog, QTableWidget,
-    QTableWidgetItem, QHeaderView, QTextEdit, QGroupBox, QGridLayout,
-    QCheckBox, QProgressBar, QMessageBox, QSplitter, QFrame,
-    QSizePolicy, QStatusBar,
+    QApplication,
+    QCheckBox,
+    QFileDialog,
+    QFrame,
+    QGridLayout,
+    QGroupBox,
+    QHBoxLayout,
+    QHeaderView,
+    QLabel,
+    QLineEdit,
+    QMainWindow,
+    QProgressBar,
+    QPushButton,
+    QTableWidget,
+    QTableWidgetItem,
+    QTabWidget,
+    QTextEdit,
+    QVBoxLayout,
+    QWidget,
 )
-from PyQt5.QtCore import Qt, QThread, pyqtSignal, QTimer
-from PyQt5.QtGui import QFont, QColor, QPalette, QIcon
+
+from tricoretool import __version__
+from tricoretool.identify import identify_rom
 
 # TriCoreTool imports
 from tricoretool.patch_engine import (
-    PatchEngine, diff_binaries, diff_to_patchset, export_json,
+    PatchEngine,
+    diff_binaries,
+    diff_to_patchset,
+    export_json,
 )
-from tricoretool.scanner import scan_binary, print_scan_results
-from tricoretool.identify import identify_rom
-from tricoretool.confirmed_profiles import get_profile, FIRMWARE_PROFILES
-from tricoretool import __version__
-
+from tricoretool.scanner import print_scan_results
 
 # =============================================================================
 # Bosch color palette
@@ -749,7 +762,6 @@ class CalibrationTab(QWidget):
         self.file_path = self.engine.file_path
 
         # Check TriCore
-        from tricoretool.identify import identify_rom
         info = identify_rom(bytes(self.data))
         if info.variant and not info.variant.is_tricore:
             self.status_label.setText(
@@ -763,8 +775,10 @@ class CalibrationTab(QWidget):
         self.status_label.setText(f"ECU: {variant} — scanning calibration maps...")
 
         from tricoretool.scanner import (
-            find_speed_limiter, find_rev_limiter,
-            find_torque_request_map, find_boost_targets,
+            find_boost_targets,
+            find_rev_limiter,
+            find_speed_limiter,
+            find_torque_request_map,
         )
 
         # Speed
@@ -810,8 +824,10 @@ class CalibrationTab(QWidget):
     def _on_apply(self):
         """Apply all calibration patches with entered values."""
         from tricoretool.cal_patches import (
-            set_speed_limiter, set_rev_limiter,
-            set_torque_request, set_boost_target,
+            set_boost_target,
+            set_rev_limiter,
+            set_speed_limiter,
+            set_torque_request,
         )
         from tricoretool.checksum_correction import correct_checksums
 
@@ -820,7 +836,8 @@ class CalibrationTab(QWidget):
 
         # Re-read data fresh
         if self.file_path:
-            self.data = bytearray(open(self.file_path, "rb").read())
+            with open(self.file_path, "rb") as f:
+                self.data = bytearray(f.read())
 
         for name, setter, converter in [
             ("speed", set_speed_limiter, float),
@@ -867,145 +884,490 @@ class CalibrationTab(QWidget):
 
 
 # =============================================================================
-# Tab: Patch
+# Tab: Patch Summary (scanner-driven overview)
 # =============================================================================
 
 class PatchTab(QWidget):
-    """Select and apply patch sets."""
+    """Scanner-driven patch overview — shows what was detected and current state."""
 
     def __init__(self, engine: PatchEngine):
         super().__init__()
         self.engine = engine
-        self.checkboxes = {}
+
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(16, 16, 16, 16)
+
+        title = QLabel("Scanner Results")
+        title.setObjectName("title")
+        layout.addWidget(title)
+
+        self.status_label = QLabel("Load a binary to scan for patchable calibration data.")
+        self.status_label.setObjectName("subtitle")
+        self.status_label.setWordWrap(True)
+        layout.addWidget(self.status_label)
+        layout.addSpacing(8)
+
+        # Detected items table
+        self.results_table = QTableWidget()
+        self.results_table.setColumnCount(5)
+        self.results_table.setHorizontalHeaderLabels(
+            ["Type", "Current Value", "Address", "Confidence", "Details"])
+        self.results_table.horizontalHeader().setStretchLastSection(True)
+        self.results_table.horizontalHeader().setSectionResizeMode(
+            QHeaderView.ResizeToContents)
+        layout.addWidget(self.results_table)
+
+        # Info
+        info = QLabel(
+            "Use the Tune tab to modify speed/rev/torque/boost values. "
+            "Use the DTC tab to manage diagnostic fault codes. "
+            "All patching is scanner-driven — no profile match required."
+        )
+        info.setObjectName("subtitle")
+        info.setWordWrap(True)
+        layout.addWidget(info)
+
+        layout.addStretch()
+
+    def refresh(self):
+        """Populate with scanner results."""
+        import struct as _struct
+        self.results_table.setRowCount(0)
+
+        if not self.engine.data:
+            return
+
+        data = bytes(self.engine.data)
+
+        import re
+
+        from tricoretool.dtc_patches import classify_dtc_blocks
+        from tricoretool.scanner import (
+            find_boost_targets,
+            find_rev_limiter,
+            find_speed_limiter,
+            find_torque_request_map,
+        )
+
+        rows = []
+
+        # Speed limiters
+        for h in find_speed_limiter(data):
+            val = _struct.unpack_from("<H", data, h.offset)[0]
+            kmh = val / 100.0
+            rows.append(("Speed Limiter", f"{kmh:.1f} km/h",
+                         f"0x{h.offset:06X}", h.confidence, h.description[:80]))
+
+        # Rev limiters
+        for h in find_rev_limiter(data):
+            val = _struct.unpack_from("<H", data, h.offset)[0]
+            rows.append(("Rev Limiter", f"{val} RPM",
+                         f"0x{h.offset:06X}", h.confidence, h.description[:80]))
+
+        # Torque maps
+        for h in find_torque_request_map(data):
+            m = re.search(r'= ([\d.]+) Nm', h.description)
+            nm = m.group(1) if m else "?"
+            rows.append(("Torque Request", f"{nm} Nm",
+                         f"0x{h.offset:06X}", h.confidence, h.description[:80]))
+
+        # Boost targets
+        for h in find_boost_targets(data):
+            peak = h.value_range[1] if h.value_range else 0
+            rows.append(("Boost Target", f"{peak} mbar",
+                         f"0x{h.offset:06X}", h.confidence, h.description[:80]))
+
+        # DTC blocks
+        analysis = classify_dtc_blocks(data)
+        for block in analysis.all_blocks:
+            enabled = sum(1 for b in block.switches if b == 0x01)
+            total = block.length
+            rows.append(("DTC Block", f"{enabled}/{total} enabled",
+                         f"0x{block.address:06X}", "high",
+                         f"{total} diagnostic switches, {enabled} active"))
+
+        # Populate table
+        self.results_table.setRowCount(len(rows))
+        for i, (type_str, value, addr, conf, detail) in enumerate(rows):
+            self.results_table.setItem(i, 0, QTableWidgetItem(type_str))
+            self.results_table.setItem(i, 1, QTableWidgetItem(value))
+
+            addr_item = QTableWidgetItem(addr)
+            addr_item.setFont(QFont("Consolas", 11))
+            self.results_table.setItem(i, 2, addr_item)
+
+            conf_item = QTableWidgetItem(conf)
+            if conf == "high" or conf == "confirmed":
+                conf_item.setForeground(QColor(COLORS["green"]))
+            elif conf == "medium":
+                conf_item.setForeground(QColor(COLORS["yellow"]))
+            self.results_table.setItem(i, 3, conf_item)
+
+            self.results_table.setItem(i, 4, QTableWidgetItem(detail))
+
+        self.status_label.setText(
+            f"Scanner found {len(rows)} patchable items. "
+            f"Use Tune tab for calibration and DTC tab for diagnostics."
+        )
+
+
+# =============================================================================
+# Tab: DTC Management (scanner-driven)
+# =============================================================================
+
+class DTCTab(QWidget):
+    """Scanner-driven DTC management — detect, view, and patch fault codes."""
+
+    def __init__(self, engine: PatchEngine):
+        super().__init__()
+        self.engine = engine
+        self.data = None
+        self.file_path = None
+        self.analysis = None
 
         layout = QVBoxLayout(self)
         layout.setContentsMargins(16, 16, 16, 16)
 
         # Header
-        hdr = QHBoxLayout()
-        title = QLabel("Available patch sets")
+        title = QLabel("Diagnostic Trouble Codes (DTC)")
         title.setObjectName("title")
-        hdr.addWidget(title)
-        hdr.addStretch()
-        self.apply_btn = QPushButton("Apply Selected")
-        self.apply_btn.setEnabled(False)
-        self.apply_btn.clicked.connect(self._on_apply)
-        hdr.addWidget(self.apply_btn)
-        layout.addLayout(hdr)
+        layout.addWidget(title)
 
-        subtitle = QLabel("Select patches — original values validated before write")
-        subtitle.setObjectName("subtitle")
-        layout.addWidget(subtitle)
+        self.status_label = QLabel("Load a TriCore binary to scan for DTC blocks.")
+        self.status_label.setObjectName("subtitle")
+        self.status_label.setWordWrap(True)
+        layout.addWidget(self.status_label)
         layout.addSpacing(8)
 
-        # Patch list area
-        self.patch_area = QVBoxLayout()
-        layout.addLayout(self.patch_area)
+        # DTC block summary cards
+        self.summary_layout = QHBoxLayout()
+        layout.addLayout(self.summary_layout)
+        layout.addSpacing(8)
 
-        # Warning
-        warn = QLabel(
-            "⚠ WARNING: Torque limiter patches MUST modify both primary and MoF shadow "
-            "simultaneously. Mismatched values trigger limp mode. "
-            "Checksum correction is required after all patches are applied."
-        )
-        warn.setObjectName("warning")
-        warn.setWordWrap(True)
-        warn.setStyleSheet(
-            f"background-color: {COLORS['red']}10; "
-            f"border: 1px solid {COLORS['red']}33; "
-            f"border-radius: 4px; padding: 10px; "
-            f"color: {COLORS['red']}; font-size: 11px;"
-        )
-        layout.addWidget(warn)
+        # Preset buttons
+        preset_group = QGroupBox("DTC Presets")
+        preset_layout = QGridLayout(preset_group)
+
+        self.preset_buttons = {}
+        presets = [
+            ("emissions_off", "Emissions Off",
+             "Disable O2/cat/SAI/EVAP monitoring.\n"
+             "For: cat delete, exhaust mods, decat."),
+            ("all_off", "All DTCs Off",
+             "Disable ALL diagnostic monitoring.\n"
+             "For: engine swaps, race builds."),
+            ("swap_kit", "Engine Swap Kit",
+             "Maximum suppression: DFC + enable blocks.\n"
+             "For: swaps into different chassis/boats."),
+        ]
+
+        for col, (key, label, tooltip) in enumerate(presets):
+            btn = QPushButton(f"  {label}  ")
+            btn.setToolTip(tooltip)
+            btn.setEnabled(False)
+            btn.setMinimumHeight(40)
+            self.preset_buttons[key] = btn
+            preset_layout.addWidget(btn, 0, col)
+
+            desc = QLabel(tooltip)
+            desc.setObjectName("subtitle")
+            desc.setWordWrap(True)
+            desc.setStyleSheet(f"color: {COLORS['text_muted']}; font-size: 10px;")
+            preset_layout.addWidget(desc, 1, col)
+
+        self.preset_buttons["emissions_off"].clicked.connect(
+            lambda: self._apply_preset("emissions_off"))
+        self.preset_buttons["all_off"].clicked.connect(
+            lambda: self._apply_preset("all_off"))
+        self.preset_buttons["swap_kit"].clicked.connect(
+            lambda: self._apply_preset("swap_kit"))
+
+        layout.addWidget(preset_group)
+
+        # DTC switch table
+        self.table_group = QGroupBox("DFC Switch Table")
+        table_layout = QVBoxLayout(self.table_group)
+
+        table_header = QHBoxLayout()
+        self.switch_count_label = QLabel("")
+        table_header.addWidget(self.switch_count_label)
+        table_header.addStretch()
+        self.toggle_all_btn = QPushButton("Disable All Shown")
+        self.toggle_all_btn.setEnabled(False)
+        self.toggle_all_btn.clicked.connect(self._disable_all_shown)
+        table_header.addWidget(self.toggle_all_btn)
+        self.restore_btn = QPushButton("Restore All")
+        self.restore_btn.setEnabled(False)
+        self.restore_btn.clicked.connect(self._restore_all)
+        table_header.addWidget(self.restore_btn)
+        table_layout.addLayout(table_header)
+
+        self.dtc_table = QTableWidget()
+        self.dtc_table.setColumnCount(4)
+        self.dtc_table.setHorizontalHeaderLabels(
+            ["Index", "Address", "State", "Action"])
+        self.dtc_table.horizontalHeader().setStretchLastSection(True)
+        self.dtc_table.horizontalHeader().setSectionResizeMode(
+            QHeaderView.ResizeToContents)
+        self.dtc_table.setMaximumHeight(250)
+        table_layout.addWidget(self.dtc_table)
+
+        layout.addWidget(self.table_group)
+
+        # Checksum + save
+        save_row = QHBoxLayout()
+        self.cs_check = QCheckBox("Fix checksums after patching")
+        self.cs_check.setChecked(True)
+        save_row.addWidget(self.cs_check)
+        save_row.addStretch()
+        self.save_btn = QPushButton("  Save Patched Binary  ")
+        self.save_btn.setEnabled(False)
+        self.save_btn.clicked.connect(self._save)
+        save_row.addWidget(self.save_btn)
+        layout.addLayout(save_row)
 
         # Log
         self.log = QTextEdit()
         self.log.setReadOnly(True)
         self.log.setMaximumHeight(120)
         layout.addWidget(self.log)
-
         layout.addStretch()
 
     def refresh(self):
-        # Clear existing
-        while self.patch_area.count():
-            child = self.patch_area.takeAt(0)
+        """Scan the loaded binary for DTC blocks."""
+        if not self.engine.data:
+            return
+
+        self.data = bytearray(self.engine.data)
+        self.file_path = self.engine.file_path
+
+        from tricoretool.dtc_patches import classify_dtc_blocks
+        self.analysis = classify_dtc_blocks(bytes(self.data))
+
+        # Clear summary
+        while self.summary_layout.count():
+            child = self.summary_layout.takeAt(0)
             if child.widget():
                 child.widget().deleteLater()
-        self.checkboxes.clear()
 
-        patches = self.engine.available_patches()
-        if not patches:
-            lbl = QLabel("No patches available — load a binary with a confirmed profile.")
-            lbl.setObjectName("subtitle")
-            self.patch_area.addWidget(lbl)
+        if not self.analysis.all_blocks:
+            self.status_label.setText("No DTC blocks found in this binary.")
+            for btn in self.preset_buttons.values():
+                btn.setEnabled(False)
             return
 
-        for name, patchset in patches.items():
-            frame = QFrame()
-            frame.setStyleSheet(
+        # Summary cards
+        total_dtcs = 0
+        total_enabled = 0
+        for block in self.analysis.all_blocks:
+            total_dtcs += block.length
+            total_enabled += sum(1 for b in block.switches if b == 0x01)
+
+        total_disabled = total_dtcs - total_enabled
+        pct_on = (total_enabled / total_dtcs * 100) if total_dtcs else 0
+
+        for label, value, color in [
+            ("DTC Blocks", str(len(self.analysis.all_blocks)), COLORS["blue"]),
+            ("Total Switches", str(total_dtcs), COLORS["blue"]),
+            ("Enabled", f"{total_enabled} ({pct_on:.0f}%)", COLORS["green"]),
+            ("Disabled", str(total_disabled), COLORS["red"] if total_disabled else COLORS["text_muted"]),
+        ]:
+            card = QFrame()
+            card.setStyleSheet(
                 f"background-color: {COLORS['bg_card']}; "
-                f"border: 1px solid {COLORS['border']}; border-radius: 5px; padding: 8px;"
-            )
-            fl = QHBoxLayout(frame)
+                f"border: 1px solid {COLORS['border']}; "
+                f"border-radius: 5px; padding: 10px;")
+            cl = QVBoxLayout(card)
+            cl.setSpacing(2)
+            vl = QLabel(value)
+            vl.setStyleSheet(f"color: {color}; font-size: 18px; font-weight: bold;")
+            vl.setAlignment(Qt.AlignCenter)
+            cl.addWidget(vl)
+            nl = QLabel(label)
+            nl.setStyleSheet(f"color: {COLORS['text_muted']}; font-size: 10px;")
+            nl.setAlignment(Qt.AlignCenter)
+            cl.addWidget(nl)
+            self.summary_layout.addWidget(card)
 
-            cb = QCheckBox()
-            cb.stateChanged.connect(self._on_check_change)
-            self.checkboxes[name] = cb
-            fl.addWidget(cb)
+        # Enable preset buttons
+        for btn in self.preset_buttons.values():
+            btn.setEnabled(True)
+        self.save_btn.setEnabled(True)
+        self.toggle_all_btn.setEnabled(True)
+        self.restore_btn.setEnabled(True)
 
-            info = QVBoxLayout()
-            nm = QLabel(patchset.name)
-            nm.setStyleSheet(f"color: {COLORS['text_bright']}; font-weight: bold; font-size: 13px; border: none;")
-            info.addWidget(nm)
+        self.status_label.setText(
+            f"Found {len(self.analysis.all_blocks)} DFC blocks with "
+            f"{total_dtcs} diagnostic switches ({total_enabled} enabled, "
+            f"{total_disabled} already disabled)."
+        )
 
-            desc = QLabel(f"{patchset.description[:80]}  —  {len(patchset.patches)} patches")
-            desc.setStyleSheet(f"color: {COLORS['text_muted']}; font-size: 11px; border: none;")
-            info.addWidget(desc)
-            fl.addLayout(info)
-            fl.addStretch()
+        # Populate switch table (primary block)
+        self._populate_table()
 
-            badge = HexBadge(
-                "CONFIRMED" if patchset.confirmed else "UNCONFIRMED",
-                COLORS["green"] if patchset.confirmed else COLORS["yellow"]
-            )
-            fl.addWidget(badge)
-
-            self.patch_area.addWidget(frame)
-
-    def _on_check_change(self):
-        selected = sum(1 for cb in self.checkboxes.values() if cb.isChecked())
-        self.apply_btn.setEnabled(selected > 0)
-        self.apply_btn.setText(f"Apply Selected ({selected})")
-
-    def _on_apply(self):
-        selected_names = [name for name, cb in self.checkboxes.items() if cb.isChecked()]
-        if not selected_names:
+    def _populate_table(self):
+        """Fill the DFC switch table from primary block."""
+        self.dtc_table.setRowCount(0)
+        block = self.analysis.primary_block if self.analysis else None
+        if not block:
+            self.switch_count_label.setText("No primary DFC block")
             return
 
-        total_applied = 0
-        total_failed = 0
+        max_show = min(block.length, 500)
+        self.dtc_table.setRowCount(max_show)
+        self.switch_count_label.setText(
+            f"Primary DFC block: {block.length} entries at 0x{block.address:06X} "
+            f"(showing {max_show})")
 
-        for name in selected_names:
-            self.log.append(f"Applying {name}...")
-            QApplication.processEvents()
+        for i in range(max_show):
+            addr = block.address + i
+            val = self.data[addr] if addr < len(self.data) else 0
 
-            result = self.engine.apply_patchset(name)
-            if result.success:
-                self.log.append(
-                    f"  ✓ {result.patches_applied} patches applied successfully"
-                )
-                total_applied += result.patches_applied
+            idx_item = QTableWidgetItem(f"DFC_{i:04d}")
+            idx_item.setFlags(idx_item.flags() & ~Qt.ItemIsEditable)
+            self.dtc_table.setItem(i, 0, idx_item)
+
+            addr_item = QTableWidgetItem(f"0x{addr:06X}")
+            addr_item.setFlags(addr_item.flags() & ~Qt.ItemIsEditable)
+            self.dtc_table.setItem(i, 1, addr_item)
+
+            if val == 0x01:
+                state = QTableWidgetItem("ON")
+                state.setForeground(QColor(COLORS["green"]))
             else:
-                for err in result.errors:
-                    self.log.append(f"  ✗ {err}")
-                total_failed += result.patches_failed
+                state = QTableWidgetItem("OFF")
+                state.setForeground(QColor(COLORS["red"]))
+            state.setFlags(state.flags() & ~Qt.ItemIsEditable)
+            self.dtc_table.setItem(i, 2, state)
 
-        self.log.append(
-            f"\nTotal: {total_applied} applied, {total_failed} failed"
+            btn = QPushButton("Disable" if val == 0x01 else "Enable")
+            btn.setMaximumWidth(80)
+            btn.setMaximumHeight(22)
+            btn.clicked.connect(lambda checked, idx=i, a=addr: self._toggle_switch(idx, a))
+            self.dtc_table.setCellWidget(i, 3, btn)
+
+    def _toggle_switch(self, row: int, addr: int):
+        """Toggle a single DFC switch."""
+        if addr >= len(self.data):
+            return
+        current = self.data[addr]
+        new_val = 0x00 if current == 0x01 else 0x01
+        self.data[addr] = new_val
+
+        state_text = "ON" if new_val == 0x01 else "OFF"
+        color = COLORS["green"] if new_val == 0x01 else COLORS["red"]
+        state_item = QTableWidgetItem(state_text)
+        state_item.setForeground(QColor(color))
+        state_item.setFlags(state_item.flags() & ~Qt.ItemIsEditable)
+        self.dtc_table.setItem(row, 2, state_item)
+
+        btn_text = "Disable" if new_val == 0x01 else "Enable"
+        btn = self.dtc_table.cellWidget(row, 3)
+        if btn:
+            btn.setText(btn_text)
+
+        action = "disabled" if new_val == 0x00 else "re-enabled"
+        self.log.append(f"DFC_{row:04d} at 0x{addr:06X} {action}")
+
+    def _apply_preset(self, preset: str):
+        """Apply a DTC preset."""
+        from tricoretool.dtc_patches import (
+            classify_dtc_blocks,
+            dtc_all_off,
+            dtc_emissions_off,
+            dtc_swap_kit,
         )
-        if total_failed == 0:
-            self.log.append("All patches applied. Run checksum correction before flash.")
+
+        # Re-read fresh
+        if self.file_path:
+            with open(self.file_path, "rb") as f:
+                self.data = bytearray(f.read())
+
+        self.analysis = classify_dtc_blocks(bytes(self.data))
+
+        preset_map = {
+            "emissions_off": dtc_emissions_off,
+            "all_off": dtc_all_off,
+            "swap_kit": dtc_swap_kit,
+        }
+        preset_names = {
+            "emissions_off": "Emissions Off",
+            "all_off": "All DTCs Off",
+            "swap_kit": "Engine Swap Kit",
+        }
+
+        func = preset_map[preset]
+        result = func(self.data, self.analysis)
+
+        self.log.append(f"\n{'='*50}")
+        self.log.append(f"Preset: {preset_names[preset]}")
+        self.log.append(f"{'='*50}")
+        self.log.append(f"{'✓' if result.success else '✗'} {result.description}")
+        for w in result.warnings:
+            self.log.append(f"  ⚠ {w}")
+
+        # Re-scan and refresh table
+        self.analysis = classify_dtc_blocks(bytes(self.data))
+        self._populate_table()
+
+        # Update summary
+        self.refresh.__wrapped__ = True  # Skip re-read
+        total_enabled = sum(
+            sum(1 for b in block.switches if b == 0x01)
+            for block in self.analysis.all_blocks
+        )
+        self.status_label.setText(
+            f"Preset applied. {total_enabled} DTCs still enabled "
+            f"({result.dtcs_disabled} disabled by this operation)."
+        )
+
+    def _disable_all_shown(self):
+        """Disable all switches currently shown in the table."""
+        block = self.analysis.primary_block if self.analysis else None
+        if not block:
+            return
+
+        count = 0
+        for i in range(min(block.length, 500)):
+            addr = block.address + i
+            if addr < len(self.data) and self.data[addr] == 0x01:
+                self.data[addr] = 0x00
+                count += 1
+
+        self.log.append(f"Disabled {count} switches in primary DFC block")
+        from tricoretool.dtc_patches import classify_dtc_blocks
+        self.analysis = classify_dtc_blocks(bytes(self.data))
+        self._populate_table()
+
+    def _restore_all(self):
+        """Restore binary from original file."""
+        if self.file_path:
+            with open(self.file_path, "rb") as f:
+                self.data = bytearray(f.read())
+            from tricoretool.dtc_patches import classify_dtc_blocks
+            self.analysis = classify_dtc_blocks(bytes(self.data))
+            self._populate_table()
+            self.log.append("Restored all DTC switches from original file")
+
+    def _save(self):
+        """Save patched binary with optional checksum correction."""
+        if self.data is None:
+            return
+
+        if self.cs_check.isChecked():
+            from tricoretool.checksum_correction import correct_checksums
+            cs = correct_checksums(self.data)
+            self.log.append(
+                f"✓ Checksums: {cs.valid_after}/{cs.total_structures} valid")
+
+        out_path, _ = QFileDialog.getSaveFileName(
+            self, "Save patched binary", "", "Binary files (*.bin *.MPC);;All (*)")
+        if out_path:
+            with open(out_path, "wb") as f:
+                f.write(self.data)
+            self.log.append(f"✓ Saved to {out_path}")
+        else:
+            self.log.append("Save cancelled.")
 
 
 # =============================================================================
@@ -1281,7 +1643,6 @@ class CompareTab(QWidget):
             )
 
     def _do_diff(self):
-        from tricoretool.patch_engine import diff_binaries
         self._regions = diff_binaries(self._stock_data, self._tuned_data)
         total_bytes = sum(r.length for r in self._regions)
 
@@ -1335,7 +1696,6 @@ class CompareTab(QWidget):
     def _export_json(self):
         if not self._regions:
             return
-        from tricoretool.patch_engine import diff_to_patchset, export_json
         ps = diff_to_patchset(self._stock_data, self._tuned_data, name="Binary Compare")
         path, _ = QFileDialog.getSaveFileName(self, "Save JSON Patch", "", "JSON (*.json)")
         if path:
@@ -1420,6 +1780,7 @@ class TriCoreToolWindow(QMainWindow):
         self.identify_tab = IdentifyTab(self.engine)
         self.maps_tab = MapsTab(self.engine)
         self.cal_tab = CalibrationTab(self.engine)
+        self.dtc_tab = DTCTab(self.engine)
         self.patch_tab = PatchTab(self.engine)
         self.compare_tab = CompareTab(self.engine)
         self.export_tab = ExportTab(self.engine)
@@ -1428,7 +1789,8 @@ class TriCoreToolWindow(QMainWindow):
         self.tabs.addTab(self.identify_tab, "◎  Identify")
         self.tabs.addTab(self.maps_tab, "▦  Maps")
         self.tabs.addTab(self.cal_tab, "⚙  Tune")
-        self.tabs.addTab(self.patch_tab, "⚡  Patch")
+        self.tabs.addTab(self.dtc_tab, "⊘  DTC")
+        self.tabs.addTab(self.patch_tab, "⚡  Scanner")
         self.tabs.addTab(self.compare_tab, "⇄  Compare")
         self.tabs.addTab(self.export_tab, "↗  Export")
         self.tabs.addTab(self.log_tab, "▤  Log")
@@ -1451,6 +1813,7 @@ class TriCoreToolWindow(QMainWindow):
         self.sidebar.update_info(self.engine)
         self.maps_tab.refresh()
         self.cal_tab.refresh()
+        self.dtc_tab.refresh()
         self.patch_tab.refresh()
         self.log_tab.append(f"Loaded: {Path(path).name}")
         self.log_tab.append(self.engine.summary())

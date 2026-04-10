@@ -1,15 +1,19 @@
 """Tests for the Bosch Funktionsrahmen codeword database."""
 
-import pytest
 
 from tricoretool.codewords import (
-    BoschCodeword, CodewordCategory, CodewordType,
-    LAMBDA_O2_CODEWORDS, LAMBDA_O2_ERROR_CLASSES,
-    TUNING_MAP_CODEWORDS, EMISSIONS_CODEWORDS,
-    CROSS_PATCHES,
     COMMUNITY_ADDRESS_EXAMPLES,
-    get_all_codewords, get_codewords_by_category, get_switch_codewords,
-    find_codeword_by_name, find_switch_clusters,
+    CROSS_PATCHES,
+    EMISSIONS_CODEWORDS,
+    LAMBDA_O2_CODEWORDS,
+    TUNING_MAP_CODEWORDS,
+    CodewordCategory,
+    CodewordType,
+    find_codeword_by_name,
+    find_switch_clusters,
+    get_all_codewords,
+    get_codewords_by_category,
+    get_switch_codewords,
 )
 
 

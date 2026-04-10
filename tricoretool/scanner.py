@@ -22,8 +22,6 @@ Key TriCore encoding facts:
 
 import struct
 from dataclasses import dataclass, field
-from typing import Optional
-
 
 # =============================================================================
 # TriCore instruction decoding (minimal subset)
@@ -867,7 +865,6 @@ def find_boost_targets(data: bytes) -> list[MapCandidate]:
                 cols = try_cols
                 break
 
-        avg_mbar = sum(vals) / len(vals)
         max_mbar = max(vals)
         is_turbo = max_mbar > 1500  # >0.5 bar boost
 

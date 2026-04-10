@@ -18,15 +18,14 @@ import json
 import struct
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Optional
 
 from .cal_patches import CalPatch, PatchSet, PatchType
 from .confirmed_profiles import (
-    FIRMWARE_PROFILES, get_profile, FirmwareProfile,
+    FirmwareProfile,
+    get_profile,
 )
-from .identify import identify_rom, ROMInfo
-from .scanner import scan_binary, ScanResults
-
+from .identify import ROMInfo, identify_rom
+from .scanner import ScanResults, scan_binary
 
 # =============================================================================
 # Binary diff → patch generation
@@ -299,12 +298,17 @@ class PatchEngine:
     """
 
     def __init__(self):
-        self.data: Optional[bytearray] = None
-        self.original: Optional[bytes] = None  # Unmodified copy
-        self.rom_info: Optional[ROMInfo] = None
-        self.profile: Optional[FirmwareProfile] = None
-        self.scan_results: Optional[ScanResults] = None
+        self.data: bytearray | None = None
+        self.original: bytes | None = None  # Unmodified copy
+        self.rom_info: ROMInfo | None = None
+        self.profile: FirmwareProfile | None = None
+        self.scan_results: ScanResults | None = None
         self._filename: str = ""
+
+    @property
+    def file_path(self) -> str:
+        """Public access to the loaded file path."""
+        return self._filename
 
     def load(self, path: str) -> ROMInfo:
         """
@@ -642,14 +646,14 @@ class PatchEngine:
         lines.append("PROFILE MATCH")
         if self.profile:
             p = self.profile
-            lines.append(f"  Status:      CONFIRMED ✓")
+            lines.append("  Status:      CONFIRMED ✓")
             lines.append(f"  ECU:         {p.ecu_variant} ({p.processor})")
             lines.append(f"  SW Version:  {p.sw_version}")
             lines.append(f"  Description: {p.description[:70]}")
             lines.append(f"  Maps:        {len(p.maps)} confirmed addresses")
             lines.append(f"  Patch Sets:  {len(p.patches)} available")
         else:
-            lines.append(f"  Status: No confirmed profile — scanner mode only")
+            lines.append("  Status: No confirmed profile — scanner mode only")
 
         # Scanner results
         if not self.scan_results:
@@ -666,7 +670,7 @@ class PatchEngine:
                     val = struct.unpack_from("<H", self.data, c.offset)[0]
                     lines.append(f"    0x{c.offset:06X} = {val/100:.1f} km/h [{c.confidence}]")
             else:
-                lines.append(f"  Speed Limiter: none found")
+                lines.append("  Speed Limiter: none found")
 
             high_tq = [c for c in sr.torque_limiters if c.confidence == "high"]
             if high_tq:
@@ -695,14 +699,14 @@ class PatchEngine:
             lines.append(f"CHECKSUM BLOCKS: {cs_status.total_blocks} blocks, "
                          f"{cs_status.total_structures} structures "
                          f"({cs_status.valid_before} valid)")
-            lines.append(f"  Bench flash (KTag/Kess) bypasses verification.")
-            lines.append(f"  OBD flash: use --fix-checksums for correction.")
+            lines.append("  Bench flash (KTag/Kess) bypasses verification.")
+            lines.append("  OBD flash: use --fix-checksums for correction.")
 
         lines.append("")
         lines.append("=" * 60)
         return "\n".join(lines)
 
-    def generate_provisional_profile(self) -> Optional[PatchSet]:
+    def generate_provisional_profile(self) -> PatchSet | None:
         """
         Generate a provisional speed limiter patch from scanner results.
 
@@ -737,7 +741,7 @@ class PatchEngine:
         current_val = struct.unpack_from("<H", self.data, best.offset)[0]
 
         return PatchSet(
-            name=f"Speed Limiter (provisional, scanner-detected)",
+            name="Speed Limiter (provisional, scanner-detected)",
             description=f"Scanner-detected speed limiter at 0x{best.offset:06X} "
                         f"({current_val / 100:.1f} km/h). NOT diff-validated — "
                         f"use with caution.",

@@ -19,13 +19,22 @@ import sys
 from pathlib import Path
 
 
+def _check_overwrite(path: str, force: bool = False) -> bool:
+    """Check if output file exists. Returns True if OK to write."""
+    if os.path.exists(path) and not force:
+        print(f"✗ Output file already exists: {path}")
+        print("  Use -f/--force to overwrite.")
+        return False
+    return True
+
+
 def _check_tricore(data: bytes, warn_only: bool = False) -> bool:
     """Check if file is TriCore. Returns True if OK, prints warning if not."""
     from tricoretool.identify import identify_rom
     info = identify_rom(data)
     if info.variant and not info.variant.is_tricore:
         print(f"⚠  This is a {info.variant.name} ({info.variant.processor.value}) file.")
-        print(f"   TriCoreTool can identify but cannot patch non-TriCore ECUs.")
+        print("   TriCoreTool can identify but cannot patch non-TriCore ECUs.")
         if info.variant.notes:
             print(f"   {info.variant.notes[:120]}")
         if not warn_only:
@@ -96,6 +105,8 @@ def cmd_patch(args):
                   f"{cs_status.valid_after}/{cs_status.total_structures} valid")
 
         out = args.output or args.file + ".patched"
+        if not _check_overwrite(out, getattr(args, 'force', False)):
+            return
         engine.save(out)
         print(f"✓ Saved to {out}")
     else:
@@ -107,10 +118,12 @@ def cmd_patch(args):
 
 def cmd_diff(args):
     """Diff two binaries and generate patch report."""
+
     from tricoretool.patch_engine import (
-        create_profile_from_diff, diff_binaries, export_json, diff_to_patchset,
+        diff_binaries,
+        diff_to_patchset,
+        export_json,
     )
-    from collections import Counter, defaultdict
 
     with open(args.stock, "rb") as f:
         stock = f.read()
@@ -141,6 +154,8 @@ def cmd_diff(args):
                 print(f"  R{i+1:>3d}  0x{r.offset:06X}  {r.length}B  {r.original[:8].hex().upper()}… → {r.modified[:8].hex().upper()}…")
 
     if args.json:
+        if not _check_overwrite(args.json, getattr(args, 'force', False)):
+            return
         ps = diff_to_patchset(stock, tuned, name=f"{Path(args.stock).stem} diff")
         data = export_json(ps)
         with open(args.json, "w") as f:
@@ -199,7 +214,6 @@ def _classify_change(offset, size, stock_bytes, tuned_bytes):
         tv16 = [struct.unpack_from("<H", tuned_bytes, j*2)[0] for j in range(n)]
         s_min, s_max = min(sv16), max(sv16)
         if 800 <= s_min and s_max <= 3500:
-            deltas = [t - s for s, t in zip(sv16, tv16)]
             return "BOOST_MAP", f"{size//2}pts {s_min}-{s_max}→{min(tv16)}-{max(tv16)} mbar"
         if 2000 <= s_min and s_max <= 5500:
             return "TORQUE_MAP", f"{size//2}pts {s_min/10:.0f}-{s_max/10:.0f} Nm"
@@ -243,7 +257,7 @@ def _print_diff_analysis(regions, stock, tuned):
                         del groups["CONST_8b"]
 
     print(f"\n{'─'*60}")
-    print(f"  CALIBRATION CHANGE ANALYSIS")
+    print("  CALIBRATION CHANGE ANALYSIS")
     print(f"{'─'*60}")
 
     # Print in logical order
@@ -293,6 +307,8 @@ def cmd_export_xdf(args):
 
     xdf = export_xdf(engine.profile)
     out = args.output or Path(args.file).stem + ".xdf"
+    if not _check_overwrite(out, getattr(args, 'force', False)):
+        return
     with open(out, "w") as f:
         f.write(xdf)
     print(f"✓ XDF saved to {out} ({len(engine.profile.maps)} maps)")
@@ -300,7 +316,7 @@ def cmd_export_xdf(args):
 
 def cmd_checksum(args):
     """Scan for checksum blocks and optionally correct."""
-    from tricoretool.checksum_correction import verify_checksums, correct_checksums
+    from tricoretool.checksum_correction import correct_checksums, verify_checksums
 
     with open(args.file, "rb") as f:
         data = f.read()
@@ -341,8 +357,9 @@ def cmd_export_json(args):
 
 def cmd_sgo_extract(args):
     """Extract raw BIN from SGO container(s)."""
-    from tricoretool.sgo_unpack import extract_sgo_to_file
     from pathlib import Path
+
+    from tricoretool.sgo_unpack import extract_sgo_to_file
 
     inputs = []
     path = Path(args.file)
@@ -387,11 +404,15 @@ def cmd_sgo_extract(args):
 
 def cmd_dtc(args):
     """DTC switch analysis and patching."""
-    from tricoretool.patch_engine import PatchEngine
     from tricoretool.dtc_patches import (
-        classify_dtc_blocks, dtc_all_off, dtc_enable_blocks_off,
-        dtc_swap_kit, diff_dtc_blocks, SWAP_PRESETS,
+        SWAP_PRESETS,
+        classify_dtc_blocks,
+        diff_dtc_blocks,
+        dtc_all_off,
+        dtc_enable_blocks_off,
+        dtc_swap_kit,
     )
+    from tricoretool.patch_engine import PatchEngine
 
     engine = PatchEngine()
     engine.load(args.file)
@@ -405,14 +426,14 @@ def cmd_dtc(args):
 
     if analysis.primary_block:
         b = analysis.primary_block
-        print(f"Primary DFC Table:")
+        print("Primary DFC Table:")
         print(f"  Address: 0x{b.address:06X}  Length: {b.length}B")
         print(f"  Enabled: {b.enabled_count}  Disabled: {b.disabled_count}  "
               f"({b.ratio:.0%} active)")
 
     if analysis.secondary_block:
         b = analysis.secondary_block
-        print(f"\nSecondary DFC Table:")
+        print("\nSecondary DFC Table:")
         print(f"  Address: 0x{b.address:06X}  Length: {b.length}B")
         print(f"  Enabled: {b.enabled_count}  Disabled: {b.disabled_count}")
 
@@ -516,15 +537,17 @@ def cmd_dtc(args):
             print(f"  ... ({block.length - args.max_show} more, "
                   f"use --max-show to increase)")
     else:
-        print(f"\nUse --preset SWAP_KIT to disable all DTCs for engine swap")
-        print(f"Use --show-switches to list individual DFC entries")
-        print(f"Use --diff OTHER.bin to compare DFC tables")
+        print("\nUse --preset SWAP_KIT to disable all DTCs for engine swap")
+        print("Use --show-switches to list individual DFC entries")
+        print("Use --diff OTHER.bin to compare DFC tables")
 
 
 def cmd_swap(args):
     """Engine/chassis swap profiles and patching."""
     from tricoretool.swap_profiles import (
-        list_swap_profiles, get_swap_profile, SWAP_PROFILES,
+        SWAP_PROFILES,
+        get_swap_profile,
+        list_swap_profiles,
     )
 
     if args.list:
@@ -562,15 +585,15 @@ def cmd_swap(args):
                     print(f"      {line}")
 
         if profile.can_bus_notes:
-            print(f"\nCAN Bus Notes:")
+            print("\nCAN Bus Notes:")
             for line in profile.can_bus_notes.split('\n'):
                 print(f"  {line}")
         if profile.wiring_notes:
-            print(f"\nWiring Notes:")
+            print("\nWiring Notes:")
             for line in profile.wiring_notes.split('\n'):
                 print(f"  {line}")
         if profile.known_issues:
-            print(f"\nKnown Issues:")
+            print("\nKnown Issues:")
             for line in profile.known_issues.split('\n'):
                 print(f"  ⚠ {line}")
         return
@@ -584,9 +607,9 @@ def cmd_swap(args):
             print("Specify a binary file to patch: tricoretool swap --apply PROFILE file.bin")
             return
 
-        from tricoretool.patch_engine import PatchEngine
-        from tricoretool.dtc_patches import classify_dtc_blocks, dtc_swap_kit
         from tricoretool.checksum_correction import correct_checksums
+        from tricoretool.dtc_patches import classify_dtc_blocks, dtc_swap_kit
+        from tricoretool.patch_engine import PatchEngine
 
         engine = PatchEngine()
         engine.load(args.file)
@@ -611,7 +634,7 @@ def cmd_swap(args):
         # Show remaining manual steps
         manual = [p for p in profile.patches if p.manual_steps and p.category != "DTC"]
         if manual:
-            print(f"\n  Remaining manual steps:")
+            print("\n  Remaining manual steps:")
             for p in manual:
                 print(f"    [{p.category}] {p.name}")
         return
@@ -624,8 +647,9 @@ def cmd_swap(args):
 
 def cmd_frf(args):
     """Decrypt FRF files and extract flash blocks."""
-    from tricoretool.frf_extract import process_frf
     import glob
+
+    from tricoretool.frf_extract import process_frf
 
     files = []
     for path in args.files:
@@ -715,6 +739,8 @@ def cmd_cal(args):
         print(f"  ✓ Checksums: {result.valid_after}/{result.total_structures} valid")
 
     out = args.output or args.file.rsplit(".", 1)[0] + "_patched.bin"
+    if not _check_overwrite(out, getattr(args, 'force', False)):
+        return
     with open(out, "wb") as f:
         f.write(data)
     print(f"  ✓ {len(applied)} patches applied, saved to {out}")
@@ -726,6 +752,8 @@ def main():
         description="TriCoreTool — Bosch MED17/ME17/EDC17 TriCore ECU toolkit",
     )
     parser.add_argument("--version", action="store_true", help="Show version")
+    parser.add_argument("-f", "--force", action="store_true",
+                        help="Overwrite output files without prompting")
 
     sub = parser.add_subparsers(dest="command")
 

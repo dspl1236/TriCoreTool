@@ -3,9 +3,13 @@
 import pytest
 
 from tricoretool.swap_patches import (
-    SwapCategory, SwapDifficulty, SwapPatchItem, SwapProfile,
-    SWAP_PATCHES, SWAP_PROFILES, BENCH_WIRING,
-    get_swap_checklist, print_swap_checklist,
+    BENCH_WIRING,
+    SWAP_PATCHES,
+    SWAP_PROFILES,
+    SwapCategory,
+    SwapDifficulty,
+    get_swap_checklist,
+    print_swap_checklist,
 )
 
 

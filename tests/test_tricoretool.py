@@ -1,28 +1,40 @@
 """Tests for TriCoreTool — variant database, identification, checksums, patches."""
 
 import struct
+
 import pytest
 
-from tricoretool.variants import (
-    Processor, FuelType, ImmoGeneration, ProcessorSpec,
-    PROCESSOR_SPECS, VARIANTS, ECUVariant,
-    detect_variant_by_filesize, detect_variant_by_string, get_variant,
-)
-from tricoretool.identify import identify_rom, ROMInfo
-from tricoretool.checksum import (
-    crc32_bosch, add32, add16, _gf2_solve,
-    ChecksumAlgo, ChecksumStructure, validate_structure, find_bosch_blocks,
-    CRC32_INIT, CRC32_EXPECTED, ADD_INIT, ADD_EXPECTED,
-)
 from tricoretool.cal_patches import (
-    PatchType, CalPatch, PatchSet, scan_for_codeword_switches,
+    CalPatch,
+    PatchSet,
+    PatchType,
+    scan_for_codeword_switches,
 )
+from tricoretool.checksum import (
+    ADD_INIT,
+    ChecksumAlgo,
+    _gf2_solve,
+    add16,
+    add32,
+    crc32_bosch,
+    find_bosch_blocks,
+)
+from tricoretool.identify import identify_rom
 from tricoretool.immo_patches import (
-    ImmoMethod, ImmoProfile, ImmoField,
-    detect_immo_generation, find_vin_in_eeprom,
     IMMO_PROFILES,
+    detect_immo_generation,
+    find_vin_in_eeprom,
 )
-
+from tricoretool.variants import (
+    PROCESSOR_SPECS,
+    VARIANTS,
+    FuelType,
+    ImmoGeneration,
+    Processor,
+    detect_variant_by_filesize,
+    detect_variant_by_string,
+    get_variant,
+)
 
 # =============================================================================
 # Variant database tests
@@ -399,6 +411,25 @@ class TestPackage:
         import tricoretool
         assert hasattr(tricoretool, '__version__')
         assert tricoretool.__version__ == "0.4.0"
+
+    def test_version_matches_pyproject(self):
+        """Ensure __version__ stays in sync with pyproject.toml."""
+        from pathlib import Path
+
+        import tricoretool
+        pyproject = Path(__file__).parent.parent / "pyproject.toml"
+        content = pyproject.read_text()
+        for line in content.splitlines():
+            if line.strip().startswith("version"):
+                # Extract version = "X.Y.Z"
+                pyproject_version = line.split('"')[1]
+                assert tricoretool.__version__ == pyproject_version, (
+                    f"Version mismatch: __init__.py={tricoretool.__version__}, "
+                    f"pyproject.toml={pyproject_version}"
+                )
+                break
+        else:
+            pytest.fail("Could not find version in pyproject.toml")
 
     def test_variant_count(self):
         """Sanity check: we should have a reasonable number of variants."""

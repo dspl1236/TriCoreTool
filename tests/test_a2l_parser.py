@@ -1,13 +1,12 @@
 """Tests for the A2L parser."""
 
-import tempfile
 import pytest
 
 from tricoretool.a2l_parser import (
-    parse_a2l, A2LFile, A2LCharacteristic, A2LMeasurement,
-    type_size, _bitmask_to_bit,
+    _bitmask_to_bit,
+    parse_a2l,
+    type_size,
 )
-
 
 SAMPLE_A2L = """
 ASAP2_VERSION 1 40

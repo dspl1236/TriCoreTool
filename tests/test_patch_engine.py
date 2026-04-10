@@ -3,15 +3,17 @@
 import json
 import os
 import struct
-import tempfile
+
 import pytest
 
-from tricoretool.patch_engine import (
-    PatchEngine, PatchResult,
-    diff_binaries, diff_to_patchset,
-    export_json, import_json, DiffRegion,
-)
 from tricoretool.cal_patches import CalPatch, PatchSet, PatchType
+from tricoretool.patch_engine import (
+    PatchEngine,
+    diff_binaries,
+    diff_to_patchset,
+    export_json,
+    import_json,
+)
 
 
 class TestDiffBinaries:
@@ -160,7 +162,7 @@ class TestPatchEngine:
         path.write_bytes(binary)
 
         engine = PatchEngine()
-        info = engine.load(str(path))
+        engine.load(str(path))
         assert engine.data is not None
         assert len(engine.data) == 1540096
 

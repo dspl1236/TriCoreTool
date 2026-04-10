@@ -3,6 +3,7 @@ Tests for FRF decryption and flash block extraction.
 """
 
 import os
+
 import pytest
 
 # Look for FRF test files
@@ -98,6 +99,52 @@ class TestExtractFlashBlocks:
         assert any("block1" in f for f in files)
 
 
+class TestExtractFlashBlocksEdgeCases:
+    """Edge case tests for ODX XML parsing."""
+
+    def test_empty_xml(self):
+        from tricoretool.frf_extract import extract_flash_blocks
+        result = extract_flash_blocks(b"<root/>")
+        assert result.success is False
+        assert len(result.blocks) == 0
+
+    def test_xml_no_data_elements(self):
+        from tricoretool.frf_extract import extract_flash_blocks
+        odx = b"<ODX><IDENT-VALUE>test</IDENT-VALUE></ODX>"
+        result = extract_flash_blocks(odx)
+        assert result.success is False
+
+    def test_xml_with_hw_number(self):
+        from tricoretool.frf_extract import extract_flash_blocks
+        odx = b"<ODX><IDENT-VALUE>07K907309E</IDENT-VALUE></ODX>"
+        result = extract_flash_blocks(odx)
+        assert result.hw_number == "07K907309E"
+
+
+class TestFlashBlock:
+    """Test FlashBlock dataclass."""
+
+    def test_size_auto_set(self):
+        from tricoretool.frf_extract import FlashBlock
+        block = FlashBlock(block_number=1, data=b"\x00" * 100)
+        assert block.size == 100
+
+    def test_is_encrypted_by_method(self):
+        from tricoretool.frf_extract import FlashBlock
+        block = FlashBlock(block_number=1, data=b"\x00", encrypt_method=0xAA)
+        assert block.is_encrypted is True
+
+    def test_is_encrypted_by_first_byte(self):
+        from tricoretool.frf_extract import FlashBlock
+        block = FlashBlock(block_number=1, data=b"\xAA\x00\x00")
+        assert block.is_encrypted is True
+
+    def test_not_encrypted(self):
+        from tricoretool.frf_extract import FlashBlock
+        block = FlashBlock(block_number=1, data=b"\x00\x00", encrypt_method=0)
+        assert block.is_encrypted is False
+
+
 class TestProcessFRFErrors:
     def test_missing_file(self):
         from tricoretool.frf_extract import process_frf
@@ -110,3 +157,13 @@ class TestProcessFRFErrors:
         bad.write_bytes(b'\x00' * 1000)
         result = process_frf(str(bad))
         assert not result.success
+
+    def test_permission_error(self, tmp_path):
+        """Test handling of unreadable files."""
+        from tricoretool.frf_extract import process_frf
+        bad = tmp_path / "noperm.frf"
+        bad.write_bytes(b'\x00' * 100)
+        bad.chmod(0o000)
+        result = process_frf(str(bad))
+        assert not result.success
+        bad.chmod(0o644)  # Restore for cleanup
