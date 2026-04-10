@@ -22,7 +22,7 @@ python -m tricoretool --help    # CLI
 
 ## What It Does
 
-### Patches (5 — modify files)
+### Patches (8 — modify files, output flashable binary)
 
 | # | Patch | Command | What It Does |
 |---|-------|---------|--------------|
@@ -30,7 +30,10 @@ python -m tricoretool --help    # CLI
 | 2 | DTC SWAP_KIT | `dtc --preset SWAP_KIT` | Disable all DTCs for engine/chassis swaps |
 | 3 | DTC EMISSIONS_OFF | `dtc --preset EMISSIONS_OFF` | Disable category-level DTC switches only |
 | 4 | DTC ENABLE_OFF | `dtc --preset ENABLE_OFF` | Disable enable blocks only |
-| 5 | Checksum Fix | `checksum --fix` | Repair CRC32 + RSA checksums for OBD flash |
+| 5 | Speed Limiter | `patch VMAX_280` | Set VMAX via context fingerprint (any km/h) |
+| 6 | Rev Limiter | `patch REV_7500` | Set rev limit via context fingerprint (any RPM) |
+| 7 | Torque Request | `patch TRQ_420` | Set WOT torque limit — MDFUE map (Stage 1 tune) |
+| 8 | Checksum Fix | `checksum --fix` | Repair CRC32 + RSA checksums for OBD flash |
 
 ### Scans (6 — read-only detection)
 

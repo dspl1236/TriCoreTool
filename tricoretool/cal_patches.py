@@ -293,8 +293,11 @@ def set_torque_request(data: bytearray, target_nm: float):
     stride = int(m.group(3))
     wot_col = int(m.group(4))
     old_nm = float(m.group(5))
-    old_raw = int(old_nm * 10)
     new_raw = int(target_nm * 10)
+
+    # Read the actual raw value from the first row to avoid float rounding
+    first_wot_addr = h.offset + wot_col * 2
+    old_raw = _struct.unpack_from("<H", data, first_wot_addr)[0]
 
     count = 0
     for row in range(rows):
@@ -305,7 +308,7 @@ def set_torque_request(data: bytearray, target_nm: float):
                 _struct.pack_into("<H", data, wot_addr, new_raw)
                 count += 1
 
-    return True, f"Torque request: {old_nm:.0f} → {target_nm:.0f} Nm ({count} rows)", h.offset, old_nm
+    return True, f"Torque request: {old_raw/10:.1f} → {target_nm:.1f} Nm ({count} rows)", h.offset, old_raw / 10.0
 
 
 # Registry of all available calibration patches
