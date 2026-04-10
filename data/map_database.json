@@ -171,53 +171,38 @@
     "torque_limiter": "48/48 (100%)",
     "dtc_blocks": "48/48 (100%)",
     "boost_maps": "41/48 (85%)",
-    "torque_request_maps": "5/7 (71%)"
+    "torque_request_maps": "5/7 (71%)",
+    "torque_request": "33/44 (75%)"
   },
   "torque_request_map": {
-    "type": "uint16_le_array_stride",
-    "scaling": "value / 10 = Nm",
-    "detection": "repeating_wot_column_at_fixed_stride",
-    "description": "MDFUE torque request map \u2014 the map Stage 1 tunes modify",
+    "type": "uint16_le_array_stride16",
+    "scaling": "raw / 10 = Nm (3300 = 330.0 Nm)",
+    "detection": "find_torque_request_map (repeating WOT column at stride-16 or stride-24)",
+    "patchable": true,
+    "detection_rate": "33/44 (75%)",
     "layouts": {
-      "standard": {
-        "stride": 16,
-        "cols": 8,
-        "wot_col": 6,
-        "variants": [
-          "MED17.5",
-          "ME17.5.6",
-          "MED17.5 (1K0)"
-        ]
-      },
-      "extended": {
-        "stride": 24,
-        "cols": 12,
-        "wot_col": 10,
-        "variants": [
-          "MED17.1 (TT-RS MK2)"
-        ]
-      }
+      "standard": "stride=16 (8 cols), WOT at col 6 \u2014 CCTA, 07K M, 1K0, 8J0 TT",
+      "extended": "stride=24 (12 cols), WOT at col 10 \u2014 TT-RS MK2"
     },
-    "wot_values": {
-      "CCTA_AF": "330 Nm (16 rows) \u2014 stock 2.0 TSI",
-      "CCTA_DN": "330 Nm (17 rows) \u2014 stock EU market",
-      "CCTA_ER": "301 Nm (17 rows) \u2014 lower-power variant",
-      "07K_M": "307 Nm (26 rows) \u2014 stock 2.5L NA",
-      "1K0_AB": "330 Nm (30 rows) \u2014 Audi A3/TT",
-      "Stage1_tuned": "420 Nm \u2014 typical Stage 1 target"
+    "stock_values": {
+      "CCTA_AFB": "330 Nm",
+      "CCTA_B": "299 Nm",
+      "CCTA_DA": "299-330 Nm",
+      "07K_M": "307 Nm",
+      "07K_AA": "307 Nm",
+      "1K0_AB": "330 Nm",
+      "TT/TT-S_8J0": "282-330 Nm",
+      "Stage_1_tuned": "420 Nm (confirmed from WinOLS Stage 1 diff)"
     }
   },
   "working_patches": {
-    "total": 7,
-    "list": [
-      "DTC Swap Kit (all DTCs off)",
-      "DTC All Off (primary DFC)",
-      "DTC Emissions Off (enable blocks only)",
-      "Speed Limiter (context fingerprint)",
-      "Rev Limiter (context fingerprint)",
-      "Torque Request Map (MDFUE WOT column)",
-      "Checksum Correction (CRC32+RSA)"
-    ],
-    "stacking": "All patches can be stacked in any order, single checksum fix at end"
+    "speed_limiter": "Set VMAX \u2014 all 4 variants",
+    "rev_limiter": "Set RPM limit \u2014 all 4 variants",
+    "torque_request": "Set WOT Nm limit \u2014 MED17.5, ME17.5.6",
+    "dtc_swap_kit": "Kill all DTCs \u2014 all 4 variants",
+    "dtc_all_off": "Kill all DTCs (alt) \u2014 all 4 variants",
+    "dtc_emissions_off": "Kill enable blocks \u2014 ME17.5.6",
+    "checksum_fix": "CRC32+RSA \u2014 all files",
+    "total": 7
   }
 }
