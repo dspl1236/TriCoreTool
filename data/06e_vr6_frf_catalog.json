@@ -1,0 +1,138 @@
+{
+  "06E906023AA_1206": {
+    "format": "BCB Type1 (C) R. Bosch GmbH 2000 K3/EMW3-Ws",
+    "start_addr": "80004000",
+    "end_addr": "8000FEFF",
+    "blocks": 3,
+    "total_size": 2447326,
+    "source": "5V2H0KA855C00SB50_1206g_Complete.HEX 04.12.2014 10:46:22"
+  },
+  "06E906023AB_1207": {
+    "format": "BCB Type1 (C) R. Bosch GmbH 2000 K3/EMW3-Ws",
+    "start_addr": "80004000",
+    "end_addr": "8000FEFF",
+    "blocks": 3,
+    "total_size": 2447229,
+    "source": "5V2H0KA8C5C00SB50_1207g_Complete.HEX 02.12.2014 11:49:48"
+  },
+  "06E906023AC_1208": {
+    "format": "BCB Type1 (C) R. Bosch GmbH 2000 K3/EMW3-Ws",
+    "start_addr": "80004000",
+    "end_addr": "8000FEFF",
+    "blocks": 3,
+    "total_size": 2447327,
+    "source": "5V2H0KA845C00SB50_1208g_Complete.HEX 02.12.2014 13:43:28"
+  },
+  "06E906023AD_1209": {
+    "format": "BCB Type1 (C) R. Bosch GmbH 2000 K3/EMW3-Ws",
+    "start_addr": "80004000",
+    "end_addr": "8000FEFF",
+    "blocks": 3,
+    "total_size": 2447375,
+    "source": "5V2H0KA8J5C00SB50_1209g_Complete.HEX 02.12.2014 14:36:06"
+  },
+  "06E906023AE_6269": {
+    "format": "BCB Type1 (C) R. Bosch GmbH 2000 K3/EMW3-Ws",
+    "start_addr": "80004000",
+    "end_addr": "8000FEFF",
+    "blocks": 3,
+    "total_size": 2435258,
+    "source": "4V2H0KA8U4C20LC20_6269g_Complete.HEX 10.06.2013 11:01:28"
+  },
+  "06E906023B__7728": {
+    "format": "BCB Type1 (C) R. Bosch GmbH 2000 K3/EMW3-Ws",
+    "start_addr": "80004000",
+    "end_addr": "8000FEFF",
+    "blocks": 3,
+    "total_size": 2245296,
+    "source": "1V2H0KA854M83KR05_7728g_Complete.HEX 26.04.2010 17:16:08"
+  },
+  "06E906023B__8968": {
+    "format": "BCB Type1 (C) R. Bosch GmbH 2000 K3/EMW3-Ws",
+    "start_addr": "80004000",
+    "end_addr": "8000FEFF",
+    "blocks": 3,
+    "total_size": 2272166,
+    "source": "1V2H0KA854O50KR91_8968g_Complete.HEX 13.12.2010 10:52:08"
+  },
+  "06E906023H__6263": {
+    "format": "BCB Type1 (C) R. Bosch GmbH 2000 K3/EMW3-Ws",
+    "start_addr": "80004000",
+    "end_addr": "8000FEFF",
+    "blocks": 3,
+    "total_size": 2329697,
+    "source": "2V2H0KA8U4S50LC30_6263g_Complete.HEX 10.06.2013 17:20:32"
+  },
+  "06E906023J__6267": {
+    "format": "BCB Type1 (C) R. Bosch GmbH 2000 K3/EMW3-Ws",
+    "start_addr": "80004000",
+    "end_addr": "8000FEFF",
+    "blocks": 3,
+    "total_size": 2283329,
+    "source": "1V2H0KA8J4O70LC30_6267g_Complete.HEX 02.07.2013 10:13:14"
+  },
+  "06E906023K__6265": {
+    "format": "BCB Type1 (C) R. Bosch GmbH 2000 K3/EMW3-Ws",
+    "start_addr": "80004000",
+    "end_addr": "8000FEFF",
+    "blocks": 3,
+    "total_size": 2329510,
+    "source": "2V2H0KA844S50LC30_6265g_Complete.HEX 25.06.2013 11:35:38"
+  },
+  "06E906023L__1408": {
+    "format": "BCB Type1 (C) R. Bosch GmbH 2000 K3/EMW3-Ws",
+    "start_addr": "80004000",
+    "end_addr": "8000FEFF",
+    "blocks": 3,
+    "total_size": 2324605,
+    "source": "2V2H0KA854S30KR20_1408g_Complete.HEX 17.03.2011 08:46:24"
+  },
+  "06E906023L__6261": {
+    "format": "BCB Type1 (C) R. Bosch GmbH 2000 K3/EMW3-Ws",
+    "start_addr": "80004000",
+    "end_addr": "8000FEFF",
+    "blocks": 3,
+    "total_size": 2329510,
+    "source": "2V2H0KA854S50LC30_6261g_Complete.HEX 21.06.2013 12:22:18"
+  },
+  "06E906023M__4686": {
+    "format": "BCB Type1 (C) R. Bosch GmbH 2000 K3/EMW3-Ws",
+    "start_addr": "80004000",
+    "end_addr": "8000FEFF",
+    "blocks": 3,
+    "total_size": 2329472,
+    "source": "2V2H0KA824S50KR20_4686g_Complete.HEX 09.07.2012 13:11:28"
+  },
+  "06E906023N__6262": {
+    "format": "BCB Type1 (C) R. Bosch GmbH 2000 K3/EMW3-Ws",
+    "start_addr": "80004000",
+    "end_addr": "8000FEFF",
+    "blocks": 3,
+    "total_size": 2428706,
+    "source": "3V2H0KA853D06LC40_6262g_Complete.HEX 14.06.2013 14:14:40"
+  },
+  "06E906023P__6266": {
+    "format": "BCB Type1 (C) R. Bosch GmbH 2000 K3/EMW3-Ws",
+    "start_addr": "80004000",
+    "end_addr": "8000FEFF",
+    "blocks": 3,
+    "total_size": 2428609,
+    "source": "3V2H0KA8C3D06LC40_6266g_Complete.HEX 18.06.2013 11:04:40"
+  },
+  "06E906023Q__6264": {
+    "format": "BCB Type1 (C) R. Bosch GmbH 2000 K3/EMW3-Ws",
+    "start_addr": "80004000",
+    "end_addr": "8000FEFF",
+    "blocks": 3,
+    "total_size": 2428955,
+    "source": "3V2H0KA8U3D06LC30_6264g_Complete.HEX 14.06.2013 10:16:26"
+  },
+  "06E906023S__6268": {
+    "format": "BCB Type1 (C) R. Bosch GmbH 2000 K3/EMW3-Ws",
+    "start_addr": "80004000",
+    "end_addr": "8000FEFF",
+    "blocks": 3,
+    "total_size": 2428689,
+    "source": "3V2H0KA8J3D05LC31_6268g_Complete.HEX 20.06.2013 14:48:14"
+  }
+}
