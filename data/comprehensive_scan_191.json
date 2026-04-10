@@ -7,12 +7,76 @@
     "speed_kmh": 210.0,
     "rev_rpm": 7196
   },
+  "06J906026AB_4304.bin": {
+    "family": "06J",
+    "size": 1540096,
+    "vag_pn": "06J906026D",
+    "variant": "MED17.5",
+    "speed_kmh": 210.0,
+    "rev_rpm": 7196
+  },
+  "06J906026AB_9775.bin": {
+    "family": "06J",
+    "size": 1540096,
+    "vag_pn": "06J906026D",
+    "variant": "MED17.5",
+    "speed_kmh": 210.0,
+    "rev_rpm": 7196
+  },
+  "06J906026AC_2938.bin": {
+    "family": "06J",
+    "size": 1540096,
+    "vag_pn": "06J906026B",
+    "variant": "MED17.5",
+    "speed_kmh": 250.0,
+    "rev_rpm": 7196
+  },
+  "06J906026AD_2939.bin": {
+    "family": "06J",
+    "size": 1540096,
+    "vag_pn": "06J906026B",
+    "variant": "MED17.5",
+    "speed_kmh": 250.0,
+    "rev_rpm": 7196
+  },
+  "06J906026AE_2427.bin": {
+    "family": "06J",
+    "size": 1540096,
+    "vag_pn": "06J906026D",
+    "variant": "MED17.5",
+    "speed_kmh": 250.0,
+    "rev_rpm": 7196
+  },
   "06J906026AF_4060.bin": {
     "family": "06J",
     "size": 1540096,
     "vag_pn": "06J906026AFB",
     "variant": "MED17.5",
     "speed_kmh": 201.2,
+    "rev_rpm": 7196
+  },
+  "06J906026AG_4061.bin": {
+    "family": "06J",
+    "size": 1540096,
+    "vag_pn": "06J906026AFB",
+    "variant": "MED17.5",
+    "speed_kmh": 201.2,
+    "rev_rpm": 7196
+  },
+  "06J906026AR_2718.bin": {
+    "family": "06J",
+    "size": 1540096,
+    "vag_pn": "06J906026D",
+    "variant": "MED17.5",
+    "speed_kmh": 300.0,
+    "rev_rpm": 7196
+  },
+  "06J906026AR_5271.bin": {
+    "family": "06J",
+    "size": 1540096,
+    "vag_pn": "06J906026D",
+    "variant": "MED17.5",
+    "speed_kmh": 300.0,
     "rev_rpm": 7196
   },
   "06J906026A__2933.bin": {
@@ -23,10 +87,58 @@
     "speed_kmh": 250.0,
     "rev_rpm": 7196
   },
+  "06J906026A__4285.bin": {
+    "family": "06J",
+    "size": 1540096,
+    "vag_pn": "06J906026B",
+    "variant": "MED17.5",
+    "speed_kmh": 250.0,
+    "rev_rpm": 7196
+  },
+  "06J906026BE_4064.bin": {
+    "family": "06J",
+    "size": 1540096,
+    "vag_pn": "06J906026AFB",
+    "variant": "MED17.5",
+    "speed_kmh": 201.2,
+    "rev_rpm": 7196
+  },
+  "06J906026BG_3706.bin": {
+    "family": "06J",
+    "size": 1540096,
+    "vag_pn": "06J906026D",
+    "variant": "MED17.5",
+    "speed_kmh": 250.0,
+    "rev_rpm": 7196
+  },
+  "06J906026BJ_4062.bin": {
+    "family": "06J",
+    "size": 1540096,
+    "vag_pn": "06J906026AFB",
+    "variant": "MED17.5",
+    "speed_kmh": 201.2,
+    "rev_rpm": 7196
+  },
   "06J906026BK_3246.bin": {
     "family": "06J",
     "size": 1540096,
     "vag_pn": "06J906026B",
+    "variant": "MED17.5",
+    "speed_kmh": 250.0,
+    "rev_rpm": 7196
+  },
+  "06J906026BL_3433.bin": {
+    "family": "06J",
+    "size": 1540096,
+    "vag_pn": "06J906026B",
+    "variant": "MED17.5",
+    "speed_kmh": 250.0,
+    "rev_rpm": 7196
+  },
+  "06J906026BM_2426.bin": {
+    "family": "06J",
+    "size": 1540096,
+    "vag_pn": "06J906026D",
     "variant": "MED17.5",
     "speed_kmh": 250.0,
     "rev_rpm": 7196
@@ -39,6 +151,190 @@
     "speed_kmh": 250.0,
     "rev_rpm": 7196
   },
+  "06J906026BN_3509.bin": {
+    "family": "06J",
+    "size": 1540096,
+    "vag_pn": "06J906026D",
+    "variant": "MED17.5",
+    "speed_kmh": 250.0,
+    "rev_rpm": 7196
+  },
+  "06J906026BP_2877.bin": {
+    "family": "06J",
+    "size": 1540096,
+    "vag_pn": "06J906026D",
+    "variant": "MED17.5",
+    "speed_kmh": 250.0,
+    "rev_rpm": 7196
+  },
+  "06J906026BP_3510.bin": {
+    "family": "06J",
+    "size": 1540096,
+    "vag_pn": "06J906026D",
+    "variant": "MED17.5",
+    "speed_kmh": 250.0,
+    "rev_rpm": 7196
+  },
+  "06J906026BR_4063.bin": {
+    "family": "06J",
+    "size": 1540096,
+    "vag_pn": "06J906026AFB",
+    "variant": "MED17.5",
+    "speed_kmh": 201.2,
+    "rev_rpm": 7196
+  },
+  "06J906026BT_7216.bin": {
+    "family": "06J",
+    "size": 1540096,
+    "vag_pn": "06J906026B",
+    "variant": "MED17.5",
+    "speed_kmh": 210.0,
+    "rev_rpm": 7196
+  },
+  "06J906026CA_7218.bin": {
+    "family": "06J",
+    "size": 1540096,
+    "vag_pn": "06J906026B",
+    "variant": "MED17.5",
+    "speed_kmh": 210.0,
+    "rev_rpm": 7196
+  },
+  "06J906026CB_7217.bin": {
+    "family": "06J",
+    "size": 1540096,
+    "vag_pn": "06J906026B",
+    "variant": "MED17.5",
+    "speed_kmh": 210.0,
+    "rev_rpm": 7196
+  },
+  "06J906026CC_7219.bin": {
+    "family": "06J",
+    "size": 1540096,
+    "vag_pn": "06J906026B",
+    "variant": "MED17.5",
+    "speed_kmh": 210.0,
+    "rev_rpm": 7196
+  },
+  "06J906026CD_4583.bin": {
+    "family": "06J",
+    "size": 1540096,
+    "vag_pn": "06J906026D",
+    "variant": "MED17.5",
+    "speed_kmh": 250.0,
+    "rev_rpm": 7196
+  },
+  "06J906026CE_6999.bin": {
+    "family": "06J",
+    "size": 1540096,
+    "vag_pn": "06J906026D",
+    "variant": "MED17.5",
+    "speed_kmh": 300.0,
+    "rev_rpm": 7196
+  },
+  "06J906026CF_3182.bin": {
+    "family": "06J",
+    "size": 1540096,
+    "vag_pn": "06J906026D",
+    "variant": "MED17.5",
+    "speed_kmh": 210.0,
+    "rev_rpm": 7196
+  },
+  "06J906026CF_4305.bin": {
+    "family": "06J",
+    "size": 1540096,
+    "vag_pn": "06J906026D",
+    "variant": "MED17.5",
+    "speed_kmh": 210.0,
+    "rev_rpm": 7196
+  },
+  "06J906026CG_3183.bin": {
+    "family": "06J",
+    "size": 1540096,
+    "vag_pn": "06J906026D",
+    "variant": "MED17.5",
+    "speed_kmh": 210.0,
+    "rev_rpm": 7196
+  },
+  "06J906026CG_3978.bin": {
+    "family": "06J",
+    "size": 1540096,
+    "vag_pn": "06J906026D",
+    "variant": "MED17.5",
+    "speed_kmh": 210.0,
+    "rev_rpm": 7196
+  },
+  "06J906026CH_3184.bin": {
+    "family": "06J",
+    "size": 1540096,
+    "vag_pn": "06J906026D",
+    "variant": "MED17.5",
+    "speed_kmh": 210.0,
+    "rev_rpm": 7196
+  },
+  "06J906026CH_4306.bin": {
+    "family": "06J",
+    "size": 1540096,
+    "vag_pn": "06J906026D",
+    "variant": "MED17.5",
+    "speed_kmh": 210.0,
+    "rev_rpm": 7196
+  },
+  "06J906026CJ_3185.bin": {
+    "family": "06J",
+    "size": 1540096,
+    "vag_pn": "06J906026D",
+    "variant": "MED17.5",
+    "speed_kmh": 210.0,
+    "rev_rpm": 7196
+  },
+  "06J906026CJ_4307.bin": {
+    "family": "06J",
+    "size": 1540096,
+    "vag_pn": "06J906026D",
+    "variant": "MED17.5",
+    "speed_kmh": 210.0,
+    "rev_rpm": 7196
+  },
+  "06J906026CK_4065.bin": {
+    "family": "06J",
+    "size": 1540096,
+    "vag_pn": "06J906026AFB",
+    "variant": "MED17.5",
+    "speed_kmh": 201.2,
+    "rev_rpm": 7196
+  },
+  "06J906026CL_4299.bin": {
+    "family": "06J",
+    "size": 1540096,
+    "vag_pn": "06J906026AFB",
+    "variant": "MED17.5",
+    "speed_kmh": 190.0,
+    "rev_rpm": 7196
+  },
+  "06J906026CM_7220.bin": {
+    "family": "06J",
+    "size": 1540096,
+    "vag_pn": "06J906026B",
+    "variant": "MED17.5",
+    "speed_kmh": 210.0,
+    "rev_rpm": 7196
+  },
+  "06J906026CS_4886.bin": {
+    "family": "06J",
+    "size": 1540096,
+    "vag_pn": "06J906026B",
+    "variant": "MED17.5",
+    "speed_kmh": 210.0,
+    "rev_rpm": 7196
+  },
+  "06J906026CT_4300.bin": {
+    "family": "06J",
+    "size": 1540096,
+    "vag_pn": "06J906026AFB",
+    "variant": "MED17.5",
+    "speed_kmh": 201.2,
+    "rev_rpm": 7196
+  },
   "06J906026CT_6996.bin": {
     "family": "06J",
     "size": 1540096,
@@ -46,6 +342,14 @@
     "variant": "MED17.5",
     "speed_kmh": 201.2,
     "rev_rpm": 7196
+  },
+  "06J906026DA_6987.bin": {
+    "family": "06J",
+    "size": 1540096,
+    "vag_pn": "06J906026DA",
+    "variant": "MED17.5",
+    "speed_kmh": 201.2,
+    "rev_rpm": 5988
   },
   "06J906026DC_8427.bin": {
     "family": "06J",
@@ -55,6 +359,14 @@
     "speed_kmh": 201.2,
     "rev_rpm": 5988
   },
+  "06J906026DN_6989.bin": {
+    "family": "06J",
+    "size": 1540096,
+    "vag_pn": "06J906026DA",
+    "variant": "MED17.5",
+    "speed_kmh": 190.0,
+    "rev_rpm": 6682
+  },
   "06J906026DN_8219.bin": {
     "family": "06J",
     "size": 1540096,
@@ -62,6 +374,54 @@
     "variant": "MED17.5",
     "speed_kmh": 190.0,
     "rev_rpm": 6682
+  },
+  "06J906026DN_Z412.bin": {
+    "family": "06J",
+    "size": 1540096,
+    "vag_pn": "06J906026DN",
+    "variant": "MED17.5",
+    "speed_kmh": 190.0,
+    "rev_rpm": 6682
+  },
+  "06J906026DP_6988.bin": {
+    "family": "06J",
+    "size": 1540096,
+    "vag_pn": "06J906026DA",
+    "variant": "MED17.5",
+    "speed_kmh": 201.2,
+    "rev_rpm": 6682
+  },
+  "06J906026DP_8220.bin": {
+    "family": "06J",
+    "size": 1540096,
+    "vag_pn": "06J906026DA",
+    "variant": "MED17.5",
+    "speed_kmh": 201.2,
+    "rev_rpm": 6682
+  },
+  "06J906026DP_Z412.bin": {
+    "family": "06J",
+    "size": 1540096,
+    "vag_pn": "06J906026DP",
+    "variant": "MED17.5",
+    "speed_kmh": 201.2,
+    "rev_rpm": 6682
+  },
+  "06J906026DQ_6995.bin": {
+    "family": "06J",
+    "size": 1540096,
+    "vag_pn": "06J906026DA",
+    "variant": "MED17.5",
+    "speed_kmh": 190.0,
+    "rev_rpm": 6682
+  },
+  "06J906026DR_6990.bin": {
+    "family": "06J",
+    "size": 1540096,
+    "vag_pn": "06J906026DA",
+    "variant": "MED17.5",
+    "speed_kmh": 201.2,
+    "rev_rpm": 5988
   },
   "06J906026DT_6994.bin": {
     "family": "06J",
@@ -71,12 +431,28 @@
     "speed_kmh": 201.2,
     "rev_rpm": 5988
   },
+  "06J906026D__3945.bin": {
+    "family": "06J",
+    "size": 1540096,
+    "vag_pn": "06J906026D",
+    "variant": "MED17.5",
+    "speed_kmh": 250.0,
+    "rev_rpm": 7196
+  },
   "06J906026EF_9970.bin": {
     "family": "06J",
     "size": 1540096,
     "vag_pn": "06J906026DA",
     "variant": "MED17.5",
     "speed_kmh": 190.0,
+    "rev_rpm": 5734
+  },
+  "06J906026EG_9970.bin": {
+    "family": "06J",
+    "size": 1540096,
+    "vag_pn": "06J906026DA",
+    "variant": "MED17.5",
+    "speed_kmh": 200.0,
     "rev_rpm": 5734
   },
   "06J906026EH_8502.bin": {
@@ -87,12 +463,36 @@
     "speed_kmh": 200.0,
     "rev_rpm": 5734
   },
+  "06J906026EL_5841.bin": {
+    "family": "06J",
+    "size": 1540096,
+    "vag_pn": "06J906026DA",
+    "variant": "MED17.5",
+    "speed_kmh": 210.0,
+    "rev_rpm": 5734
+  },
+  "06J906026EQ_8445.bin": {
+    "family": "06J",
+    "size": 1540096,
+    "vag_pn": "06J906026DA",
+    "variant": "MED17.5",
+    "speed_kmh": 210.0,
+    "rev_rpm": 6400
+  },
   "06J906026ER_5770.bin": {
     "family": "06J",
     "size": 1540096,
     "vag_pn": "06J906026ER",
     "variant": "MED17.5",
     "speed_kmh": 250.0,
+    "rev_rpm": 6400
+  },
+  "06J906026ET_5772.bin": {
+    "family": "06J",
+    "size": 1540096,
+    "vag_pn": "06J906026ET",
+    "variant": "MED17.5",
+    "speed_kmh": 210.0,
     "rev_rpm": 6400
   },
   "06J906026E__2425.bin": {
@@ -103,12 +503,68 @@
     "speed_kmh": 250.0,
     "rev_rpm": 7196
   },
+  "06J906026FF_6998.bin": {
+    "family": "06J",
+    "size": 1540096,
+    "vag_pn": "06J906026D",
+    "variant": "MED17.5",
+    "speed_kmh": 210.0,
+    "rev_rpm": 7196
+  },
+  "06J906026FF_7505.bin": {
+    "family": "06J",
+    "size": 1540096,
+    "vag_pn": "06J906026D",
+    "variant": "MED17.5",
+    "speed_kmh": 210.0,
+    "rev_rpm": 7196
+  },
+  "06J906026FK_7329.bin": {
+    "family": "06J",
+    "size": 1540096,
+    "vag_pn": "06J906026DA",
+    "variant": "MED17.5",
+    "speed_kmh": 210.0,
+    "rev_rpm": 5734
+  },
   "06J906026FM_7679.bin": {
     "family": "06J",
     "size": 1540096,
     "vag_pn": "06J906026FM",
     "variant": "MED17.5",
     "speed_kmh": 210.0,
+    "rev_rpm": 5734
+  },
+  "06J906026FT_4799.bin": {
+    "family": "06J",
+    "size": 1540096,
+    "vag_pn": "06J906026DA",
+    "variant": "MED17.5",
+    "speed_kmh": 190.0,
+    "rev_rpm": 5734
+  },
+  "06J906026F__4296.bin": {
+    "family": "06J",
+    "size": 1540096,
+    "vag_pn": "06J906026AFB",
+    "variant": "MED17.5",
+    "speed_kmh": 190.0,
+    "rev_rpm": 7196
+  },
+  "06J906026F__8216.bin": {
+    "family": "06J",
+    "size": 1540096,
+    "vag_pn": "06J906026AFB",
+    "variant": "MED17.5",
+    "speed_kmh": 190.0,
+    "rev_rpm": 7196
+  },
+  "06J906026GA_4800.bin": {
+    "family": "06J",
+    "size": 1540096,
+    "vag_pn": "06J906026DA",
+    "variant": "MED17.5",
+    "speed_kmh": 200.0,
     "rev_rpm": 5734
   },
   "06J906026GD_4801.bin": {
@@ -119,6 +575,38 @@
     "speed_kmh": 190.0,
     "rev_rpm": 5734
   },
+  "06J906026G__4297.bin": {
+    "family": "06J",
+    "size": 1540096,
+    "vag_pn": "06J906026AFB",
+    "variant": "MED17.5",
+    "speed_kmh": 190.0,
+    "rev_rpm": 7196
+  },
+  "06J906026G__8217.bin": {
+    "family": "06J",
+    "size": 1540096,
+    "vag_pn": "06J906026AFB",
+    "variant": "MED17.5",
+    "speed_kmh": 190.0,
+    "rev_rpm": 7196
+  },
+  "06J906026H__3322.bin": {
+    "family": "06J",
+    "size": 1540096,
+    "vag_pn": "06J906026AFB",
+    "variant": "MED17.5",
+    "speed_kmh": 201.2,
+    "rev_rpm": 7196
+  },
+  "06J906026H__4298.bin": {
+    "family": "06J",
+    "size": 1540096,
+    "vag_pn": "06J906026AFB",
+    "variant": "MED17.5",
+    "speed_kmh": 201.2,
+    "rev_rpm": 7196
+  },
   "06J906026H__8218.bin": {
     "family": "06J",
     "size": 1540096,
@@ -128,6 +616,22 @@
     "rev_rpm": 7196
   },
   "06J906026S__4301.bin": {
+    "family": "06J",
+    "size": 1540096,
+    "vag_pn": "06J906026D",
+    "variant": "MED17.5",
+    "speed_kmh": 210.0,
+    "rev_rpm": 7196
+  },
+  "06J906026T__4302.bin": {
+    "family": "06J",
+    "size": 1540096,
+    "vag_pn": "06J906026D",
+    "variant": "MED17.5",
+    "speed_kmh": 210.0,
+    "rev_rpm": 7196
+  },
+  "06J906026T__9776.bin": {
     "family": "06J",
     "size": 1540096,
     "vag_pn": "06J906026D",
