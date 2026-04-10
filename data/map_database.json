@@ -170,6 +170,54 @@
     "rev_limiter": "48/48 (100%)",
     "torque_limiter": "48/48 (100%)",
     "dtc_blocks": "48/48 (100%)",
-    "boost_maps": "41/48 (85%)"
+    "boost_maps": "41/48 (85%)",
+    "torque_request_maps": "5/7 (71%)"
+  },
+  "torque_request_map": {
+    "type": "uint16_le_array_stride",
+    "scaling": "value / 10 = Nm",
+    "detection": "repeating_wot_column_at_fixed_stride",
+    "description": "MDFUE torque request map \u2014 the map Stage 1 tunes modify",
+    "layouts": {
+      "standard": {
+        "stride": 16,
+        "cols": 8,
+        "wot_col": 6,
+        "variants": [
+          "MED17.5",
+          "ME17.5.6",
+          "MED17.5 (1K0)"
+        ]
+      },
+      "extended": {
+        "stride": 24,
+        "cols": 12,
+        "wot_col": 10,
+        "variants": [
+          "MED17.1 (TT-RS MK2)"
+        ]
+      }
+    },
+    "wot_values": {
+      "CCTA_AF": "330 Nm (16 rows) \u2014 stock 2.0 TSI",
+      "CCTA_DN": "330 Nm (17 rows) \u2014 stock EU market",
+      "CCTA_ER": "301 Nm (17 rows) \u2014 lower-power variant",
+      "07K_M": "307 Nm (26 rows) \u2014 stock 2.5L NA",
+      "1K0_AB": "330 Nm (30 rows) \u2014 Audi A3/TT",
+      "Stage1_tuned": "420 Nm \u2014 typical Stage 1 target"
+    }
+  },
+  "working_patches": {
+    "total": 7,
+    "list": [
+      "DTC Swap Kit (all DTCs off)",
+      "DTC All Off (primary DFC)",
+      "DTC Emissions Off (enable blocks only)",
+      "Speed Limiter (context fingerprint)",
+      "Rev Limiter (context fingerprint)",
+      "Torque Request Map (MDFUE WOT column)",
+      "Checksum Correction (CRC32+RSA)"
+    ],
+    "stacking": "All patches can be stacked in any order, single checksum fix at end"
   }
 }
