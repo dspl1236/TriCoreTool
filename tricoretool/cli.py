@@ -13,6 +13,7 @@ Usage:
 
 import argparse
 import json
+import os
 import struct
 import sys
 from pathlib import Path
@@ -463,6 +464,40 @@ def cmd_swap(args):
     print("  tricoretool swap --apply PROFILE file.bin  # Apply swap patches")
 
 
+def cmd_frf(args):
+    """Decrypt FRF files and extract flash blocks."""
+    from tricoretool.frf_extract import process_frf
+    import glob
+
+    files = []
+    for path in args.files:
+        if os.path.isdir(path):
+            files.extend(sorted(glob.glob(os.path.join(path, "*.frf"))))
+            files.extend(sorted(glob.glob(os.path.join(path, "**", "*.frf"))))
+        else:
+            files.append(path)
+
+    if not files:
+        print("No FRF files found.")
+        return
+
+    out_dir = args.output or "frf_output"
+
+    for frf_path in files:
+        name = os.path.basename(frf_path)
+        result = process_frf(frf_path, output_dir=out_dir)
+        if result.success:
+            n_enc = sum(1 for b in result.blocks if b.is_encrypted)
+            total_kb = sum(b.size for b in result.blocks) // 1024
+            hw = result.hw_number or "?"
+            print(f"  ✓ {name}: HW={hw}, {len(result.blocks)} blocks ({total_kb}KB), "
+                  f"{n_enc} encrypted")
+        else:
+            print(f"  ✗ {name}: {result.error}")
+
+    print(f"\nOutput: {out_dir}/")
+
+
 def cmd_cal(args):
     """Apply calibration patches (speed/rev/torque/boost)."""
     from tricoretool.cal_patches import AVAILABLE_PATCHES
@@ -625,6 +660,12 @@ def main():
         help="Fix checksums after patching")
     p_cal.add_argument("-o", "--output", help="Output file path")
 
+    # ── frf-extract: decrypt FRF files ──
+    p_frf = sub.add_parser("frf-extract",
+        help="Decrypt FRF files and extract flash blocks")
+    p_frf.add_argument("files", nargs="+", help="FRF file(s) or directory")
+    p_frf.add_argument("-o", "--output", help="Output directory (default: frf_output)")
+
     args = parser.parse_args()
 
     if args.version:
@@ -652,6 +693,7 @@ def main():
         "dtc": cmd_dtc,
         "swap": cmd_swap,
         "cal": cmd_cal,
+        "frf-extract": cmd_frf,
     }
 
     if args.command in commands:
