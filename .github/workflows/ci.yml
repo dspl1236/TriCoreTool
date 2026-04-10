@@ -64,13 +64,33 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Build package
+      - name: Install dependencies
         run: |
-          pip install build
-          python -m build
+          python -m pip install --upgrade pip
+          pip install -e ".[gui]"
+          pip install rich pyinstaller build
+
+      - name: Build Python package
+        run: python -m build
+
+      - name: Build Windows exe
+        run: pyinstaller tricoretool.spec --noconfirm
+
+      - name: Verify exe exists
+        run: |
+          if (Test-Path "dist/TriCoreTool.exe") {
+            Write-Host "TriCoreTool.exe built successfully"
+            Get-Item "dist/TriCoreTool.exe" | Select-Object Name, Length
+          } else {
+            Write-Error "TriCoreTool.exe not found in dist/"
+            exit 1
+          }
 
       - name: Release
         uses: softprops/action-gh-release@v2
         with:
-          files: dist/*
+          files: |
+            dist/TriCoreTool.exe
+            dist/*.whl
+            dist/*.tar.gz
           generate_release_notes: true
