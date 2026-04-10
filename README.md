@@ -96,10 +96,9 @@ tricoretool diff stock.MPC tuned.MPC
 |---------|-----------|-------------|--------------|
 | MED17.5 | TC1766 | EA888 2.0TSI CCTA (Passat/CC/Golf/Tiguan) | 19 |
 | ME17.5.6 | TC1766/TC1796 | EA390 2.5L 5-cyl CBTA/CBUA (Passat/Jetta/Rabbit/Beetle) | 75 |
-| MED17.1 | TC1797 | Audi TT/A3, TT-RS MK2 2.5 TFSI CEPA | 2 |
+| MED17.1 | TC1797 | Audi TT/A3 2.0TFSI/3.2 VR6, Golf GTI/R32 | 26 |
 | MED17.1.62 | TC1797 | RS3 8V / TT-RS 8S 2.5 TFSI DAZA/DNWA 400HP | 13 (FRF) |
-| 1K0907115 | TC1766 | Audi TT/A3 | 2 |
-| 8J0907115 | varies | Audi TT/TT-S variants | 6 |
+| 8J0907115 | TC1766/TC1797 | Audi TT/TT-S variants | 8 |
 
 ## Swap Profiles
 
@@ -111,14 +110,17 @@ Built-in guided recipes for common engine/chassis swaps:
 | `CCTA_CAT_DELETE` | Cat/O2 delete for Stage 2+ tunes |
 | `07K_AUTO_TO_MANUAL` | 07K auto → manual transmission conversion |
 
-## Detection Rates (104 firmware files)
+## Detection Rates (128 firmware files)
 
-| Family | Files | Speed | Rev | Torque | Boost | DTC |
-|--------|-------|-------|-----|--------|-------|-----|
-| 06J906026 (CCTA 2.0TSI) | 19 | 19/19 | 19/19 | 19/19 | 19/19 | 19/19 |
-| 07K906055 (2.5L 5-cyl) | 75 | 75/75 | 75/75 | 75/75 | 73/75 | 75/75 |
-| 8J0907115 (Audi TT) | 8 | 6/8 | 8/8 | 8/8 | 6/8 | 8/8 |
-| 1K0907115 (Audi A3/TT) | 2 | 2/2 | 2/2 | 2/2 | 1/2 | 2/2 |
+| Family | Files | Speed | Rev | Torque | Boost |
+|--------|-------|-------|-----|--------|-------|
+| 06J906026 (CCTA 2.0TSI) | 19 | 19/19 | 19/19 | 19/19 | 19/19 |
+| 07K906055 (2.5L 5-cyl) | 75 | 75/75 | 75/75 | 75/75 | 75/75 |
+| 1K0907115 (GTI/R32/A3) | 26 | 8/26 | 26/26 | 26/26 | 8/26 |
+| 8J0907115 (Audi TT) | 8 | 3/8 | 8/8 | 8/8 | 3/8 |
+| **Total** | **128** | **105 (82%)** | **128 (100%)** | **128 (100%)** | **105 (82%)** |
+
+*Speed/boost gaps are in older 2MB TC1797 files (MED17.1) — different code generation.*
 
 ## Checksum Correction
 
