@@ -148,6 +148,16 @@ def _classify_change(offset, size, stock_bytes, tuned_bytes):
     if size == 4:
         sv = struct.unpack_from("<I", stock_bytes, 0)[0]
         tv = struct.unpack_from("<I", tuned_bytes, 0)[0]
+        # Check for doubled uint16 (rev limiter pattern)
+        sv_lo = sv & 0xFFFF
+        sv_hi = (sv >> 16) & 0xFFFF
+        tv_lo = tv & 0xFFFF
+        tv_hi = (tv >> 16) & 0xFFFF
+        if sv_lo == sv_hi and tv_lo == tv_hi and 4000 <= sv_lo <= 9500:
+            return "REV_LIMITER", f"{sv_lo} → {tv_lo} RPM (doubled)"
+        # Check for doubled speed limiter
+        if sv_lo == sv_hi and tv_lo == tv_hi and 15000 <= sv_lo <= 35000:
+            return "SPEED_LIMITER", f"{sv_lo/100:.1f} → {tv_lo/100:.1f} km/h (doubled)"
         # Check for IEEE float
         import struct as _s
         try:
@@ -188,14 +198,34 @@ def _print_diff_analysis(regions, stock, tuned):
         cat, detail = _classify_change(r.offset, r.length, r.original, r.modified)
         groups[cat].append({"addr": r.offset, "size": r.length, "detail": detail})
 
+    # Post-classify: detect strided patterns in CONST_8b groups
+    if "CONST_8b" in groups and len(groups["CONST_8b"]) >= 5:
+        items = groups["CONST_8b"]
+        addrs = [c["addr"] for c in items]
+        # Check for regular stride
+        if len(addrs) >= 3:
+            strides = [addrs[i+1] - addrs[i] for i in range(len(addrs)-1)]
+            from collections import Counter
+            stride_counts = Counter(strides)
+            most_common_stride, count = stride_counts.most_common(1)[0]
+            if count >= len(strides) * 0.6 and most_common_stride in (16, 32, 24):
+                # Reclassify as torque request map modification
+                strided = [c for i, c in enumerate(items)
+                          if i == 0 or addrs[i] - addrs[i-1] == most_common_stride]
+                if len(strided) >= 5:
+                    groups["TORQUE_REQUEST_MOD"] = strided
+                    groups["CONST_8b"] = [c for c in items if c not in strided]
+                    if not groups["CONST_8b"]:
+                        del groups["CONST_8b"]
+
     print(f"\n{'─'*60}")
     print(f"  CALIBRATION CHANGE ANALYSIS")
     print(f"{'─'*60}")
 
     # Print in logical order
     order = ["SPEED_LIMITER", "REV_LIMITER", "BOOST_POINT", "BOOST_MAP",
-             "TORQUE_POINT", "TORQUE_MAP", "LAMBDA", "IGNITION_MAP",
-             "FLOAT_CONST", "RPM_TABLE"]
+             "TORQUE_POINT", "TORQUE_MAP", "TORQUE_REQUEST_MOD", "LAMBDA",
+             "IGNITION_MAP", "FLOAT_CONST", "RPM_TABLE"]
     seen = set()
 
     for cat in order:
