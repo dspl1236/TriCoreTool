@@ -19,6 +19,20 @@ import sys
 from pathlib import Path
 
 
+def _check_tricore(data: bytes, warn_only: bool = False) -> bool:
+    """Check if file is TriCore. Returns True if OK, prints warning if not."""
+    from tricoretool.identify import identify_rom
+    info = identify_rom(data)
+    if info.variant and not info.variant.is_tricore:
+        print(f"⚠  This is a {info.variant.name} ({info.variant.processor.value}) file.")
+        print(f"   TriCoreTool can identify but cannot patch non-TriCore ECUs.")
+        if info.variant.notes:
+            print(f"   {info.variant.notes[:120]}")
+        if not warn_only:
+            return False
+    return True
+
+
 def cmd_identify(args):
     """Identify a binary file."""
     from tricoretool.patch_engine import PatchEngine
@@ -26,6 +40,10 @@ def cmd_identify(args):
     engine = PatchEngine()
     engine.load(args.file)
     print(engine.auto_report())
+
+    # Additional TriCore check
+    with open(args.file, "rb") as f:
+        _check_tricore(f.read(), warn_only=True)
 
 
 def cmd_scan(args):
@@ -35,6 +53,12 @@ def cmd_scan(args):
 
     engine = PatchEngine()
     engine.load(args.file)
+
+    with open(args.file, "rb") as f:
+        data = f.read()
+    if not _check_tricore(data, warn_only=True):
+        print("   Scanner results may not be accurate for non-TriCore files.\n")
+
     results = engine.scan()
     print(print_scan_results(results))
 
@@ -651,6 +675,10 @@ def cmd_cal(args):
 
     with open(args.file, "rb") as f:
         data = bytearray(f.read())
+
+    if not _check_tricore(bytes(data)):
+        print("   Use 'tricoretool identify' to see file details.")
+        return
 
     applied = []
 

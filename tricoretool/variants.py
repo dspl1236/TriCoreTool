@@ -21,6 +21,8 @@ class Processor(Enum):
     TC1797 = "TC1797"
     TC1798 = "TC1798"
     UNKNOWN = "UNKNOWN"
+    # Non-TriCore (identification only — not patchable by TriCoreTool)
+    MPC5xx = "MPC5xx"    # Freescale PowerPC — MED9.1, ME7.x
 
 
 class FuelType(Enum):
@@ -70,6 +72,8 @@ PROCESSOR_SPECS = {
     Processor.TC1796: ProcessorSpec("TC1796", pflash_kb=2048, dflash_kb=128),
     Processor.TC1797: ProcessorSpec("TC1797", pflash_kb=4096, dflash_kb=64),
     Processor.TC1798: ProcessorSpec("TC1798", pflash_kb=4096, dflash_kb=192),
+    Processor.MPC5xx: ProcessorSpec("MPC5xx", pflash_kb=4096, dflash_kb=0),
+    Processor.UNKNOWN: ProcessorSpec("UNKNOWN", pflash_kb=0, dflash_kb=0),
 }
 
 
@@ -88,6 +92,11 @@ class ECUVariant:
     @property
     def spec(self) -> ProcessorSpec:
         return PROCESSOR_SPECS[self.processor]
+
+    @property
+    def is_tricore(self) -> bool:
+        """True if this variant uses an Infineon TriCore processor."""
+        return self.processor not in (Processor.UNKNOWN, Processor.MPC5xx)
 
     @property
     def total_flash_kb(self) -> int:
@@ -336,6 +345,19 @@ VARIANTS: dict[str, ECUVariant] = {
         applications=["VW Touareg 3.0 V6 TDI (BKS)"],
         notes="PN: 7L0907401. Confirmed from Bins collection.",
     ),
+
+    # ---- MED9.1 family (MPC5xx — NOT TriCore) ----
+    "MED9.1": ECUVariant(
+        "MED9.1", Processor.MPC5xx, FuelType.GASOLINE_DI,
+        applications=[
+            "VW Golf R32 MK5 (BUB)", "Audi TT 3.2 (BUB)", "VW Passat 3.6 (BLV)",
+            "Audi A3 2.0TFSI early (BWA)", "VW/Audi 3.0T supercharged (CGXA/CGXB)",
+            "Porsche Cayenne S E-Hybrid 3.0T (06E906023AG)",
+        ],
+        notes="NOT TriCore — MPC5xx PowerPC. TriCoreTool can identify but cannot "
+              "patch these files. SGO extraction works. Sizes: 2048K (1K0/8J0 early) "
+              "or 4608K (03H 3.0T).",
+    ),
 }
 
 
@@ -362,6 +384,11 @@ def detect_variant_by_string(data: bytes) -> Optional[ECUVariant]:
     4. CTPROT block: "MED17.5 L CTPROT_V01"
     """
     text = data.decode("latin-1", errors="replace")
+
+    # Pass 0: Detect MED9.1 (MPC5xx — NOT TriCore)
+    # MED9.1 files contain "MED91/" in a Bosch internal descriptor string
+    if "MED91/" in text or "MED91\x00" in text:
+        return VARIANTS.get("MED9.1")
 
     # Pass 1: Direct match (longest first to prefer "MED17.5.5" over "MED17.5")
     for variant_name in sorted(VARIANTS.keys(), key=len, reverse=True):
