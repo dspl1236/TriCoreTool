@@ -720,6 +720,65 @@ def find_dtc_blocks(data: bytes, cal_start: int = 0x40000,
     return blocks
 
 
+def find_lambda_tables(data: bytes) -> list[MapCandidate]:
+    """
+    Find WOT lambda enrichment tables.
+
+    Signature: runs of 16+ bytes dominated by 0x80 (128 = λ1.0 stoich),
+    with occasional deviations indicating WOT enrichment (<128 = rich)
+    or lean cruise (>128 = lean). Scaling: value / 128 = lambda ratio.
+
+    Returns tables sorted by deviation count (most interesting first).
+    """
+    candidates = []
+    cal_start = 0x40000
+    cal_end = min(len(data), 0x200000)
+
+    i = cal_start
+    while i < cal_end - 20:
+        run_start = i
+        count_stoich = 0
+        count_total = 0
+        while i < cal_end:
+            v = data[i]
+            if 100 <= v <= 150:
+                count_total += 1
+                if v == 128:
+                    count_stoich += 1
+                i += 1
+            else:
+                break
+
+        if count_total >= 20 and count_stoich / count_total > 0.5:
+            stoich_pct = count_stoich / count_total * 100
+            deviations = sum(1 for j in range(count_total) if data[run_start + j] != 128)
+
+            if deviations >= 3 and stoich_pct < 95:
+                # Find min/max lambda
+                vals = [data[run_start + j] for j in range(count_total)]
+                min_lambda = min(vals) / 128.0
+                max_lambda = max(vals) / 128.0
+
+                candidates.append(MapCandidate(
+                    "LAMBDA_TABLE",
+                    offset=run_start,
+                    size_bytes=count_total,
+                    confidence="high" if deviations >= 5 else "medium",
+                    description=(
+                        f"Lambda table: {count_total}B, {stoich_pct:.0f}% stoich, "
+                        f"{deviations} enrichment points "
+                        f"(λ {min_lambda:.2f}–{max_lambda:.2f})"
+                    ),
+                    encoding="uint8, value/128 = lambda ratio",
+                    value_range=(min(vals), max(vals)),
+                ))
+        else:
+            i = max(i, run_start + 1)
+
+    candidates.sort(key=lambda c: c.size_bytes, reverse=True)
+    return candidates
+
+
 @dataclass
 class ScanResults:
     """Complete results from scanning a MED17 binary."""
@@ -729,6 +788,7 @@ class ScanResults:
     torque_limiters: list[MapCandidate] = field(default_factory=list)
     torque_request_maps: list[MapCandidate] = field(default_factory=list)
     boost_targets: list[MapCandidate] = field(default_factory=list)
+    lambda_tables: list[MapCandidate] = field(default_factory=list)
     switch_clusters: list[MapCandidate] = field(default_factory=list)
     dtc_blocks: list[DTCBlockInfo] = field(default_factory=list)
     all_candidates: list[MapCandidate] = field(default_factory=list)
@@ -874,6 +934,9 @@ def scan_binary(data: bytes) -> ScanResults:
     # Step 3c: Find torque request maps (MDFUE)
     results.torque_request_maps = find_torque_request_map(data)
 
+    # Step 3d: Find lambda enrichment tables
+    results.lambda_tables = find_lambda_tables(data)
+
     # Step 4: Find diagnostic switch clusters
     if is_diesel:
         # Diesel cal area starts at 0x1A0000
@@ -922,6 +985,7 @@ def print_scan_results(results: ScanResults) -> str:
         ("torque", results.torque_limiters, "Torque Limiter Candidates"),
         ("torque_req", results.torque_request_maps, "Torque Request Maps (MDFUE)"),
         ("boost", results.boost_targets, "Boost Target Maps"),
+        ("lambda", results.lambda_tables, "Lambda Enrichment Tables"),
         ("switch", results.switch_clusters, "Diagnostic Switch Clusters"),
     ]:
         lines.append(f"\n{label}: ({len(items)} found)")
