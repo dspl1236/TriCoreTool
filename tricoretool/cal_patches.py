@@ -386,7 +386,7 @@ AVAILABLE_PATCHES = {
     "BOOST_TARGET": {
         "function": set_boost_target,
         "description": "Modify boost request map (KF_LDRSOLL)",
-        "parameter": "target_mbar (flat) or scale_pct (+%)",
+        "parameter": "target peak mbar (e.g. 2800)",
         "verified": ["MED17.5", "ME17.5.6", "MED17.1"],
     },
 }
