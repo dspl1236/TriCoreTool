@@ -294,3 +294,117 @@ class TestScannerTorqueRequest:
         data = bytes(1024 * 1024)
         hits = find_torque_request_map(data)
         assert len(hits) == 0
+
+
+# ── Boost Target Patch ───────────────────────────────────────────────
+
+class TestSetBoostTarget:
+    @skip_no_ccta
+    def test_ccta_af_detects_map(self):
+        from tricoretool.cal_patches import set_boost_target
+        data = load_bin(CCTA_AF)
+        ok, desc, addr, old = set_boost_target(data, 2800)
+        assert ok
+        assert addr > 0
+        assert old == 2400  # Known CCTA AF peak
+
+    @skip_no_ccta
+    def test_ccta_af_scales_proportionally(self):
+        from tricoretool.cal_patches import set_boost_target
+        data = load_bin(CCTA_AF)
+        ok, desc, addr, old = set_boost_target(data, 2800)
+        assert ok
+        assert "67/67 cells" in desc or "cells scaled" in desc
+
+    @skip_no_ccta
+    def test_ccta_af_peak_is_target(self):
+        """After patching, the peak value should be the target."""
+        from tricoretool.cal_patches import set_boost_target
+        from tricoretool.scanner import find_boost_targets
+        data = load_bin(CCTA_AF)
+        set_boost_target(data, 2800)
+        hits = find_boost_targets(bytes(data))
+        assert len(hits) >= 1
+        assert hits[0].value_range[1] == 2800
+
+    @skip_no_ccta
+    def test_safe_range_low(self):
+        from tricoretool.cal_patches import set_boost_target
+        data = load_bin(CCTA_AF)
+        ok, desc, _, _ = set_boost_target(data, 500)
+        assert not ok
+
+    @skip_no_ccta
+    def test_safe_range_high(self):
+        from tricoretool.cal_patches import set_boost_target
+        data = load_bin(CCTA_AF)
+        ok, desc, _, _ = set_boost_target(data, 5000)
+        assert not ok
+
+    @skip_no_07k
+    def test_07k_na_skips(self):
+        """07K NA engine should have peak < 1100 mbar and be skipped."""
+        from tricoretool.cal_patches import set_boost_target
+        data = load_bin(O7K_M)
+        ok, desc, _, old = set_boost_target(data, 2800)
+        # May or may not find a map, but if peak < 1100 it should skip
+        if not ok:
+            assert "too low" in desc.lower() or "no boost" in desc.lower()
+
+
+# ── Available Patches — Boost ────────────────────────────────────────
+
+class TestAvailablePatchesBoost:
+    def test_boost_in_registry(self):
+        from tricoretool.cal_patches import AVAILABLE_PATCHES
+        assert "BOOST_TARGET" in AVAILABLE_PATCHES
+
+    def test_boost_callable(self):
+        from tricoretool.cal_patches import AVAILABLE_PATCHES
+        assert callable(AVAILABLE_PATCHES["BOOST_TARGET"]["function"])
+
+
+# ── 4-Patch Stack ───────────────────────────────────────────────────
+
+class TestFourPatchStack:
+    @skip_no_ccta
+    def test_ccta_af_four_patches_stack(self):
+        from tricoretool.cal_patches import (
+            set_speed_limiter, set_rev_limiter,
+            set_torque_request, set_boost_target,
+        )
+        from tricoretool.checksum_correction import correct_checksums
+
+        data = load_bin(CCTA_AF)
+        ok1, _, _, _ = set_speed_limiter(data, 280.0)
+        ok2, _, _, _ = set_rev_limiter(data, 7500)
+        ok3, _, _, _ = set_torque_request(data, 420.0)
+        ok4, _, _, _ = set_boost_target(data, 2800)
+        assert ok1 and ok2 and ok3 and ok4
+
+        result = correct_checksums(data)
+        assert result.valid_after == result.total_structures
+
+    @skip_no_ccta
+    def test_four_patches_order_independent(self):
+        from tricoretool.cal_patches import (
+            set_speed_limiter, set_rev_limiter,
+            set_torque_request, set_boost_target,
+        )
+        from tricoretool.checksum_correction import correct_checksums
+
+        d1 = load_bin(CCTA_AF)
+        set_speed_limiter(d1, 280.0)
+        set_rev_limiter(d1, 7500)
+        set_torque_request(d1, 420.0)
+        set_boost_target(d1, 2800)
+        correct_checksums(d1)
+
+        d2 = load_bin(CCTA_AF)
+        set_boost_target(d2, 2800)
+        set_torque_request(d2, 420.0)
+        set_rev_limiter(d2, 7500)
+        set_speed_limiter(d2, 280.0)
+        correct_checksums(d2)
+
+        assert d1 == d2

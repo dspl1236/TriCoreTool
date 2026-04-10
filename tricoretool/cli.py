@@ -463,6 +463,66 @@ def cmd_swap(args):
     print("  tricoretool swap --apply PROFILE file.bin  # Apply swap patches")
 
 
+def cmd_cal(args):
+    """Apply calibration patches (speed/rev/torque/boost)."""
+    from tricoretool.cal_patches import AVAILABLE_PATCHES
+    from tricoretool.checksum_correction import correct_checksums
+
+    if args.list:
+        print("Available calibration patches:")
+        for name, info in AVAILABLE_PATCHES.items():
+            print(f"  {name:<20s} {info['description']}")
+            print(f"  {'':20s} Parameter: {info['parameter']}")
+            print(f"  {'':20s} Verified: {', '.join(info['verified'])}")
+        return
+
+    if not args.file:
+        print("Specify input file, or use --list to see patches.")
+        return
+
+    with open(args.file, "rb") as f:
+        data = bytearray(f.read())
+
+    applied = []
+
+    if args.speed is not None:
+        ok, desc, _, _ = AVAILABLE_PATCHES["SPEED_LIMITER"]["function"](data, args.speed)
+        print(f"  {'✓' if ok else '✗'} {desc}")
+        if ok:
+            applied.append("speed")
+
+    if args.rev is not None:
+        ok, desc, _, _ = AVAILABLE_PATCHES["REV_LIMITER"]["function"](data, args.rev)
+        print(f"  {'✓' if ok else '✗'} {desc}")
+        if ok:
+            applied.append("rev")
+
+    if args.torque is not None:
+        ok, desc, _, _ = AVAILABLE_PATCHES["TORQUE_REQUEST"]["function"](data, args.torque)
+        print(f"  {'✓' if ok else '✗'} {desc}")
+        if ok:
+            applied.append("torque")
+
+    if args.boost is not None:
+        ok, desc, _, _ = AVAILABLE_PATCHES["BOOST_TARGET"]["function"](data, args.boost)
+        print(f"  {'✓' if ok else '✗'} {desc}")
+        if ok:
+            applied.append("boost")
+
+    if not applied:
+        print("No patches applied. Use --speed, --rev, --torque, --boost.")
+        return
+
+    if args.fix_checksums:
+        result = correct_checksums(data)
+        print(f"  ✓ Checksums: {result.valid_after}/{result.total_structures} valid")
+
+    out = args.output or args.file.rsplit(".", 1)[0] + "_patched.bin"
+    with open(out, "wb") as f:
+        f.write(data)
+    print(f"  ✓ {len(applied)} patches applied, saved to {out}")
+
+
 def main():
     parser = argparse.ArgumentParser(
         prog="tricoretool",
@@ -547,6 +607,24 @@ def main():
     p_swap.add_argument("file", nargs="?", help="Binary file to patch")
     p_swap.add_argument("-o", "--output", help="Output file path")
 
+    # ── cal: calibration patches ──
+    p_cal = sub.add_parser("cal",
+        help="Apply calibration patches (speed/rev/torque/boost)")
+    p_cal.add_argument("--list", action="store_true",
+        help="List available calibration patches")
+    p_cal.add_argument("file", nargs="?", help="Binary file to patch")
+    p_cal.add_argument("--speed", type=float, metavar="KMH",
+        help="Set speed limiter (km/h)")
+    p_cal.add_argument("--rev", type=int, metavar="RPM",
+        help="Set rev limiter (RPM)")
+    p_cal.add_argument("--torque", type=float, metavar="NM",
+        help="Set WOT torque request (Nm)")
+    p_cal.add_argument("--boost", type=int, metavar="MBAR",
+        help="Set boost target peak (mbar)")
+    p_cal.add_argument("--fix-checksums", action="store_true",
+        help="Fix checksums after patching")
+    p_cal.add_argument("-o", "--output", help="Output file path")
+
     args = parser.parse_args()
 
     if args.version:
@@ -573,6 +651,7 @@ def main():
         "sgo-extract": cmd_sgo_extract,
         "dtc": cmd_dtc,
         "swap": cmd_swap,
+        "cal": cmd_cal,
     }
 
     if args.command in commands:
