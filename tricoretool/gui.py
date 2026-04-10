@@ -1296,8 +1296,8 @@ class DTCTab(QWidget):
             self.dtc_table.setItem(i, 2, state)
 
             btn = QPushButton("Disable" if val == 0x01 else "Enable")
-            btn.setMaximumWidth(80)
-            btn.setMaximumHeight(22)
+            btn.setMinimumWidth(90)
+            btn.setMaximumHeight(26)
             btn.clicked.connect(lambda checked, idx=i, a=addr: self._toggle_switch(idx, a))
             self.dtc_table.setCellWidget(i, 3, btn)
 
