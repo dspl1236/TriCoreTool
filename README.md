@@ -39,11 +39,11 @@ python -m tricoretool --help    # CLI
 
 | # | Scan | Command | Detection Rate |
 |---|------|---------|----------------|
-| 6 | Speed limiter | `scan` | 46/48 (96%) — 3 context fingerprints |
-| 7 | Rev limiter | `scan` | 48/48 (100%) — 2 context patterns |
-| 8 | Torque limiter | `scan` | 48/48 (100%) |
+| 6 | Speed limiter | `scan` | 46/52 (88%) — 3 context fingerprints |
+| 7 | Rev limiter | `scan` | 52/52 (100%) — 2 context patterns |
+| 8 | Torque request | `scan` | 52/52 (100%) — quality-filtered |
 | 9 | Boost targets | `scan` | 41/48 (85%) |
-| 10 | DTC blocks | `dtc --show-switches` | 48/48 (100%) |
+| 10 | DTC blocks | `dtc --show-switches` | 52/52 (100%) |
 | 11 | ECU identify | `identify` | Auto-detect variant + VAG/Bosch PNs |
 
 ### Tools (2)
