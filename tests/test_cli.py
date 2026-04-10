@@ -36,7 +36,8 @@ class TestCLIHelp:
 
     def test_version(self):
         rc, out, _ = run_cli("--version")
-        assert "0.4.0" in out
+        from tricoretool import __version__
+        assert __version__ in out
 
 
 class TestCLIIdentify:

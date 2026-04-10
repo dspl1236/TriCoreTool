@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "tricoretool"
-version = "0.4.0"
+version = "0.5.0"
 description = "Tuning suite for Bosch MED17/ME17/EDC17 TriCore ECUs"
 readme = "README.md"
 license = {text = "MIT"}
