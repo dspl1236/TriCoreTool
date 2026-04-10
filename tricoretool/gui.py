@@ -1111,20 +1111,43 @@ class DTCTab(QWidget):
             ("all_off", "All DTCs Off",
              "Disable ALL diagnostic monitoring.\n"
              "For: engine swaps, race builds."),
-            ("swap_kit", "Engine Swap Kit",
+            ("swap_kit", "⚠ Engine Swap Kit",
              "Maximum suppression: DFC + enable blocks.\n"
              "For: swaps into different chassis/boats."),
         ]
 
-        for col, (key, label, tooltip) in enumerate(presets):
+        tooltips = {
+            "emissions_off": (
+                "Disables emissions-related diagnostic monitoring only.\n"
+                "Mechanical and sensor DTCs remain active.\n"
+                "Use after removing catalytic converters or O2 sensors.\n"
+                "Illegal for road use in most jurisdictions."
+            ),
+            "all_off": (
+                "Disables ALL fault detection — no DTCs will be stored.\n"
+                "The check engine light will not illuminate for any fault.\n"
+                "Use for dedicated race cars or off-road vehicles.\n"
+                "Illegal for road use in most jurisdictions."
+            ),
+            "swap_kit": (
+                "MAXIMUM suppression — disables all DFC entries AND\n"
+                "all category enable blocks. No diagnostic monitoring\n"
+                "of any kind will remain active.\n"
+                "Use when swapping an engine into a different chassis\n"
+                "where sensors and wiring do not match the ECU.\n"
+                "Illegal for road use. A confirmation dialog will appear."
+            ),
+        }
+
+        for col, (key, label, desc_text) in enumerate(presets):
             btn = QPushButton(f"  {label}  ")
-            btn.setToolTip(tooltip)
+            btn.setToolTip(tooltips[key])
             btn.setEnabled(False)
             btn.setMinimumHeight(40)
             self.preset_buttons[key] = btn
             preset_layout.addWidget(btn, 0, col)
 
-            desc = QLabel(tooltip)
+            desc = QLabel(desc_text)
             desc.setObjectName("subtitle")
             desc.setWordWrap(True)
             desc.setStyleSheet(f"color: {COLORS['text_muted']}; font-size: 10px;")
@@ -1325,7 +1348,60 @@ class DTCTab(QWidget):
         self.log.append(f"DFC_{row:04d} at 0x{addr:06X} {action}")
 
     def _apply_preset(self, preset: str):
-        """Apply a DTC preset."""
+        """Apply a DTC preset with confirmation dialog."""
+        from PyQt5.QtWidgets import QMessageBox
+
+        preset_info = {
+            "emissions_off": {
+                "name": "Emissions Off",
+                "warning": (
+                    "This will disable O2/catalyst/SAI/EVAP diagnostic monitoring.\n\n"
+                    "• Intended for: cat delete, exhaust mods, decat pipes\n"
+                    "• The ECU will no longer detect or report emissions faults\n"
+                    "• This modification is illegal for road use in most jurisdictions\n\n"
+                    "Do you want to proceed?"
+                ),
+            },
+            "all_off": {
+                "name": "All DTCs Off",
+                "warning": (
+                    "This will disable ALL diagnostic fault monitoring.\n\n"
+                    "• The check engine light will NOT illuminate for ANY fault\n"
+                    "• Sensor failures, misfires, and mechanical faults will be silent\n"
+                    "• Intended for: engine swaps, race builds, off-road only\n"
+                    "• This modification is illegal for road use in most jurisdictions\n\n"
+                    "Do you want to proceed?"
+                ),
+            },
+            "swap_kit": {
+                "name": "Engine Swap Kit",
+                "warning": (
+                    "This applies MAXIMUM diagnostic suppression:\n"
+                    "  1. All per-fault DFC entries disabled\n"
+                    "  2. All category enable blocks disabled\n\n"
+                    "• NO diagnostic monitoring will remain active\n"
+                    "• The ECU will not detect any faults whatsoever\n"
+                    "• Intended for: engine swaps into different chassis/boats\n"
+                    "• This is the most aggressive DTC suppression option\n"
+                    "• This modification is illegal for road use\n\n"
+                    "Do you want to proceed?"
+                ),
+            },
+        }
+
+        info = preset_info[preset]
+        reply = QMessageBox.warning(
+            self,
+            f"Confirm: {info['name']}",
+            info["warning"],
+            QMessageBox.Yes | QMessageBox.No,
+            QMessageBox.No,
+        )
+
+        if reply != QMessageBox.Yes:
+            self.log.append(f"Preset '{info['name']}' cancelled by user.")
+            return
+
         from tricoretool.dtc_patches import (
             classify_dtc_blocks,
             dtc_all_off,
@@ -1333,48 +1409,52 @@ class DTCTab(QWidget):
             dtc_swap_kit,
         )
 
-        # Re-read fresh
-        if self.file_path:
-            with open(self.file_path, "rb") as f:
-                self.data = bytearray(f.read())
+        try:
+            # Re-read fresh
+            if self.file_path:
+                with open(self.file_path, "rb") as f:
+                    self.data = bytearray(f.read())
 
-        self.analysis = classify_dtc_blocks(bytes(self.data))
+            self.analysis = classify_dtc_blocks(bytes(self.data))
 
-        preset_map = {
-            "emissions_off": dtc_emissions_off,
-            "all_off": dtc_all_off,
-            "swap_kit": dtc_swap_kit,
-        }
-        preset_names = {
-            "emissions_off": "Emissions Off",
-            "all_off": "All DTCs Off",
-            "swap_kit": "Engine Swap Kit",
-        }
+            preset_map = {
+                "emissions_off": dtc_emissions_off,
+                "all_off": dtc_all_off,
+                "swap_kit": dtc_swap_kit,
+            }
 
-        func = preset_map[preset]
-        result = func(self.data, self.analysis)
+            func = preset_map[preset]
+            result = func(self.data, self.analysis)
 
-        self.log.append(f"\n{'='*50}")
-        self.log.append(f"Preset: {preset_names[preset]}")
-        self.log.append(f"{'='*50}")
-        self.log.append(f"{'✓' if result.success else '✗'} {result.description}")
-        for w in result.warnings:
-            self.log.append(f"  ⚠ {w}")
+            self.log.append(f"\n{'='*50}")
+            self.log.append(f"Preset: {info['name']}")
+            self.log.append(f"{'='*50}")
+            self.log.append(f"{'✓' if result.success else '✗'} {result.description}")
+            for w in result.warnings:
+                self.log.append(f"  ⚠ {w}")
 
-        # Re-scan and refresh table
-        self.analysis = classify_dtc_blocks(bytes(self.data))
-        self._populate_table()
+            # Re-scan and refresh table
+            self.analysis = classify_dtc_blocks(bytes(self.data))
+            self._populate_table()
 
-        # Update summary
-        self.refresh.__wrapped__ = True  # Skip re-read
-        total_enabled = sum(
-            sum(1 for b in block.switches if b == 0x01)
-            for block in self.analysis.all_blocks
-        )
-        self.status_label.setText(
-            f"Preset applied. {total_enabled} DTCs still enabled "
-            f"({result.dtcs_disabled} disabled by this operation)."
-        )
+            # Update summary
+            total_enabled = sum(
+                sum(1 for b in block.switches if b == 0x01)
+                for block in self.analysis.all_blocks
+            )
+            self.status_label.setText(
+                f"Preset applied. {total_enabled} DTCs still enabled "
+                f"({result.dtcs_disabled} disabled by this operation)."
+            )
+
+        except Exception as e:
+            self.log.append(f"\n✗ Preset '{info['name']}' failed: {e}")
+            QMessageBox.critical(
+                self,
+                "Preset Failed",
+                f"The '{info['name']}' preset encountered an error:\n\n{e}\n\n"
+                f"The binary may be partially modified. Use 'Restore All' to revert.",
+            )
 
     def _disable_all_shown(self):
         """Disable all switches currently shown in the table."""
