@@ -652,6 +652,221 @@ class MapsTab(QWidget):
 
 
 # =============================================================================
+# Tab: Calibration (Tune)
+# =============================================================================
+
+class CalibrationTab(QWidget):
+    """Scanner-driven calibration patching — speed, rev, torque, boost."""
+
+    def __init__(self, engine: PatchEngine):
+        super().__init__()
+        self.engine = engine
+        self.data = None
+        self.file_path = None
+
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(16, 16, 16, 16)
+
+        # Header
+        title = QLabel("Calibration Tuning")
+        title.setObjectName("title")
+        layout.addWidget(title)
+
+        self.status_label = QLabel("Load a TriCore binary to see detected values.")
+        self.status_label.setObjectName("subtitle")
+        self.status_label.setWordWrap(True)
+        layout.addWidget(self.status_label)
+        layout.addSpacing(8)
+
+        # Scanner results + input fields
+        self.fields_layout = QVBoxLayout()
+        layout.addLayout(self.fields_layout)
+
+        self.inputs = {}  # name -> (detected_label, input_field)
+
+        for name, label, unit, default in [
+            ("speed", "Speed Limiter", "km/h", ""),
+            ("rev", "Rev Limiter", "RPM", ""),
+            ("torque", "Torque Request (WOT)", "Nm", ""),
+            ("boost", "Boost Target (peak)", "mbar", ""),
+        ]:
+            row = QHBoxLayout()
+            lbl = QLabel(f"{label}:")
+            lbl.setMinimumWidth(180)
+            row.addWidget(lbl)
+
+            detected = QLabel("—")
+            detected.setMinimumWidth(120)
+            detected.setObjectName("mono")
+            row.addWidget(detected)
+
+            arrow = QLabel(" → ")
+            row.addWidget(arrow)
+
+            inp = QLineEdit()
+            inp.setPlaceholderText(f"New {unit}")
+            inp.setMaximumWidth(120)
+            row.addWidget(inp)
+
+            unit_lbl = QLabel(unit)
+            row.addWidget(unit_lbl)
+            row.addStretch()
+
+            self.fields_layout.addLayout(row)
+            self.inputs[name] = (detected, inp)
+
+        layout.addSpacing(12)
+
+        # Checksum checkbox
+        self.cs_check = QCheckBox("Fix checksums after patching (required for OBD flash)")
+        self.cs_check.setChecked(True)
+        layout.addWidget(self.cs_check)
+
+        # Apply button
+        btn_row = QHBoxLayout()
+        btn_row.addStretch()
+        self.apply_btn = QPushButton("  Apply Calibration Patches  ")
+        self.apply_btn.setEnabled(False)
+        self.apply_btn.clicked.connect(self._on_apply)
+        btn_row.addWidget(self.apply_btn)
+        btn_row.addStretch()
+        layout.addLayout(btn_row)
+
+        # Log
+        self.log = QTextEdit()
+        self.log.setReadOnly(True)
+        self.log.setMaximumHeight(150)
+        layout.addWidget(self.log)
+        layout.addStretch()
+
+    def refresh(self):
+        """Scan the loaded binary and populate detected values."""
+        import struct as _struct
+        if not self.engine.data:
+            return
+
+        self.data = bytearray(self.engine.data)
+        self.file_path = self.engine.file_path
+
+        # Check TriCore
+        from tricoretool.identify import identify_rom
+        info = identify_rom(bytes(self.data))
+        if info.variant and not info.variant.is_tricore:
+            self.status_label.setText(
+                f"⚠ {info.variant.name} ({info.variant.processor.value}) — "
+                f"not TriCore. Calibration patches cannot be applied."
+            )
+            self.apply_btn.setEnabled(False)
+            return
+
+        variant = info.variant.name if info.variant else "Unknown"
+        self.status_label.setText(f"ECU: {variant} — scanning calibration maps...")
+
+        from tricoretool.scanner import (
+            find_speed_limiter, find_rev_limiter,
+            find_torque_request_map, find_boost_targets,
+        )
+
+        # Speed
+        ctx = [h for h in find_speed_limiter(bytes(self.data))
+               if "context fingerprint" in h.description]
+        if ctx:
+            v = _struct.unpack_from("<H", self.data, ctx[0].offset)[0] / 100
+            self.inputs["speed"][0].setText(f"{v:.1f} km/h")
+        else:
+            self.inputs["speed"][0].setText("not found")
+
+        # Rev
+        conf = [h for h in find_rev_limiter(bytes(self.data))
+                if h.confidence == "confirmed"]
+        if conf:
+            v = _struct.unpack_from("<H", self.data, conf[0].offset)[0]
+            self.inputs["rev"][0].setText(f"{v} RPM")
+        else:
+            self.inputs["rev"][0].setText("not found")
+
+        # Torque
+        trq = find_torque_request_map(bytes(self.data))
+        if trq:
+            import re
+            m = re.search(r'= ([\d.]+) Nm', trq[0].description)
+            nm = m.group(1) if m else "?"
+            self.inputs["torque"][0].setText(f"{nm} Nm")
+        else:
+            self.inputs["torque"][0].setText("not found")
+
+        # Boost
+        bst = find_boost_targets(bytes(self.data))
+        if bst:
+            self.inputs["boost"][0].setText(f"{bst[0].value_range[1]} mbar")
+        else:
+            self.inputs["boost"][0].setText("not found")
+
+        self.apply_btn.setEnabled(True)
+        self.status_label.setText(
+            f"ECU: {variant} — scan complete. Enter new values and apply."
+        )
+
+    def _on_apply(self):
+        """Apply all calibration patches with entered values."""
+        from tricoretool.cal_patches import (
+            set_speed_limiter, set_rev_limiter,
+            set_torque_request, set_boost_target,
+        )
+        from tricoretool.checksum_correction import correct_checksums
+
+        self.log.clear()
+        applied = 0
+
+        # Re-read data fresh
+        if self.file_path:
+            self.data = bytearray(open(self.file_path, "rb").read())
+
+        for name, setter, converter in [
+            ("speed", set_speed_limiter, float),
+            ("rev", set_rev_limiter, int),
+            ("torque", set_torque_request, float),
+            ("boost", set_boost_target, int),
+        ]:
+            text = self.inputs[name][1].text().strip()
+            if not text:
+                continue
+            try:
+                value = converter(text)
+            except ValueError:
+                self.log.append(f"✗ {name}: invalid value '{text}'")
+                continue
+
+            ok, desc, _, _ = setter(self.data, value)
+            icon = "✓" if ok else "✗"
+            self.log.append(f"{icon} {desc}")
+            if ok:
+                applied += 1
+
+        if applied == 0:
+            self.log.append("No patches applied — enter values above.")
+            return
+
+        if self.cs_check.isChecked():
+            cs = correct_checksums(self.data)
+            self.log.append(
+                f"✓ Checksums: {cs.valid_after}/{cs.total_structures} valid"
+            )
+
+        # Save
+        from PyQt5.QtWidgets import QFileDialog
+        out_path, _ = QFileDialog.getSaveFileName(
+            self, "Save patched binary", "", "Binary files (*.bin *.MPC);;All (*)"
+        )
+        if out_path:
+            with open(out_path, "wb") as f:
+                f.write(self.data)
+            self.log.append(f"✓ {applied} patches saved to {out_path}")
+        else:
+            self.log.append("Save cancelled.")
+
+
+# =============================================================================
 # Tab: Patch
 # =============================================================================
 
@@ -1204,6 +1419,7 @@ class TriCoreToolWindow(QMainWindow):
 
         self.identify_tab = IdentifyTab(self.engine)
         self.maps_tab = MapsTab(self.engine)
+        self.cal_tab = CalibrationTab(self.engine)
         self.patch_tab = PatchTab(self.engine)
         self.compare_tab = CompareTab(self.engine)
         self.export_tab = ExportTab(self.engine)
@@ -1211,6 +1427,7 @@ class TriCoreToolWindow(QMainWindow):
 
         self.tabs.addTab(self.identify_tab, "◎  Identify")
         self.tabs.addTab(self.maps_tab, "▦  Maps")
+        self.tabs.addTab(self.cal_tab, "⚙  Tune")
         self.tabs.addTab(self.patch_tab, "⚡  Patch")
         self.tabs.addTab(self.compare_tab, "⇄  Compare")
         self.tabs.addTab(self.export_tab, "↗  Export")
@@ -1233,6 +1450,7 @@ class TriCoreToolWindow(QMainWindow):
     def _on_file_loaded(self, path: str):
         self.sidebar.update_info(self.engine)
         self.maps_tab.refresh()
+        self.cal_tab.refresh()
         self.patch_tab.refresh()
         self.log_tab.append(f"Loaded: {Path(path).name}")
         self.log_tab.append(self.engine.summary())
