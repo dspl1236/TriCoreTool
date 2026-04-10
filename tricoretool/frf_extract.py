@@ -161,8 +161,11 @@ def process_frf(frf_path: str, output_dir: Optional[str] = None,
     If output_dir is provided, saves blocks as individual .bin files
     and the ODX as .odx.
     """
-    with open(frf_path, "rb") as f:
-        frf_data = f.read()
+    try:
+        with open(frf_path, "rb") as f:
+            frf_data = f.read()
+    except (FileNotFoundError, PermissionError) as e:
+        return FRFExtractResult(success=False, error=str(e))
 
     try:
         odx_content = extract_odx_from_frf(frf_data, key)
