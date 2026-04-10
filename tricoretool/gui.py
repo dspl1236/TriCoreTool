@@ -350,38 +350,45 @@ class SidebarWidget(QWidget):
         self.layout.addWidget(header)
 
         info = engine.rom_info
-        profile = engine.profile
+
+        proc = ""
+        if info.variant:
+            proc = info.variant.processor.value
 
         rows = [
             ("VAG PN", info.vag_part_number or "?"),
             ("Variant", info.variant.name if info.variant else "?"),
+            ("CPU", proc or "?"),
             ("Size", f"{len(engine.data):,} B"),
         ]
-        if profile:
-            rows.extend([
-                ("CPU", profile.processor),
-                ("PFLASH", profile.flash_size_str if hasattr(profile, 'flash_size_str') else f"{profile.flash_size // 1024} KB"),
-                ("SW", profile.sw_version),
-                ("IMMO", "WFS4"),
-            ])
 
         for key, val in rows:
             self.layout.addWidget(InfoRow(key, val))
 
-        # Detection layers
-        sep = QLabel("DETECTION")
+        # Scanner status
+        sep = QLabel("SCANNER")
         sep.setStyleSheet(
             f"color: {COLORS['blue']}; font-weight: bold; "
             f"font-size: 10px; letter-spacing: 1px; margin-top: 12px;"
         )
         self.layout.addWidget(sep)
 
-        self.layout.addWidget(StatusDot(
-            COLORS["green"] if profile else COLORS["text_muted"],
-            "L1 — Profile" + (" matched" if profile else " none")
-        ))
-        self.layout.addWidget(StatusDot(COLORS["green"], "L2 — Scanner"))
-        self.layout.addWidget(StatusDot(COLORS["text_muted"], "L3 — Instruction decode"))
+        results = engine.scan_results
+        if results:
+            self.layout.addWidget(StatusDot(
+                COLORS["green"] if results.speed_limiters else COLORS["text_muted"],
+                f"Speed: {len(results.speed_limiters)} found"
+            ))
+            tq = sum(1 for c in results.torque_limiters if c.confidence == "high")
+            self.layout.addWidget(StatusDot(
+                COLORS["green"] if tq else COLORS["text_muted"],
+                f"Torque: {tq} maps"
+            ))
+            dtc_n = sum(b.length for b in results.dtc_blocks)
+            self.layout.addWidget(StatusDot(
+                COLORS["green"] if dtc_n else COLORS["text_muted"],
+                f"DTC: {dtc_n} switches"
+            ))
 
         self.layout.addStretch()
 
@@ -499,14 +506,6 @@ class IdentifyTab(QWidget):
         self.progress.setValue(70)
         QApplication.processEvents()
 
-        if self.engine.profile:
-            p = self.engine.profile
-            self.console.append(f"✓ Confirmed profile matched: {p.vag_pn}")
-            self.console.append(f"✓ {len(p.maps)} calibration maps")
-            self.console.append(f"✓ {len(p.patches)} patch sets available")
-        else:
-            self.console.append("⚠ No confirmed profile — scanner mode only")
-
         self.progress.setValue(90)
         QApplication.processEvents()
 
@@ -514,18 +513,17 @@ class IdentifyTab(QWidget):
         self.console.append("Running structural scanner...")
         results = self.engine.scan()
         tq = sum(1 for c in results.torque_limiters if c.confidence == "high")
+        dtc_count = sum(b.length for b in results.dtc_blocks)
         self.console.append(
-            f"Scanner: {len(results.speed_limiters)} speed candidates, "
-            f"{tq} torque pairs, {len(results.switch_clusters)} switch clusters"
+            f"✓ {len(results.speed_limiters)} speed limiter candidates"
         )
-
-        # If no confirmed profile, try provisional
-        if not self.engine.profile:
-            prov = self.engine.generate_provisional_profile()
-            if prov:
-                self.console.append(
-                    f"⚡ Provisional speed limiter: {prov.patches[0].description}"
-                )
+        self.console.append(
+            f"✓ {tq} torque map pairs"
+        )
+        self.console.append(
+            f"✓ {len(results.switch_clusters)} diagnostic switch clusters "
+            f"({dtc_count} DTC switches)"
+        )
 
         self.progress.setValue(100)
 
@@ -548,32 +546,35 @@ class IdentifyTab(QWidget):
 
         variant = info.variant.name if info.variant else "?"
         pn = info.vag_part_number or "?"
-        profile = self.engine.profile
+
+        # Processor info from variant
+        proc = ""
+        if info.variant:
+            proc = info.variant.processor.value
 
         ecu_rows = [
             ("Variant", variant),
             ("VAG PN", pn),
+            ("Processor", proc or "?"),
             ("File size", f"{len(self.engine.data):,} bytes"),
         ]
-        if profile:
-            ecu_rows.extend([
-                ("Processor", profile.processor),
-                ("SW Version", profile.sw_version),
-                ("Description", profile.description[:50]),
-            ])
 
         for k, v in ecu_rows:
             self.ecu_layout.addWidget(InfoRow(k, v))
 
-        sec_rows = [
-            ("Profile", "CONFIRMED ✓" if profile else "Not found"),
-        ]
-        if profile:
-            sec_rows.extend([
-                ("Patch sets", f"{len(profile.patches)} available"),
-                ("Maps", f"{len(profile.maps)} addresses"),
-                ("EEPROM", f"{profile.flash_size // 1024} KB PFLASH"),
-            ])
+        # Scanner summary
+        results = self.engine.scan_results
+        if results:
+            speed_n = len(results.speed_limiters)
+            torque_n = sum(1 for c in results.torque_limiters if c.confidence == "high")
+            dtc_n = sum(b.length for b in results.dtc_blocks)
+            sec_rows = [
+                ("Speed limiters", f"{speed_n} found"),
+                ("Torque maps", f"{torque_n} found"),
+                ("DTC switches", f"{dtc_n} found"),
+            ]
+        else:
+            sec_rows = [("Scanner", "pending")]
 
         for k, v in sec_rows:
             color = COLORS["green"] if "✓" in v else None
@@ -585,7 +586,7 @@ class IdentifyTab(QWidget):
 # =============================================================================
 
 class MapsTab(QWidget):
-    """Display calibration map addresses."""
+    """Display scanner-discovered calibration maps and data structures."""
 
     def __init__(self, engine: PatchEngine):
         super().__init__()
@@ -596,15 +597,15 @@ class MapsTab(QWidget):
 
         # Header
         hdr = QHBoxLayout()
-        title = QLabel("Calibration map addresses")
+        title = QLabel("Discovered Calibration Maps")
         title.setObjectName("title")
         hdr.addWidget(title)
         hdr.addStretch()
-        self.badge = HexBadge("No profile", COLORS["text_muted"])
+        self.badge = HexBadge("Scanner", COLORS["blue"])
         hdr.addWidget(self.badge)
         layout.addLayout(hdr)
 
-        self.subtitle = QLabel("")
+        self.subtitle = QLabel("Load a binary to scan for calibration structures.")
         self.subtitle.setObjectName("subtitle")
         layout.addWidget(self.subtitle)
         layout.addSpacing(8)
@@ -613,7 +614,7 @@ class MapsTab(QWidget):
         self.table = QTableWidget()
         self.table.setColumnCount(6)
         self.table.setHorizontalHeaderLabels([
-            "Map Name", "Address", "Size", "Encoding", "Unit", "Description"
+            "Type", "Address", "Size", "Current Value", "Confidence", "Details"
         ])
         self.table.horizontalHeader().setStretchLastSection(True)
         self.table.horizontalHeader().setSectionResizeMode(0, QHeaderView.ResizeToContents)
@@ -624,44 +625,98 @@ class MapsTab(QWidget):
         layout.addWidget(self.table)
 
     def refresh(self):
-        profile = self.engine.profile
-        if not profile:
-            self.subtitle.setText("Load a binary with a confirmed profile to see maps.")
-            self.badge.setText("No profile")
-            self.table.setRowCount(0)
+        import re
+        import struct as _struct
+
+        self.table.setRowCount(0)
+        if not self.engine.data:
             return
 
-        self.badge.setText("Layer 1 — Confirmed")
+        data = bytes(self.engine.data)
+
+        from tricoretool.dtc_patches import classify_dtc_blocks
+        from tricoretool.scanner import (
+            find_boost_targets,
+            find_rev_limiter,
+            find_speed_limiter,
+            find_torque_request_map,
+        )
+
+        rows = []
+        mono = QFont("Consolas", 10)
+
+        # Speed limiters
+        for h in find_speed_limiter(data):
+            val = _struct.unpack_from("<H", data, h.offset)[0]
+            rows.append(("Speed Limiter", h.offset, f"{h.size_bytes}B",
+                         f"{val / 100:.1f} km/h", h.confidence, h.description[:80]))
+
+        # Rev limiters
+        for h in find_rev_limiter(data):
+            val = _struct.unpack_from("<H", data, h.offset)[0]
+            rows.append(("Rev Limiter", h.offset, f"{h.size_bytes}B",
+                         f"{val} RPM", h.confidence, h.description[:80]))
+
+        # Torque maps
+        for h in find_torque_request_map(data):
+            m = re.search(r'= ([\d.]+) Nm', h.description)
+            nm = m.group(1) if m else "?"
+            rows.append(("Torque Request", h.offset, f"{h.size_bytes}B",
+                         f"{nm} Nm", h.confidence, h.description[:80]))
+
+        # Boost targets
+        for h in find_boost_targets(data):
+            peak = h.value_range[1] if h.value_range else 0
+            rows.append(("Boost Target", h.offset, f"{h.size_bytes}B",
+                         f"{peak} mbar peak", h.confidence, h.description[:80]))
+
+        # DTC blocks
+        analysis = classify_dtc_blocks(data)
+        for block in analysis.all_blocks:
+            enabled = sum(1 for b in block.switches if b == 0x01)
+            rows.append(("DTC Block", block.address, f"{block.length}B",
+                         f"{enabled}/{block.length} enabled",
+                         "high", "DFC switch block"))
+
+        # Populate table
+        self.table.setRowCount(len(rows))
+        for row_idx, (type_str, offset, size, value, conf, detail) in enumerate(rows):
+            type_item = QTableWidgetItem(type_str)
+            type_item.setForeground(QColor(COLORS["blue_bright"]))
+            type_item.setFont(mono)
+            self.table.setItem(row_idx, 0, type_item)
+
+            addr_item = QTableWidgetItem(f"0x{offset:06X}")
+            addr_item.setFont(mono)
+            addr_item.setForeground(QColor(COLORS["yellow"]))
+            self.table.setItem(row_idx, 1, addr_item)
+
+            size_item = QTableWidgetItem(size)
+            size_item.setFont(mono)
+            self.table.setItem(row_idx, 2, size_item)
+
+            self.table.setItem(row_idx, 3, QTableWidgetItem(value))
+
+            conf_item = QTableWidgetItem(conf)
+            if conf in ("high", "confirmed"):
+                conf_item.setForeground(QColor(COLORS["green"]))
+            elif conf == "medium":
+                conf_item.setForeground(QColor(COLORS["yellow"]))
+            self.table.setItem(row_idx, 4, conf_item)
+
+            self.table.setItem(row_idx, 5, QTableWidgetItem(detail))
+
+        total = len(rows)
+        self.badge.setText(f"{total} found")
         self.badge.setStyleSheet(
             f"background-color: {COLORS['green']}22; color: {COLORS['green']}; "
             f"border: 1px solid {COLORS['green']}44; border-radius: 3px; "
             f"padding: 2px 6px; font-family: Consolas; font-size: 11px;"
         )
         self.subtitle.setText(
-            f"{len(profile.maps)} maps · {profile.ecu_variant} · {profile.description[:60]}"
+            f"Scanner detected {total} calibration structures. "
+            f"Use Tune tab to modify values, DTC tab to manage diagnostics."
         )
-
-        self.table.setRowCount(len(profile.maps))
-        mono = QFont("Consolas", 10)
-
-        for row, m in enumerate(profile.maps):
-            name_item = QTableWidgetItem(m.name)
-            name_item.setFont(mono)
-            name_item.setForeground(QColor(COLORS["blue_bright"]))
-            self.table.setItem(row, 0, name_item)
-
-            addr_item = QTableWidgetItem(f"0x{m.offset:06X}")
-            addr_item.setFont(mono)
-            addr_item.setForeground(QColor(COLORS["yellow"]))
-            self.table.setItem(row, 1, addr_item)
-
-            size_item = QTableWidgetItem(f"{m.size_bytes}B")
-            size_item.setFont(mono)
-            self.table.setItem(row, 2, size_item)
-
-            self.table.setItem(row, 3, QTableWidgetItem(m.encoding))
-            self.table.setItem(row, 4, QTableWidgetItem(m.unit))
-            self.table.setItem(row, 5, QTableWidgetItem(m.notes[:60] if m.notes else ""))
 
 
 # =============================================================================
@@ -1407,11 +1462,6 @@ class ExportTab(QWidget):
         layout.addWidget(btn3)
         layout.addSpacing(6)
 
-        # Export XDF
-        btn4 = QPushButton("  📊  Export TunerPro XDF (.xdf)  ")
-        btn4.clicked.connect(self._save_xdf)
-        layout.addWidget(btn4)
-
         layout.addSpacing(16)
 
         # Checksum section
@@ -1488,18 +1538,6 @@ class ExportTab(QWidget):
                     f.write(f"  Stock:   {r.original[:16].hex().upper()}\n")
                     f.write(f"  Patched: {r.modified[:16].hex().upper()}\n\n")
             self.status.setText(f"✓ Diff report saved to {Path(path).name}")
-
-    def _save_xdf(self):
-        if not self.engine.profile:
-            self.status.setText("⚠ XDF export requires a confirmed profile")
-            return
-        path, _ = QFileDialog.getSaveFileName(self, "Save TunerPro XDF", "", "XDF Files (*.xdf)")
-        if path:
-            from tricoretool.xdf_parser import export_xdf
-            xdf_content = export_xdf(self.engine.profile)
-            with open(path, "w") as f:
-                f.write(xdf_content)
-            self.status.setText(f"✓ XDF saved to {Path(path).name}")
 
     def _verify_checksums(self):
         if self.engine.data is None:
