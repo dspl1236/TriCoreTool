@@ -1,0 +1,30 @@
+{
+  "family": "03H906032",
+  "ecu_type": "MED9.1",
+  "processor": "MPC5xx (Freescale PowerPC)",
+  "engine": "EA837 3.0T supercharged V6 (CGXA/CGXB/CTUA)",
+  "applications": "VW Touareg 3.0T Hybrid, Audi Q5/A6/A7 3.0T, Porsche Cayenne S Hybrid (similar)",
+  "flash_size": "4,718,592B (4.5MB)",
+  "files_extracted": 54,
+  "bosch_hw": "0261S02349",
+  "internal_id": "MED91/3/6W6432",
+  "note": "NOT TriCore \u2014 MPC5xx architecture. SGO unpack works, MED17 scanners do not apply.",
+  "rev_limiters_found": {
+    "6144": {
+      "count": 18,
+      "note": "0x1800 \u2014 possibly false positive"
+    },
+    "6147": {
+      "count": 10,
+      "note": "likely real (6147 RPM)"
+    },
+    "6666": {
+      "count": 7,
+      "note": "confirmed real"
+    },
+    "7941": {
+      "count": 4,
+      "note": "high-rev variant"
+    }
+  }
+}
