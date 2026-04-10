@@ -1,0 +1,742 @@
+{
+  "06J906026AA_4303.bin": {
+    "family": "06J",
+    "size": 1540096,
+    "vag_pn": "06J906026D",
+    "variant": "MED17.5",
+    "speed_kmh": 210.0,
+    "rev_rpm": 7196,
+    "torque_nm": 410.0,
+    "torque_maps_found": 8
+  },
+  "06J906026AF_4060.bin": {
+    "family": "06J",
+    "size": 1540096,
+    "vag_pn": "06J906026AFB",
+    "variant": "MED17.5",
+    "speed_kmh": 201.2,
+    "rev_rpm": 7196,
+    "torque_nm": 410.0,
+    "torque_maps_found": 7
+  },
+  "06J906026A__2933.bin": {
+    "family": "06J",
+    "size": 1540096,
+    "vag_pn": "06J906026B",
+    "variant": "MED17.5",
+    "speed_kmh": 250.0,
+    "rev_rpm": 7196,
+    "torque_nm": 307.0,
+    "torque_maps_found": 9
+  },
+  "06J906026BK_3246.bin": {
+    "family": "06J",
+    "size": 1540096,
+    "vag_pn": "06J906026B",
+    "variant": "MED17.5",
+    "speed_kmh": 250.0,
+    "rev_rpm": 7196,
+    "torque_nm": 307.0,
+    "torque_maps_found": 5
+  },
+  "06J906026BM_3946.bin": {
+    "family": "06J",
+    "size": 1540096,
+    "vag_pn": "06J906026D",
+    "variant": "MED17.5",
+    "speed_kmh": 250.0,
+    "rev_rpm": 7196,
+    "torque_nm": 410.0,
+    "torque_maps_found": 7
+  },
+  "06J906026CT_6996.bin": {
+    "family": "06J",
+    "size": 1540096,
+    "vag_pn": "06J906026AFB",
+    "variant": "MED17.5",
+    "speed_kmh": 201.2,
+    "rev_rpm": 7196,
+    "torque_nm": 410.0,
+    "torque_maps_found": 7
+  },
+  "06J906026DC_8427.bin": {
+    "family": "06J",
+    "size": 1540096,
+    "vag_pn": "06J906026DA",
+    "variant": "MED17.5",
+    "speed_kmh": 201.2,
+    "rev_rpm": 5988,
+    "torque_nm": 410.0,
+    "torque_maps_found": 6
+  },
+  "06J906026DN_8219.bin": {
+    "family": "06J",
+    "size": 1540096,
+    "vag_pn": "06J906026DA",
+    "variant": "MED17.5",
+    "speed_kmh": 190.0,
+    "rev_rpm": 6682,
+    "torque_nm": 410.0,
+    "torque_maps_found": 5
+  },
+  "06J906026DT_6994.bin": {
+    "family": "06J",
+    "size": 1540096,
+    "vag_pn": "06J906026DA",
+    "variant": "MED17.5",
+    "speed_kmh": 201.2,
+    "rev_rpm": 5988,
+    "torque_nm": 410.0,
+    "torque_maps_found": 6
+  },
+  "06J906026EF_9970.bin": {
+    "family": "06J",
+    "size": 1540096,
+    "vag_pn": "06J906026DA",
+    "variant": "MED17.5",
+    "speed_kmh": 190.0,
+    "rev_rpm": 5734,
+    "torque_nm": 410.0,
+    "torque_maps_found": 6
+  },
+  "06J906026EH_8502.bin": {
+    "family": "06J",
+    "size": 1540096,
+    "vag_pn": "06J906026DA",
+    "variant": "MED17.5",
+    "speed_kmh": 200.0,
+    "rev_rpm": 5734,
+    "torque_nm": 410.0,
+    "torque_maps_found": 4
+  },
+  "06J906026ER_5770.bin": {
+    "family": "06J",
+    "size": 1540096,
+    "vag_pn": "06J906026ER",
+    "variant": "MED17.5",
+    "speed_kmh": 250.0,
+    "rev_rpm": 6400,
+    "torque_nm": 410.0,
+    "torque_maps_found": 3
+  },
+  "06J906026E__2425.bin": {
+    "family": "06J",
+    "size": 1540096,
+    "vag_pn": "06J906026D",
+    "variant": "MED17.5",
+    "speed_kmh": 250.0,
+    "rev_rpm": 7196,
+    "torque_nm": 410.0,
+    "torque_maps_found": 7
+  },
+  "06J906026FM_7679.bin": {
+    "family": "06J",
+    "size": 1540096,
+    "vag_pn": "06J906026FM",
+    "variant": "MED17.5",
+    "speed_kmh": 210.0,
+    "rev_rpm": 5734,
+    "torque_nm": 410.0,
+    "torque_maps_found": 2
+  },
+  "06J906026GD_4801.bin": {
+    "family": "06J",
+    "size": 1540096,
+    "vag_pn": "06J906026DA",
+    "variant": "MED17.5",
+    "speed_kmh": 190.0,
+    "rev_rpm": 5734,
+    "torque_nm": 410.0,
+    "torque_maps_found": 6
+  },
+  "06J906026H__8218.bin": {
+    "family": "06J",
+    "size": 1540096,
+    "vag_pn": "06J906026AFB",
+    "variant": "MED17.5",
+    "speed_kmh": 201.2,
+    "rev_rpm": 7196,
+    "torque_nm": 410.0,
+    "torque_maps_found": 7
+  },
+  "06J906026S__4301.bin": {
+    "family": "06J",
+    "size": 1540096,
+    "vag_pn": "06J906026D",
+    "variant": "MED17.5",
+    "speed_kmh": 210.0,
+    "rev_rpm": 7196,
+    "torque_nm": 410.0,
+    "torque_maps_found": 8
+  },
+  "06J906026___2932.bin": {
+    "family": "06J",
+    "size": 1540096,
+    "vag_pn": "06J906026B",
+    "variant": "MED17.5",
+    "speed_kmh": 250.0,
+    "rev_rpm": 7196,
+    "torque_nm": 307.0,
+    "torque_maps_found": 9
+  },
+  "06J906026___6974.bin": {
+    "family": "06J",
+    "size": 1540096,
+    "vag_pn": "06J906026B",
+    "variant": "MED17.5",
+    "speed_kmh": 250.0,
+    "rev_rpm": 7196,
+    "torque_nm": 307.0,
+    "torque_maps_found": 9
+  },
+  "07K906055AA_1500.bin": {
+    "family": "07K",
+    "size": 1540096,
+    "vag_pn": "07K906055AAB",
+    "variant": "ME17.5.6",
+    "speed_kmh": 201.2,
+    "rev_rpm": 7196,
+    "torque_nm": 307.0,
+    "torque_maps_found": 4
+  },
+  "07K906055AB_1011.bin": {
+    "family": "07K",
+    "size": 1540096,
+    "vag_pn": "07K906055ABB",
+    "variant": "ME17.5.6",
+    "speed_kmh": 201.2,
+    "rev_rpm": 7196,
+    "torque_nm": 307.0,
+    "torque_maps_found": 4
+  },
+  "07K906055AC_1112.bin": {
+    "family": "07K",
+    "size": 1540096,
+    "vag_pn": "07K906055ABB",
+    "variant": "ME17.5.6",
+    "speed_kmh": 201.2,
+    "rev_rpm": 7196,
+    "torque_nm": 307.0,
+    "torque_maps_found": 4
+  },
+  "07K906055AF_9971.bin": {
+    "family": "07K",
+    "size": 1540096,
+    "vag_pn": "07K906055M",
+    "variant": "ME17.5.6",
+    "speed_kmh": 250.0,
+    "rev_rpm": 7196,
+    "torque_nm": 266.0,
+    "torque_maps_found": 3
+  },
+  "07K906055AG_9971.bin": {
+    "family": "07K",
+    "size": 1540096,
+    "vag_pn": "07K906055M",
+    "variant": "ME17.5.6",
+    "speed_kmh": 250.0,
+    "rev_rpm": 7196,
+    "torque_nm": 266.0,
+    "torque_maps_found": 3
+  },
+  "07K906055AH_9971.bin": {
+    "family": "07K",
+    "size": 1540096,
+    "vag_pn": "07K906055M",
+    "variant": "ME17.5.6",
+    "speed_kmh": 250.0,
+    "rev_rpm": 7196,
+    "torque_nm": 266.0,
+    "torque_maps_found": 4
+  },
+  "07K906055AJ_9971.bin": {
+    "family": "07K",
+    "size": 1540096,
+    "vag_pn": "07K906055M",
+    "variant": "ME17.5.6",
+    "speed_kmh": 250.0,
+    "rev_rpm": 7196,
+    "torque_nm": 266.0,
+    "torque_maps_found": 4
+  },
+  "07K906055AK_5857.bin": {
+    "family": "07K",
+    "size": 2097152,
+    "vag_pn": "07K906055AK",
+    "variant": "ME17.5.6",
+    "speed_kmh": 250.0,
+    "rev_rpm": 6400,
+    "torque_nm": 410.0,
+    "torque_maps_found": 7
+  },
+  "07K906055AL_5856.bin": {
+    "family": "07K",
+    "size": 2097152,
+    "vag_pn": "07K906055AL",
+    "variant": "ME17.5.6",
+    "speed_kmh": 250.0,
+    "rev_rpm": 7967,
+    "torque_nm": 410.0,
+    "torque_maps_found": 7
+  },
+  "07K906055AP_1302.bin": {
+    "family": "07K",
+    "size": 2097152,
+    "vag_pn": "07K906055AP",
+    "variant": "ME17.5.6",
+    "speed_kmh": 250.0,
+    "rev_rpm": 5911,
+    "torque_nm": 410.0,
+    "torque_maps_found": 6
+  },
+  "07K906055AQ_1303.bin": {
+    "family": "07K",
+    "size": 2097152,
+    "vag_pn": "07K906055AQ",
+    "variant": "ME17.5.6",
+    "speed_kmh": 250.0,
+    "rev_rpm": 7967,
+    "torque_nm": 410.0,
+    "torque_maps_found": 7
+  },
+  "07K906055A__8234.bin": {
+    "family": "07K",
+    "size": 2097152,
+    "vag_pn": "07K906055A",
+    "variant": "ME17.5.6",
+    "speed_kmh": 250.0,
+    "rev_rpm": 8995,
+    "torque_nm": 410.0,
+    "torque_maps_found": 6
+  },
+  "07K906055BC_8238.bin": {
+    "family": "07K",
+    "size": 2097152,
+    "vag_pn": "07K906055BC",
+    "variant": "ME17.5.6",
+    "speed_kmh": 250.0,
+    "rev_rpm": 8995,
+    "torque_nm": 410.0,
+    "torque_maps_found": 6
+  },
+  "07K906055BE_8241.bin": {
+    "family": "07K",
+    "size": 2097152,
+    "vag_pn": "07K906055BE",
+    "variant": "ME17.5.6",
+    "speed_kmh": 250.0,
+    "rev_rpm": 6400,
+    "torque_nm": 410.0,
+    "torque_maps_found": 7
+  },
+  "07K906055BJ_1101.bin": {
+    "family": "07K",
+    "size": 2097152,
+    "vag_pn": "07K906055BJ",
+    "variant": "ME17.5.6",
+    "speed_kmh": 250.0,
+    "rev_rpm": 6400,
+    "torque_nm": 410.0,
+    "torque_maps_found": 6
+  },
+  "07K906055BR_1303.bin": {
+    "family": "07K",
+    "size": 2097152,
+    "vag_pn": "07K906055BR",
+    "variant": "ME17.5.6",
+    "speed_kmh": 250.0,
+    "rev_rpm": 5911,
+    "torque_nm": 410.0,
+    "torque_maps_found": 6
+  },
+  "07K906055BS_1303.bin": {
+    "family": "07K",
+    "size": 2097152,
+    "vag_pn": "07K906055BS",
+    "variant": "ME17.5.6",
+    "speed_kmh": 250.0,
+    "rev_rpm": 8995,
+    "torque_nm": 410.0,
+    "torque_maps_found": 6
+  },
+  "07K906055BT_1502.bin": {
+    "family": "07K",
+    "size": 2097152,
+    "vag_pn": "07K906055BT",
+    "variant": "ME17.5.6",
+    "speed_kmh": 250.0,
+    "rev_rpm": 6400,
+    "torque_nm": 410.0,
+    "torque_maps_found": 7
+  },
+  "07K906055CB_1303.bin": {
+    "family": "07K",
+    "size": 2097152,
+    "vag_pn": "07K906055CB",
+    "variant": "ME17.5.6",
+    "speed_kmh": 250.0,
+    "rev_rpm": 7196,
+    "torque_nm": 410.0,
+    "torque_maps_found": 6
+  },
+  "07K906055CH_5863.bin": {
+    "family": "07K",
+    "size": 2097152,
+    "vag_pn": "07K906055CH",
+    "variant": "ME17.5.6",
+    "speed_kmh": 250.0,
+    "rev_rpm": 6400,
+    "torque_nm": 410.0,
+    "torque_maps_found": 7
+  },
+  "07K906055CJ_6448.bin": {
+    "family": "07K",
+    "size": 2097152,
+    "vag_pn": "07K906055CJ",
+    "variant": "ME17.5.6",
+    "speed_kmh": 250.0,
+    "rev_rpm": 7967,
+    "torque_nm": 410.0,
+    "torque_maps_found": 7
+  },
+  "07K906055CK_5861.bin": {
+    "family": "07K",
+    "size": 2097152,
+    "vag_pn": "07K906055CK",
+    "variant": "ME17.5.6",
+    "speed_kmh": 250.0,
+    "rev_rpm": 6400,
+    "torque_nm": 410.0,
+    "torque_maps_found": 7
+  },
+  "07K906055CL_5860.bin": {
+    "family": "07K",
+    "size": 2097152,
+    "vag_pn": "07K906055CL",
+    "variant": "ME17.5.6",
+    "speed_kmh": 250.0,
+    "rev_rpm": 7967,
+    "torque_nm": 410.0,
+    "torque_maps_found": 7
+  },
+  "07K906055CM_1501.bin": {
+    "family": "07K",
+    "size": 2097152,
+    "vag_pn": "07K906055CM",
+    "variant": "ME17.5.6",
+    "speed_kmh": 250.0,
+    "rev_rpm": 7967,
+    "torque_nm": 410.0,
+    "torque_maps_found": 7
+  },
+  "07K906055CN_5873.bin": {
+    "family": "07K",
+    "size": 2097152,
+    "vag_pn": "07K906055CN",
+    "variant": "ME17.5.6",
+    "speed_kmh": 250.0,
+    "rev_rpm": 6400,
+    "torque_nm": 410.0,
+    "torque_maps_found": 7
+  },
+  "07K906055CP_5872.bin": {
+    "family": "07K",
+    "size": 2097152,
+    "vag_pn": "07K906055CP",
+    "variant": "ME17.5.6",
+    "speed_kmh": 250.0,
+    "rev_rpm": 7967,
+    "torque_nm": 410.0,
+    "torque_maps_found": 7
+  },
+  "07K906055CQ_5854.bin": {
+    "family": "07K",
+    "size": 2097152,
+    "vag_pn": "07K906055CQ",
+    "variant": "ME17.5.6",
+    "speed_kmh": 250.0,
+    "rev_rpm": 7967,
+    "torque_nm": 410.0,
+    "torque_maps_found": 7
+  },
+  "07K906055CR_5852.bin": {
+    "family": "07K",
+    "size": 2097152,
+    "vag_pn": "07K906055CR",
+    "variant": "ME17.5.6",
+    "speed_kmh": 250.0,
+    "rev_rpm": 7967,
+    "torque_nm": 410.0,
+    "torque_maps_found": 7
+  },
+  "07K906055CS_5853.bin": {
+    "family": "07K",
+    "size": 2097152,
+    "vag_pn": "07K906055CS",
+    "variant": "ME17.5.6",
+    "speed_kmh": 250.0,
+    "rev_rpm": 6400,
+    "torque_nm": 410.0,
+    "torque_maps_found": 7
+  },
+  "07K906055CT_5692.bin": {
+    "family": "07K",
+    "size": 2097152,
+    "vag_pn": "07K906055CT",
+    "variant": "ME17.5.6",
+    "speed_kmh": 250.0,
+    "rev_rpm": 6400,
+    "torque_nm": 410.0,
+    "torque_maps_found": 7
+  },
+  "07K906055DA_5691.bin": {
+    "family": "07K",
+    "size": 2097152,
+    "vag_pn": "07K906055DA",
+    "variant": "ME17.5.6",
+    "speed_kmh": 250.0,
+    "rev_rpm": 7967,
+    "torque_nm": 410.0,
+    "torque_maps_found": 7
+  },
+  "07K906055DL_1402.bin": {
+    "family": "07K",
+    "size": 2097152,
+    "vag_pn": "07K906055DL",
+    "variant": "ME17.5.6",
+    "speed_kmh": 250.0,
+    "rev_rpm": 5911,
+    "torque_nm": 410.0,
+    "torque_maps_found": 6
+  },
+  "07K906055DP_1200.bin": {
+    "family": "07K",
+    "size": 2097152,
+    "vag_pn": "07K906055DP",
+    "variant": "ME17.5.6",
+    "speed_kmh": 250.0,
+    "rev_rpm": 7967,
+    "torque_nm": 410.0,
+    "torque_maps_found": 7
+  },
+  "07K906055D__5859.bin": {
+    "family": "07K",
+    "size": 2097152,
+    "vag_pn": "07K906055D",
+    "variant": "ME17.5.6",
+    "speed_kmh": 250.0,
+    "rev_rpm": 6400,
+    "torque_nm": 410.0,
+    "torque_maps_found": 7
+  },
+  "07K906055EC_5308.bin": {
+    "family": "07K",
+    "size": 2097152,
+    "vag_pn": "07K906055EC",
+    "variant": "ME17.5.6",
+    "speed_kmh": 250.0,
+    "rev_rpm": 5911,
+    "torque_nm": 410.0,
+    "torque_maps_found": 6
+  },
+  "07K906055E__5858.bin": {
+    "family": "07K",
+    "size": 2097152,
+    "vag_pn": "07K906055E",
+    "variant": "ME17.5.6",
+    "speed_kmh": 250.0,
+    "rev_rpm": 7967,
+    "torque_nm": 410.0,
+    "torque_maps_found": 7
+  },
+  "07K906055G__8236.bin": {
+    "family": "07K",
+    "size": 2097152,
+    "vag_pn": "07K906055G",
+    "variant": "ME17.5.6",
+    "speed_kmh": 250.0,
+    "rev_rpm": 6400,
+    "torque_nm": 410.0,
+    "torque_maps_found": 7
+  },
+  "07K906055H__1004.bin": {
+    "family": "07K",
+    "size": 2097152,
+    "vag_pn": "07K906055H",
+    "variant": "ME17.5.6",
+    "speed_kmh": 250.0,
+    "rev_rpm": 6400,
+    "torque_nm": 410.0,
+    "torque_maps_found": 7
+  },
+  "07K906055K__1304.bin": {
+    "family": "07K",
+    "size": 2097152,
+    "vag_pn": "07K906055K",
+    "variant": "ME17.5.6",
+    "speed_kmh": 250.0,
+    "rev_rpm": 5911,
+    "torque_nm": 410.0,
+    "torque_maps_found": 6
+  },
+  "07K906055L__1303.bin": {
+    "family": "07K",
+    "size": 2097152,
+    "vag_pn": "07K906055L",
+    "variant": "ME17.5.6",
+    "speed_kmh": 250.0,
+    "rev_rpm": 8995,
+    "torque_nm": 410.0,
+    "torque_maps_found": 6
+  },
+  "07K906055M__9971.bin": {
+    "family": "07K",
+    "size": 1540096,
+    "vag_pn": "07K906055M",
+    "variant": "ME17.5.6",
+    "speed_kmh": 201.2,
+    "rev_rpm": 7196,
+    "torque_nm": 307.0,
+    "torque_maps_found": 4
+  },
+  "07K906055M__Z105.bin": {
+    "family": "07K",
+    "size": 1540096,
+    "vag_pn": "07K906055M",
+    "variant": "ME17.5.6",
+    "speed_kmh": 201.2,
+    "rev_rpm": 7196,
+    "torque_nm": 307.0,
+    "torque_maps_found": 4
+  },
+  "07K906055N__9971.bin": {
+    "family": "07K",
+    "size": 1540096,
+    "vag_pn": "07K906055M",
+    "variant": "ME17.5.6",
+    "speed_kmh": 201.2,
+    "rev_rpm": 7196,
+    "torque_nm": 307.0,
+    "torque_maps_found": 4
+  },
+  "07K906055P__Z105.bin": {
+    "family": "07K",
+    "size": 1540096,
+    "vag_pn": "07K906055M",
+    "variant": "ME17.5.6",
+    "speed_kmh": 201.2,
+    "rev_rpm": 7196,
+    "torque_nm": 307.0,
+    "torque_maps_found": 4
+  },
+  "07K906055Q__9971.bin": {
+    "family": "07K",
+    "size": 1540096,
+    "vag_pn": "07K906055M",
+    "variant": "ME17.5.6",
+    "speed_kmh": 201.2,
+    "rev_rpm": 7196,
+    "torque_nm": 307.0,
+    "torque_maps_found": 4
+  },
+  "1K0907115AB_0030.bin": {
+    "family": "1K0",
+    "size": 1540096,
+    "vag_pn": "1K0907115ABB",
+    "variant": "MED17.5",
+    "speed_kmh": 250.0,
+    "rev_rpm": 5988,
+    "torque_nm": 328.0,
+    "torque_maps_found": 7
+  },
+  "1K0907115S__0020.bin": {
+    "family": "1K0",
+    "size": 2097152,
+    "vag_pn": "1K0907115S",
+    "variant": null,
+    "speed_kmh": null,
+    "rev_rpm": 7168,
+    "torque_nm": 384.0,
+    "torque_maps_found": 4
+  },
+  "8J0907115AE_0020.bin": {
+    "family": "8J0",
+    "size": 1540096,
+    "vag_pn": "8P0907115Q",
+    "variant": "MED17.5",
+    "speed_kmh": 202.0,
+    "rev_rpm": 5988,
+    "torque_nm": 328.0,
+    "torque_maps_found": 6
+  },
+  "8J0907115AJ_0090.bin": {
+    "family": "8J0",
+    "size": 2097152,
+    "vag_pn": "8J0907115AJ",
+    "variant": "MED17.1",
+    "speed_kmh": 254.0,
+    "rev_rpm": 6400,
+    "torque_nm": 256.0,
+    "torque_maps_found": 7
+  },
+  "8J0907115BC_0020.bin": {
+    "family": "8J0",
+    "size": 1540096,
+    "vag_pn": "8P0907115Q",
+    "variant": "MED17.5",
+    "speed_kmh": 300.0,
+    "rev_rpm": 6400,
+    "torque_nm": 257.0,
+    "torque_maps_found": 8
+  },
+  "8J0907115B__0020.bin": {
+    "family": "8J0",
+    "size": 2097152,
+    "vag_pn": "8J0907115B",
+    "variant": null,
+    "speed_kmh": null,
+    "rev_rpm": 7168,
+    "torque_nm": 384.0,
+    "torque_maps_found": 4
+  },
+  "8J0907115H__0020.bin": {
+    "family": "8J0",
+    "size": 2097152,
+    "vag_pn": "8J0907115H",
+    "variant": null,
+    "speed_kmh": null,
+    "rev_rpm": 7168,
+    "torque_nm": 322.0,
+    "torque_maps_found": 18
+  },
+  "8J0907115N__0010.bin": {
+    "family": "8J0",
+    "size": 2097152,
+    "vag_pn": "8J0907115N",
+    "variant": null,
+    "speed_kmh": null,
+    "rev_rpm": 7168,
+    "torque_nm": 384.0,
+    "torque_maps_found": 4
+  },
+  "8J0907115P__0010.bin": {
+    "family": "8J0",
+    "size": 2097152,
+    "vag_pn": "8J0907115P",
+    "variant": null,
+    "speed_kmh": null,
+    "rev_rpm": 7168,
+    "torque_nm": 384.0,
+    "torque_maps_found": 4
+  },
+  "8J0907115___0020.bin": {
+    "family": "8J0",
+    "size": 2097152,
+    "vag_pn": null,
+    "variant": null,
+    "speed_kmh": null,
+    "rev_rpm": 7168,
+    "torque_nm": 322.0,
+    "torque_maps_found": 18
+  }
+}
