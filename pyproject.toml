@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "tricoretool"
-version = "0.2.0"
+version = "0.4.0"
 description = "Tuning suite for Bosch MED17/ME17/EDC17 TriCore ECUs"
 readme = "README.md"
 license = {text = "MIT"}
@@ -14,10 +14,27 @@ dependencies = ["rich"]
 
 [project.optional-dependencies]
 gui = ["PyQt5"]
-dev = ["pytest", "pytest-cov"]
+dev = ["pytest", "pytest-cov", "ruff"]
 
 [tool.setuptools.packages.find]
 include = ["tricoretool*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+[tool.ruff]
+target-version = "py310"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP"]
+ignore = [
+    "E501",   # line-too-long (handled by formatter, not linter)
+    "E701",   # multiple statements on one line (colon) — used in compact checksum code
+    "E702",   # multiple statements on one line (semicolon) — used in compact checksum code
+    "E741",   # ambiguous variable names (common in binary code: l, O, I)
+    "UP015",  # unnecessary open mode (explicit "rb"/"wb" is clearer)
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["E402"]  # allow late imports in tests

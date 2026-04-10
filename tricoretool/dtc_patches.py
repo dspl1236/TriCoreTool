@@ -26,11 +26,9 @@ These tools are for motorsport, off-road, and engine swap applications
 where the original emissions equipment is not applicable.
 """
 
-import struct
 from dataclasses import dataclass, field
-from typing import Optional
-from .scanner import find_dtc_blocks, DTCBlockInfo
 
+from .scanner import DTCBlockInfo, find_dtc_blocks
 
 # =============================================================================
 # DFC classification
@@ -39,8 +37,8 @@ from .scanner import find_dtc_blocks, DTCBlockInfo
 @dataclass
 class DFCAnalysis:
     """Analysis results for DFC blocks in a firmware image."""
-    primary_block: Optional[DTCBlockInfo] = None    # Main per-fault table
-    secondary_block: Optional[DTCBlockInfo] = None   # Secondary/shadow table
+    primary_block: DTCBlockInfo | None = None    # Main per-fault table
+    secondary_block: DTCBlockInfo | None = None   # Secondary/shadow table
     enable_blocks: list = field(default_factory=list) # CD_ global enable arrays
     all_blocks: list = field(default_factory=list)    # All detected blocks
     cal_start: int = 0x40000
@@ -126,7 +124,7 @@ class DTCPatchResult:
     warnings: list = field(default_factory=list)
 
 
-def dtc_all_off(data: bytearray, analysis: Optional[DFCAnalysis] = None) -> DTCPatchResult:
+def dtc_all_off(data: bytearray, analysis: DFCAnalysis | None = None) -> DTCPatchResult:
     """
     Disable ALL diagnostic fault monitoring.
 
@@ -175,7 +173,7 @@ def dtc_all_off(data: bytearray, analysis: Optional[DFCAnalysis] = None) -> DTCP
 
 
 def dtc_enable_blocks_off(data: bytearray,
-                          analysis: Optional[DFCAnalysis] = None) -> DTCPatchResult:
+                          analysis: DFCAnalysis | None = None) -> DTCPatchResult:
     """
     Disable diagnostic category enable blocks (CD_ codewords).
 
@@ -217,7 +215,7 @@ def dtc_enable_blocks_off(data: bytearray,
 
 
 def dtc_selective_off(data: bytearray, indices: list[int],
-                      analysis: Optional[DFCAnalysis] = None) -> DTCPatchResult:
+                      analysis: DFCAnalysis | None = None) -> DTCPatchResult:
     """
     Disable specific DFC entries by index.
 
@@ -279,7 +277,7 @@ SWAP_PRESETS = {
 
 
 def dtc_swap_kit(data: bytearray,
-                 analysis: Optional[DFCAnalysis] = None) -> DTCPatchResult:
+                 analysis: DFCAnalysis | None = None) -> DTCPatchResult:
     """
     Complete engine swap DTC suppression package.
 

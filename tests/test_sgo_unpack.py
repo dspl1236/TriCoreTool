@@ -1,11 +1,15 @@
 """Tests for SGO unpacker module."""
-import pytest
-import struct
 import os
+import struct
+
+import pytest
 
 from tricoretool.sgo_unpack import (
-    is_sgo_file, parse_sgo_header, unpack_sgo, SGOResult,
-    _xor_decode, _crack_bcb_key, _decode_bcb, _strip_bcb_head,
+    _strip_bcb_head,
+    _xor_decode,
+    is_sgo_file,
+    parse_sgo_header,
+    unpack_sgo,
 )
 
 # Paths to test SGO files (from FlashDaten)
@@ -158,6 +162,38 @@ class TestUnpackSGO07K:
         assert cs.valid_before == cs.total_structures
 
 
+class TestStripBCBHead:
+    """Test BCB header marker stripping with edge cases."""
+
+    def test_missing_marker_raises_runtime_error(self):
+        """Data without 0x1A01 marker should raise descriptive error."""
+        with pytest.raises(RuntimeError, match="BCB header marker"):
+            _strip_bcb_head(b"\x00\x00\x00\x00\x00")
+
+    def test_empty_data_raises(self):
+        with pytest.raises(RuntimeError, match="BCB header marker"):
+            _strip_bcb_head(b"")
+
+    def test_valid_marker_strips(self):
+        data = b"\x00\x00\x1A\x01\xAB\xCD"
+        result = _strip_bcb_head(data)
+        assert result == b"\xAB\xCD"
+
+
+class TestParseSGOHeaderEdgeCases:
+    """Test SGO header parsing edge cases."""
+
+    def test_truncated_sgo_raises(self):
+        """SGO file smaller than minimum should raise ValueError."""
+        data = b"SGML Object File" + b"\x00" * 10
+        with pytest.raises(ValueError, match="too small"):
+            parse_sgo_header(data)
+
+    def test_invalid_magic_raises(self):
+        with pytest.raises(ValueError, match="Not an SGO"):
+            parse_sgo_header(b"\x00" * 2048)
+
+
 class TestUnpackSGOEdgeCases:
     def test_not_sgo_returns_failure(self):
         result = unpack_sgo(b"\x90\x00\x80\x00" + b"\xFF" * 1000)
@@ -166,4 +202,10 @@ class TestUnpackSGOEdgeCases:
 
     def test_empty_data(self):
         result = unpack_sgo(b"")
+        assert result.success is False
+
+    def test_truncated_sgo_returns_failure(self):
+        """SGO with valid magic but truncated body."""
+        data = b"SGML Object File" + b"\x00" * 50
+        result = unpack_sgo(data)
         assert result.success is False

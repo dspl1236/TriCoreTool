@@ -8,30 +8,43 @@ Bosch-inspired dark industrial aesthetic. Wired directly to:
 """
 
 import sys
-import os
-import struct
-import json
 from pathlib import Path
 
+from PyQt5.QtCore import Qt, QTimer, pyqtSignal
+from PyQt5.QtGui import QColor, QFont
 from PyQt5.QtWidgets import (
-    QApplication, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout,
-    QTabWidget, QLabel, QPushButton, QFileDialog, QTableWidget,
-    QTableWidgetItem, QHeaderView, QTextEdit, QGroupBox, QGridLayout,
-    QCheckBox, QProgressBar, QMessageBox, QSplitter, QFrame,
-    QSizePolicy, QStatusBar,
+    QApplication,
+    QCheckBox,
+    QFileDialog,
+    QFrame,
+    QGridLayout,
+    QGroupBox,
+    QHBoxLayout,
+    QHeaderView,
+    QLabel,
+    QLineEdit,
+    QMainWindow,
+    QProgressBar,
+    QPushButton,
+    QTableWidget,
+    QTableWidgetItem,
+    QTabWidget,
+    QTextEdit,
+    QVBoxLayout,
+    QWidget,
 )
-from PyQt5.QtCore import Qt, QThread, pyqtSignal, QTimer
-from PyQt5.QtGui import QFont, QColor, QPalette, QIcon
+
+from tricoretool import __version__
+from tricoretool.identify import identify_rom
 
 # TriCoreTool imports
 from tricoretool.patch_engine import (
-    PatchEngine, diff_binaries, diff_to_patchset, export_json,
+    PatchEngine,
+    diff_binaries,
+    diff_to_patchset,
+    export_json,
 )
-from tricoretool.scanner import scan_binary, print_scan_results
-from tricoretool.identify import identify_rom
-from tricoretool.confirmed_profiles import get_profile, FIRMWARE_PROFILES
-from tricoretool import __version__
-
+from tricoretool.scanner import print_scan_results
 
 # =============================================================================
 # Bosch color palette
@@ -749,7 +762,6 @@ class CalibrationTab(QWidget):
         self.file_path = self.engine.file_path
 
         # Check TriCore
-        from tricoretool.identify import identify_rom
         info = identify_rom(bytes(self.data))
         if info.variant and not info.variant.is_tricore:
             self.status_label.setText(
@@ -763,8 +775,10 @@ class CalibrationTab(QWidget):
         self.status_label.setText(f"ECU: {variant} — scanning calibration maps...")
 
         from tricoretool.scanner import (
-            find_speed_limiter, find_rev_limiter,
-            find_torque_request_map, find_boost_targets,
+            find_boost_targets,
+            find_rev_limiter,
+            find_speed_limiter,
+            find_torque_request_map,
         )
 
         # Speed
@@ -810,8 +824,10 @@ class CalibrationTab(QWidget):
     def _on_apply(self):
         """Apply all calibration patches with entered values."""
         from tricoretool.cal_patches import (
-            set_speed_limiter, set_rev_limiter,
-            set_torque_request, set_boost_target,
+            set_boost_target,
+            set_rev_limiter,
+            set_speed_limiter,
+            set_torque_request,
         )
         from tricoretool.checksum_correction import correct_checksums
 
@@ -1281,7 +1297,6 @@ class CompareTab(QWidget):
             )
 
     def _do_diff(self):
-        from tricoretool.patch_engine import diff_binaries
         self._regions = diff_binaries(self._stock_data, self._tuned_data)
         total_bytes = sum(r.length for r in self._regions)
 
@@ -1335,7 +1350,6 @@ class CompareTab(QWidget):
     def _export_json(self):
         if not self._regions:
             return
-        from tricoretool.patch_engine import diff_to_patchset, export_json
         ps = diff_to_patchset(self._stock_data, self._tuned_data, name="Binary Compare")
         path, _ = QFileDialog.getSaveFileName(self, "Save JSON Patch", "", "JSON (*.json)")
         if path:

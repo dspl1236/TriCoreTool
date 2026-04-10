@@ -5,6 +5,7 @@ Tests for CLI commands — verify all 11 commands execute without crashing.
 import os
 import subprocess
 import sys
+
 import pytest
 
 CCTA_AF = os.path.join(os.path.dirname(__file__), "..", "..", "sgo_output", "06J", "06J906026AF_4060.bin")

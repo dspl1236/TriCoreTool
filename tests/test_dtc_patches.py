@@ -1,15 +1,12 @@
 """Tests for DTC patching module."""
 
-import pytest
 from tricoretool.dtc_patches import (
-    classify_dtc_blocks,
-    dtc_all_off,
-    dtc_enable_blocks_off,
-    dtc_swap_kit,
-    dtc_selective_off,
-    diff_dtc_blocks,
     _is_alternating,
-    DFCAnalysis,
+    classify_dtc_blocks,
+    diff_dtc_blocks,
+    dtc_all_off,
+    dtc_selective_off,
+    dtc_swap_kit,
 )
 
 

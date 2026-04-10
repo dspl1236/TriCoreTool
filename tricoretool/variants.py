@@ -7,7 +7,6 @@ and vehicle application metadata.
 
 from dataclasses import dataclass, field
 from enum import Enum
-from typing import Optional
 
 
 class Processor(Enum):
@@ -252,24 +251,6 @@ VARIANTS: dict[str, ECUVariant] = {
         applications=["Aston Martin", "Jaguar"],
     ),
 
-    # ---- MED17.1.62 (EA855 EVO 2.5 TFSI) ----
-    "MED17.1.62": ECUVariant(
-        "MED17.1.62", Processor.TC1797, FuelType.GASOLINE_DI,
-        applications=[
-            "Audi RS3 8V 2.5L TFSI (DAZA/DNWA) 2017-2020",
-            "Audi TT-RS 8S 2.5L TFSI (DAZA/DNWA) 2017-2020",
-            "Audi RSQ3 F3 2.5L TFSI (DAZA/DNWA) 2020+",
-        ],
-        notes="EA855 EVO 5-cylinder turbo, 400HP stock. "
-              "TC1797: 4MB PFLASH. "
-              "VAG HW PNs: 07K907309E/F. "
-              "VAG SW PNs: 8V0907404x (RS3), 8S0907404x (TT-RS), 83A907404x (RSQ3). "
-              "Bosch internal: D17162A01C000 / D17162A02C000. "
-              "FRF files use AES-128-CBC encryption (key TBD). "
-              "Funktionsrahmen available: EA855 EVO Sport vlmspec. "
-              "Tuning: EMD Auto DS1, APR, Unitronic, IE all support.",
-    ),
-
     # ---- ME17.x (port injection, no DI) ----
     "ME17.5.6": ECUVariant(
         "ME17.5.6", Processor.TC1766, FuelType.GASOLINE_PORT,
@@ -373,7 +354,7 @@ def detect_variant_by_filesize(data: bytes) -> list[Processor]:
     return list(set(matches))
 
 
-def detect_variant_by_string(data: bytes) -> Optional[ECUVariant]:
+def detect_variant_by_string(data: bytes) -> ECUVariant | None:
     """
     Scan binary for ECU variant identification strings.
 
@@ -480,6 +461,6 @@ def detect_variant_by_string(data: bytes) -> Optional[ECUVariant]:
     return None
 
 
-def get_variant(name: str) -> Optional[ECUVariant]:
+def get_variant(name: str) -> ECUVariant | None:
     """Look up a variant by name (case-insensitive)."""
     return VARIANTS.get(name) or VARIANTS.get(name.upper())

@@ -24,7 +24,6 @@ ecuedit.com community, ME7Tuner (KalebKE/ME7Tuner), DAMOS file naming.
 
 from dataclasses import dataclass, field
 from enum import Enum
-from typing import Optional
 
 
 class CodewordCategory(Enum):
@@ -69,12 +68,12 @@ class BoschCodeword:
     english: str                    # English description
     category: CodewordCategory
     cw_type: CodewordType
-    stock_value: Optional[int] = None   # Typical stock value (for switches)
-    patch_value: Optional[int] = None   # Value to disable/modify
+    stock_value: int | None = None   # Typical stock value (for switches)
+    patch_value: int | None = None   # Value to disable/modify
     size: int = 1                   # Byte size (for switches/scalars)
     notes: str = ""
     # ME7 equivalent name (if different)
-    me7_name: Optional[str] = None
+    me7_name: str | None = None
     # Whether this codeword exists on MED17, ME17, or both
     applies_to: list[str] = field(default_factory=lambda: ["MED17", "ME17"])
 

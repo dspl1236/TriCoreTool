@@ -17,7 +17,6 @@ jurisdictions. Know your local laws.
 
 from dataclasses import dataclass, field
 from enum import Enum
-from typing import Optional
 
 
 class PatchType(Enum):
@@ -218,6 +217,7 @@ def set_speed_limiter(data: bytearray, target_kmh: float):
     Returns (success: bool, description: str, address: int, old_kmh: float).
     """
     import struct as _struct
+
     from tricoretool.scanner import find_speed_limiter as _fsl
     
     hits = _fsl(bytes(data))
@@ -243,6 +243,7 @@ def set_rev_limiter(data: bytearray, target_rpm: int):
     Returns (success: bool, description: str, address: int, old_rpm: int).
     """
     import struct as _struct
+
     from tricoretool.scanner import find_rev_limiter as _frl
     
     hits = _frl(bytes(data))
@@ -276,9 +277,10 @@ def set_torque_request(data: bytearray, target_nm: float):
     This is what Stage 1 tunes modify (e.g., 330→420 Nm for CCTA).
     Returns (success: bool, description: str, address: int, old_nm: float).
     """
-    import struct as _struct
-    from tricoretool.scanner import find_torque_request_map as _ftrq
     import re
+    import struct as _struct
+
+    from tricoretool.scanner import find_torque_request_map as _ftrq
 
     hits = _ftrq(bytes(data))
     if not hits:
@@ -292,7 +294,6 @@ def set_torque_request(data: bytearray, target_nm: float):
     rows = int(m.group(1))
     stride = int(m.group(3))
     wot_col = int(m.group(4))
-    old_nm = float(m.group(5))
     new_raw = int(target_nm * 10)
 
     # Read the actual raw value from the first row to avoid float rounding
@@ -327,6 +328,7 @@ def set_boost_target(data: bytearray, target_mbar: int = 0, scale_pct: float = 0
     Returns (success, description, address, old_peak_mbar).
     """
     import struct as _struct
+
     from tricoretool.scanner import find_boost_targets as _fbt
 
     hits = _fbt(bytes(data))
@@ -407,6 +409,7 @@ def set_boost_target(data: bytearray, target_mbar: int):
     Returns (success: bool, description: str, address: int, old_peak: int).
     """
     import struct as _struct
+
     from tricoretool.scanner import find_boost_targets as _fbt
 
     hits = _fbt(bytes(data))

@@ -1,12 +1,15 @@
 """Tests for the TriCore binary pattern scanner."""
 
 import struct
+
 import pytest
 
 from tricoretool.scanner import (
-    find_global_registers, find_speed_limiter,
-    find_torque_limiter_pair, find_diagnostic_switch_clusters,
-    scan_binary, ScanResults, MapCandidate, GlobalRegister,
+    ScanResults,
+    find_diagnostic_switch_clusters,
+    find_speed_limiter,
+    find_torque_limiter_pair,
+    scan_binary,
 )
 
 

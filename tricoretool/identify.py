@@ -11,14 +11,15 @@ Auto-detects:
 """
 
 import re
-import struct
 import zlib
 from dataclasses import dataclass, field
-from typing import Optional
 
 from .variants import (
-    VARIANTS, PROCESSOR_SPECS, Processor, ECUVariant,
-    detect_variant_by_filesize, detect_variant_by_string,
+    PROCESSOR_SPECS,
+    ECUVariant,
+    Processor,
+    detect_variant_by_filesize,
+    detect_variant_by_string,
 )
 
 
@@ -27,12 +28,12 @@ class ROMInfo:
     """Results of ROM identification analysis."""
     file_size: int
     crc32: int
-    variant: Optional[ECUVariant] = None
+    variant: ECUVariant | None = None
     processor_candidates: list[Processor] = field(default_factory=list)
-    bosch_hw_number: Optional[str] = None
-    bosch_sw_number: Optional[str] = None
-    vag_part_number: Optional[str] = None
-    vag_sw_version: Optional[str] = None
+    bosch_hw_number: str | None = None
+    bosch_sw_number: str | None = None
+    vag_part_number: str | None = None
+    vag_sw_version: str | None = None
     id_strings: list[tuple[int, str]] = field(default_factory=list)
     is_pflash: bool = False
     is_eeprom: bool = False
@@ -109,7 +110,7 @@ def _scan_id_strings(data: bytes, min_length: int = 8) -> list[tuple[int, str]]:
     return results
 
 
-def _find_bosch_number(data: bytes, prefix: str = "") -> Optional[str]:
+def _find_bosch_number(data: bytes, prefix: str = "") -> str | None:
     """
     Search for Bosch part number patterns like 0261Sxxxxx or 0261xxxxxx.
     """
@@ -120,7 +121,7 @@ def _find_bosch_number(data: bytes, prefix: str = "") -> Optional[str]:
     return matches[0] if matches else None
 
 
-def _find_vag_part_number(data: bytes) -> Optional[str]:
+def _find_vag_part_number(data: bytes) -> str | None:
     """
     Search for VAG part number patterns like 06J906026FL or 06J 906 026 FL.
     """

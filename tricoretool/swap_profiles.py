@@ -11,7 +11,6 @@ Profiles are built from real swap projects and FlashDaten analysis.
 """
 
 from dataclasses import dataclass, field
-from typing import Optional
 from enum import Enum
 
 
@@ -281,7 +280,7 @@ SWAP_PROFILES = {
 }
 
 
-def get_swap_profile(name: str) -> Optional[SwapProfile]:
+def get_swap_profile(name: str) -> SwapProfile | None:
     """Look up a swap profile by name."""
     return SWAP_PROFILES.get(name)
 

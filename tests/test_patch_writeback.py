@@ -7,6 +7,7 @@ Tests for calibration patch write-back functions:
 
 import os
 import struct
+
 import pytest
 
 # Skip all tests if SGO binaries are not available
@@ -195,7 +196,7 @@ class TestSetTorqueRequest:
 class TestStackedPatches:
     @skip_no_ccta
     def test_ccta_af_three_patches_stack(self):
-        from tricoretool.cal_patches import set_speed_limiter, set_rev_limiter, set_torque_request
+        from tricoretool.cal_patches import set_rev_limiter, set_speed_limiter, set_torque_request
         from tricoretool.checksum_correction import correct_checksums
 
         data = load_bin(CCTA_AF)
@@ -211,7 +212,7 @@ class TestStackedPatches:
     @skip_no_ccta
     def test_ccta_af_patches_are_independent(self):
         """Applying patches in different order should produce same result."""
-        from tricoretool.cal_patches import set_speed_limiter, set_rev_limiter, set_torque_request
+        from tricoretool.cal_patches import set_rev_limiter, set_speed_limiter, set_torque_request
         from tricoretool.checksum_correction import correct_checksums
 
         # Order 1: speed, rev, torque
@@ -232,7 +233,7 @@ class TestStackedPatches:
 
     @skip_no_07k
     def test_07k_m_stacked(self):
-        from tricoretool.cal_patches import set_speed_limiter, set_rev_limiter, set_torque_request
+        from tricoretool.cal_patches import set_rev_limiter, set_speed_limiter, set_torque_request
         from tricoretool.checksum_correction import correct_checksums
 
         data = load_bin(O7K_M)
@@ -246,7 +247,7 @@ class TestStackedPatches:
 
     @skip_no_ccta
     def test_patched_file_differs_from_stock(self):
-        from tricoretool.cal_patches import set_speed_limiter, set_rev_limiter
+        from tricoretool.cal_patches import set_rev_limiter, set_speed_limiter
         from tricoretool.checksum_correction import correct_checksums
 
         stock = load_bin(CCTA_AF)
@@ -370,8 +371,10 @@ class TestFourPatchStack:
     @skip_no_ccta
     def test_ccta_af_four_patches_stack(self):
         from tricoretool.cal_patches import (
-            set_speed_limiter, set_rev_limiter,
-            set_torque_request, set_boost_target,
+            set_boost_target,
+            set_rev_limiter,
+            set_speed_limiter,
+            set_torque_request,
         )
         from tricoretool.checksum_correction import correct_checksums
 
@@ -388,8 +391,10 @@ class TestFourPatchStack:
     @skip_no_ccta
     def test_four_patches_order_independent(self):
         from tricoretool.cal_patches import (
-            set_speed_limiter, set_rev_limiter,
-            set_torque_request, set_boost_target,
+            set_boost_target,
+            set_rev_limiter,
+            set_speed_limiter,
+            set_torque_request,
         )
         from tricoretool.checksum_correction import correct_checksums
 

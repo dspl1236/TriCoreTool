@@ -16,10 +16,9 @@ Each block header contains N x 32-byte checksum structures.
 Two-pass correction: ADD32/ADD16 first, then CRC32.
 """
 
-import struct
 import hashlib
+import struct
 from dataclasses import dataclass, field
-from typing import Optional
 from enum import Enum
 
 CRC32_POLY = 0xEDB88320
@@ -80,7 +79,7 @@ class ChecksumStructure:
     offset: int; cs_block_id: int; cs_start: int; cs_end: int
     cs_start_val: int; cs_expected_val: int; block_id_ref: int
     block_id_addr: int; cs_algorithm: int
-    calculated: Optional[int] = None; is_valid: Optional[bool] = None
+    calculated: int | None = None; is_valid: bool | None = None
     @property
     def algo(self):
         return {0: ChecksumAlgo.CRC32, 1: ChecksumAlgo.ADD32, 0x10: ChecksumAlgo.ADD16}.get(self.cs_algorithm, ChecksumAlgo.ADD32)
