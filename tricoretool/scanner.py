@@ -750,12 +750,12 @@ def find_boost_targets(data: bytes) -> list[MapCandidate]:
 
     # Scan calibration region
     cal_start = 0x30000
-    cal_end = min(len(data) - 2, max(0x80000, len(data) - 0x10000))
+    cal_end = min(len(data) - 2, 0x200000)
 
     MIN_POINTS = 30
     MIN_VAL = 800   # mbar — below atmospheric vacuum
     MAX_VAL = 3500  # mbar — ~2.5 bar gauge, beyond any stock map
-    MAX_JUMP = 600  # mbar between adjacent cells
+    MAX_JUMP = 800  # mbar between adjacent cells
     MIN_SPAN = 200  # mbar total range (exclude flat constant arrays)
 
     i = cal_start
@@ -814,7 +814,7 @@ def find_boost_targets(data: bytes) -> list[MapCandidate]:
         ascending = sum(1 for k in range(len(vals) - 1) if vals[k + 1] >= vals[k])
         descending = sum(1 for k in range(len(vals) - 1) if vals[k + 1] <= vals[k])
         monotonic_ratio = max(ascending, descending) / max(len(vals) - 1, 1)
-        if monotonic_ratio > 0.92:
+        if monotonic_ratio > 0.95:
             # >92% monotonic = axis breakpoint table, skip
             i = j
             continue

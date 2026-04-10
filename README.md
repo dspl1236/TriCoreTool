@@ -5,7 +5,7 @@
 [![CI](https://github.com/dspl1236/TriCoreTool/actions/workflows/ci.yml/badge.svg)](https://github.com/dspl1236/TriCoreTool/actions)
 [![Download](https://img.shields.io/badge/Download-Windows%20EXE-blue)](https://github.com/dspl1236/TriCoreTool/releases/latest)
 
-Open-source toolkit for reverse engineering, patching, and checksum correction of Bosch TriCore-based engine control units. Handles raw BIN/MPC dumps and VW FlashDaten SGO containers natively. Built around real binary analysis of 50+ firmware versions across 6 ECU variants.
+Open-source toolkit for reverse engineering, patching, and checksum correction of Bosch TriCore-based engine control units. Handles raw BIN/MPC dumps and VW FlashDaten SGO containers natively. Built around real binary analysis of 104 firmware versions across 6 ECU variants.
 
 ## Download
 
@@ -22,7 +22,7 @@ python -m tricoretool --help    # CLI
 
 ## What It Does
 
-### Patches (8 — modify files, output flashable binary)
+### Patches (9 — modify files, output flashable binary)
 
 | # | Patch | Command | What It Does |
 |---|-------|---------|--------------|
@@ -33,24 +33,25 @@ python -m tricoretool --help    # CLI
 | 5 | Speed Limiter | `patch VMAX_280` | Set VMAX via context fingerprint (any km/h) |
 | 6 | Rev Limiter | `patch REV_7500` | Set rev limit via context fingerprint (any RPM) |
 | 7 | Torque Request | `patch TRQ_420` | Set WOT torque limit — MDFUE map (Stage 1 tune) |
-| 8 | Checksum Fix | `checksum --fix` | Repair CRC32 + RSA checksums for OBD flash |
+| 8 | Boost Target | `patch BOOST_2800` | Scale boost request map (KF_LDRSOLL) |
+| 9 | Checksum Fix | `checksum --fix` | Repair CRC32 + RSA checksums for OBD flash |
 
 ### Scans (6 — read-only detection)
 
 | # | Scan | Command | Detection Rate |
 |---|------|---------|----------------|
-| 6 | Speed limiter | `scan` | 46/52 (88%) — 3 context fingerprints |
-| 7 | Rev limiter | `scan` | 52/52 (100%) — 2 context patterns |
-| 8 | Torque request | `scan` | 52/52 (100%) — quality-filtered |
-| 9 | Boost targets | `scan` | 41/48 (85%) |
-| 10 | DTC blocks | `dtc --show-switches` | 52/52 (100%) |
+| 7 | Speed limiter | `scan` | 98/104 (94%) — 3 context fingerprints |
+| 8 | Rev limiter | `scan` | 104/104 (100%) — 2 context patterns |
+| 9 | Torque request | `scan` | 104/104 (100%) — quality-filtered |
+| 10 | Boost targets | `scan` | 98/104 (94%) |
+| 11 | DTC blocks | `dtc --show-switches` | 104/104 (100%) |
 | 11 | ECU identify | `identify` | Auto-detect variant + VAG/Bosch PNs |
 
 ### Tools (2)
 
 | # | Tool | Command | Description |
 |---|------|---------|-------------|
-| 12 | SGO extract | `sgo-extract` | Decrypt VW FlashDaten SGO containers (36/36) |
+| 13 | SGO extract | `sgo-extract` | Decrypt VW FlashDaten SGO containers (104/104) |
 | 13 | Swap profiles | `swap --list` | Guided engine swap recipes |
 
 ## Quick Start
@@ -84,12 +85,12 @@ tricoretool diff stock.MPC tuned.MPC
 
 | Variant | Processor | Applications | Files Tested |
 |---------|-----------|-------------|--------------|
-| MED17.5 | TC1766 | EA888 2.0TSI CCTA (Passat/CC/Golf/Tiguan) | 23 |
-| ME17.5.6 | TC1766/TC1796 | EA390 2.5L 5-cyl CBTA (Passat/Jetta/Rabbit) | 16 |
+| MED17.5 | TC1766 | EA888 2.0TSI CCTA (Passat/CC/Golf/Tiguan) | 19 |
+| ME17.5.6 | TC1766/TC1796 | EA390 2.5L 5-cyl CBTA/CBUA (Passat/Jetta/Rabbit/Beetle) | 75 |
 | MED17.1 | TC1797 | Audi TT/A3, TT-RS MK2 2.5 TFSI CEPA | 2 |
-| MED17.1.62 | TC1797 | RS3 8V / TT-RS 8S 2.5 TFSI DAZA/DNWA 400HP | 1 |
+| MED17.1.62 | TC1797 | RS3 8V / TT-RS 8S 2.5 TFSI DAZA/DNWA 400HP | 13 (FRF) |
 | 1K0907115 | TC1766 | Audi TT/A3 | 2 |
-| 8J0907115 | varies | Audi TT variants | 6 |
+| 8J0907115 | varies | Audi TT/TT-S variants | 6 |
 
 ## Swap Profiles
 
@@ -101,15 +102,14 @@ Built-in guided recipes for common engine/chassis swaps:
 | `CCTA_CAT_DELETE` | Cat/O2 delete for Stage 2+ tunes |
 | `07K_AUTO_TO_MANUAL` | 07K auto → manual transmission conversion |
 
-## Detection Rates (48 firmware files)
+## Detection Rates (104 firmware files)
 
-| Family | Files | Speed | Rev | Torque | DTC Range |
-|--------|-------|-------|-----|--------|-----------|
-| 06J906026 (CCTA 2.0TSI) | 19 | 19/19 | 19/19 | 19/19 | 759–2,830 |
-| 07K906055 (2.5L 5-cyl) | 16 | 16/16 | 16/16 | 16/16 | 1,250–2,202 |
-| 8J0907115 (Audi TT) | 8 | 6/8 | 8/8 | 8/8 | 712–2,943 |
-| 1K0907115 (Audi A3/TT) | 2 | 2/2 | 2/2 | 2/2 | 713–766 |
-| 07K907309 (TT-RS/RS3) | 1 | 1/1 | 1/1 | 1/1 | 12,484 |
+| Family | Files | Speed | Rev | Torque | Boost | DTC |
+|--------|-------|-------|-----|--------|-------|-----|
+| 06J906026 (CCTA 2.0TSI) | 19 | 19/19 | 19/19 | 19/19 | 19/19 | 19/19 |
+| 07K906055 (2.5L 5-cyl) | 75 | 75/75 | 75/75 | 75/75 | 73/75 | 75/75 |
+| 8J0907115 (Audi TT) | 8 | 6/8 | 8/8 | 8/8 | 6/8 | 8/8 |
+| 1K0907115 (Audi A3/TT) | 2 | 2/2 | 2/2 | 2/2 | 1/2 | 2/2 |
 
 ## Checksum Correction
 

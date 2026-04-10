@@ -398,3 +398,46 @@ AVAILABLE_PATCHES = {
         "verified": ["MED17.5", "ME17.5.6", "MED17.1"],
     },
 }
+
+
+def set_boost_target(data: bytearray, target_mbar: int):
+    """
+    Scale the primary boost request map to a new peak target.
+    Applies proportional scaling: each cell = cell * (target / old_peak).
+    Returns (success: bool, description: str, address: int, old_peak: int).
+    """
+    import struct as _struct
+    from tricoretool.scanner import find_boost_targets as _fbt
+
+    hits = _fbt(bytes(data))
+    turbo = [h for h in hits if h.confidence == "high"]
+    if not turbo:
+        turbo = hits  # Fall back to medium confidence
+    if not turbo:
+        return False, "No boost target map found", 0, 0
+
+    h = turbo[0]
+    n_pts = h.size_bytes // 2
+
+    # Read current values
+    old_vals = [_struct.unpack_from("<H", data, h.offset + i * 2)[0] for i in range(n_pts)]
+    old_peak = max(old_vals)
+
+    if old_peak < 1100:
+        return False, f"Peak {old_peak} mbar too low (NA engine?), skipping", h.offset, old_peak
+
+    if target_mbar < 1200 or target_mbar > 4000:
+        return False, f"Target {target_mbar} mbar out of safe range (1200-4000)", 0, 0
+
+    # Proportional scaling
+    scale = target_mbar / old_peak
+    count = 0
+    for i in range(n_pts):
+        old_v = old_vals[i]
+        new_v = int(round(old_v * scale))
+        new_v = max(800, min(new_v, 4000))  # Clamp
+        _struct.pack_into("<H", data, h.offset + i * 2, new_v)
+        if new_v != old_v:
+            count += 1
+
+    return True, f"Boost target: {old_peak} → {target_mbar} mbar ({count}/{n_pts} cells scaled)", h.offset, old_peak
