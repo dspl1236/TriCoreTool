@@ -40,19 +40,20 @@ python -m tricoretool --help    # CLI
 
 | # | Scan | Command | Detection Rate |
 |---|------|---------|----------------|
-| 7 | Speed limiter | `scan` | 98/104 (94%) — 3 context fingerprints |
-| 8 | Rev limiter | `scan` | 104/104 (100%) — 2 context patterns |
-| 9 | Torque request | `scan` | 104/104 (100%) — quality-filtered |
-| 10 | Boost targets | `scan` | 98/104 (94%) |
-| 11 | DTC blocks | `dtc --show-switches` | 104/104 (100%) |
-| 11 | ECU identify | `identify` | Auto-detect variant + VAG/Bosch PNs |
+| 10 | Speed limiter | `scan` | 98/104 (94%) — 3 context fingerprints |
+| 11 | Rev limiter | `scan` | 104/104 (100%) — 2 context patterns |
+| 12 | Torque request | `scan` | 104/104 (100%) — quality-filtered |
+| 13 | Boost targets | `scan` | 98/104 (94%) |
+| 14 | DTC blocks | `dtc --show-switches` | 104/104 (100%) |
+| 15 | ECU identify | `identify` | Auto-detect variant + VAG/Bosch PNs |
 
-### Tools (2)
+### Tools (3)
 
 | # | Tool | Command | Description |
 |---|------|---------|-------------|
-| 13 | SGO extract | `sgo-extract` | Decrypt VW FlashDaten SGO containers (104/104) |
-| 13 | Swap profiles | `swap --list` | Guided engine swap recipes |
+| 12 | SGO extract | `sgo-extract` | Decrypt VW FlashDaten SGO containers (104/104) |
+| 13 | FRF extract | `frf-extract` | Decrypt VW dealer FRF flash containers (38/38) |
+| 14 | Swap profiles | `swap --list` | Guided engine swap recipes |
 
 ## Quick Start
 
@@ -67,6 +68,10 @@ tricoretool sgo-extract FlashDaten_folder/ --identify   # batch mode
 # Scan for speed/rev/torque limiters + DTC blocks
 tricoretool scan firmware.bin
 
+# Calibration patches — Stage 1 tune in one command
+tricoretool cal firmware.bin --speed 280 --rev 7500 --torque 420 \
+    --boost 2800 --fix-checksums -o patched.bin
+
 # DTC swap kit (disable all diagnostics for engine swap)
 tricoretool dtc firmware.bin --preset SWAP_KIT --fix-checksums -o patched.bin
 
@@ -76,6 +81,10 @@ tricoretool checksum dump.MPC --fix -o corrected.bin
 # Swap profile — see what's needed for a specific swap
 tricoretool swap --profile B6_TSI_TO_B7_25L
 tricoretool swap --apply B6_TSI_TO_B7_25L firmware.bin -o swap_ready.bin
+
+# Decrypt FRF files (VW dealer flash containers)
+tricoretool frf-extract firmware.frf -o output_dir/
+tricoretool frf-extract FlashDaten_8S0/ -o ttrs_extracted/   # batch mode
 
 # Diff two binaries
 tricoretool diff stock.MPC tuned.MPC
