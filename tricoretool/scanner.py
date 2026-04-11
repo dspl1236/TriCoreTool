@@ -788,6 +788,7 @@ class ScanResults:
     boost_targets: list[MapCandidate] = field(default_factory=list)
     lambda_tables: list[MapCandidate] = field(default_factory=list)
     ignition_maps: list[MapCandidate] = field(default_factory=list)
+    aouv_blocks: list[MapCandidate] = field(default_factory=list)
     switch_clusters: list[MapCandidate] = field(default_factory=list)
     dtc_blocks: list[DTCBlockInfo] = field(default_factory=list)
     all_candidates: list[MapCandidate] = field(default_factory=list)
@@ -896,6 +897,103 @@ def find_boost_targets(data: bytes) -> list[MapCandidate]:
 
     # Sort by size descending (largest map is usually the real boost request)
     candidates.sort(key=lambda c: c.size_bytes, reverse=True)
+    return candidates
+
+
+def find_aouv_oil_pressure(data: bytes) -> list[MapCandidate]:
+    """
+    Find AOUV oil pressure control valve parameters.
+
+    The AOUV (Ansteuerung Ölumschaltventil) block controls the variable
+    oil pump solenoid that switches between low (~1.8 bar, fuel economy)
+    and high (~3.5 bar, full lubrication) oil pressure.
+
+    Confirmed fingerprint across all EA888 MED17.5 binaries:
+      [52, 0, 14482, 609, 69, 130, 25, 243, 1954, 102, 20, 104, 155, 10]
+
+    Key scalars for force-high-pressure patch:
+      POELNMOT (RPM threshold) = 1954 RPM → set to 0
+      POELMILSOL (torque threshold) = 609 (60.9 Nm) → set to 0
+    """
+    import struct as _struct
+
+    # The fingerprint: 14482 is a constant that always precedes the block
+    fingerprint = _struct.pack("<HHHH", 14482, 609, 69, 130)
+
+    candidates = []
+    # Search in scalar/parameter area (0x20000-0x50000)
+    search_start = 0x20000
+    search_end = min(len(data), 0x50000)
+
+    pos = search_start
+    while pos < search_end:
+        pos = data.find(fingerprint, pos, search_end)
+        if pos == -1:
+            break
+
+        # Found fingerprint — verify the full block
+        block_start = pos - 4  # DNMOTHDR is 4 bytes before fingerprint
+        if block_start < 0:
+            pos += 2
+            continue
+
+        # Read the expected 14-value block
+        try:
+            vals = [_struct.unpack_from("<H", data, block_start + i * 2)[0]
+                    for i in range(14)]
+        except _struct.error:
+            pos += 2
+            continue
+
+        # Validate expected patterns
+        dnmothdr = vals[0]      # RPM hysteresis (~50)
+        poelmilsol = vals[3]    # Torque threshold (~609 = 60.9 Nm)
+        toelmn = vals[4]        # Min oil temp (~69°C)
+        toelmx = vals[5]        # Max oil temp (~130°C)
+        # vals[6] = TNSEMNAOUV (time after start ~25s)
+        # vals[7] = DMILSOLHDR (torque hysteresis ~243 = 24.3 Nm)
+        poelnmot = vals[8]      # RPM threshold (~1954)
+        tmotmx = vals[9]        # Max coolant temp (~102°C)
+        tmotmn = vals[10]       # Min coolant temp (~20°C)
+
+        # Sanity checks
+        if not (20 <= dnmothdr <= 200):
+            pos += 2
+            continue
+        if not (50 <= toelmn <= 90 and 100 <= toelmx <= 160):
+            pos += 2
+            continue
+        if not (1000 <= poelnmot <= 4000):
+            pos += 2
+            continue
+        if not (0 <= tmotmn <= 50 and 80 <= tmotmx <= 130):
+            pos += 2
+            continue
+
+        # Calculate addresses of the key patch targets
+        poelnmot_addr = block_start + 8 * 2   # offset [8]
+        poelmilsol_addr = block_start + 3 * 2  # offset [3]
+
+        desc = (
+            f"AOUV oil pressure: POELNMOT={poelnmot} RPM @ 0x{poelnmot_addr:06X}, "
+            f"POELMILSOL={poelmilsol} ({poelmilsol * 0.1:.1f} Nm) @ "
+            f"0x{poelmilsol_addr:06X}, "
+            f"oil temps {toelmn}-{toelmx}°C, "
+            f"coolant {tmotmn}-{tmotmx}°C"
+        )
+
+        candidates.append(MapCandidate(
+            "AOUV_OIL_PRESSURE",
+            offset=block_start,
+            size_bytes=28,  # 14 values × 2 bytes
+            confidence="confirmed",
+            description=desc,
+            encoding="uint16 LE scalars",
+            value_range=(poelnmot, poelmilsol),
+        ))
+
+        pos += 28  # Skip past this block
+
     return candidates
 
 
@@ -1057,6 +1155,9 @@ def scan_binary(data: bytes) -> ScanResults:
 
     # Step 3e: Find ignition timing maps (KFZW family, 12×16)
     results.ignition_maps = find_ignition_maps(data)
+
+    # Step 3f: Find AOUV oil pressure control block
+    results.aouv_blocks = find_aouv_oil_pressure(data)
 
     # Step 4: Find diagnostic switch clusters
     if is_diesel:

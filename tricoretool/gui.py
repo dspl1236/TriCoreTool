@@ -637,6 +637,7 @@ class MapsTab(QWidget):
         from tricoretool.dtc_patches import classify_dtc_blocks
         from tricoretool.fr_database import identify_map_candidate
         from tricoretool.scanner import (
+            find_aouv_oil_pressure,
             find_boost_targets,
             find_ignition_maps,
             find_lambda_tables,
@@ -701,6 +702,12 @@ class MapsTab(QWidget):
             rows.append(("Ignition Map", h.offset, f"{h.size_bytes}B",
                          f"{min_deg:.1f}\u2013{max_deg:.1f}\u00b0", h.confidence,
                          h.description[:70] + _fr_label("IGNITION_MAP", h)))
+
+        # AOUV oil pressure control
+        for h in find_aouv_oil_pressure(data):
+            rows.append(("Oil Pressure", h.offset, f"{h.size_bytes}B",
+                         "AOUV block", h.confidence,
+                         h.description[:80]))
 
         # DTC blocks
         analysis = classify_dtc_blocks(data)
@@ -1030,6 +1037,7 @@ class PatchTab(QWidget):
 
         from tricoretool.dtc_patches import classify_dtc_blocks
         from tricoretool.scanner import (
+            find_aouv_oil_pressure,
             find_boost_targets,
             find_ignition_maps,
             find_lambda_tables,
@@ -1079,6 +1087,17 @@ class PatchTab(QWidget):
             max_deg = h.value_range[1] * 0.0075 if h.value_range else 0
             rows.append(("Ignition Map", f"{min_deg:.1f}\u2013{max_deg:.1f}\u00b0",
                          f"0x{h.offset:06X}", h.confidence, h.description[:80]))
+
+        # AOUV oil pressure control
+        for h in find_aouv_oil_pressure(data):
+            rows.append(("Oil Pressure", "AOUV",
+                         f"0x{h.offset:06X}", h.confidence, h.description[:80]))
+
+        # AOUV oil pressure control
+        for h in find_aouv_oil_pressure(data):
+            rows.append(("Oil Pressure", h.offset, f"{h.size_bytes}B",
+                         "AOUV block", h.confidence,
+                         h.description[:80]))
 
         # DTC blocks
         analysis = classify_dtc_blocks(data)
