@@ -1261,27 +1261,6 @@ class DTCTab(QWidget):
         cw_layout.addLayout(cw_btn_row)
         layout.addWidget(cw_group)
 
-        # IMMO scan
-        immo_group = QGroupBox("Immobilizer (IMMO)")
-        immo_layout = QVBoxLayout(immo_group)
-
-        self.immo_status = QLabel("Load a binary to scan for IMMO patterns.")
-        self.immo_status.setObjectName("subtitle")
-        self.immo_status.setWordWrap(True)
-        immo_layout.addWidget(self.immo_status)
-
-        self.immo_btn = QPushButton("  Apply IMMO-OFF  ")
-        self.immo_btn.setEnabled(False)
-        self.immo_btn.setToolTip(
-            "Applies confirmed flash-based IMMO defeat.\n"
-            "Currently supports EDC17 (MPC) pattern.\n"
-            "Checksum correction is required after applying."
-        )
-        self.immo_btn.clicked.connect(self._apply_immo_off)
-        immo_layout.addWidget(self.immo_btn)
-
-        layout.addWidget(immo_group)
-
         # Checksum + save
         save_row = QHBoxLayout()
         self.cs_check = QCheckBox("Fix checksums after patching")
@@ -1375,9 +1354,6 @@ class DTCTab(QWidget):
 
         # Populate codeword table
         self._populate_codewords()
-
-        # Scan for IMMO patterns
-        self._scan_immo()
 
     def _populate_table(self):
         """Fill the DFC switch table from primary block."""
@@ -1629,78 +1605,353 @@ class DTCTab(QWidget):
         for btn in self.cw_patch_buttons.values():
             btn.setEnabled(True)
 
-    def _scan_immo(self):
-        """Scan the loaded binary for known IMMO patterns."""
-        from tricoretool.immo_patches import scan_flash_immo
 
-        matches = scan_flash_immo(bytes(self.data))
-        self._immo_matches = matches
+# =============================================================================
+# Tab: IMMO (Immobilizer — EEPROM-based, own file load/save)
+# =============================================================================
 
-        if matches:
-            confirmed = [p for p, _ in matches if p.confirmed]
-            names = ", ".join(f"{p.name} at 0x{off:06X}" for p, off in matches)
-            if confirmed:
-                self.immo_status.setText(
-                    f"\u2714 Found {len(matches)} IMMO pattern(s): {names}")
-                self.immo_status.setStyleSheet(
-                    f"color: {COLORS['green']}; font-size: 11px;")
-                self.immo_btn.setEnabled(True)
-            else:
-                self.immo_status.setText(
-                    f"\u26a0 Found {len(matches)} unconfirmed pattern(s): {names}")
-                self.immo_status.setStyleSheet(
-                    f"color: {COLORS['yellow']}; font-size: 11px;")
-        else:
-            self.immo_status.setText("No known IMMO patterns found in this binary.")
-            self.immo_status.setStyleSheet(
-                f"color: {COLORS['text_muted']}; font-size: 11px;")
-            self.immo_btn.setEnabled(False)
+class ImmoTab(QWidget):
+    """Immobilizer EEPROM analysis and IMMO-OFF tool."""
 
-    def _apply_immo_off(self):
-        """Apply flash-based IMMO defeat with confirmation."""
-        from PyQt5.QtWidgets import QMessageBox
+    KEY_BLOCK_ADDRS = [
+        0x0080, 0x0100, 0x0180,
+        0x2280, 0x2300, 0x2380, 0x2400, 0x2480, 0x2500,
+        0x2900, 0x2980, 0x2A00,
+    ]
+    KEY_OFFSET = 8
+    KEY_LENGTH = 23
+    VIN_OFFSET = 0x20
+    VIN_LENGTH = 17
+    BLOCK_SIZE = 0x80
+    CHECKSUM_OFFSET = 0x7C
 
-        from tricoretool.immo_patches import apply_flash_immo_off
+    def __init__(self):
+        super().__init__()
+        self.eeprom_data = None
+        self.eeprom_path = None
+        self.immo_off_data = None
 
-        reply = QMessageBox.warning(
-            self,
-            "Confirm: IMMO-OFF",
-            "This will disable the immobilizer check in the firmware.\n\n"
-            "\u2022 The ECU will start without a valid key transponder signal\n"
-            "\u2022 Intended for: engine swaps, standalone operation, lost keys\n"
-            "\u2022 Checksum correction is required after applying\n"
-            "\u2022 Always keep an unmodified backup of the original binary\n\n"
-            "Do you want to proceed?",
-            QMessageBox.Yes | QMessageBox.No,
-            QMessageBox.No,
-        )
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(20, 20, 20, 20)
 
-        if reply != QMessageBox.Yes:
-            self.log.append("IMMO-OFF cancelled by user.")
+        title = QLabel("Immobilizer (IMMO) \u2014 EEPROM Tool")
+        title.setObjectName("title")
+        layout.addWidget(title)
+
+        desc = QLabel(
+            "Load an EEPROM dump (128KB .bin) to analyze IMMO key blocks. "
+            "For IMMO-OFF, load both stock and IMMO-OFF dumps to generate the patch.")
+        desc.setObjectName("subtitle")
+        desc.setWordWrap(True)
+        layout.addWidget(desc)
+        layout.addSpacing(8)
+
+        load_row = QHBoxLayout()
+        self.load_stock_btn = QPushButton("  Load EEPROM Dump  ")
+        self.load_stock_btn.clicked.connect(self._load_eeprom)
+        load_row.addWidget(self.load_stock_btn)
+
+        self.load_immo_off_btn = QPushButton("  Load IMMO-OFF Reference  ")
+        self.load_immo_off_btn.setObjectName("secondary")
+        self.load_immo_off_btn.setToolTip(
+            "Load a known-good IMMO-OFF EEPROM for the same ECU.\n"
+            "The tool will diff them and show exactly what changed.")
+        self.load_immo_off_btn.clicked.connect(self._load_immo_off_ref)
+        self.load_immo_off_btn.setEnabled(False)
+        load_row.addWidget(self.load_immo_off_btn)
+        load_row.addStretch()
+        layout.addLayout(load_row)
+
+        self.status_label = QLabel("No EEPROM loaded.")
+        self.status_label.setObjectName("subtitle")
+        self.status_label.setWordWrap(True)
+        layout.addWidget(self.status_label)
+        layout.addSpacing(8)
+
+        self.info_layout = QHBoxLayout()
+        layout.addLayout(self.info_layout)
+        layout.addSpacing(8)
+
+        block_group = QGroupBox("IMMO Key Blocks")
+        block_layout = QVBoxLayout(block_group)
+        self.block_table = QTableWidget()
+        self.block_table.setColumnCount(6)
+        self.block_table.setHorizontalHeaderLabels(
+            ["Block", "Address", "Key (hex)", "VIN", "Header", "Checksum"])
+        self.block_table.horizontalHeader().setStretchLastSection(True)
+        self.block_table.horizontalHeader().setSectionResizeMode(
+            QHeaderView.ResizeToContents)
+        self.block_table.setEditTriggers(QTableWidget.NoEditTriggers)
+        self.block_table.setMaximumHeight(300)
+        block_layout.addWidget(self.block_table)
+        layout.addWidget(block_group)
+
+        diff_group = QGroupBox("IMMO-OFF Diff")
+        diff_layout = QVBoxLayout(diff_group)
+        self.diff_status = QLabel("Load both dumps to see diff.")
+        self.diff_status.setObjectName("subtitle")
+        self.diff_status.setWordWrap(True)
+        diff_layout.addWidget(self.diff_status)
+        self.diff_table = QTableWidget()
+        self.diff_table.setColumnCount(4)
+        self.diff_table.setHorizontalHeaderLabels(
+            ["Offset", "Stock", "IMMO-OFF", "Region"])
+        self.diff_table.horizontalHeader().setStretchLastSection(True)
+        self.diff_table.setMaximumHeight(200)
+        self.diff_table.setEditTriggers(QTableWidget.NoEditTriggers)
+        diff_layout.addWidget(self.diff_table)
+        layout.addWidget(diff_group)
+
+        save_row = QHBoxLayout()
+        save_row.addStretch()
+        self.apply_btn = QPushButton("  Apply IMMO-OFF && Save  ")
+        self.apply_btn.setEnabled(False)
+        self.apply_btn.clicked.connect(self._apply_and_save)
+        save_row.addWidget(self.apply_btn)
+        self.save_btn = QPushButton("  Save Current EEPROM  ")
+        self.save_btn.setObjectName("secondary")
+        self.save_btn.setEnabled(False)
+        self.save_btn.clicked.connect(self._save_eeprom)
+        save_row.addWidget(self.save_btn)
+        layout.addLayout(save_row)
+
+        self.log = QTextEdit()
+        self.log.setReadOnly(True)
+        self.log.setMaximumHeight(120)
+        layout.addWidget(self.log)
+        layout.addStretch()
+
+    def _load_eeprom(self):
+        path, _ = QFileDialog.getOpenFileName(
+            self, "Load EEPROM Dump", "",
+            "EEPROM dumps (*.bin *.eep *.dump);;All (*)")
+        if not path:
             return
+        data = open(path, "rb").read()
+        if len(data) < 0x2B00:
+            self.status_label.setText(
+                f"\u2717 File too small ({len(data):,}B). Need 128KB EEPROM.")
+            return
+        self.eeprom_data = bytearray(data)
+        self.eeprom_path = path
+        self.load_immo_off_btn.setEnabled(True)
+        self.save_btn.setEnabled(True)
+        self._analyze()
+        self.log.append(f"Loaded: {Path(path).name} ({len(data):,}B)")
 
-        try:
-            result = apply_flash_immo_off(self.data)
-            self.log.append(f"\n{'='*50}")
-            self.log.append("IMMO-OFF")
-            self.log.append(f"{'='*50}")
-            self.log.append(
-                f"{'✓' if result.success else '✗'} {result.description}")
-            for w in result.warnings:
-                self.log.append(f"  \u26a0 {w}")
+    def _load_immo_off_ref(self):
+        path, _ = QFileDialog.getOpenFileName(
+            self, "Load IMMO-OFF Reference EEPROM", "",
+            "EEPROM dumps (*.bin *.eep *.dump);;All (*)")
+        if not path:
+            return
+        data = open(path, "rb").read()
+        if len(data) != len(self.eeprom_data):
+            self.diff_status.setText(
+                f"\u2717 Size mismatch: stock={len(self.eeprom_data):,}B, "
+                f"ref={len(data):,}B")
+            return
+        self.immo_off_data = bytearray(data)
+        self._compute_diff()
+        self.log.append(f"Loaded IMMO-OFF ref: {Path(path).name}")
 
-            if result.success:
-                self.immo_status.setText(
-                    f"\u2714 IMMO-OFF applied: {result.pattern_name} "
-                    f"at 0x{result.address:06X}")
-                self.immo_btn.setEnabled(False)
-                self.immo_btn.setText("  IMMO-OFF Applied  ")
-        except Exception as e:
-            self.log.append(f"\n\u2717 IMMO-OFF failed: {e}")
-            QMessageBox.critical(
-                self, "IMMO-OFF Failed",
-                f"Error applying IMMO-OFF:\n\n{e}",
-            )
+    def _analyze(self):
+        import re
+        import struct
+        data = self.eeprom_data
+        while self.info_layout.count():
+            child = self.info_layout.takeAt(0)
+            if child.widget():
+                child.widget().deleteLater()
+
+        first_key = None
+        vin = None
+        keys_found = 0
+        keys_identical = True
+
+        for addr in self.KEY_BLOCK_ADDRS:
+            if addr + self.BLOCK_SIZE > len(data):
+                continue
+            key = bytes(data[addr + self.KEY_OFFSET:
+                             addr + self.KEY_OFFSET + self.KEY_LENGTH])
+            if first_key is None:
+                first_key = key
+            elif key != first_key:
+                keys_identical = False
+            keys_found += 1
+            if vin is None:
+                vb = data[addr + self.VIN_OFFSET:
+                          addr + self.VIN_OFFSET + self.VIN_LENGTH]
+                try:
+                    vs = bytes(vb).decode("ascii")
+                    if re.match(r'^[A-HJ-NPR-Z0-9]{17}$', vs):
+                        vin = vs
+                except (UnicodeDecodeError, ValueError):
+                    pass
+
+        for label, value, color in [
+            ("Key Blocks", f"{keys_found}/12",
+             COLORS["green"] if keys_found == 12 else COLORS["yellow"]),
+            ("Keys Match", "Yes" if keys_identical else "No",
+             COLORS["green"] if keys_identical else COLORS["red"]),
+            ("VIN", vin or "Not found",
+             COLORS["blue"] if vin else COLORS["text_muted"]),
+            ("Size", f"{len(data) // 1024} KB", COLORS["blue"]),
+        ]:
+            card = QFrame()
+            card.setStyleSheet(
+                f"background-color: {COLORS['bg_card']}; "
+                f"border: 1px solid {COLORS['border']}; "
+                f"border-radius: 5px; padding: 10px;")
+            cl = QVBoxLayout(card)
+            cl.setSpacing(2)
+            vl = QLabel(value)
+            vl.setStyleSheet(
+                f"color: {color}; font-size: 14px; font-weight: bold;")
+            vl.setAlignment(Qt.AlignCenter)
+            cl.addWidget(vl)
+            nl = QLabel(label)
+            nl.setStyleSheet(
+                f"color: {COLORS['text_muted']}; font-size: 10px;")
+            nl.setAlignment(Qt.AlignCenter)
+            cl.addWidget(nl)
+            self.info_layout.addWidget(card)
+
+        mono = QFont("Consolas", 10)
+        self.block_table.setRowCount(keys_found)
+        for i, addr in enumerate(self.KEY_BLOCK_ADDRS):
+            if addr + self.BLOCK_SIZE > len(data):
+                break
+            block = data[addr:addr + self.BLOCK_SIZE]
+            key = bytes(block[self.KEY_OFFSET:
+                              self.KEY_OFFSET + self.KEY_LENGTH])
+            hdr = struct.unpack_from("<H", block, 2)[0]
+            cksum = struct.unpack_from("<I", block, self.CHECKSUM_OFFSET)[0]
+            vb = bytes(block[self.VIN_OFFSET:
+                             self.VIN_OFFSET + self.VIN_LENGTH])
+            try:
+                vs = vb.decode("ascii", errors="replace")
+            except Exception:
+                vs = "?"
+
+            self.block_table.setItem(i, 0, QTableWidgetItem(f"#{i+1}"))
+            a = QTableWidgetItem(f"0x{addr:05X}")
+            a.setFont(mono)
+            a.setForeground(QColor(COLORS["yellow"]))
+            self.block_table.setItem(i, 1, a)
+            k = QTableWidgetItem(key[:8].hex().upper() + "...")
+            k.setFont(mono)
+            k.setToolTip(key.hex().upper())
+            self.block_table.setItem(i, 2, k)
+            self.block_table.setItem(i, 3, QTableWidgetItem(vs))
+            h = QTableWidgetItem(f"0x{hdr:04X}")
+            h.setFont(mono)
+            self.block_table.setItem(i, 4, h)
+            c = QTableWidgetItem(f"0x{cksum:08X}")
+            c.setFont(mono)
+            self.block_table.setItem(i, 5, c)
+
+        active = first_key and any(b != 0 for b in first_key)
+        self.status_label.setText(
+            f"{keys_found} key blocks. VIN: {vin or '?'} "
+            f"IMMO: {'ACTIVE' if active else 'VIRGIN/OFF'}")
+
+    def _compute_diff(self):
+        stock = self.eeprom_data
+        ref = self.immo_off_data
+        diffs = []
+        for i in range(len(stock)):
+            if stock[i] != ref[i]:
+                region = "data"
+                for addr in self.KEY_BLOCK_ADDRS:
+                    if addr <= i < addr + self.BLOCK_SIZE:
+                        rel = i - addr
+                        part = ("key" if self.KEY_OFFSET <= rel <
+                                self.KEY_OFFSET + self.KEY_LENGTH
+                                else "header" if rel < self.KEY_OFFSET
+                                else "checksum" if rel >= self.CHECKSUM_OFFSET
+                                else "data")
+                        region = f"Blk#{self.KEY_BLOCK_ADDRS.index(addr)+1} {part}"
+                        break
+                diffs.append((i, stock[i], ref[i], region))
+
+        groups = []
+        if diffs:
+            gs, ge = diffs[0], diffs[0]
+            for d in diffs[1:]:
+                if d[0] == ge[0] + 1 and d[3] == ge[3]:
+                    ge = d
+                else:
+                    groups.append((gs, ge))
+                    gs, ge = d, d
+            groups.append((gs, ge))
+
+        mono = QFont("Consolas", 10)
+        self.diff_table.setRowCount(len(groups))
+        for i, (gs, ge) in enumerate(groups):
+            n = ge[0] - gs[0] + 1
+            sb = bytes(stock[gs[0]:ge[0]+1])
+            mb = bytes(ref[gs[0]:ge[0]+1])
+            o = QTableWidgetItem(f"0x{gs[0]:05X} ({n}B)")
+            o.setFont(mono)
+            o.setForeground(QColor(COLORS["yellow"]))
+            self.diff_table.setItem(i, 0, o)
+            s = QTableWidgetItem(sb[:10].hex().upper() + ("..." if n > 10 else ""))
+            s.setFont(mono)
+            s.setToolTip(sb.hex().upper())
+            self.diff_table.setItem(i, 1, s)
+            m = QTableWidgetItem(mb[:10].hex().upper() + ("..." if n > 10 else ""))
+            m.setFont(mono)
+            m.setForeground(QColor(COLORS["green"]))
+            m.setToolTip(mb.hex().upper())
+            self.diff_table.setItem(i, 2, m)
+            self.diff_table.setItem(i, 3, QTableWidgetItem(gs[3]))
+
+        self.diff_status.setText(
+            f"{len(diffs)} bytes changed across {len(groups)} regions.")
+        self.apply_btn.setEnabled(True)
+
+    def _apply_and_save(self):
+        from PyQt5.QtWidgets import QMessageBox
+        if not self.eeprom_data or not self.immo_off_data:
+            return
+        reply = QMessageBox.warning(
+            self, "Confirm: Apply IMMO-OFF",
+            "This will apply the IMMO-OFF patch to the EEPROM.\n\n"
+            "\u2022 The ECU will start without a valid transponder key\n"
+            "\u2022 The modified EEPROM must be written back to the ECU\n"
+            "\u2022 Always keep an unmodified backup\n\n"
+            "Proceed?",
+            QMessageBox.Yes | QMessageBox.No, QMessageBox.No)
+        if reply != QMessageBox.Yes:
+            self.log.append("Cancelled.")
+            return
+        patched = bytearray(self.eeprom_data)
+        changes = 0
+        for i in range(len(patched)):
+            if patched[i] != self.immo_off_data[i]:
+                patched[i] = self.immo_off_data[i]
+                changes += 1
+        path, _ = QFileDialog.getSaveFileName(
+            self, "Save IMMO-OFF EEPROM", "",
+            "EEPROM dumps (*.bin *.eep);;All (*)")
+        if path:
+            with open(path, "wb") as f:
+                f.write(patched)
+            self.log.append(f"\u2714 IMMO-OFF: {changes}B changed. Saved to {Path(path).name}")
+            self.eeprom_data = patched
+            self._analyze()
+
+    def _save_eeprom(self):
+        if not self.eeprom_data:
+            return
+        path, _ = QFileDialog.getSaveFileName(
+            self, "Save EEPROM", "",
+            "EEPROM dumps (*.bin *.eep);;All (*)")
+        if path:
+            with open(path, "wb") as f:
+                f.write(self.eeprom_data)
+            self.log.append(f"\u2714 Saved to {Path(path).name}")
 
 
 # =============================================================================
@@ -2429,6 +2680,7 @@ class TriCoreToolWindow(QMainWindow):
         self.maps_tab = MapsTab(self.engine)
         self.cal_tab = CalibrationTab(self.engine)
         self.dtc_tab = DTCTab(self.engine)
+        self.immo_tab = ImmoTab()
         self.patch_tab = PatchTab(self.engine)
         self.compare_tab = CompareTab(self.engine)
         self.export_tab = ExportTab(self.engine)
@@ -2438,6 +2690,7 @@ class TriCoreToolWindow(QMainWindow):
         self.tabs.addTab(self.maps_tab, "▦  Maps")
         self.tabs.addTab(self.cal_tab, "⚙  Tune")
         self.tabs.addTab(self.dtc_tab, "⊘  DTC")
+        self.tabs.addTab(self.immo_tab, "🔑  IMMO")
         self.tabs.addTab(self.patch_tab, "⚡  Scanner")
         self.tabs.addTab(self.compare_tab, "⇄  Compare")
         self.tabs.addTab(self.export_tab, "↗  Export")
