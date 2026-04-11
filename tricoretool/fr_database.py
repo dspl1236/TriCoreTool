@@ -110,7 +110,9 @@ CORE_MAPS = [
             unit="Nm", value_min=0, value_max=600, scale=0.1,
             universal=True,
             notes="THE map for Stage 1/2 power. Defines max torque the ECU "
-                  "will request at each RPM×load point. Raise for more power."),
+                  "will request at each RPM×load point. Confirmed structure: "
+                  "8×7 on CCTA (330 Nm peak), stored as paired map with KFMIRLS "
+                  "safety copy immediately after. Raw value 3300 = 330.0 Nm."),
     FRParam("KFMIRL", ParamType.KF, TuningCategory.TORQUE,
             "Kennfeld Moment Istwert Relative Luftfüllung",
             "Torque vs relative air fill — torque model base",
@@ -121,16 +123,19 @@ CORE_MAPS = [
             "Kennfeld Moment Istwert Relative Luftfüllung Sicherheit",
             "Torque model safety map (monitoring shadow copy)",
             unit="Nm", value_min=0, value_max=600, scale=0.1,
-            notes="Shadow copy for torque monitoring. Must be raised alongside "
-                  "KFMIOP/KFMIRL or ECU will detect torque deviation."),
+            notes="Shadow copy for torque monitoring. Stored immediately after "
+                  "KFMIOP as identical copy. Must be raised alongside KFMIOP "
+                  "or ECU will detect torque deviation and limit power."),
 
     # --- Boost control ---
     FRParam("KFLDRAPP", ParamType.KF, TuningCategory.BOOST,
             "Kennfeld Ladedruck Applikation",
             "Boost pressure request map — target boost vs RPM×load",
             unit="mbar", value_min=800, value_max=3500, scale=1.0,
-            notes="Primary boost target map. Axes: RPM × driver demand. "
-                  "Values in mbar absolute (1013 = atmospheric)."),
+            notes="Primary boost target map. Confirmed on CCTA at 0x0509C0: "
+                  "5×13, values 850-2400 mbar absolute (1013=atm). "
+                  "Peak varies by tune: 2040 (stock), 2400 (Stage 1), "
+                  "3307 (Stage 2+). NA engines show ~1092 mbar (sub-atm)."),
     FRParam("KFDLUR", ParamType.KF, TuningCategory.BOOST,
             "Kennfeld Druck Ladedruck Unterdruck Regelung",
             "Boost duty cycle base map",
