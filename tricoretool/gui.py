@@ -638,6 +638,7 @@ class MapsTab(QWidget):
         from tricoretool.fr_database import identify_map_candidate
         from tricoretool.scanner import (
             find_boost_targets,
+            find_ignition_maps,
             find_lambda_tables,
             find_rev_limiter,
             find_speed_limiter,
@@ -692,6 +693,14 @@ class MapsTab(QWidget):
             rows.append(("Lambda Table", h.offset, f"{h.size_bytes}B",
                          f"\u03bb {min_l:.2f}\u2013{max_l:.2f}", h.confidence,
                          h.description[:70] + _fr_label("LAMBDA_TABLE", h)))
+
+        # Ignition timing maps (KFZW family, 12x16)
+        for h in find_ignition_maps(data):
+            min_deg = h.value_range[0] * 0.0075 if h.value_range else 0
+            max_deg = h.value_range[1] * 0.0075 if h.value_range else 0
+            rows.append(("Ignition Map", h.offset, f"{h.size_bytes}B",
+                         f"{min_deg:.1f}\u2013{max_deg:.1f}\u00b0", h.confidence,
+                         h.description[:70] + _fr_label("IGNITION_MAP", h)))
 
         # DTC blocks
         analysis = classify_dtc_blocks(data)
@@ -1022,6 +1031,7 @@ class PatchTab(QWidget):
         from tricoretool.dtc_patches import classify_dtc_blocks
         from tricoretool.scanner import (
             find_boost_targets,
+            find_ignition_maps,
             find_lambda_tables,
             find_rev_limiter,
             find_speed_limiter,
@@ -1061,6 +1071,13 @@ class PatchTab(QWidget):
             min_l = h.value_range[0] / 128.0 if h.value_range else 0
             max_l = h.value_range[1] / 128.0 if h.value_range else 0
             rows.append(("Lambda Table", f"\u03bb {min_l:.2f}\u2013{max_l:.2f}",
+                         f"0x{h.offset:06X}", h.confidence, h.description[:80]))
+
+        # Ignition timing maps
+        for h in find_ignition_maps(data):
+            min_deg = h.value_range[0] * 0.0075 if h.value_range else 0
+            max_deg = h.value_range[1] * 0.0075 if h.value_range else 0
+            rows.append(("Ignition Map", f"{min_deg:.1f}\u2013{max_deg:.1f}\u00b0",
                          f"0x{h.offset:06X}", h.confidence, h.description[:80]))
 
         # DTC blocks
@@ -2451,6 +2468,7 @@ class MapEditorWidget(QWidget):
 
         from tricoretool.scanner import (
             find_boost_targets,
+            find_ignition_maps,
             find_lambda_tables,
             find_rev_limiter,
             find_speed_limiter,
@@ -2468,6 +2486,8 @@ class MapEditorWidget(QWidget):
             maps.append(("Boost", h.offset, h.size_bytes, 2, h.description))
         for h in find_lambda_tables(data):
             maps.append(("Lambda", h.offset, h.size_bytes, 1, h.description))
+        for h in find_ignition_maps(data):
+            maps.append(("Ignition", h.offset, h.size_bytes, 2, h.description))
 
         self._maps = maps
         self.map_list.setRowCount(len(maps))
@@ -2540,10 +2560,36 @@ class MapEditorWidget(QWidget):
 
         type_str, offset, size_bytes, elem_sz, desc = self._maps[row]
         self._current_map = (offset, size_bytes, elem_sz)
-        self.map_title.setText(f"{type_str} at 0x{offset:06X}")
+        self.save_map_btn.setEnabled(True)
+
+        # Try to identify via FR database and auto-set dimensions
+        from tricoretool.fr_database import (
+            CONFIRMED_DIMENSIONS,
+            identify_map_candidate,
+        )
+
+        scanner_type = {
+            "Speed": "SPEED_LIMITER", "Rev": "REV_LIMITER",
+            "Torque": "TORQUE_MAP", "Boost": "BOOST_MAP",
+            "Lambda": "LAMBDA_TABLE", "Ignition": "IGNITION_MAP",
+        }.get(type_str, "")
+
+        fr_match = identify_map_candidate(
+            scanner_type, 0, 0, size_bytes)
+
+        fr_label = ""
+        if fr_match:
+            fr_label = f" [{fr_match.name}]"
+            # Auto-set columns from confirmed dimensions
+            if fr_match.name in CONFIRMED_DIMENSIONS:
+                _, cols = CONFIRMED_DIMENSIONS[fr_match.name]
+                self.cols_input.setText(str(cols))
+            elif fr_match.cols > 0:
+                self.cols_input.setText(str(fr_match.cols))
+
+        self.map_title.setText(f"{type_str}{fr_label} at 0x{offset:06X}")
         self.elem_size_label.setText(f"Element: {elem_sz * 8}-bit")
         self.map_info.setText(desc[:120])
-        self.save_map_btn.setEnabled(True)
 
         self._populate_grid(offset, size_bytes, elem_sz)
         self._populate_hex(offset, size_bytes)

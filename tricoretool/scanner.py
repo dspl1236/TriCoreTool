@@ -787,6 +787,7 @@ class ScanResults:
     torque_request_maps: list[MapCandidate] = field(default_factory=list)
     boost_targets: list[MapCandidate] = field(default_factory=list)
     lambda_tables: list[MapCandidate] = field(default_factory=list)
+    ignition_maps: list[MapCandidate] = field(default_factory=list)
     switch_clusters: list[MapCandidate] = field(default_factory=list)
     dtc_blocks: list[DTCBlockInfo] = field(default_factory=list)
     all_candidates: list[MapCandidate] = field(default_factory=list)
@@ -898,6 +899,126 @@ def find_boost_targets(data: bytes) -> list[MapCandidate]:
     return candidates
 
 
+def find_ignition_maps(data: bytes) -> list[MapCandidate]:
+    """
+    Find ignition timing maps (KFZW/KFZWOP family).
+
+    Confirmed from Funktionsrahmen: KFZW maps are 12×16 = 384 bytes (192 uint16).
+    Values represent ignition advance in °KW (crank degrees BTDC).
+
+    Signature:
+    - Exactly 384 bytes (12 rows × 16 columns × 2 bytes)
+    - All uint16 values in plausible ignition range (0-8000 raw)
+    - NOT flat (>30 unique values in 192 elements)
+    - Row progression: values generally decrease with increasing load
+    - Mean value in mid-range (1000-5500 raw ≈ 7.5-41° at 0.0075 scale)
+    """
+    import struct as _struct
+
+    candidates = []
+    cal_start = 0x40000
+    cal_end = min(len(data), 0x80000)
+    block_bytes = 384  # 12×16 × 2
+
+    # Scan at word-aligned offsets
+    for offset in range(cal_start, cal_end - block_bytes, 2):
+        # Quick pre-check: first and last values should be in range
+        first = _struct.unpack_from("<H", data, offset)[0]
+        last = _struct.unpack_from("<H", data, offset + block_bytes - 2)[0]
+        if first > 8000 or last > 8000:
+            continue
+
+        # Read all 192 values
+        vals = [_struct.unpack_from("<H", data, offset + i * 2)[0]
+                for i in range(192)]
+
+        min_v = min(vals)
+        max_v = max(vals)
+
+        # Range check
+        if max_v > 8000 or max_v - min_v < 800:
+            continue
+
+        # Uniqueness check (real maps have variety)
+        unique = len(set(vals))
+        if unique < 30:
+            continue
+
+        # Mean check
+        mean = sum(vals) / 192
+        if mean < 800 or mean > 5500:
+            continue
+
+        # Shape check: compute row averages (12 rows of 16)
+        row_avgs = []
+        for r in range(12):
+            row = vals[r * 16:(r + 1) * 16]
+            row_avgs.append(sum(row) / 16)
+
+        # Ignition maps typically have variation across rows (load axis)
+        row_spread = max(row_avgs) - min(row_avgs)
+        if row_spread < 300:
+            continue
+
+        # Column check: at least some columns should show a trend
+        col_avgs = []
+        for c in range(16):
+            col_vals = [vals[r * 16 + c] for r in range(12)]
+            col_avgs.append(sum(col_vals) / 12)
+
+        # Columns should not be flat either
+        col_spread = max(col_avgs) - min(col_avgs)
+        if col_spread < 200:
+            continue
+
+        # Confidence based on how well it matches expected ignition shape
+        if unique > 100 and row_spread > 1000 and col_spread > 500:
+            confidence = "high"
+        elif unique > 50 and row_spread > 500:
+            confidence = "medium"
+        else:
+            confidence = "low"
+
+        # Determine likely scaling
+        if max_v <= 750:
+            scale_desc = f"0.1°/raw, range {min_v * 0.1:.1f}-{max_v * 0.1:.1f}°"
+        elif max_v <= 8000:
+            scale_desc = f"0.0075°/raw, range {min_v * 0.0075:.1f}-{max_v * 0.0075:.1f}°"
+        else:
+            scale_desc = f"raw {min_v}-{max_v}"
+
+        candidates.append(MapCandidate(
+            "IGNITION_MAP",
+            offset=offset,
+            size_bytes=block_bytes,
+            confidence=confidence,
+            description=(
+                f"12×16 ignition map: {unique} unique values, "
+                f"mean={mean:.0f}, {scale_desc}"
+            ),
+            encoding="uint16 LE",
+            value_range=(min_v, max_v),
+        ))
+
+        # Skip past this map to avoid overlapping detections
+        offset += block_bytes - 2
+
+    # Remove overlapping candidates (keep highest confidence)
+    if candidates:
+        candidates.sort(key=lambda c: c.offset)
+        filtered = [candidates[0]]
+        for c in candidates[1:]:
+            prev = filtered[-1]
+            if c.offset >= prev.offset + prev.size_bytes:
+                filtered.append(c)
+            elif c.confidence == "high" and prev.confidence != "high":
+                filtered[-1] = c
+        candidates = filtered
+
+    candidates.sort(key=lambda c: (-{"high": 3, "medium": 2, "low": 1}.get(c.confidence, 0), c.offset))
+    return candidates
+
+
 def scan_binary(data: bytes) -> ScanResults:
     """
     Perform a comprehensive structural scan of a MED17/ME17/EDC17 binary.
@@ -934,6 +1055,9 @@ def scan_binary(data: bytes) -> ScanResults:
     # Step 3d: Find lambda enrichment tables
     results.lambda_tables = find_lambda_tables(data)
 
+    # Step 3e: Find ignition timing maps (KFZW family, 12×16)
+    results.ignition_maps = find_ignition_maps(data)
+
     # Step 4: Find diagnostic switch clusters
     if is_diesel:
         # Diesel cal area starts at 0x1A0000
@@ -953,6 +1077,7 @@ def scan_binary(data: bytes) -> ScanResults:
         + results.torque_limiters
         + results.torque_request_maps
         + results.boost_targets
+        + results.ignition_maps
         + results.switch_clusters
     )
 
@@ -983,6 +1108,7 @@ def print_scan_results(results: ScanResults) -> str:
         ("torque_req", results.torque_request_maps, "Torque Request Maps (MDFUE)"),
         ("boost", results.boost_targets, "Boost Target Maps"),
         ("lambda", results.lambda_tables, "Lambda Enrichment Tables"),
+        ("ignition", results.ignition_maps, "Ignition Timing Maps (KFZW)"),
         ("switch", results.switch_clusters, "Diagnostic Switch Clusters"),
     ]:
         lines.append(f"\n{label}: ({len(items)} found)")
