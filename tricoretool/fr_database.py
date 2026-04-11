@@ -65,6 +65,39 @@ class FRParam:
     offset: float = 0.0          # physical = raw * scale + offset
     universal: bool = False      # True if found in both MED17.5 + MED17.1.62
     notes: str = ""
+    rows: int = 0              # Confirmed row count (0 = unknown)
+    cols: int = 0              # Confirmed column count (0 = unknown)
+    x_axis: str = ""           # X-axis variable (e.g. "nmot_w")
+    y_axis: str = ""           # Y-axis variable (e.g. "rl_w")
+
+
+# Confirmed map dimensions from Funktionsrahmen Stützstellen definitions
+# These are the EXACT sizes from Bosch's own documentation
+CONFIRMED_DIMENSIONS = {
+    # Ignition — all 12×16 = 384B
+    'KFZW': (12, 16), 'KFZW2': (12, 16), 'KFZWOP': (12, 16),
+    'KFZWOP2': (12, 16), 'KFZWMN': (12, 16), 'KFZWMNGS': (12, 16),
+    'KFZWLB1': (12, 16), 'KFZWLB2': (12, 16),
+    'KFZWOPL': (12, 16), 'KFZWOPL2': (12, 16),
+    # Torque — 8×7 = 112B (confirmed from binary)
+    'KFMIOP': (8, 7), 'KFMIRL': (8, 7), 'KFMIRLS': (8, 7),
+    # Boost — various
+    'KFDLUR': (8, 8), 'KFDLUR1': (8, 8), 'KFDLUR2': (8, 8),
+    'KFLDRAPP': (5, 13),
+    # Lambda
+    'KFLAMKR': (6, 6),
+    # Rail pressure — 8×16
+    'KFPRSOL': (8, 16), 'KFPRSOLHKS': (8, 16), 'KFPRSOLHMM': (8, 16),
+    'KFPRSOLHOM': (8, 16), 'KFPRSOLKH': (8, 16), 'KFPRSOLOFF': (8, 16),
+    # VVT — 12×16 main, 5×5 small
+    'KFNWKHE': (12, 16), 'KFNWKHKE': (12, 16), 'KFNWKRE': (12, 16),
+    'KFNWSE': (12, 16), 'KFNWWLE': (12, 16),
+    'KFNWKHLLE': (5, 5), 'KFNWLLE': (5, 5),
+    # Timing corrections
+    'KFTVSA': (5, 8), 'KFTVSAKAT': (4, 8), 'KFTVSAVG': (5, 8),
+    # Air charge
+    'KFLUAR': (8, 8), 'KFLUAR1': (8, 8), 'KFLUAR2': (8, 8),
+}
 
 
 # =============================================================================
@@ -81,16 +114,20 @@ CORE_MAPS = [
             "Kennfeld Zündwinkel optimal",
             "Optimal ignition angle — base timing map",
             unit="°KW", value_min=-10, value_max=55, scale=0.75,
-            notes="Primary ignition map. Axes: RPM × relative air fill. "
+            rows=12, cols=16, x_axis="nmot_w", y_axis="rl_w",
+            notes="Primary ignition map. 12×16 confirmed from FR. "
+                  "Axes: RPM × relative air fill. "
                   "Values are crank degrees BTDC. Most important map for power."),
     FRParam("KFZWOP2", ParamType.KF, TuningCategory.IGNITION,
             "Kennfeld Zündwinkel optimal 2",
             "Optimal ignition angle — secondary map (multi-map switching)",
-            unit="°KW", value_min=-10, value_max=55, scale=0.75),
+            unit="°KW", value_min=-10, value_max=55, scale=0.75,
+            rows=12, cols=16, x_axis="nmot_w", y_axis="rl_w"),
     FRParam("KFZWMN", ParamType.KF, TuningCategory.IGNITION,
             "Kennfeld Zündwinkel Minimum",
             "Minimum ignition angle — knock retard limit",
             unit="°KW", value_min=-15, value_max=40, scale=0.75,
+            rows=12, cols=16, x_axis="nmot_w", y_axis="rl_w",
             notes="Floor for ignition advance after knock retard. "
                   "Safety-critical — do not raise without knock sensor data."),
     FRParam("KFZWSCH", ParamType.KF, TuningCategory.IGNITION,
@@ -348,36 +385,44 @@ def identify_map_candidate(name: str, value_min: float, value_max: float,
     Try to identify a scanner-discovered map by matching its characteristics
     against the FR database.
 
-    Args:
-        name: Scanner-assigned type (e.g. "SPEED_LIMITER", "TORQUE_MAP")
-        value_min: Minimum value found in the map data
-        value_max: Maximum value found in the map data
-        size_bytes: Size of the map in bytes
-
-    Returns:
-        Best-matching FRParam, or None if no match.
+    Uses value range, scanner type, AND confirmed map dimensions to narrow
+    the match. A map of exactly 384B matching the ignition value range will
+    be identified as KFZW/KFZWOP (12×16), not mismatched to a torque map.
     """
     candidates = []
 
     for param in CORE_MAPS:
-        # Check if value range overlaps
         if param.value_max == 0:
             continue
 
-        # Scale raw values to physical
+        score = 0.0
+
+        # Dimension match (strongest signal)
+        if param.rows > 0 and param.cols > 0:
+            expected_bytes = param.rows * param.cols * param.elem_size
+            if size_bytes == expected_bytes:
+                score += 1.0  # Exact dimension match
+            elif abs(size_bytes - expected_bytes) <= 4:
+                score += 0.5  # Close (padding)
+        
+        # Check from CONFIRMED_DIMENSIONS too
+        if param.name in CONFIRMED_DIMENSIONS:
+            r, c = CONFIRMED_DIMENSIONS[param.name]
+            expected = r * c * param.elem_size
+            if size_bytes == expected:
+                score += 1.0
+
+        # Value range match
         phys_min = value_min * param.scale + param.offset
         phys_max = value_max * param.scale + param.offset
-
-        # Check range overlap
-        if phys_max < param.value_min * 0.5 or phys_min > param.value_max * 2:
+        if phys_max < param.value_min * 0.3 or phys_min > param.value_max * 3:
             continue
+        range_span = param.value_max - param.value_min
+        if range_span > 0:
+            overlap = min(phys_max, param.value_max) - max(phys_min, param.value_min)
+            score += max(0, overlap / range_span) * 0.5
 
-        # Score by how well the range matches
-        range_match = 1.0 - abs(
-            (phys_max - phys_min) - (param.value_max - param.value_min)
-        ) / max(param.value_max - param.value_min, 1)
-
-        # Bonus for matching scanner type name
+        # Scanner type bonus
         type_bonus = 0
         if name == "SPEED_LIMITER" and param.category == TuningCategory.SPEED_LIMIT:
             type_bonus = 0.5
@@ -387,8 +432,10 @@ def identify_map_candidate(name: str, value_min: float, value_max: float,
             type_bonus = 0.5
         elif name == "LAMBDA_TABLE" and param.category == TuningCategory.LAMBDA:
             type_bonus = 0.5
+        elif name == "REV_LIMITER" and param.category == TuningCategory.REV_LIMIT:
+            type_bonus = 0.5
+        score += type_bonus
 
-        score = max(0, range_match) + type_bonus
         if score > 0.3:
             candidates.append((score, param))
 

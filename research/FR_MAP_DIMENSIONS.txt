@@ -1,0 +1,56 @@
+# Confirmed Bosch MED17 Map Dimensions
+# Source: Funktionsrahmen Stützstellen definitions + binary analysis
+# Total: 36 maps with confirmed dimensions
+
+
+## Ignition
+  KFZW                  12×16 =  384B  unit=°KW    X=nmot_w (RPM)          Y=rl_w (load %)
+  KFZW2                 12×16 =  384B  unit=°KW    X=nmot_w                Y=rl_w
+  KFZWLB1               12×16 =  384B  unit=°KW    X=nmot_w                Y=rl_w
+  KFZWLB2               12×16 =  384B  unit=°KW    X=nmot_w                Y=rl_w
+  KFZWMN                12×16 =  384B  unit=°KW    X=nmot_w                Y=rl_w
+  KFZWMNGS              12×16 =  384B  unit=°KW    X=nmot_w                Y=rl_w (gear shift)
+  KFZWOP                12×16 =  384B  unit=°KW    X=nmot_w                Y=rl_w
+  KFZWOP2               12×16 =  384B  unit=°KW    X=nmot_w                Y=rl_w
+  KFZWOPL               12×16 =  384B  unit=°KW    X=nmot_w                Y=rl_w
+  KFZWOPL2              12×16 =  384B  unit=°KW    X=nmot_w                Y=rl_w
+
+## Torque
+  KFMIOP                 8× 7 =  128B  unit=Nm     X=nmot_w                Y=milsol_w (torque req)
+  KFMIRL                 8× 7 =  128B  unit=Nm     X=nmot_w                Y=milsol_w
+  KFMIRLS                8× 7 =  128B  unit=Nm     X=nmot_w                Y=miglsol_w
+
+## Boost
+  KFDLUR                 8× 8 =  128B  unit=%      X=nmot_w                Y=rl_w
+  KFDLUR1                8× 8 =  128B  unit=%      X=nmot_w                Y=rl_w
+  KFDLUR2                8× 8 =  128B  unit=%      X=nmot_w                Y=rl_w
+  KFLDRAPP               5×13 =  130B  unit=mbar   X=nmot_w                Y=driver demand
+
+## Lambda
+  KFLAMKR                6× 6 =   72B  unit=λ      X=nmot_w                Y=dzwlamfaw (ign retard)
+
+## Rail Pressure
+  KFPRSOLHKS             8×16 =  256B  unit=bar    X=nmot_w                Y=misol_w
+  KFPRSOLHMM             8×16 =  256B  unit=bar    X=nmot_w                Y=misol_w
+  KFPRSOLHOM             8×16 =  256B  unit=bar    X=nmot_w                Y=misol_w
+  KFPRSOLKH              8×16 =  256B  unit=bar    X=nmot_w                Y=misol_w
+  KFPRSOLOFF             8×16 =  256B  unit=bar    X=nmot_w                Y=misol_w
+
+## VVT/Cam
+  KFNWKHE               12×16 =  384B  unit=°CA    X=nmot_w                Y=rl_w
+  KFNWKHKE              12×16 =  384B  unit=°CA    X=nmot_w                Y=rl_w
+  KFNWKHLLE              5× 5 =   50B  unit=°CA    X=nmot_w                Y=rl_w
+  KFNWKRE               12×16 =  384B  unit=°CA    X=nmot_w                Y=rl_w
+  KFNWLLE                5× 5 =   50B  unit=°CA    X=nmot_w                Y=rl_w
+  KFNWSE                12×16 =  384B  unit=°CA    X=nmot_w                Y=rl_w
+  KFNWWLE               12×16 =  384B  unit=°CA    X=nmot_w                Y=rl_w
+
+## Timing Corr
+  KFTVSA                 5× 8 =   80B  unit=s      X=nmot_w                Y=tmot
+  KFTVSAKAT              4× 8 =   64B  unit=s      X=nmot_w                Y=tahsost_w
+  KFTVSAVG               5× 8 =   80B  unit=s      X=nmot_w                Y=tmot
+
+## Air Charge
+  KFLUAR                 8× 8 =  128B  unit=%      X=nmot_w                Y=rl_w
+  KFLUAR1                8× 8 =  128B  unit=%      X=nmot_w                Y=rl_w
+  KFLUAR2                8× 8 =  128B  unit=%      X=nmot_w                Y=rl_w
