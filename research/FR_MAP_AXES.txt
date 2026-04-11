@@ -1,0 +1,174 @@
+# Bosch MED17 Map Axis Definitions
+# 106 maps with axis info from Stützstellen
+
+## Tuning-relevant maps with confirmed axes
+
+  KFLAMKR
+    Description: Wichtungsfaktor für Anfettung bei Zündwinkelspätverstellung
+    X: nmot (RPM) SST=SNM06GKUB — Stützstellen KFLAMKR, DLAMOB
+
+  KFNWRDE
+    Description: Kennfeld D-Anteil Nockenwellenregler Einlaß
+    X: nmot_w (RPM) SST=SNM06NWUW — Drehzahl Stützstellenverteilung für NW-Regler Einlaß
+
+  KFNWRPE
+    Description: Kennfeld P-Anteil Nockenwellenregler Einlaß
+    X: nmot_w (RPM) SST=SNM06NWUW — Drehzahl Stützstellenverteilung für NW-Regler Einlaß
+
+  KFNWRSIE
+    Description: Kennfeld I-Anteil Nockenwellenregler Einlaß
+    X: nmot_w (RPM) SST=SNM06NWUW — Drehzahl Stützstellenverteilung für NW-Regler Einlaß
+
+  KFTVSA
+    Description: Verzögerungszeit für Schubabschalten
+    X: nmot (RPM) SST=SNM08SAUB — Stützstellenverteilung
+
+  KFTVSAKAT
+    Description: Verzögerungszeit Schubabschalten bei hohen Drehzahlen und hohen KAT-Temperatur
+    X: nmot (RPM) SST=SNM08SAUB — Stützstellenverteilung
+
+  KFTVSAVG
+    Description: Verzögerungszeit für Schubabschalten bei Gangwechsel
+    X: nmot (RPM) SST=SNM08SAUB — Stützstellenverteilung
+
+  KFZW
+    Description: Zündwinkelkennfeld
+    X: nmot_w (RPM) SST=SNM16ZWGUW — Stützstellenverteilung Drehzahl für Grundzündwinkel (16 Stützstellen)
+
+  KFZW2
+    Description: Zündwinkelkennfeld Variante 2
+    X: nmot_w (RPM) SST=SNM16ZWGUW — Stützstellenverteilung Drehzahl für Grundzündwinkel (16 Stützstellen)
+
+  KFZWLB1
+    Description: Zündwinkelkennfeld bei geschlossener Ladungsbewegungsklappe
+    X: nmot_w (RPM) SST=SNM16ZWGUW — Stützstellenverteilung Drehzahl für Grundzündwinkel (16 Stützstellen)
+
+  KFZWLB2
+    Description: Zündwinkelkennfeld Variante 2 bei geschlossener Ladungsbewegungsklappe
+    X: nmot_w (RPM) SST=SNM16ZWGUW — Stützstellenverteilung Drehzahl für Grundzündwinkel (16 Stützstellen)
+
+  KFZWMN
+    Description: Min-Zündwinkel
+    X: nmot_w (RPM) SST=SNM16ZWMUW — Stützstellenverteilung Drehzahl, 16 Sst. für %ZWMIN
+
+  KFZWOP
+    Description: optimaler Zündwinkel
+    X: nmot_w (RPM) SST=SNM16OPUW — Stützstellenverteilung Drehzahl
+
+  KFZWOP2
+    Description: optimaler Zündwinkel Variante 2
+    X: nmot_w (RPM) SST=SNM16OPUW — Stützstellenverteilung Drehzahl
+
+  KFZWOPL
+    Description: Optimaler Zündwinkel, Ladungsbewegungsklappe Schichtstellung
+    X: nmot_w (RPM) SST=SNM16OPUW — Stützstellenverteilung Drehzahl
+
+
+## All maps with axis references
+
+  AINTKAN                         x=nmot                                    Anzahl Intervalle mit Katschädigung für Ti-Absch
+  ANALUN                          x=nmot                                    Anzahl Verbrennungen für Ausblendungen nach erkan
+  AZKELDYN                        x=nmot                                    Zündungen pro Zylinder bei KR-Lastdynamik => Klop
+  AZKRLDYN                        x=nmot                                    Anzahl Zündungen pro Zyl. bei KR-Lastdynamik
+  AZKRNDYN                        x=nmot                                    Anzahl Zündungen für KR-Drehzahldynamik
+  DLAMOB                          x=nmot                                    Delta Lambda bei Overboost
+  DLURMIN                         x=nmot                                    Drehzahlabh. Laufunruhe-Referenz-Minimalwert 1
+  DWKRMSN                         x=nmot                                    delta Winkel KR Abstand zur gemittelten Spätverst
+  DWNWABGE                        x=nmot_w                                  Max-Winkel zur Berechnung der Sollwertänderungsbe
+  DWNWAMXE                        x=nmot_w                                  Max-Winkel zur Abschaltung der Sollwertänderungsb
+  DZWDYN                          temp=tmot                                 Frühverschiebung des Brenngrenzenzündwinkels bei
+  DZWTIN                          x=nmot                                    delta-Zündwinkel bei Tip in
+  FZNSMTM                         temp=tmot                                 Korrekturfaktor Zeitkonstante abhängig von tmot
+  KEMLN                           x=nmot                                    Messfensterlänge für Klopfregelung
+  KFBADE                          x=nmot, temp=tmot                         Faktor Beschleunigungsanreicherung Direkteinspritz
+  KFDWBHO1SK                      x=nmot                                    Deltawinkel Einspritzbeginn für 1.Saughub-ES kalt
+  KFDYESPF                        x=nmot                                    Lastdynamikerkennungsschwelle
+  KFDYESPFOF                      x=nmot                                    Dynamikvorhalt Offsetschwelle
+  KFDZK                           x=nmot_w                                  delta Zündwinkel bei Dauerklopfen
+  KFFDLBTS                        x=nmot                                    Faktor Delta Lambdasoll für Bauteileschutz
+  KFFLDEO                         x=nmot_w                                  Faktor für Ladedruckeingriff auf Overboostwert du
+  KFFLLDE                         x=nmot_w                                  Faktor für langsamen Ladedruckeingriff auf rlmax 
+  KFGRPWBHDY                      x=nmot                                    Gradientenschwelle für Korrektur Beginn 1. Saugro
+  KFKE0                           x=nmot                                    Klopferkennungsfaktorkennfeld Zylinderzähler 0
+  KFKE1                           x=nmot                                    Klopferkennungsfaktorkennfeld Zylinderzähler 1
+  KFKE2                           x=nmot                                    Klopferkennungsfaktorkennfeld Zylinderzähler 2
+  KFKE3                           x=nmot                                    Klopferkennungsfaktorkennfeld Zylinderzähler 3
+  KFKHSWS                         x=nmot_w                                  Kennfeld Anforderung Wärmestrom im Abgas für Kat
+  KFLAFWL                         temp=tmot                                 Offset Lambda-Motor-Soll
+  KFLAMKR                         x=nmot                                    Wichtungsfaktor für Anfettung bei Zündwinkelspä
+  KFLBTS                          x=nmot                                    Lambdasoll für Bauteileschutz
+  KFLBTSLBKO                      x=nmot                                    Lambdasoll für Bauteileschutz bei offener LBK
+  KFLRST                          x=nmot_w                                  Kennfeld Streckentotzeit
+  KFLRSZ                          x=nmot_w                                  Kennfeld Streckenzeitkonstante der LRS, 16-Bit
+  KFMAKR                          x=nmot                                    Kennfeld Meßfensteranfang Klopfregelung
+  KFMAKRUK                        x=nmot                                    Kennfeld Meßfensteranfang Klopfregelung bei unters
+  KFMDS                           x=nmot_w                                  Schleppmoment Drehzahl- und Lastabhängigkeit
+  KFMRES                          x=nmot                                    LLR: Basis Momentenreserve im LL und ll-nahem Bere
+  KFMRESFS                        x=nmot                                    LLR: Basis Momentenreserve im LL und LL-nahem Bere
+  KFMRESK                         x=nmot                                    LLR: Basis Momentenreserve im LL und ll-nahem Bere
+  KFMRESKH                        temp=tmot                                 Momentenreserve bei Kat.heizen
+  KFMRESNL                        x=nmot                                    Momentenreserve im nicht Leerlauf
+  KFNLLNST                        temp=tmot                                 Drehzahlverlauf nach Start
+  KFNWRDE                         x=nmot_w                                  Kennfeld D-Anteil Nockenwellenregler Einlaß
+  KFNWRPE                         x=nmot_w                                  Kennfeld P-Anteil Nockenwellenregler Einlaß
+  KFNWRSIE                        x=nmot_w                                  Kennfeld I-Anteil Nockenwellenregler Einlaß
+  KFSWKFZK                        x=nmot_w                                  Schwelle der ZW-Spätverstellungen für ZW-Kennfel
+  KFSWKFZKR                       x=nmot_w                                  Schwelle der ZW-Spätverstellungen für Rückschal
+  KFSZKLAMFA                      x=nmot                                    Schwelle für Zeitkonstante bei Filterung Anfettun
+  KFTARX                          x=nmot_w                                  Kennfeld Maximalfuellung Tans Korrekturfaktor
+  KFTARXB                         x=nmot_w                                  Basiswerte Kennfeld Maximalfuellung Tans Korrektur
+  KFTARXZK                        x=nmot_w                                  Kennfeld Maximalfuellung Tans Korrekturfaktor bei 
+  KFTLAFA                         x=nmot                                    Kennfeld Verzögerungszeit bis Lambda Fahrerwunsch
+  KFTVSA                          x=nmot                                    Verzögerungszeit für Schubabschalten
+  KFTVSAKAT                       x=nmot                                    Verzögerungszeit Schubabschalten bei hohen Drehza
+  KFTVSAVG                        x=nmot                                    Verzögerungszeit für Schubabschalten bei Gangwec
+  KFTWBHDY                        x=nmot                                    Zeitkonstante für Korrekturwinkel Beginn 1. Saugr
+  KFVADE                          x=nmot, temp=tmot                         Faktor Verzögerungsabmagerung Direkteinspritzung
+  KFVSTVG                         x=nmot_w                                  Kennfeld Steigungsanteil für stationäre Volumenb
+  KFVSTVO                         x=nmot_w                                  Kennfeld Offset für stationäre Volumenberechnung
+  KFWBHO1SLE                      x=nmot                                    Winkel Beginn 1.Saughub-ES warm in den EA HO1 bei 
+  KFWBHO1SWE                      x=nmot                                    Winkel Beginn 1.Saughub-ES warm in den EA HO1, erw
+  KFWMABG                         temp=tmst                                 Kennfeld für Wärmemengen-Schwellwert Taupunktend
+  KFWMFK                          temp=tmst                                 Kennfeld für Wärmemengen-Schwellwert Taupunktend
+  KFWMKAT                         temp=tmst                                 Kennfeld für Wärmemengen-Schwellwert Taupunktend
+  KFZKLAMFAW                      x=nmot                                    Zeitkonstante Filterung Anfettung durch Fahrerwuns
+  KFZW                            x=nmot_w                                  Zündwinkelkennfeld
+  KFZW2                           x=nmot_w                                  Zündwinkelkennfeld Variante 2
+  KFZWLB1                         x=nmot_w                                  Zündwinkelkennfeld bei geschlossener Ladungsbeweg
+  KFZWLB2                         x=nmot_w                                  Zündwinkelkennfeld Variante 2 bei geschlossener L
+  KFZWMN                          x=nmot_w                                  Min-Zündwinkel
+  KFZWOP                          x=nmot_w                                  optimaler Zündwinkel
+  KFZWOP2                         x=nmot_w                                  optimaler Zündwinkel Variante 2
+  KFZWOPL                         x=nmot_w                                  Optimaler Zündwinkel, Ladungsbewegungsklappe Schi
+  KLDWBHDY                        x=nmot                                    Korrekturwinkel Beginn 1. Saugrohr-ES warm in der 
+  KLFKVNWENM                      x=nmot_w                                  Korrekturfaktor für berechnete Verstellgeschwindi
+  KLSWBHTKR                       x=nmot                                    Temperaturschwelle für Korrektur Beginn 1. Saugro
+  KLTDGRDPS                       x=nmot                                    Zeitverzögerung Korrekturwinkel Beginn 1. Saugroh
+  KLTLAFAKR                       x=nmot                                    Verzögerungszeit Lambda Fahrerwunsch bei Zündwin
+  KLWLAFWL                        x=nmot                                    Wichtungskennlinie Offset Lambda Motor soll
+  KRAL1N                          x=nmot                                    Klopfregeladaption Lastbereich 1
+  KRAL2N                          x=nmot                                    Klopfregeladaption Lastbereich 2
+  KRAL3N                          x=nmot                                    Klopfregeladaption Lastbereich 3
+  KRAL4N                          x=nmot                                    Klopfregeladaption Lastbereich 4
+  KRAL5N                          x=nmot                                    Klopfregeladaption Lastbereich 5
+  KRDWSN                          x=nmot                                    Klopfregelung delta - Winkel Sicherheit
+  KRDYESP                         x=nmot                                    Erkennungsschwelle für Lastdynamik mit Fahrpedalw
+  KRDYESPOF                       x=nmot                                    Offset für Lastdynamik mit Fahrpedalwert
+  KRMXN                           x=nmot                                    maximale Spätverstellung
+  KTNWSABGKE                      x=nmot, temp=tmotnwabg                    Zeitkonstante für Sollwertänderungsbegrenzung Ei
+  KTNWSNABGE                      x=nmot, temp=tmotnwabg                    Zeitkonstante für negative Sollwertänderungsbegr
+  KTNWSPABGE                      x=nmot, temp=tmotnwabg                    Zeitkonstante für positive Sollwertänderungsbegr
+  LKRN                            x=nmot                                    Lastschwelle Klopfregelung
+  NFS2M                           temp=tmot                                 Solldrehzahl 2 Fahrstufenschalter ein
+  NFSKHM                          temp=tmot                                 LL-Solldrehzahl mit Fahrstufe und Katheizen
+  NGKRWN                          x=nmot                                    Schwellwert Drehzahlgradient für Dynamikerkennung
+  NLL2M                           temp=tmot                                 Solldrehzahl 2
+  NLLKHM                          temp=tmot                                 Leerlaufsolldrehzahl bei Kat.-Heizung
+  NLLMG                           temp=tmot                                 Solldrehzahl
+  NLLMGFS                         temp=tmot                                 Solldrehzahl bei eingel. Fahrstufe für Automatikf
+  RKBAUM                          temp=tmot                                 rk-Schwelle für BA-Anzeige
+  RKVAUM                          temp=tmot                                 rk-Schwelle für VA-Anzeige
+  RLLRHON                         x=nmot                                    Kennlinie über nmot, obere rL Regelgrenze für Re
+  RLLRHUN                         x=nmot                                    Kennlinie über nmot, untere rL Regelgrenze für R
+  ZUKDEM                          temp=tmot                                 Zeitkonstante ÜK Direkteinspritzung abhängig von
+  ZUKNSTM                         temp=tmot                                 Abregelzeitkonstante ÜK-Faktor im Nachstart abhä

@@ -1,0 +1,115 @@
+# CONFIRMED Map Specifications — FR + Binary Analysis
+# Verified against real 06J906026AF CCTA MED17.5 binary
+
+
+============================================================
+  KFMIOP
+============================================================
+  type           : KF
+  category       : torque
+  x_axis         : RPM
+  y_axis         : rl (load %)
+  dim_ccta       : 8x7 + shadow
+  elem           : uint16
+  scale          : 0.1
+  unit           : Nm
+  range          : 0-600
+  Confirmed: 06J906026AFB @ 0x040570
+  notes          : Paired with KFMIRLS safety copy. Both must match.
+
+============================================================
+  KFMIRLS
+============================================================
+  type           : KF
+  category       : torque_safety
+  x_axis         : RPM
+  y_axis         : rl (load %)
+  dim_ccta       : 8x7
+  elem           : uint16
+  scale          : 0.1
+  unit           : Nm
+  range          : 0-600
+  notes          : Immediately follows KFMIOP. Identical values required.
+
+============================================================
+  KFLDRAPP
+============================================================
+  type           : KF
+  category       : boost
+  x_axis         : RPM
+  y_axis         : driver demand
+  dim_ccta       : 5x13
+  elem           : uint16
+  scale          : 1.0
+  unit           : mbar
+  range          : 800-3500
+  Confirmed: 06J906026AFB @ 0x0509C0
+  notes          : Boost target in mbar absolute. 1013=atmospheric.
+
+============================================================
+  KFLAMKR
+============================================================
+  type           : KF
+  category       : lambda
+  x_axis         : nmot (6 RPM breakpoints from SNM06GKUB)
+  y_axis         : rl (load)
+  dim_ccta       : 12x14
+  elem           : uint8
+  scale          : 1/128
+  unit           : lambda
+  range          : 0.80-1.10
+  Confirmed: 06J906026AFB @ 0x0542A8
+  notes          : WOT enrichment. 128=stoich(1.0), 102=0.80(rich), 141=1.10(lean).
+
+============================================================
+  KFZWOP
+============================================================
+  type           : KF
+  category       : ignition
+  x_axis         : nmot (16 RPM breakpoints from SNM16OPUW)
+  y_axis         : rl (load)
+  dim_ccta       : 16xN
+  elem           : uint16
+  unit           : °KW
+  range          : 0-55
+  notes          : Primary ignition. 16 RPM columns confirmed from FR. Exact row count and scaling TBD — may use grouped Stützstellen.
+
+============================================================
+  KFZWMN
+============================================================
+  type           : KF
+  category       : ignition_limit
+  x_axis         : nmot (16 RPM breakpoints from SNM16ZWMUW)
+  y_axis         : rl (load)
+  dim_ccta       : 16xN
+  elem           : uint16
+  unit           : °KW
+  range          : -15-40
+  notes          : Minimum ignition angle (knock floor). 16 RPM columns.
+
+============================================================
+  KFTVSA
+============================================================
+  type           : KF
+  category       : overrun
+  x_axis         : nmot (8 RPM breakpoints from SNM08SAUB)
+  y_axis         : tmot (5 temp breakpoints from STM05SAUB)
+  dim_ccta       : 5x8
+  elem           : uint16
+  unit           : ms
+  range          : 0-50
+  notes          : Overrun fuel cut delay time. Grouped by temp×RPM.
+
+============================================================
+  KFPSMXHOS
+============================================================
+  type           : KF
+  category       : boost_limit
+  x_axis         : nmot
+  y_axis         : misol (torque request)
+  dim_ccta       : varies
+  elem           : uint16
+  scale          : 1.0
+  unit           : mbar
+  range          : 800-3500
+  notes          : Max boost pressure for high octane fuel. Safety limit.
