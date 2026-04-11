@@ -1,0 +1,111 @@
+# Cross-variant common parameters
+# Parameters found in BOTH MED17.5 (EA888) AND MED17.1.62 (TTRS)
+# These are stable Bosch names usable across all MED17 variants
+
+## Common KF maps: 36
+  KFBDEMFA
+  KFETAST
+  KFFWLKFTBR
+  KFGMISSCH
+  KFHSSLDSUP
+  KFLBKAPP
+  KFLBKHKSS
+  KFLBKHMMS
+  KFLBKHOKHS
+  KFLBKHOMS
+  KFLBKHOMTA
+  KFLBKHOMTM
+  KFLBKHOSS
+  KFLBKHTAKZ
+  KFLBKSCHS
+  KFLBKSKHS
+  KFMIOP
+  KFMSNWDKVP
+  KFMWG
+  KFNWEGLOWR
+  KFNWEGM
+  KFPSMXHOS
+  KFPSMXRKAP
+  KFPSMXSCH
+  KFPVTMSV
+  KFRLMNSCH
+  KFSDLDSUA
+  KFSVDLDUVP
+  KFTVSA
+  KFTVSAGNG
+  KFTVSAKAT
+  KFWDKMSNVP
+  KFWMISSCH
+  KFWTBR
+  KFXXXRN
+  KFXYZRN
+
+## Common KL curves: 13
+  KLDLUL
+  KLDNVSA
+  KLFEXPSL
+  KLISENTA
+  KLMSABPNT
+  KLPSOLNGRD
+  KLSDKSUA
+  KLSQRFT
+  KLTABPNT
+  KLTLDUMSDK
+  KLTNM
+  KLXXXN
+  KLXYZN
+
+## Common CW codewords: 34
+  CWBDEMKO
+  CWBDEMUM
+  CWBGDVENL
+  CWBGFKMS
+  CWBGMSHMDK
+  CWBGRLMXS
+  CWBGRLP
+  CWBGWDKBA
+  CWBKDVENL
+  CWDDKV
+  CWDKNOLU
+  CWDLDP
+  CWDLRIKL
+  CWDVEFO
+  CWFKPLSINI
+  CWFUEDK
+  CWGGLBK
+  CWLBK
+  CWLDRPLS
+  CWLDUVST
+  CWMDAPP
+  CWMODAP
+  CWNLKO
+  CWNWEGTR
+  CWPIRGKL1
+  CWPIRGKL2
+  CWPSLBKE
+  CWPSLDE
+  CWPSLDE2
+  CWPSUVSE
+  CWRLAPPL
+  CWSAWE
+  CWVPSKO
+  CWWDKSOM
+
+
+# =============================================================
+# Key tuning-relevant maps (cross-variant)
+# =============================================================
+
+  KFMIOP                Kennfeld Moment Istwert Optimaler Punkt — WOT torque request
+  KFMIRL                Kennfeld Moment Istwert Relative Luftfuellung — torque vs air fill (EA888 only)
+  KFTVSA                Kennfeld Timing Verstellung Saugrohr Ansaugung — base ignition timing
+  KFZWOP                Kennfeld Zuendwinkel Optimal — optimal ignition angle (EA888)
+  KFZWMN                Kennfeld Zuendwinkel Minimum — minimum ignition angle / knock retard limit (EA888)
+  KFLDR*                Ladedruck (boost pressure) control maps
+  KFWDK*                Wastegate/throttle control maps
+  KFRLMN*               Relative Luftfuellung Minimum — min air fill maps
+  KFPSMX*               Pressure Maximum — max boost pressure maps
+  KFNMAX*               Speed Maximum — rev limiter maps (EA888)
+  KFLAM*                Lambda control maps (EA888)
+  KFETAST               Einspritztiming Start — injection timing at start
+  CWBGRLP               Codewort Berechnete Groesse Relative Luftfuellung Priorisierung
