@@ -1,0 +1,260 @@
+# Bosch MED17 Diagnostic Code Reference (CD Codes)
+# Maps to DFC switch entries in firmware
+# Total: 232 CD codes from EA888 + TTRS FR
+
+
+## Boost/Wastegate (2 codes)
+  CDCLDR                   
+  CDTLDR                   
+
+## Cam/VVT (25 codes)
+  CDCANWSE                 
+  CDCANWSE2                
+  CDCENWS                  
+  CDCENWSE                 
+  CDCENWSE2                
+  CDCNWS                   
+  CDCNWSA                  
+  CDCNWSE                  
+  CDKANWSE                 
+  CDKANWSE2                
+  CDKENWS                  
+  CDKENWSE                 
+  CDKENWSE2                
+  CDKNWS                     Vivace (version fdr3-26g of May 22 2007 12:41:16), processed at Wed Ju
+  CDKNWSA                    Vivace (version fdr3-26g of May 22 2007 12:41:16), processed at Wed Ju
+  CDKNWSE                    Vivace (version fdr3-26g of May 22 2007 12:41:16), processed at Wed Ju
+  CDNWS                    
+  CDTANWSE                 
+  CDTANWSE2                
+  CDTENWS                  
+  CDTENWSE                 
+  CDTENWSE2                
+  CDTNWS                   
+  CDTNWSA                  
+  CDTNWSE                  
+
+## Catalyst (3 codes)
+  CDKAT                    
+  CDKATF                   
+  CDKATSP                  
+
+## Component (9 codes)
+  CDCECTS                  
+  CDCHDEVL1                
+  CDCHDEVL2                
+  CDCHDEVL3                
+  CDCHDEVL4                
+  CDCHDEVL5                
+  CDCHDEVL6                
+  CDCHDEVL7                
+  CDCHDEVL8                
+
+## EGR (5 codes)
+  CDAGR                    
+  CDAGRE                   
+  CDAGRL                   
+  CDAGRS                   
+  CDAGRV                   
+
+## EVAP/Purge (5 codes)
+  CDCTEVE                  
+  CDTKS1                   
+  CDTKS2                   
+  CDTKS3                   
+  CDTKS4                   
+
+## Exhaust Temp (8 codes)
+  CDATNV                   
+  CDATR                    
+  CDATS                    
+  CDATV                    
+  CDATVH                   
+  CDATVV                   
+  CDLATP                   
+  CDLATV                   
+
+## Knock (1 codes)
+  CDCKRKE                  
+
+## Lambda/O2 (4 codes)
+  CDDYLSH                  
+  CDLSH                    
+  CDLSHV                   
+  CDRHLSH                  
+
+## O2 Heater (7 codes)
+  CDCHSH                   
+  CDCHSHE                    Umweltbedingungen HSHE:
+  CDHSH                    
+  CDHSHE                   
+  CDRHSH                   
+  CDTHSH                   
+  CDTHSHE                    Fehlerklasse HSHE:
+
+## Other (159 codes)
+  CDAAV                      Funktion über Codewort CDAGR freigegeben
+  CDALLR                   
+  CDASG                    
+  CDBKVP                   
+  CDCHSVE                  
+  CDCKPESE                 
+  CDCKS1                   
+  CDCKS2                   
+  CDCKS3                   
+  CDCKS4                   
+  CDCLASH                  
+  CDCLAVH                  
+  CDCLBKE                  
+  CDCLDE                     Umweltbedingungen LDE
+  CDCLDE2                    Umweltbedingungen LDE
+  CDCLDPE                    Vivace (version fdr3-26g of May 22 2007 12:41:16), processed at Wed Ju
+  CDCLKDVK                   Umweltbedingungen
+  CDCLUES1E                
+  CDCMD                    
+  CDCMD00                  
+  CDCMD01                  
+  CDCMD02                  
+  CDCMD03                  
+  CDCMD04                  
+  CDCMD05                  
+  CDCMD06                  
+  CDCMD07                  
+  CDCMD08                  
+  CDCMD09                  
+  CDCMD10                  
+  CDCMD11                  
+  CDCMDB                   
+  CDCMKUPS                 
+  CDCMSVE                  
+  CDCMSVE2                 
+  CDCMTRE                  
+  CDCSGEEW                 
+  CDCTA                    
+  CDCTAHFM                 
+  CDCTANKL                 
+  CDCTES                   
+  CDCTKAC                  
+  CDCTM                    
+  CDCUVSE                    Umweltbedingungen UVSE:
+  CDCWFS                   
+  CDCZWPE                  
+  CDDIONSG                 
+  CDDMTL                   
+  CDDSBKV                  
+  CDDSPLAUS                
+  CDDST                    
+  CDDTESK                    Funktion über Codewort CDDYLSU freigegeben
+  CDDTKA                   
+  CDDYLSF                  
+  CDDYLSU                  
+  CDEDSS                   
+  CDEGFE                   
+  CDEHFM                   
+  CDEONV                   
+  CDFRST                   
+  CDFTDLA                  
+  CDGGGTS                  
+  CDHELSU                  
+  CDHLS                    
+  CDHNOHK                  
+  CDHNOHKE                 
+  CDHRLSU                  
+  CDHRLSUE                 
+  CDHSF                    
+  CDHSFE                   
+  CDHSV                    
+  CDHSVSA                  
+  CDICLSU                  
+  CDKKS1                   
+  CDKKS2                   
+  CDKKS3                   
+  CDKKS4                   
+  CDKLASH                  
+  CDKLDPE                  
+  CDKMD                    
+  CDKMD00                  
+  CDKMD01                  
+  CDKMD02                  
+  CDKMD03                  
+  CDKMD04                  
+  CDKMD05                  
+  CDKMD06                  
+  CDKMD07                  
+  CDKMD08                  
+  CDKMD09                  
+  CDKMD10                  
+  CDKMD11                  
+  CDKMDB                   
+  CDKTA                    
+  CDKTAHFM                 
+  CDKTKAC                  
+  CDKTSP                   
+  CDKVS                    
+  CDKVSCMB                 
+  CDKVSSC                  
+  CDLASF                   
+  CDLASH                   
+  CDLBK                    
+  CDLBKF                   
+  CDLBKO                   
+  CDLDP                    
+  CDLLR                    
+  CDLSF                    
+  CDLSFV                     Seite 150 von 5864
+  CDLSV                    
+  CDLSVE                   
+  CDLSVST                  
+  CDLSVV                   
+  CDNOHK                   
+  CDNOHKP                  
+  CDNOLSU                  
+  CDPCV                    
+  CDPLLSU                  
+  CDRVCALCENBL_SY          
+  CDRVDIAENBL_SY           
+  CDSALSU                  
+  CDSKNO                   
+  CDSWE                    
+  CDTANKL                  
+  CDTECTS                  
+  CDTES                    
+  CDTHSVE                  
+  CDTLASH                  
+  CDTLDE                     Fehlerklasse LDE
+  CDTLDE2                    Fehlerklasse LDE
+  CDTLDPE                  
+  CDTLKVDK                 
+  CDTMD                    
+  CDTMD00                  
+  CDTMD01                  
+  CDTMD02                  
+  CDTMD03                  
+  CDTMD04                  
+  CDTMD05                  
+  CDTMD06                  
+  CDTMD07                  
+  CDTMD08                  
+  CDTMD09                  
+  CDTMD10                  
+  CDTMD11                  
+  CDTMDB                   
+  CDTNX                    
+  CDTSGEEW                 
+  CDTTA                    
+  CDTTAHFM                 
+  CDTTANKL                 
+  CDTTES                   
+  CDTTKAC                  
+  CDTTM                    
+  CDTUVSE                    Fehlerklasse UVSE:
+  CDTWFS                   
+  CDULSU                   
+  CDVKT                    
+  CDZGST                   
+
+## Secondary Air (4 codes)
+  CDCSLPE                  
+  CDCSLVE                  
+  CDSLS                    
+  CDSLSE                   

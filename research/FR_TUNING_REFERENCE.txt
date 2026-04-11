@@ -1,0 +1,609 @@
+# Bosch MED17 Tuning Map Reference
+# Extracted from EA888 MED17.5 + TTRS MED17.1.62 Funktionsrahmen
+# Maps organized by tuning function with descriptions
+
+
+======================================================================
+  AIR_CHARGE (37 maps)
+======================================================================
+
+  KFLUAR                               Kennfeld für Laufunruhe−Abstandsmass−Referenzwert
+  KFLUAR1                              Kennfeld für Laufunruhe−Abstandsmass−Referenzwert
+  KFLUAR1_0_A                        
+  KFLUAR1_1_A                        
+  KFLUAR2                              Kennfeld für Laufunruhe−Abstandsmass−Referenzwert
+  KFLUAR2_0_A                        
+  KFLUAR2_1_A                        
+  KFLUAR3                            
+  KFLUAR4                            
+  KFLUARHM                           
+  KFLUARMN                             Kennfeld für Laufunruhe−Abstandsmass−Referenzwert−Minimalwert
+  KFLUARS                            
+  KFLUARV                            
+  KFLUAR_0_A                         
+  KFLUAR_1_A                         
+  KFLUESIC                           
+  KFLURB                               Kennfeld für Laufunruhe−Referenz−Basiswert
+  KFLURB1                              Kennfeld für Laufunruhe−Referenz−Basiswert
+  KFLURB1_0_A                        
+  KFLURB1_1_A                        
+  KFLURB2                              Kennfeld für Laufunruhe−Referenz−Basiswert
+  KFLURB2_0_A                        
+  KFLURB2_1_A                        
+  KFLURB3                            
+  KFLURB4                            
+  KFLURBHM                           
+  KFLURBS                            
+  KFLURBV                            
+  KFLURB_0_A                         
+  KFLURB_1_A                         
+  KFLURM                               Kennfeld für Laufunruhe−Referenzwert zur Mehrfachaussetzererkennung −>Lum−V
+  KFLURM1                              Kennfeld für Laufunruhe−Referenzwert zur Mehrfachaussetzererkennung −>Lum−V
+  KFLURM1_0_A                        
+  KFLURM1_1_A                        
+  KFLURM_0_A                         
+  KFLURM_1_A                         
+  KFLURSFAKPLS                         Kennfeld der Skalierungsfaktoren für fsr_w fsrst_w Plaus−- export MAP_INDIV
+
+======================================================================
+  AIR_FILL (15 maps)
+======================================================================
+
+  KFRLATR                            
+  KFRLMN                             
+  KFRLMNHOS                          
+  KFRLMNHP3                          
+  KFRLMNHP3K                         
+  KFRLMNHP3Z                         
+  KFRLMNSCH                          
+  KFRLMNTHO2                         
+  KFRLMNTHO3                         
+  KFRLMXRED                          
+  KFRLSMDNRE                         
+  KFRLSMDNREAH                       
+  KFRLXPTN                             Korrekturfaktor für die maximale reduzierte Füllung, als Funktion der Motor
+  KFRLXTSRN                            Grenze der Maximalen Sollluftfüllung abhängig von Saugrohrtemperatur
+  KFRLXV2N                             Korrekturfaktor für die maximale reduzierte Füllung, als Funktion der Motor
+
+======================================================================
+  BOOST_CONTROL (12 maps)
+======================================================================
+
+  KFLDRAPP                           
+  KFLDRAPPW                            Kennfeld für LDR−Applikation ohne Md−Koordination
+  KFLDRAPPW2                         
+  KFLDRAPPWA                         
+  KFLDRL                             
+  KFLDRQ0                            
+  KFLDRQ0H                             Korrektur des Regelparameter P−Antail, Drehzahl und Hö- local
+  KFLDRQ1                            
+  KFLDRQ1H                             Korrektur des Regelparameter I−Antail, Drehzahl und Höhe abhängig
+  KFLDRQ2                              Kennfeld LDR−Reglerparameter Q2
+  KFLDRQ2H                             Korrektur des Regelparameter D−Antail, Drehzahl und Hö- local
+  KFLDRSNST                          
+
+======================================================================
+  BOOST_LIMIT (20 maps)
+======================================================================
+
+  KFLBKAPP                             Kennfeld LBK−Sollwert zur Applikation
+  KFLBKAPPRN                         
+  KFLBKHKHS2                           Kennfeld LBK−Sollwert im Homogenbetrieb während Katheizen (2−Pkt)
+  KFLBKHKSM                            Kennfeld LBK−Sollwert im Homogenbetrieb Klopfschutz
+  KFLBKHKSM2                           Kennfeld LBK−Sollwert im Homogenbetrieb Klopfschutz
+  KFLBKHKSS                            Kennfeld LBK−Sollwert im Homogenbetrieb Klopfschutz
+  KFLBKHKSS2                           Kennfeld LBK−Sollwert im Homogenbetrieb Klopfschutz
+  KFLBKHMMS                          
+  KFLBKHOKHS                           Kennfeld LBK−Sollwert im Homogenbetrieb während Katheizen
+  KFLBKHOMS                            Kennfeld LBK−Sollwert im Homogenbetrieb
+  KFLBKHOMS2                           Kennfeld LBK−Sollwert im Homogenbetrieb (2−Pkt)
+  KFLBKHOMTA                           Kennfeld LBK−Sollwert im Homogenbetrieb bei warmer
+  KFLBKHOMTM                           Kennfeld LBK−Sollwert im Homogenbetrieb−Warmlauf
+  KFLBKHOSS                          
+  KFLBKHOTA2                           Kennfeld LBK−Sollwert im Homogenbetrieb bei warmer
+  KFLBKHOTM2                           Kennfeld LBK−Sollwert im Homogenbetrieb−Warmlauf
+  KFLBKHTAK2                           Kennfeld LBK−Sollwert im Homogenbetrieb bei warmer
+  KFLBKHTAKZ                           Kennfeld LBK−Sollwert im Homogenbetrieb bei warmer
+  KFLBKSCHS                          
+  KFLBKSKHS                          
+
+======================================================================
+  BOOST_REQUEST (29 maps)
+======================================================================
+
+  KFDLAQHMM                          
+  KFDLAQHMM2                         
+  KFDLAQHOM                          
+  KFDLAQHOM2                         
+  KFDLAQSCH                          
+  KFDLAQSCH2                         
+  KFDLASO                            
+  KFDLASO2                           
+  KFDLATRNL                          
+  KFDLIMSC                           
+  KFDLIMTS                           
+  KFDLSO                             
+  KFDLUESIC                          
+  KFDLULS                            
+  KFDLUR                               Kennfeld für Laufunruhedifferenz dluts Referenzwert
+  KFDLUR1                            
+  KFDLUR1_0_A                        
+  KFDLUR1_1_A                        
+  KFDLUR2                            
+  KFDLUR2_0_A                        
+  KFDLUR2_1_A                        
+  KFDLUR3                            
+  KFDLUR4                            
+  KFDLURHM                           
+  KFDLURMI                           
+  KFDLURS                            
+  KFDLURV                            
+  KFDLUR_0_A                         
+  KFDLUR_1_A                         
+
+======================================================================
+  EXHAUST_TEMP (55 maps)
+======================================================================
+
+  KFATAPIX                             Faktor Wärmeverlust an Wand für Rohrstücke (x = Werte, y = Index)
+  KFATAPIXA                          
+  KFATAPIXA2                         
+  KFATAPIXB                          
+  KFATAPIXB2                         
+  KFATAPIXC                          
+  KFATKRAHG2                         
+  KFATKRAHGD                           Kennfeld stationäre Krümmertemperatur im Homogenbetrieb ohne AGR, gedrossel
+  KFATKRARH                            Kennfeld stationäre Krümmertemperatur im Homogenbetrieb ohne AGR
+  KFATKRARH2                         
+  KFATKRARHS                           Kennfeld stationäre Krümmertemperatur im Homogenbetrieb ohne AGR für CNG od
+  KFATKRARS                            Kennfeld stationäre Krümmertemperatur im Schichtbetrieb ohne AGR
+  KFATKRARS2                         
+  KFATKRARZ2                         
+  KFATKRARZH                           Kennfeld stationäre Krümmertemperatur im Homogenbetrieb ohne AGR (Zylindera
+  KFATKRHGD2                         
+  KFATKRHKS                          
+  KFATKRHKS2                         
+  KFATLAMS                             Kennfeld Lambdakorrektur für Krümmerabgastemperatur
+  KFATLAMS2                          
+  KFATLAMSS                            Kennfeld Lambdakorrektur für Krümmerabgastemperatur für CNG oder FlexFuel
+  KFATMKHOS                            Kennfeld stationäre Krümmerabgastemperatur im HOS−Betrieb
+  KFATMKHSG                            Kennfeld stationäre Krümmerabgastemperatur im HOS−Betrieb, gedrosselt
+  KFATMKRH                             Kennfeld stationäre Krümmertemperatur im Homogenbetrieb
+  KFATMKRH2                          
+  KFATMKRHGD                           Kennfeld stationäre Krümmertemperatur im Homogenbetrieb, gedrosselt
+  KFATMKRHS                            Kennfeld stationäre Krümmertemperatur im Homogenbetrieb für CNG oder FlexFu
+  KFATMKRS                             Kennfeld stationäre Krümmerabgastemperatur im Schichtbetrieb
+  KFATMKRS2                          
+  KFATMKRSG                            Kennfeld stationäre Krümmerabgastemperatur im Schichtbetrieb gedrosselt
+  KFATMKRZH                            Kennfeld stationäre Krümmertemperatur im Homogenbetrieb (Zylinderabschaltun
+  KFATMKRZH2                         
+  KFATRARHS2                         
+  KFATVBRX                           
+  KFATVBRXA                          
+  KFATVBRXA2                         
+  KFATVBRXB                          
+  KFATVBRXB2                         
+  KFATVBRXC                          
+  KFATVPIX                           
+  KFATVPIXA                          
+  KFATVPIXA2                         
+  KFATVPIXB                          
+  KFATVPIXB2                         
+  KFATVPIXC                          
+  KFATZWHOS                            Kennfeld Zündwinkelkorrektur für Krümmerabgastemperatur, HOS−Betrieb
+  KFATZWHS                             Kennfeld Zündwinkelkorrektur für Krümmerabgastemperatur während HSP
+  KFATZWHS2                          
+  KFATZWHSW                            Kennfeld Zündwinkelkorrektur für Krümmerabgastemperatur während HSP im Warm
+  KFATZWHSW2                         
+  KFATZWMS                             Kennfeld Zündwinkelkorrektur für Krümmerabgastemperatur
+  KFATZWMS2                          
+  KFATZWMSGD                           Kennfeld Zündwinkelkorrektur für Krümmerabgastemperatur, gedrosselt
+  KFATZWMSS                            Kennfeld Zündwinkelkorrektur für Krümmerabgastemperatur für CNG oder FlexFu
+  KFATZWSGD2                         
+
+======================================================================
+  FUEL_WOT (48 maps)
+======================================================================
+
+  KFFWLAL                            
+  KFFWLHDE                           
+  KFFWLHDE_0_A                       
+  KFFWLHDE_1_A                       
+  KFFWLHDE_2_A                       
+  KFFWLHDE_3_A                       
+  KFFWLHDE_4_A                       
+  KFFWLHDE_5_A                       
+  KFFWLHKHS                          
+  KFFWLHKS                           
+  KFFWLHSP                             Kennfeld Warmlauffaktor bei HSP
+  KFFWLHSP3                            Kennfeld Warmlauffaktor bei Homogen−Split 3Facheinspritzung
+  KFFWLHSP3KH                          Kennfeld Warmlauffaktor bei Homogen−Split 3Facheinspritzung beim Katheizen
+  KFFWLHSPKH                           Kennfeld Warmlauffaktor bei HSP beim Katheizen
+  KFFWLKFTBR                         
+  KFFWLKH                              Kennfeld Warmlauffaktor während des Katheizens
+  KFFWLLDE                           
+  KFFWLN                             
+  KFFWLPFI                             Kennfeld Warmlauffaktor (SRE−Pfad)
+  KFFWLPFIKH                           Kennfeld Warmlauffaktor während des Katheizens (SRE−Pfad)
+  KFFWLRL                              Kennfeld Warmlauffaktor lastabhängiger Anteil
+  KFFWLRLHDE                         
+  KFFWLRLHDE_0_A                     
+  KFFWLRLHDE_1_A                     
+  KFFWLRLHDE_2_A                     
+  KFFWLRLHDE_3_A                     
+  KFFWLRLHDE_4_A                     
+  KFFWLRLHDE_5_A                     
+  KFFWLRLHP                            Kennfeld Warmlauffaktor lastabhängiger Anteil bei HSP
+  KFFWLRLHP3                           Kennfeld Warmlauffaktor lastabhängiger Anteil bei HP3
+  KFFWLRLHP3KH                         Kennfeld Warmlauffaktor lastabhängiger Anteil bei HP3
+  KFFWLRLHPKH                          Kennfeld Warmlauffaktor lastabhängiger Anteil bei HSP
+  KFFWLRLKH                            Kennfeld Warmlauffaktor lastabhängiger Anteil während
+  KFFWLRLPFI                           Kennfeld Warmlauffaktor lastabhängiger Anteil (SRE−Pfad)
+  KFFWLRLPFIKH                         Kennfeld Warmlauffaktor lastabhängiger Anteil während
+  KFFWLRL_0_A                        
+  KFFWLRL_1_A                        
+  KFFWLRL_2_A                        
+  KFFWLRL_3_A                        
+  KFFWLRL_4_A                        
+  KFFWLRL_5_A                        
+  KFFWLW                             
+  KFFWL_0_A                          
+  KFFWL_1_A                          
+  KFFWL_2_A                          
+  KFFWL_3_A                          
+  KFFWL_4_A                          
+  KFFWL_5_A                          
+
+======================================================================
+  IGNITION (93 maps)
+======================================================================
+
+  KFZW12_UM                            Kennfeld für optimalen Zündwinkel in der Funktionsüberwachung
+  KFZW2                              
+  KFZW210                            
+  KFZW2OUT                           
+  KFZWETAH                           
+  KFZWETAL                           
+  KFZWKEVABO                         
+  KFZWKHKTL                            Kennfeld für Soll−Zündwinkel für Katheizen bei Kaltstart (im Leerlauf)
+  KFZWKHKTT                            Kennfeld für Soll−Zündwinkel für Katheizen bei Kaltstart (in Teillast)
+  KFZWKHKW                             Kennfeld für Soll−Zündwinkel für Katheizen aufgrund Katalysator warmhalten
+  KFZWKTFSL                            Kennfeld für Soll−Zündwinkel für Katheizen bei Kaltstart bei eingelegter Fa
+  KFZWKTSFL                            Kennfeld Soll−Zündwinkel bei Kaltstart im Leerlauf (second fuel, z.B. CNG o
+  KFZWKTSFT                            Kennfeld Soll−Zündwinkel bei Kaltstart in der Teillast (second fuel, z.B. C
+  KFZWLATE                           
+  KFZWLATELB                           Kennfeld für zwlate bei Ladungsbewegung
+  KFZWLB1                            
+  KFZWLB1OUT                         
+  KFZWLB1VSO                         
+  KFZWLB2                            
+  KFZWLB2OUT                         
+  KFZWLB2VS                          
+  KFZWMN                             
+  KFZWMNGS                           
+  KFZWMNGSR                          
+  KFZWMNGS_0_A                       
+  KFZWMNGS_1_A                       
+  KFZWMNHKS                          
+  KFZWMNHPGS                         
+  KFZWMNHSP                          
+  KFZWMNKH                           
+  KFZWMNLB                           
+  KFZWMNOFFSSTRT                     
+  KFZWMNSLS                          
+  KFZWMNST                           
+  KFZWMS                             
+  KFZWMSHKS                          
+  KFZWMSLB                             Kennfeld mit dauerhaft spätest möglichem Zündwinkel bei aktiver Ladungsbewe
+  KFZWOHDN                             Optimierter Modellreferenzzündwinkel, HSP Stufe DeNOx
+  KFZWOHDN2                            Optimierter Modellreferenzzündwinkel, HSP Stufe DeNOx, Einlassnockenwelle i
+  KFZWOHDNA                            Optimierter Modellreferenzzündwinkel, HSP Stufe DeNOx, Auslassnockenwelle i
+  KFZWOHDNA2                           Optimierter Modellreferenzzündwinkel, HSP Stufe DeNOx, Einlass− und Auslass
+  KFZWOHDS                             Optimierter Modellreferenzzündwinkel, HSP Stufe DeSOx
+  KFZWOHDS2                            Optimierter Modellreferenzzündwinkel, HSP Stufe DeSOx, Einlassnockenwelle i
+  KFZWOHDSA                            Optimierter Modellreferenzzündwinkel, HSP Stufe DeSOx, Auslassnockenwelle i
+  KFZWOHDSA2                           Optimierter Modellreferenzzündwinkel, HSP Stufe DeSOx, Einlass− und Auslass
+  KFZWOHKH                             Optimierter Modellreferenzzündwinkel, HSP Stufe Katheizen
+  KFZWOHKH2                            Optimierter Modellreferenzzündwinkel, HSP Stufe Katheizen, Einlassnockenwel
+  KFZWOHKHA                            Optimierter Modellreferenzzündwinkel, HSP Stufe Katheizen, Auslassnockenwel
+  KFZWOHKHA2                           Optimierter Modellreferenzzündwinkel, HSP Stufe Katheizen, Einlass− und Aus
+  KFZWOHKW                             Optimierter Modellreferenzzündwinkel, HSP Stufe Katwarmhalten
+  KFZWOHKW2                            Optimierter Modellreferenzzündwinkel, HSP Stufe Katwarmhalten, Einlassnocke
+  KFZWOHKWA                            Optimierter Modellreferenzzündwinkel, HSP Stufe Katwarmhalten, Auslassnocke
+  KFZWOHKWA2                           Optimierter Modellreferenzzündwinkel, HSP Stufe Katwarmhalten, Einlass− und
+  KFZWOHNO                             Optimierter Modellreferenzzündwinkel, HSP Stufe Normalbetrieb
+  KFZWOHNO2                            Optimierter Modellreferenzzündwinkel, HSP Stufe Normalbetrieb, Einlassnocke
+  KFZWOHNOA                            Optimierter Modellreferenzzündwinkel, HSP Stufe Normalbetrieb, Auslassnocke
+  KFZWOHNOA2                           Optimierter Modellreferenzzündwinkel, HSP Stufe Normalbetrieb, Einlass− und
+  KFZWOHNS                             Optimierter Modellreferenzzündwinkel, HSP Stufe Nachstart Warmlauf
+  KFZWOHNS2                            Optimierter Modellreferenzzündwinkel, HSP Stufe Nachstart Warmlauf, Einlass
+  KFZWOHNSA                            Optimierter Modellreferenzzündwinkel, HSP Stufe Nachstart Warmlauf, Auslass
+  KFZWOHNSA2                           Optimierter Modellreferenzzündwinkel, HSP Stufe Nachstart Warmlauf, Einlass
+  KFZWOP                               Optimierter Modellreferenzzündwinkel
+  KFZWOP2                              Optimierter Modellreferenzzündwinkel, Einlassnockenwelle in Bedatungspositi
+  KFZWOPA                              Optimierter Modellreferenzzündwinkel, Auslassnockenwelle in Bedatungspositi
+  KFZWOPA2                             Optimierter Modellreferenzzündwinkel, Einlass− und Auslassnockenwelle in Be
+  KFZWOPHS                           
+  KFZWOPL                              Optimierter Modellreferenzzündwinkel, starke Ladungsbewegung, Einlass− und 
+  KFZWOPL2                             Optimierter Modellreferenzzündwinkel, starke Ladungsbewegung, Einlassnocken
+  KFZWOPLA                             Optimierter Modellreferenzzündwinkel, starke Ladungsbewegung, Auslassnocken
+  KFZWOPLA2                          
+  KFZWOPTBTS                         
+  KFZWOUT                            
+  KFZWOUT10                          
+  KFZWSCH                            
+  KFZWSTCOM                          
+  KFZWSTHP2                          
+  KFZWSTSCX                          
+  KFZWSTSHX                          
+  KFZWSTTDST                           Kennfeld ZWSTT Direktstart
+  KFZWSTTDST1                        
+  KFZWSTTDSW                         
+  KFZWSTTFHO                         
+  KFZWSTTGBX                           Kennfeld Startzündwinkelkorrektur bei Direktstart, abh.
+  KFZWSTTM                           
+  KFZWSTTMHD                         
+  KFZWSTTMRSTPFI                     
+  KFZWSTTWST                           Kennfeld Zündwinkel−Offset zur Drehzahlformung im Hochlauf bei Wiederholsta
+  KFZWSTZT                           
+  KFZWWLNM                           
+  KFZWWLRL                           
+  KFZWWLRLCH                         
+  KFZW_UC                            
+  KFZW_UM                            
+
+======================================================================
+  IGNITION_CORR (8 maps)
+======================================================================
+
+  KFTVSA                             
+  KFTVSAGI                           
+  KFTVSAGNG                            Kennfeld Verzögerungszeit Schubabschaltebereitschaft g- local
+  KFTVSAGNG2                           Kennfeld 2 Verzögerungszeit Schubabschaltebereitschaft
+  KFTVSAKAT                          
+  KFTVSATG                             Kennfeld Verzögerungszeit Schubabschaltebereitschaft g- local
+  KFTVSAVG                           
+  KFTVSGANG                          
+
+======================================================================
+  IGNITION_SPECIAL (5 maps)
+======================================================================
+
+  KFSZFNM                            
+  KFSZFRL                            
+  KFSZKLAMFA                           Schwelle für Zeitkonstante bei Filterung Anfettung auf
+  KFSZMN                             
+  KFSZMX                             
+
+======================================================================
+  INJECTION (20 maps)
+======================================================================
+
+  KFETADZW                           
+  KFETAKHDFL                           Kennfeld für Soll−Wirkungsgrad für Katheizen bei Dual
+  KFETAKHDFT                           Kennfeld für Soll−Wirkungsgrad für Katheizen bei Dual
+  KFETAKHKTL                           Kennfeld für Soll−Wirkungsgrad für Katheizen bei Kaltstart (im Leerlauf)
+  KFETAKHKTT                           Kennfeld für Soll−Wirkungsgrad für Katheizen bei Kaltstart (in Teillast)
+  KFETAKHKW                            Kennfeld für Soll−Wirkungsgrad für Katalysator warmhalten
+  KFETAKTFSL                           Kennfeld für Soll−Wirkungsgrad für Katheizen bei Kaltstart bei eingelegter 
+  KFETAKTLSF                           Kennfeld für Soll−Wirkungsgrad bei Kaltstart im Leerlauf (second fuel, z.B.
+  KFETAKTSFL                         
+  KFETAKTSFT                         
+  KFETAKTTSF                           Kennfeld für Soll−Wirkungsgrad bei Kaltstart in der Teillast (second fuel, 
+  KFETASLAD                            Kennfeld für Soll−Wirkungsgrad bei Aktiv−Sekundärluftdiagnose
+  KFETASLFA                            Kennfeld für Soll−Wirkungsgrad bei Bandeendetest der Sekundärluftdiagnose
+  KFETAST                            
+  KFETASV                            
+  KFETASVM                           
+  KFETAVFZG                          
+  KFETAWSSLP                         
+  KFETAZWH                           
+  KFETAZWL                           
+
+======================================================================
+  INJECTION_TIMING (21 maps)
+======================================================================
+
+  KFTECILCN                          
+  KFTEFANR                           
+  KFTEINI                              Kennfeld für Zeit zur Purgestopp−Erkennung basiert auf
+  KFTEIRLRLSN                          Kennfeld Zeitkonstante für Einschwingen von rlrlsol
+  KFTEKAFTIV                         
+  KFTEKAH                            
+  KFTEKAHKS                          
+  KFTEKAHM                           
+  KFTEKAHOS                          
+  KFTEKAS                            
+  KFTEKASCV                          
+  KFTEKAVVTN                         
+  KFTEKAX                            
+  KFTEMOTR                             Kennfeld Temperatureintrag in den Kraftstoff im HD−Rail
+  KFTETAMIMN                         
+  KFTETK                               Kennfeld Temperatureintrag in den Tank
+  KFTETPU                              Kennfeld Temperatur Druck Tankentlüftung
+  KFTEULR                            
+  KFTEVP                               Kennfeld Periodendauer TEV
+  KFTEVPUMN                            Kennfeld min. Schwelle für unplausiblen Sättigungsgrad
+  KFTEVPUMX                            Kennfeld max. Schwelle für unplausiblen Sättigungsgrad
+
+======================================================================
+  KNOCK (10 maps)
+======================================================================
+
+  KFKRDYDEL                          
+  KFKREDATI                            Kennfeld: Korrektur Nachstartfaktor für Reduzierstufe
+  KFKRFKN                            
+  KFKRINT1G                          
+  KFKRINT2G                          
+  KFKRINT3G                          
+  KFKRINTG1                          
+  KFKRINTG2                          
+  KFKRINTG3                          
+  KFKRMXNT                           
+
+======================================================================
+  KNOCK_EVAL (6 maps)
+======================================================================
+
+  KFKE0                              
+  KFKE1                              
+  KFKE2                              
+  KFKE3                              
+  KFKE4                              
+  KFKE5                              
+
+======================================================================
+  LAMBDA (5 maps)
+======================================================================
+
+  KFLAMBTS                           
+  KFLAMHAP                           
+  KFLAMKR                            
+  KFLAMKRL                           
+  KFLAMOAMP                          
+
+======================================================================
+  MAX_BOOST (3 maps)
+======================================================================
+
+  KFPSMXHOS                          
+  KFPSMXRKAP                         
+  KFPSMXSCH                          
+
+======================================================================
+  O2_SENSOR (12 maps)
+======================================================================
+
+  KFOSCFN                              Kennfeld Sauerstoff−Speicherfähigkeit eines Neu−Vorkats local
+  KFOSCFN2                             Kennfeld Sauerstoff−Speicherfähigkeit eines Neu−Vorkats, Bank 2
+  KFOSCFOP                           
+  KFOSCFOP2                          
+  KFOSCHN                              Kennfeld Sauerstoff−Speicherfähigkeit eines neuen Hauptkatalysators
+  KFOSCHN2                             Kennfeld Sauerstoff−Speicherfähigkeit eines neuen Hauptkatalysators, Bank 2
+  KFOSCHOP                           
+  KFOSCHOP2                          
+  KFOSCKORF                            Korrekturkennfeld für Lambda− und Massenstrom−Abhän- local
+  KFOSCKTD                           
+  KFOSCUN                              Kennfelder der OSC eines neuen Katalysators (Vorkatalysator bzw. Hauptkatal
+  KFOSCUN2                           
+
+======================================================================
+  RAIL_PRESSURE (15 maps)
+======================================================================
+
+  KFPRDRMX                             Kennfeld Schwelle für Ausgangswert Raildruckregler
+  KFPRNL                             
+  KFPRSHKSNL                           Sollwert Raildruck im Homogen−Klopfschutz Betrieb mit
+  KFPRSHOMNL                           Sollwert Raildruck im Homogen Betrieb mit Limp home−Modus
+  KFPRSKHLL                            Sollwert Raildruck im Kat−Heizen Betrieb während LL
+  KFPRSKHVKMIDLE                     
+  KFPRSOL                            
+  KFPRSOLHKS                           Sollwert Raildruck in Betriebsart Homogen−Klopfschutz
+  KFPRSOLHMM                           Sollwert Raildruck im Homogenmagerbetrieb
+  KFPRSOLHOM                           Sollwert Raildruck im Homogenbetrieb
+  KFPRSOLHSP                           Sollwert Raildruck in Betriebsart Homogen−Split (HSP)
+  KFPRSOLKH                            Sollwert Raildruck bei Katheizen
+  KFPRSOLOFF                         
+  KFPRSOLSCH                           Sollwert Raildruck im Schichtbetrieb
+  KFPRSOL_CEOM                       
+
+======================================================================
+  REV_LIMIT (5 maps)
+======================================================================
+
+  KFNMAXKI                           
+  KFNMAXKP                           
+  KFNMOTGR                           
+  KFNMXKI                            
+  KFNMXKP                            
+
+======================================================================
+  THROTTLE (12 maps)
+======================================================================
+
+  KFWDKMSNVP                         
+  KFWDKOFST                          
+  KFWDKSCOM                            Sollwert Drosselklappenwinkel im Start bei "change−of−mind"
+  KFWDKSST                             Sollwert Drosselklappenwinkel im Start
+  KFWDKTHO                             Sollwert Drosselklappenwinkel im Start − f (Höhe, Motorstarttemperatur)
+  KFWDKTHOEM                           Sollwert Drosselklappenwinkel im Start für Sport−Modus export MAP_INDIVIDUA
+  KFWDKTHOHY                           Sollwert Drosselklappenwinkel für Hochdrehzahlstart
+  KFWDKTHOKG                         
+  KFWDKTHOKH                         
+  KFWDKTHONG                         
+  KFWDKTHOSTSP                         Sollwert Drosselklappenwinkel im Folgestart für StartStop Systeme − f (Höhe
+  KFWDKTKHEM                         
+
+======================================================================
+  TORQUE (11 maps)
+======================================================================
+
+  KFMI12_UM                            Kennfeld optimales Motormoment in der Funktionsüberwachung
+  KFMIOP                               Kennfeld optimales Motormoment
+  KFMIOPS                            
+  KFMIRL                               Kennfeld für Berechnung Sollfüllung
+  KFMIRLS                            
+  KFMIRLS_CL                         
+  KFMIRL_CL                          
+  KFMISALFHO                         
+  KFMISALTMT                         
+  KFMI_UC                            
+  KFMI_UM                            
+
+======================================================================
+  VVT (43 maps)
+======================================================================
+
+  KFNWEGLOWR                         
+  KFNWEGLOWRA                        
+  KFNWEGM                            
+  KFNWEGM_0_A                        
+  KFNWEGM_1_A                        
+  KFNWEGRO                           
+  KFNWFKHNGA                         
+  KFNWFKHNGE                         
+  KFNWKHE                            
+  KFNWKHE1                           
+  KFNWKHE2                           
+  KFNWKHKE                           
+  KFNWKHKE1                          
+  KFNWKHKE2                          
+  KFNWKHLLE                          
+  KFNWKHLLKE                         
+  KFNWKRE                            
+  KFNWKRE1                           
+  KFNWKRE2                           
+  KFNWLLE                            
+  KFNWLLVE                           
+  KFNWRDE                            
+  KFNWRDGE                           
+  KFNWRPE                            
+  KFNWRPGE                           
+  KFNWRSIE                           
+  KFNWRSIGE                          
+  KFNWSAPE                           
+  KFNWSE                             
+  KFNWSE1                            
+  KFNWSE2                            
+  KFNWSVE                            
+  KFNWSVE1                           
+  KFNWSVE2                           
+  KFNWTME                              Faktor für Übergang von Kennfeldern für kalten auf Kennfelder für warme
+  KFNWWLE                            
+  KFNWWLE1                           
+  KFNWWLE2                           
+  KFNWWLLE                           
+  KFNWWLLVE                          
+  KFNWWLVE                           
+  KFNWWLVE1                          
+  KFNWWLVE2                          
+
+======================================================================
+  WASTEGATE (2 maps)
+======================================================================
+
+  KFWG1                              
+  KFWGV                              
+
+
+# Total: 487 tuning-relevant maps across 23 categories
