@@ -228,21 +228,25 @@ class FlashImmoPattern:
 
 FLASH_IMMO_PATTERNS = [
     FlashImmoPattern(
-        name="EDC17 IMMO-OFF (MPC)",
+        name="EDC17 IMMO-OFF (MPC5xx)",
         description=(
-            "Universal EDC17 immobilizer defeat. Modifies the IMMO check "
-            "routine in the MPC flash. Tested across VAG and non-VAG EDC17 "
-            "variants (VW, Audi, Seat, Skoda, Citroen, Ford, Opel, Renault, "
-            "Fiat, Peugeot)."
+            "EDC17 immobilizer defeat for MPC5xx (PowerPC) based ECUs. "
+            "Tested across VAG and non-VAG EDC17 diesel variants "
+            "(VW, Audi, Seat, Skoda, Citroen, Ford, Opel, Renault, "
+            "Fiat, Peugeot). Does NOT apply to TriCore-based ECUs "
+            "(MED17, ME17) — the byte pattern is MPC5xx PowerPC "
+            "instruction encoding."
         ),
         search=bytes.fromhex("F00FF480208B022022"),
         replace=bytes.fromhex("F00FF4802000008212"),
         ecu_family="EDC17",
         confirmed=True,
         notes=(
-            "9-byte pattern: first 5 bytes are anchor (F0 0F F4 80 20), "
-            "last 4 bytes are modified. Community-tested across multiple "
-            "OEMs. Pattern lives in ASW area, not calibration."
+            "9-byte MPC5xx pattern: first 5 bytes are anchor "
+            "(F0 0F F4 80 20), last 4 bytes are modified. "
+            "Community-tested across multiple OEMs. Pattern lives "
+            "in ASW area, not calibration. Not present in TriCore "
+            "binaries (MED17/ME17) — verified against 77+ files."
         ),
     ),
 ]

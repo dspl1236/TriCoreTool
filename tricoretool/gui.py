@@ -1209,6 +1209,79 @@ class DTCTab(QWidget):
 
         layout.addWidget(self.table_group)
 
+        # Bosch Codewords — named diagnostic functions
+        cw_group = QGroupBox("Bosch Codewords (Named Diagnostic Functions)")
+        cw_layout = QVBoxLayout(cw_group)
+
+        cw_desc = QLabel(
+            "Bosch Funktionsrahmen codewords identify diagnostic functions by name "
+            "across all MED17/ME17/EDC17 variants. These map to the DFC switches above."
+        )
+        cw_desc.setObjectName("subtitle")
+        cw_desc.setWordWrap(True)
+        cw_layout.addWidget(cw_desc)
+
+        self.cw_table = QTableWidget()
+        self.cw_table.setColumnCount(4)
+        self.cw_table.setHorizontalHeaderLabels(
+            ["Codeword", "Function", "Category", "Patch"])
+        self.cw_table.horizontalHeader().setStretchLastSection(True)
+        self.cw_table.horizontalHeader().setSectionResizeMode(
+            QHeaderView.ResizeToContents)
+        self.cw_table.setMaximumHeight(180)
+        self.cw_table.setEditTriggers(QTableWidget.NoEditTriggers)
+        cw_layout.addWidget(self.cw_table)
+
+        # Cross-ECU patch buttons
+        cw_btn_row = QHBoxLayout()
+        self.cw_patch_buttons = {}
+        from tricoretool.codewords import CROSS_PATCHES
+        for key, patch in CROSS_PATCHES.items():
+            btn = QPushButton(f"  {patch.name}  ")
+            btn.setToolTip(
+                f"{patch.description}\n\n"
+                f"Codewords: {', '.join(patch.codewords)}"
+            )
+            btn.setEnabled(False)
+            btn.setMinimumHeight(32)
+            self.cw_patch_buttons[key] = btn
+            cw_btn_row.addWidget(btn)
+
+        self.cw_patch_buttons["O2_DELETE"].clicked.connect(
+            lambda: self._apply_preset("emissions_off"))
+        self.cw_patch_buttons["SAI_DELETE"].clicked.connect(
+            lambda: self._apply_preset("emissions_off"))
+        self.cw_patch_buttons["EGR_DELETE"].clicked.connect(
+            lambda: self._apply_preset("emissions_off"))
+        self.cw_patch_buttons["EVAP_DELETE"].clicked.connect(
+            lambda: self._apply_preset("emissions_off"))
+        self.cw_patch_buttons["FULL_DECAT"].clicked.connect(
+            lambda: self._apply_preset("emissions_off"))
+
+        cw_layout.addLayout(cw_btn_row)
+        layout.addWidget(cw_group)
+
+        # IMMO scan
+        immo_group = QGroupBox("Immobilizer (IMMO)")
+        immo_layout = QVBoxLayout(immo_group)
+
+        self.immo_status = QLabel("Load a binary to scan for IMMO patterns.")
+        self.immo_status.setObjectName("subtitle")
+        self.immo_status.setWordWrap(True)
+        immo_layout.addWidget(self.immo_status)
+
+        self.immo_btn = QPushButton("  Apply IMMO-OFF  ")
+        self.immo_btn.setEnabled(False)
+        self.immo_btn.setToolTip(
+            "Applies confirmed flash-based IMMO defeat.\n"
+            "Currently supports EDC17 (MPC) pattern.\n"
+            "Checksum correction is required after applying."
+        )
+        self.immo_btn.clicked.connect(self._apply_immo_off)
+        immo_layout.addWidget(self.immo_btn)
+
+        layout.addWidget(immo_group)
+
         # Checksum + save
         save_row = QHBoxLayout()
         self.cs_check = QCheckBox("Fix checksums after patching")
@@ -1299,6 +1372,12 @@ class DTCTab(QWidget):
 
         # Populate switch table (primary block)
         self._populate_table()
+
+        # Populate codeword table
+        self._populate_codewords()
+
+        # Scan for IMMO patterns
+        self._scan_immo()
 
     def _populate_table(self):
         """Fill the DFC switch table from primary block."""
@@ -1520,6 +1599,108 @@ class DTCTab(QWidget):
             self.log.append(f"✓ Saved to {out_path}")
         else:
             self.log.append("Save cancelled.")
+
+    def _populate_codewords(self):
+        """Fill the codeword reference table."""
+        from tricoretool.codewords import get_switch_codewords
+
+        codewords = get_switch_codewords()
+        self.cw_table.setRowCount(len(codewords))
+
+        for i, cw in enumerate(codewords):
+            name_item = QTableWidgetItem(cw.name)
+            name_item.setForeground(QColor(COLORS["yellow"]))
+            name_item.setFont(QFont("Consolas", 10))
+            self.cw_table.setItem(i, 0, name_item)
+
+            func_item = QTableWidgetItem(cw.english)
+            self.cw_table.setItem(i, 1, func_item)
+
+            cat_item = QTableWidgetItem(cw.category.value.replace("_", " ").title())
+            cat_item.setForeground(QColor(COLORS["text_muted"]))
+            self.cw_table.setItem(i, 2, cat_item)
+
+            patch_item = QTableWidgetItem(
+                f"0x{cw.stock_value:02X} \u2192 0x{cw.patch_value:02X}")
+            patch_item.setFont(QFont("Consolas", 10))
+            self.cw_table.setItem(i, 3, patch_item)
+
+        # Enable codeword patch buttons
+        for btn in self.cw_patch_buttons.values():
+            btn.setEnabled(True)
+
+    def _scan_immo(self):
+        """Scan the loaded binary for known IMMO patterns."""
+        from tricoretool.immo_patches import scan_flash_immo
+
+        matches = scan_flash_immo(bytes(self.data))
+        self._immo_matches = matches
+
+        if matches:
+            confirmed = [p for p, _ in matches if p.confirmed]
+            names = ", ".join(f"{p.name} at 0x{off:06X}" for p, off in matches)
+            if confirmed:
+                self.immo_status.setText(
+                    f"\u2714 Found {len(matches)} IMMO pattern(s): {names}")
+                self.immo_status.setStyleSheet(
+                    f"color: {COLORS['green']}; font-size: 11px;")
+                self.immo_btn.setEnabled(True)
+            else:
+                self.immo_status.setText(
+                    f"\u26a0 Found {len(matches)} unconfirmed pattern(s): {names}")
+                self.immo_status.setStyleSheet(
+                    f"color: {COLORS['yellow']}; font-size: 11px;")
+        else:
+            self.immo_status.setText("No known IMMO patterns found in this binary.")
+            self.immo_status.setStyleSheet(
+                f"color: {COLORS['text_muted']}; font-size: 11px;")
+            self.immo_btn.setEnabled(False)
+
+    def _apply_immo_off(self):
+        """Apply flash-based IMMO defeat with confirmation."""
+        from PyQt5.QtWidgets import QMessageBox
+
+        from tricoretool.immo_patches import apply_flash_immo_off
+
+        reply = QMessageBox.warning(
+            self,
+            "Confirm: IMMO-OFF",
+            "This will disable the immobilizer check in the firmware.\n\n"
+            "\u2022 The ECU will start without a valid key transponder signal\n"
+            "\u2022 Intended for: engine swaps, standalone operation, lost keys\n"
+            "\u2022 Checksum correction is required after applying\n"
+            "\u2022 Always keep an unmodified backup of the original binary\n\n"
+            "Do you want to proceed?",
+            QMessageBox.Yes | QMessageBox.No,
+            QMessageBox.No,
+        )
+
+        if reply != QMessageBox.Yes:
+            self.log.append("IMMO-OFF cancelled by user.")
+            return
+
+        try:
+            result = apply_flash_immo_off(self.data)
+            self.log.append(f"\n{'='*50}")
+            self.log.append("IMMO-OFF")
+            self.log.append(f"{'='*50}")
+            self.log.append(
+                f"{'✓' if result.success else '✗'} {result.description}")
+            for w in result.warnings:
+                self.log.append(f"  \u26a0 {w}")
+
+            if result.success:
+                self.immo_status.setText(
+                    f"\u2714 IMMO-OFF applied: {result.pattern_name} "
+                    f"at 0x{result.address:06X}")
+                self.immo_btn.setEnabled(False)
+                self.immo_btn.setText("  IMMO-OFF Applied  ")
+        except Exception as e:
+            self.log.append(f"\n\u2717 IMMO-OFF failed: {e}")
+            QMessageBox.critical(
+                self, "IMMO-OFF Failed",
+                f"Error applying IMMO-OFF:\n\n{e}",
+            )
 
 
 # =============================================================================
