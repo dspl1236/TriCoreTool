@@ -7,7 +7,6 @@ Usage:
     python -m tricoretool scan FILE          # Run structural scanner
     python -m tricoretool patch FILE PATCH   # Apply a named patch
     python -m tricoretool diff STOCK TUNED   # Diff two binaries
-    python -m tricoretool export-xdf FILE    # Export XDF definition
     python -m tricoretool export-json FILE OUT  # Export JSON patch
 """
 
@@ -291,27 +290,6 @@ def _print_diff_analysis(regions, stock, tuned):
             print(f"    0x{c['addr']:06X} ({c['size']:>4d}B){d}")
         if len(items) > 4:
             print(f"    ... +{len(items)-4} more")
-
-
-def cmd_export_xdf(args):
-    """Export TunerPro XDF from confirmed profile."""
-    from tricoretool.patch_engine import PatchEngine
-    from tricoretool.xdf_parser import export_xdf
-
-    engine = PatchEngine()
-    engine.load(args.file)
-
-    if not engine.profile:
-        print("✗ No confirmed profile for this binary — cannot export XDF")
-        sys.exit(1)
-
-    xdf = export_xdf(engine.profile)
-    out = args.output or Path(args.file).stem + ".xdf"
-    if not _check_overwrite(out, getattr(args, 'force', False)):
-        return
-    with open(out, "w") as f:
-        f.write(xdf)
-    print(f"✓ XDF saved to {out} ({len(engine.profile.maps)} maps)")
 
 
 def cmd_checksum(args):
@@ -789,11 +767,6 @@ def main():
     p_chk.add_argument("--fix", action="store_true", help="Correct invalid checksums")
     p_chk.add_argument("-o", "--output", help="Output path for corrected binary")
 
-    # export-xdf
-    p_xdf = sub.add_parser("export-xdf", help="Export TunerPro XDF")
-    p_xdf.add_argument("file", help="Path to binary file")
-    p_xdf.add_argument("-o", "--output", help="Output XDF file path")
-
     # sgo-extract
     p_sgo = sub.add_parser("sgo-extract",
                            help="Extract raw BIN from SGO container(s)")
@@ -880,7 +853,6 @@ def main():
         "patch": cmd_patch,
         "diff": cmd_diff,
         "checksum": cmd_checksum,
-        "export-xdf": cmd_export_xdf,
         "sgo-extract": cmd_sgo_extract,
         "dtc": cmd_dtc,
         "swap": cmd_swap,

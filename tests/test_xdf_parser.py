@@ -1,16 +1,10 @@
 """Tests for xdf_parser.py — XDF parsing and export."""
 
 import os
-import xml.etree.ElementTree as ET
-
-import pytest
 
 from tricoretool.xdf_parser import (
     XDFFile,
     XDFMap,
-    _map_category,
-    _xml_escape,
-    export_xdf,
     parse_xdf,
     xdf_summary,
 )
@@ -180,122 +174,3 @@ class TestXDFSummary:
         assert "Maps: 1" in summary
 
 
-class TestMapCategory:
-    """Test map category classification."""
-
-    def test_speed(self):
-        assert _map_category("VMAX_SPEED_LIMITER") == "Speed Limiter"
-
-    def test_torque(self):
-        assert _map_category("TORQUE_REQUEST") == "Torque Limiting"
-
-    def test_boost(self):
-        assert _map_category("BOOST_TARGET") == "Boost Control"
-
-    def test_ignition(self):
-        assert _map_category("KFZW_BASE") == "Ignition"
-
-    def test_knock(self):
-        assert _map_category("KNOCK_THRESHOLD") == "Knock Control"
-
-    def test_torque_model(self):
-        assert _map_category("KFMIRL") == "Torque Model"
-        assert _map_category("KFMIOP") == "Torque Model"
-
-    def test_default_calibration(self):
-        assert _map_category("SOME_UNKNOWN_MAP") == "Calibration"
-
-
-class TestXmlEscape:
-    """Test XML special character escaping."""
-
-    def test_ampersand(self):
-        assert _xml_escape("A & B") == "A &amp; B"
-
-    def test_less_than(self):
-        assert _xml_escape("a < b") == "a &lt; b"
-
-    def test_greater_than(self):
-        assert _xml_escape("a > b") == "a &gt; b"
-
-    def test_quote(self):
-        assert _xml_escape('say "hello"') == 'say &quot;hello&quot;'
-
-    def test_no_escaping_needed(self):
-        assert _xml_escape("plain text") == "plain text"
-
-    def test_combined(self):
-        assert _xml_escape('<a&b>') == '&lt;a&amp;b&gt;'
-
-
-class TestExportXDF:
-    """Test XDF export from FirmwareProfile."""
-
-    def test_export_generates_valid_xml(self):
-        from tricoretool.confirmed_profiles import FirmwareProfile, MapAddress
-
-        profile = FirmwareProfile(
-            vag_pn="06J906026AF",
-            bosch_hw="0261201954",
-            sw_version="CB.02.04.03",
-            ecu_variant="MED17.5",
-            processor="TC1766",
-            flash_size=0x100000,
-            description="Test profile",
-            maps=[
-                MapAddress(
-                    "VMAX_SPEED_LIMITER",
-                    offset=0x06318A,
-                    size_bytes=2,
-                    element_size=2,
-                    unit="km/h",
-                ),
-            ],
-        )
-
-        xdf_text = export_xdf(profile)
-        # Should be valid XML
-        root = ET.fromstring(xdf_text)
-        assert root.tag == "XDFFORMAT"
-
-    def test_export_contains_map_title(self):
-        from tricoretool.confirmed_profiles import FirmwareProfile, MapAddress
-
-        profile = FirmwareProfile(
-            vag_pn="06J906026AF",
-            bosch_hw="0261201954",
-            sw_version="CB.02.04.03",
-            ecu_variant="MED17.5",
-            processor="TC1766",
-            flash_size=0x100000,
-            maps=[
-                MapAddress("VMAX_SPEED_LIMITER", offset=0x06318A,
-                           size_bytes=2, element_size=2),
-            ],
-        )
-
-        xdf_text = export_xdf(profile)
-        assert "VMAX_SPEED_LIMITER" in xdf_text
-
-    def test_export_contains_address(self):
-        from tricoretool.confirmed_profiles import FirmwareProfile, MapAddress
-
-        profile = FirmwareProfile(
-            vag_pn="TEST",
-            bosch_hw="TEST",
-            sw_version="1.0",
-            ecu_variant="MED17.5",
-            processor="TC1766",
-            flash_size=0x100000,
-            maps=[
-                MapAddress("MAP1", offset=0x50000, size_bytes=32,
-                           element_size=2, rows=4, cols=4),
-            ],
-        )
-
-        xdf_text = export_xdf(profile)
-        assert "0x50000" in xdf_text
-
-    def test_export_rejects_non_profile(self):
-        with pytest.raises(TypeError, match="Expected FirmwareProfile"):
-            export_xdf({"not": "a profile"})

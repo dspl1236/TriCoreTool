@@ -12,7 +12,7 @@ validated against real hardware. Do not use on a vehicle without a
 known-good backup.
 """
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from enum import Enum
 
 from .variants import ImmoGeneration
@@ -191,3 +191,148 @@ def apply_immo_off_eeprom(eeprom: bytearray, profile: ImmoProfile) -> bool:
 
     eeprom[profile.status_offset] = profile.status_off
     return True
+
+
+# =============================================================================
+# Flash-based IMMO defeat — byte pattern scan-and-replace in PFLASH
+# =============================================================================
+# Unlike the EEPROM approach above, these work directly on the firmware
+# binary (the same file the scanner/patcher operates on). The ECU's IMMO
+# check routine contains a recognizable byte sequence; replacing specific
+# bytes within that sequence disables the check.
+#
+# This approach is cross-variant: the same pattern appears across EDC17
+# binaries regardless of software version, because the IMMO check is
+# part of the Bosch base software (ASW), not the calibration.
+# =============================================================================
+
+
+@dataclass
+class FlashImmoPattern:
+    """A byte-pattern IMMO defeat that works on PFLASH firmware binaries."""
+    name: str
+    description: str
+    search: bytes
+    replace: bytes
+    ecu_family: str
+    confirmed: bool = False
+    notes: str = ""
+
+    def __post_init__(self):
+        if len(self.search) != len(self.replace):
+            raise ValueError(
+                f"Pattern length mismatch: search={len(self.search)}B, "
+                f"replace={len(self.replace)}B"
+            )
+
+
+FLASH_IMMO_PATTERNS = [
+    FlashImmoPattern(
+        name="EDC17 IMMO-OFF (MPC)",
+        description=(
+            "Universal EDC17 immobilizer defeat. Modifies the IMMO check "
+            "routine in the MPC flash. Tested across VAG and non-VAG EDC17 "
+            "variants (VW, Audi, Seat, Skoda, Citroen, Ford, Opel, Renault, "
+            "Fiat, Peugeot)."
+        ),
+        search=bytes.fromhex("F00FF480208B022022"),
+        replace=bytes.fromhex("F00FF4802000008212"),
+        ecu_family="EDC17",
+        confirmed=True,
+        notes=(
+            "9-byte pattern: first 5 bytes are anchor (F0 0F F4 80 20), "
+            "last 4 bytes are modified. Community-tested across multiple "
+            "OEMs. Pattern lives in ASW area, not calibration."
+        ),
+    ),
+]
+
+
+@dataclass
+class FlashImmoResult:
+    """Result of a flash-based IMMO operation."""
+    success: bool
+    pattern_name: str
+    address: int
+    description: str
+    warnings: list = field(default_factory=list)
+
+
+def scan_flash_immo(data: bytes) -> list[tuple[FlashImmoPattern, int]]:
+    """
+    Scan a firmware binary for known IMMO byte patterns.
+
+    Returns list of (pattern, offset) tuples for all matches found.
+    """
+    results = []
+    for pattern in FLASH_IMMO_PATTERNS:
+        offset = data.find(pattern.search)
+        if offset >= 0:
+            results.append((pattern, offset))
+    return results
+
+
+def apply_flash_immo_off(data: bytearray,
+                         pattern: FlashImmoPattern | None = None
+                         ) -> FlashImmoResult:
+    """
+    Apply a flash-based IMMO defeat to a firmware binary.
+
+    If no pattern is specified, scans for all known patterns and applies
+    the first confirmed match.
+    """
+    warnings = []
+
+    if pattern is None:
+        matches = scan_flash_immo(bytes(data))
+        confirmed = [(p, off) for p, off in matches if p.confirmed]
+
+        if not confirmed:
+            if matches:
+                return FlashImmoResult(
+                    success=False, pattern_name="", address=-1,
+                    description=(
+                        f"Found {len(matches)} pattern(s) but none are confirmed."
+                    ),
+                    warnings=[f"Unconfirmed: {p.name} at 0x{off:06X}"
+                              for p, off in matches],
+                )
+            return FlashImmoResult(
+                success=False, pattern_name="", address=-1,
+                description="No known IMMO patterns found in this binary.",
+                warnings=[],
+            )
+
+        pattern, offset = confirmed[0]
+    else:
+        offset = data.find(pattern.search)
+        if offset < 0:
+            return FlashImmoResult(
+                success=False, pattern_name=pattern.name, address=-1,
+                description=f"Pattern '{pattern.name}' not found in binary.",
+                warnings=[],
+            )
+
+    end = offset + len(pattern.search)
+    if data[offset:end] != pattern.search:
+        return FlashImmoResult(
+            success=False, pattern_name=pattern.name, address=offset,
+            description="Pattern bytes changed since scan — aborting.",
+            warnings=["Possible data corruption"],
+        )
+
+    data[offset:end] = pattern.replace
+    warnings.append(
+        "IMMO-OFF applied. Checksum correction required before flashing."
+    )
+
+    return FlashImmoResult(
+        success=True,
+        pattern_name=pattern.name,
+        address=offset,
+        description=(
+            f"IMMO-OFF: {pattern.name} at 0x{offset:06X}. "
+            f"{len(pattern.search)} bytes modified."
+        ),
+        warnings=warnings,
+    )
