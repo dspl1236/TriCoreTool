@@ -635,6 +635,7 @@ class MapsTab(QWidget):
         data = bytes(self.engine.data)
 
         from tricoretool.dtc_patches import classify_dtc_blocks
+        from tricoretool.fr_database import identify_map_candidate
         from tricoretool.scanner import (
             find_boost_targets,
             find_lambda_tables,
@@ -646,30 +647,43 @@ class MapsTab(QWidget):
         rows = []
         mono = QFont("Consolas", 10)
 
+        def _fr_label(scanner_type, h):
+            """Try to match a scanner hit to an FR parameter name."""
+            fr = identify_map_candidate(
+                scanner_type,
+                h.value_range[0] if h.value_range else 0,
+                h.value_range[1] if h.value_range else 0,
+                h.size_bytes)
+            return f" [{fr.name}]" if fr else ""
+
         # Speed limiters
         for h in find_speed_limiter(data):
             val = _struct.unpack_from("<H", data, h.offset)[0]
             rows.append(("Speed Limiter", h.offset, f"{h.size_bytes}B",
-                         f"{val / 100:.1f} km/h", h.confidence, h.description[:80]))
+                         f"{val / 100:.1f} km/h", h.confidence,
+                         h.description[:70] + _fr_label("SPEED_LIMITER", h)))
 
         # Rev limiters
         for h in find_rev_limiter(data):
             val = _struct.unpack_from("<H", data, h.offset)[0]
             rows.append(("Rev Limiter", h.offset, f"{h.size_bytes}B",
-                         f"{val} RPM", h.confidence, h.description[:80]))
+                         f"{val} RPM", h.confidence,
+                         h.description[:70] + _fr_label("REV_LIMITER", h)))
 
         # Torque maps
         for h in find_torque_request_map(data):
             m = re.search(r'= ([\d.]+) Nm', h.description)
             nm = m.group(1) if m else "?"
             rows.append(("Torque Request", h.offset, f"{h.size_bytes}B",
-                         f"{nm} Nm", h.confidence, h.description[:80]))
+                         f"{nm} Nm", h.confidence,
+                         h.description[:70] + _fr_label("TORQUE_MAP", h)))
 
         # Boost targets
         for h in find_boost_targets(data):
             peak = h.value_range[1] if h.value_range else 0
             rows.append(("Boost Target", h.offset, f"{h.size_bytes}B",
-                         f"{peak} mbar peak", h.confidence, h.description[:80]))
+                         f"{peak} mbar peak", h.confidence,
+                         h.description[:70] + _fr_label("BOOST_MAP", h)))
 
         # Lambda enrichment tables
         for h in find_lambda_tables(data):
@@ -677,7 +691,7 @@ class MapsTab(QWidget):
             max_l = h.value_range[1] / 128.0 if h.value_range else 0
             rows.append(("Lambda Table", h.offset, f"{h.size_bytes}B",
                          f"\u03bb {min_l:.2f}\u2013{max_l:.2f}", h.confidence,
-                         h.description[:80]))
+                         h.description[:70] + _fr_label("LAMBDA_TABLE", h)))
 
         # DTC blocks
         analysis = classify_dtc_blocks(data)

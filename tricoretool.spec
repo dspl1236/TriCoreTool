@@ -22,6 +22,7 @@ a = Analysis(
         'tricoretool.codewords',
         'tricoretool.tricore_decoder',
         'tricoretool.frf_extract',
+        'tricoretool.fr_database',
         'tricoretool.swap_profiles',
         'tricoretool.a2l_parser',
         'tricoretool.xdf_parser',

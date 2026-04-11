@@ -1,0 +1,411 @@
+"""
+Bosch Funktionsrahmen parameter database for MED17/ME17/EDC17.
+
+Maps canonical Bosch parameter names to their characteristics (data type,
+value ranges, axis types, dimensions) for scanner-based identification.
+
+Sources:
+  - Funktionsrahmen EA888 2.0L ULEV MED17.5 (D175X56H_M08C0, 5864 pages)
+  - Funktionsrahmen MED17.1.62 Audi R5 TFSI EA855 EVO (D17162A01C000, 15196 pages)
+
+The FR names are CONSISTENT across MED17 subvariants — KFZWOP is the optimal
+ignition map whether it's in a MED17.5 CCTA or a MED17.1.62 CEPA. Addresses
+change per SW version, but names and semantics are stable.
+"""
+
+from dataclasses import dataclass
+from enum import Enum
+
+
+class ParamType(Enum):
+    """Bosch calibration parameter type."""
+    KF = "Kennfeld"       # 2D map (RPM × load, RPM × temp, etc.)
+    KL = "Kennlinie"      # 1D curve
+    FW = "Festwert"       # Fixed value / scalar
+    CW = "Codewort"       # Configuration codeword (switch/selector)
+    CD = "Codewort Diagnose"  # Diagnostic enable/disable switch
+    SV = "Systemvariable"  # System variable
+
+
+class TuningCategory(Enum):
+    """Functional category for tuning relevance."""
+    IGNITION = "ignition"
+    TORQUE = "torque_model"
+    BOOST = "boost_control"
+    FUEL = "fueling"
+    LAMBDA = "lambda_afr"
+    REV_LIMIT = "rev_limiter"
+    SPEED_LIMIT = "speed_limiter"
+    KNOCK = "knock_control"
+    VVT = "variable_valve_timing"
+    RAIL_PRESSURE = "rail_pressure"
+    THROTTLE = "throttle"
+    WASTEGATE = "wastegate"
+    IDLE = "idle_control"
+    DIAGNOSTICS = "diagnostics"
+    EMISSIONS = "emissions"
+    START = "cold_start"
+    MISC = "misc"
+
+
+@dataclass
+class FRParam:
+    """A Bosch Funktionsrahmen calibration parameter."""
+    name: str                    # e.g. "KFZWOP"
+    param_type: ParamType
+    category: TuningCategory
+    german: str                  # Full German name
+    english: str                 # English translation
+    unit: str = ""               # e.g. "°KW", "mbar", "Nm", "ms"
+    elem_size: int = 2           # Bytes per element (1=uint8, 2=uint16)
+    signed: bool = False
+    value_min: float = 0
+    value_max: float = 0
+    scale: float = 1.0           # raw_value * scale = physical_value
+    offset: float = 0.0          # physical = raw * scale + offset
+    universal: bool = False      # True if found in both MED17.5 + MED17.1.62
+    notes: str = ""
+
+
+# =============================================================================
+# Core tuning maps — the ones tuners actually modify
+# =============================================================================
+# These are ordered by tuning importance. Each entry documents the map's
+# physical meaning, expected value ranges, and scaling — enabling the scanner
+# to identify them by byte pattern characteristics.
+# =============================================================================
+
+CORE_MAPS = [
+    # --- Ignition timing ---
+    FRParam("KFZWOP", ParamType.KF, TuningCategory.IGNITION,
+            "Kennfeld Zündwinkel optimal",
+            "Optimal ignition angle — base timing map",
+            unit="°KW", value_min=-10, value_max=55, scale=0.75,
+            notes="Primary ignition map. Axes: RPM × relative air fill. "
+                  "Values are crank degrees BTDC. Most important map for power."),
+    FRParam("KFZWOP2", ParamType.KF, TuningCategory.IGNITION,
+            "Kennfeld Zündwinkel optimal 2",
+            "Optimal ignition angle — secondary map (multi-map switching)",
+            unit="°KW", value_min=-10, value_max=55, scale=0.75),
+    FRParam("KFZWMN", ParamType.KF, TuningCategory.IGNITION,
+            "Kennfeld Zündwinkel Minimum",
+            "Minimum ignition angle — knock retard limit",
+            unit="°KW", value_min=-15, value_max=40, scale=0.75,
+            notes="Floor for ignition advance after knock retard. "
+                  "Safety-critical — do not raise without knock sensor data."),
+    FRParam("KFZWSCH", ParamType.KF, TuningCategory.IGNITION,
+            "Kennfeld Zündwinkel Schub",
+            "Ignition angle during overrun/decel (fuel cut)",
+            unit="°KW", value_min=-10, value_max=30, scale=0.75),
+    FRParam("KFTVSA", ParamType.KF, TuningCategory.IGNITION,
+            "Kennfeld Timing Verstellung Saugrohr",
+            "Ignition timing correction for intake manifold conditions",
+            unit="°KW", value_min=-20, value_max=20, scale=0.75,
+            universal=True),
+
+    # --- Torque model ---
+    FRParam("KFMIOP", ParamType.KF, TuningCategory.TORQUE,
+            "Kennfeld Moment Istwert Optimaler Punkt",
+            "Torque at optimal ignition — WOT torque request map",
+            unit="Nm", value_min=0, value_max=600, scale=0.1,
+            universal=True,
+            notes="THE map for Stage 1/2 power. Defines max torque the ECU "
+                  "will request at each RPM×load point. Raise for more power."),
+    FRParam("KFMIRL", ParamType.KF, TuningCategory.TORQUE,
+            "Kennfeld Moment Istwert Relative Luftfüllung",
+            "Torque vs relative air fill — torque model base",
+            unit="Nm", value_min=0, value_max=600, scale=0.1,
+            notes="Maps air fill to expected torque. Used for torque monitoring. "
+                  "Must match KFMIOP or monitoring will intervene."),
+    FRParam("KFMIRLS", ParamType.KF, TuningCategory.TORQUE,
+            "Kennfeld Moment Istwert Relative Luftfüllung Sicherheit",
+            "Torque model safety map (monitoring shadow copy)",
+            unit="Nm", value_min=0, value_max=600, scale=0.1,
+            notes="Shadow copy for torque monitoring. Must be raised alongside "
+                  "KFMIOP/KFMIRL or ECU will detect torque deviation."),
+
+    # --- Boost control ---
+    FRParam("KFLDRAPP", ParamType.KF, TuningCategory.BOOST,
+            "Kennfeld Ladedruck Applikation",
+            "Boost pressure request map — target boost vs RPM×load",
+            unit="mbar", value_min=800, value_max=3500, scale=1.0,
+            notes="Primary boost target map. Axes: RPM × driver demand. "
+                  "Values in mbar absolute (1013 = atmospheric)."),
+    FRParam("KFDLUR", ParamType.KF, TuningCategory.BOOST,
+            "Kennfeld Druck Ladedruck Unterdruck Regelung",
+            "Boost duty cycle base map",
+            unit="%", value_min=0, value_max=100, scale=0.1),
+    FRParam("KFPSMXHOS", ParamType.KF, TuningCategory.BOOST,
+            "Kennfeld Druck Saugrohr Maximum HOS",
+            "Maximum manifold pressure — high octane (RON 98)",
+            unit="mbar", value_min=800, value_max=3500, scale=1.0,
+            universal=True,
+            notes="Hard boost limit for high octane fuel. Safety map."),
+    FRParam("KFPSMXSCH", ParamType.KF, TuningCategory.BOOST,
+            "Kennfeld Druck Saugrohr Maximum Schlechtkraftstoff",
+            "Maximum manifold pressure — low octane / bad fuel",
+            unit="mbar", value_min=800, value_max=3000, scale=1.0,
+            universal=True),
+
+    # --- Rev limiter ---
+    FRParam("KFNMAXKP", ParamType.KF, TuningCategory.REV_LIMIT,
+            "Kennfeld Drehzahl Maximum Klopfen Punkte",
+            "Rev limiter — knock-point-based RPM limit",
+            unit="RPM", value_min=2000, value_max=8000, scale=1.0,
+            notes="Dynamic rev limit based on knock activity."),
+    FRParam("KFNMAXKI", ParamType.KF, TuningCategory.REV_LIMIT,
+            "Kennfeld Drehzahl Maximum Klopfen Intensität",
+            "Rev limiter — knock-intensity-based RPM limit",
+            unit="RPM", value_min=2000, value_max=8000, scale=1.0),
+
+    # --- Lambda / AFR ---
+    FRParam("KFLAMKR", ParamType.KF, TuningCategory.LAMBDA,
+            "Kennfeld Lambda Kraftstoff",
+            "Lambda target map — fuel enrichment at WOT",
+            unit="λ", value_min=0.7, value_max=1.1, scale=1/128,
+            elem_size=1,
+            notes="WOT enrichment. Values: 128=stoich (λ1.0), "
+                  "<128=rich, >128=lean. Critical for turbo safety."),
+
+    # --- Knock control ---
+    FRParam("KFKRFKN", ParamType.KF, TuningCategory.KNOCK,
+            "Kennfeld Klopfregelung Fenster Klopfniveau",
+            "Knock window / threshold map",
+            unit="", value_min=0, value_max=255, scale=1.0),
+
+    # --- VVT / Cam timing ---
+    FRParam("KFNWKHE", ParamType.KF, TuningCategory.VVT,
+            "Kennfeld Nockenwelle Kammer Einlass",
+            "Intake cam phase target — main operating map",
+            unit="°CA", value_min=-50, value_max=50, scale=0.1,
+            notes="Intake cam advance/retard target. Big effect on "
+                  "torque curve shape and spool."),
+    FRParam("KFNWKRE", ParamType.KF, TuningCategory.VVT,
+            "Kennfeld Nockenwelle Kammer Rückstellung Einlass",
+            "Intake cam return / default position",
+            unit="°CA", value_min=-50, value_max=50, scale=0.1),
+
+    # --- Wastegate ---
+    FRParam("KFWG1", ParamType.KF, TuningCategory.WASTEGATE,
+            "Kennfeld Wastegate 1",
+            "Wastegate duty cycle base map",
+            unit="%", value_min=0, value_max=100, scale=0.1,
+            notes="Primary wastegate control map. Higher = more closed = more boost."),
+    FRParam("KFMWG", ParamType.KF, TuningCategory.WASTEGATE,
+            "Kennfeld Moment Wastegate",
+            "Wastegate torque request map",
+            unit="Nm", value_min=0, value_max=500, scale=0.1,
+            universal=True),
+
+    # --- Rail pressure ---
+    FRParam("KFPRSOL", ParamType.KF, TuningCategory.RAIL_PRESSURE,
+            "Kennfeld Raildruck Soll",
+            "Target fuel rail pressure map",
+            unit="bar", value_min=30, value_max=200, scale=0.1,
+            notes="DI fuel pressure target. Higher = better atomization "
+                  "but more pump load. Key for high-power tunes."),
+
+    # --- Injection timing ---
+    FRParam("KFETAST", ParamType.KF, TuningCategory.FUEL,
+            "Kennfeld Einspritztiming Start",
+            "Injection timing at engine start",
+            unit="°KW", value_min=-400, value_max=400, scale=0.1,
+            universal=True),
+
+    # --- Throttle ---
+    FRParam("KFWDKMSNVP", ParamType.KF, TuningCategory.THROTTLE,
+            "Kennfeld Drosselklappe Massenstrom VP",
+            "Throttle mass flow characterization",
+            unit="kg/h", value_min=0, value_max=1000, scale=0.1,
+            universal=True),
+]
+
+# =============================================================================
+# Codewords — configuration switches for feature enable/disable
+# =============================================================================
+
+CORE_CODEWORDS = [
+    FRParam("CWBGRLP", ParamType.CW, TuningCategory.TORQUE,
+            "Codewort Berechnete Größe Relative Luftfüllung Priorisierung",
+            "Air fill calculation priority selector",
+            universal=True,
+            notes="Selects which air fill model to prioritize. "
+                  "Relevant for MAF-delete / speed-density conversion."),
+    FRParam("CWLDRPLS", ParamType.CW, TuningCategory.BOOST,
+            "Codewort Ladedruck PLS",
+            "Boost control PID enable/config",
+            notes="Configures the boost control PID loop behavior."),
+    FRParam("CWLDRPID", ParamType.CW, TuningCategory.BOOST,
+            "Codewort Ladedruck PID",
+            "Boost PID controller tuning selector",
+            notes="Selects PID gains for boost control."),
+    FRParam("CWBGLWM", ParamType.CW, TuningCategory.TORQUE,
+            "Codewort Berechnete Größe Ladungswechselmodell",
+            "Charge cycle model selector",
+            universal=True,
+            notes="Selects the gas exchange model variant."),
+    FRParam("CWBGMSHMDK", ParamType.CW, TuningCategory.TORQUE,
+            "Codewort Berechnete Größe Massenstrom HFM/DK",
+            "Mass flow calculation method (MAF vs throttle model)",
+            universal=True,
+            notes="Key for MAF-delete: switches mass flow calc from "
+                  "HFM (hot film MAF) to DK (throttle model)."),
+    FRParam("CWVPSKO", ParamType.CW, TuningCategory.SPEED_LIMIT,
+            "Codewort Geschwindigkeitsbegrenzung Koordination",
+            "Speed limiter coordination codeword",
+            universal=True),
+    FRParam("CWWDKSOM", ParamType.CW, TuningCategory.THROTTLE,
+            "Codewort Drosselklappe Sondermaßnahmen",
+            "Throttle special measures codeword",
+            universal=True),
+    FRParam("CWNLKO", ParamType.CW, TuningCategory.IDLE,
+            "Codewort Leerlaufregler Koordination",
+            "Idle speed controller coordination",
+            universal=True),
+]
+
+# =============================================================================
+# Diagnostic codes — map to DFC switches for named DTC patching
+# =============================================================================
+
+CORE_DIAGNOSTICS = [
+    FRParam("CDKAT", ParamType.CD, TuningCategory.EMISSIONS,
+            "Codewort Diagnose Katalysator",
+            "Catalyst efficiency monitoring enable",
+            notes="Master switch for cat monitoring. Disable for decat. "
+                  "Prevents P0420/P0430."),
+    FRParam("CDLSH", ParamType.CD, TuningCategory.EMISSIONS,
+            "Codewort Diagnose Lambda Sonde Hinten",
+            "Post-cat lambda sensor diagnosis enable",
+            notes="Post-cat O2 sensor monitoring. Disable for decat."),
+    FRParam("CDHSH", ParamType.CD, TuningCategory.EMISSIONS,
+            "Codewort Diagnose Heizung Sonde Hinten",
+            "Post-cat O2 heater diagnosis enable"),
+    FRParam("CDSAI", ParamType.CD, TuningCategory.EMISSIONS,
+            "Codewort Diagnose Sekundärluft Injection",
+            "Secondary air injection diagnosis enable",
+            notes="SAI system monitoring. Disable for SAI delete."),
+    FRParam("CDAGR", ParamType.CD, TuningCategory.EMISSIONS,
+            "Codewort Diagnose Abgasrückführung",
+            "EGR valve diagnosis enable",
+            notes="EGR monitoring. Disable for EGR delete."),
+    FRParam("CDTKS", ParamType.CD, TuningCategory.EMISSIONS,
+            "Codewort Diagnose Tankentlüftung",
+            "EVAP system diagnosis enable"),
+    FRParam("CDAGRE", ParamType.CD, TuningCategory.EMISSIONS,
+            "Codewort Diagnose AGR Elektrisch",
+            "EGR electrical diagnosis enable"),
+    FRParam("CDAGRS", ParamType.CD, TuningCategory.EMISSIONS,
+            "Codewort Diagnose AGR Stellglied",
+            "EGR actuator diagnosis enable"),
+    FRParam("CDALLR", ParamType.CD, TuningCategory.EMISSIONS,
+            "Codewort Diagnose Alle Regler",
+            "All controller diagnostics enable"),
+]
+
+
+# =============================================================================
+# Lookup functions
+# =============================================================================
+
+_ALL_PARAMS = {p.name: p for p in CORE_MAPS + CORE_CODEWORDS + CORE_DIAGNOSTICS}
+
+
+def get_param(name: str) -> FRParam | None:
+    """Look up a Funktionsrahmen parameter by name."""
+    return _ALL_PARAMS.get(name)
+
+
+def get_params_by_category(cat: TuningCategory) -> list[FRParam]:
+    """Get all parameters in a tuning category."""
+    return [p for p in _ALL_PARAMS.values() if p.category == cat]
+
+
+def get_all_maps() -> list[FRParam]:
+    """Get all KF (2D map) parameters."""
+    return [p for p in _ALL_PARAMS.values() if p.param_type == ParamType.KF]
+
+
+def get_all_codewords() -> list[FRParam]:
+    """Get all CW + CD parameters."""
+    return [p for p in _ALL_PARAMS.values()
+            if p.param_type in (ParamType.CW, ParamType.CD)]
+
+
+def get_universal_params() -> list[FRParam]:
+    """Get parameters confirmed across multiple MED17 variants."""
+    return [p for p in _ALL_PARAMS.values() if p.universal]
+
+
+def identify_map_candidate(name: str, value_min: float, value_max: float,
+                           size_bytes: int) -> FRParam | None:
+    """
+    Try to identify a scanner-discovered map by matching its characteristics
+    against the FR database.
+
+    Args:
+        name: Scanner-assigned type (e.g. "SPEED_LIMITER", "TORQUE_MAP")
+        value_min: Minimum value found in the map data
+        value_max: Maximum value found in the map data
+        size_bytes: Size of the map in bytes
+
+    Returns:
+        Best-matching FRParam, or None if no match.
+    """
+    candidates = []
+
+    for param in CORE_MAPS:
+        # Check if value range overlaps
+        if param.value_max == 0:
+            continue
+
+        # Scale raw values to physical
+        phys_min = value_min * param.scale + param.offset
+        phys_max = value_max * param.scale + param.offset
+
+        # Check range overlap
+        if phys_max < param.value_min * 0.5 or phys_min > param.value_max * 2:
+            continue
+
+        # Score by how well the range matches
+        range_match = 1.0 - abs(
+            (phys_max - phys_min) - (param.value_max - param.value_min)
+        ) / max(param.value_max - param.value_min, 1)
+
+        # Bonus for matching scanner type name
+        type_bonus = 0
+        if name == "SPEED_LIMITER" and param.category == TuningCategory.SPEED_LIMIT:
+            type_bonus = 0.5
+        elif name == "TORQUE_MAP" and param.category == TuningCategory.TORQUE:
+            type_bonus = 0.5
+        elif name == "BOOST_MAP" and param.category == TuningCategory.BOOST:
+            type_bonus = 0.5
+        elif name == "LAMBDA_TABLE" and param.category == TuningCategory.LAMBDA:
+            type_bonus = 0.5
+
+        score = max(0, range_match) + type_bonus
+        if score > 0.3:
+            candidates.append((score, param))
+
+    candidates.sort(key=lambda x: -x[0])
+    return candidates[0][1] if candidates else None
+
+
+def describe_param(name: str) -> str:
+    """Get a human-readable description of a parameter."""
+    param = get_param(name)
+    if not param:
+        return f"Unknown parameter: {name}"
+
+    parts = [f"{param.name} — {param.english}"]
+    if param.german != param.english:
+        parts.append(f"  DE: {param.german}")
+    if param.unit:
+        parts.append(f"  Unit: {param.unit}")
+    if param.value_max > 0:
+        parts.append(f"  Range: {param.value_min}–{param.value_max} {param.unit}")
+    if param.notes:
+        parts.append(f"  Note: {param.notes}")
+    if param.universal:
+        parts.append("  [UNIVERSAL — confirmed across MED17 variants]")
+    return "\n".join(parts)
