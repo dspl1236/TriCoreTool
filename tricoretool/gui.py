@@ -637,6 +637,7 @@ class MapsTab(QWidget):
         from tricoretool.dtc_patches import classify_dtc_blocks
         from tricoretool.scanner import (
             find_boost_targets,
+            find_lambda_tables,
             find_rev_limiter,
             find_speed_limiter,
             find_torque_request_map,
@@ -669,6 +670,14 @@ class MapsTab(QWidget):
             peak = h.value_range[1] if h.value_range else 0
             rows.append(("Boost Target", h.offset, f"{h.size_bytes}B",
                          f"{peak} mbar peak", h.confidence, h.description[:80]))
+
+        # Lambda enrichment tables
+        for h in find_lambda_tables(data):
+            min_l = h.value_range[0] / 128.0 if h.value_range else 0
+            max_l = h.value_range[1] / 128.0 if h.value_range else 0
+            rows.append(("Lambda Table", h.offset, f"{h.size_bytes}B",
+                         f"\u03bb {min_l:.2f}\u2013{max_l:.2f}", h.confidence,
+                         h.description[:80]))
 
         # DTC blocks
         analysis = classify_dtc_blocks(data)
@@ -999,6 +1008,7 @@ class PatchTab(QWidget):
         from tricoretool.dtc_patches import classify_dtc_blocks
         from tricoretool.scanner import (
             find_boost_targets,
+            find_lambda_tables,
             find_rev_limiter,
             find_speed_limiter,
             find_torque_request_map,
@@ -1030,6 +1040,13 @@ class PatchTab(QWidget):
         for h in find_boost_targets(data):
             peak = h.value_range[1] if h.value_range else 0
             rows.append(("Boost Target", f"{peak} mbar",
+                         f"0x{h.offset:06X}", h.confidence, h.description[:80]))
+
+        # Lambda enrichment tables
+        for h in find_lambda_tables(data):
+            min_l = h.value_range[0] / 128.0 if h.value_range else 0
+            max_l = h.value_range[1] / 128.0 if h.value_range else 0
+            rows.append(("Lambda Table", f"\u03bb {min_l:.2f}\u2013{max_l:.2f}",
                          f"0x{h.offset:06X}", h.confidence, h.description[:80]))
 
         # DTC blocks
@@ -1988,6 +2005,7 @@ class MapEditorWidget(QWidget):
 
         from tricoretool.scanner import (
             find_boost_targets,
+            find_lambda_tables,
             find_rev_limiter,
             find_speed_limiter,
             find_torque_request_map,
@@ -2002,6 +2020,8 @@ class MapEditorWidget(QWidget):
             maps.append(("Torque", h.offset, h.size_bytes, 2, h.description))
         for h in find_boost_targets(data):
             maps.append(("Boost", h.offset, h.size_bytes, 2, h.description))
+        for h in find_lambda_tables(data):
+            maps.append(("Lambda", h.offset, h.size_bytes, 1, h.description))
 
         self._maps = maps
         self.map_list.setRowCount(len(maps))
