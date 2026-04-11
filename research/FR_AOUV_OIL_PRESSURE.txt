@@ -1,0 +1,110 @@
+# AOUV — Ansteuerung Ölumschaltventil (Regelölpumpe)
+# Oil Pressure Control Valve / Variable Oil Pump Control
+# Source: Funktionsrahmen EA888 2.0L ULEV MED17.5, Section AOUV 1.30.1, pages 5486-5488
+# 
+# PRESENT IN: EA888 MED17.5 (confirmed)
+# NOT PRESENT IN: EA855 MED17.1.62 (TTRS) — 0 hits in FR
+#
+# ============================================================================
+#  SYSTEM OVERVIEW
+# ============================================================================
+#
+# The EA888 has a variable displacement oil pump controlled by a solenoid
+# (Öldruckumschaltventil). The ECU switches between:
+#   LOW pressure mode  (~1.8 bar) — fuel economy, solenoid ENERGIZED
+#   HIGH pressure mode (~3.5 bar) — full lubrication, solenoid DE-ENERGIZED
+#
+# Default (solenoid unplugged/failed): HIGH pressure — safe for engine
+# Problem: unplugging triggers EPC + limp mode via DFC fault path
+#
+# ============================================================================
+#  FUNCTION BLOCKS
+# ============================================================================
+#
+# AOUV_EB — Enable conditions (Freigabebedingungen):
+#   ALL must be true for the valve to be allowed to switch to low pressure:
+#   - TMOTMNAOUV < tmot < TMOTMXAOUV  (coolant temp in range)
+#   - TOELMNAOUV < toel < TOELMXAOUV  (oil temp in range)
+#   - tnse_w > TNSEMNAOUV             (min time after engine start)
+#   - No error flags: E_dss, E_hfm, E_nws (intake pressure, MAF, cam sensors OK)
+#
+# BASIC_SWITCH_CONTROL — Switching criteria for HIGH pressure:
+#   B_faouv (valve activate) is set when EITHER:
+#   - B_nmotaouv: nmot_w > POELNMOT   (RPM exceeds threshold)
+#   - B_milsaouv: milsol_w > POELMILSOL (torque request exceeds threshold)
+#   With hysteresis:
+#   - DNMOTHDR: RPM hysteresis delta
+#   - DMILSOLHDR: torque hysteresis delta
+#   When B_faouv=true → high pressure mode (solenoid off)
+#   When B_faouv=false → low pressure mode (solenoid on)
+#
+# FINAL_SWITCH_CONTROL:
+#   B_aouv = B_faouv AND B_fraouveb (enable conditions met)
+#   Output: B_aouv drives the physical solenoid
+#
+# END_OF_LINE_CONTROL — Factory test mode (Kurztrip):
+#   NMOUVEOLMN/MX, TOUVEOLMN/MX: test parameters, not relevant for tuning
+#
+# AOUV_SC — Safety/diagnostic coordination:
+#   FID_CAOUV: Function identifier for diagnostic scheduler
+#   B_sccaouv: Scheduler permission flag
+#
+# ============================================================================
+#  CALIBRATION PARAMETERS (all FW = Festwert / scalar)
+# ============================================================================
+#
+# Switching thresholds:
+#   POELNMOT      RPM threshold for high oil pressure    [RPM]
+#   POELMILSOL    Torque threshold for high oil pressure [Nm]
+#   DMILSOLHDR    Torque hysteresis delta                [Nm]
+#   DNMOTHDR      RPM hysteresis delta                   [RPM]
+#
+# Enable conditions:
+#   TMOTMNAOUV    Min coolant temp for valve enable      [°C]
+#   TMOTMXAOUV    Max coolant temp for valve enable      [°C]
+#   TOELMNAOUV    Min oil temp for valve enable          [°C]
+#   TOELMXAOUV    Max oil temp for valve enable          [°C]
+#   TNSEMNAOUV    Min time after start for valve enable  [s]
+#
+# Map:
+#   KFNMOTGR      RPM gradient map (nmot × nmot_gradient) [1/min*s]
+#
+# ============================================================================
+#  STRATEGY TO FORCE HIGH OIL PRESSURE PERMANENTLY
+# ============================================================================
+#
+# Option 1: Set POELNMOT = 0 and POELMILSOL = 0
+#   → B_faouv always true → always high pressure
+#   → Valve never switches to low pressure
+#   → No DFC fault because the ECU thinks it's "correctly" requesting high
+#   → Cleanest approach: the ECU deliberately commands high pressure
+#
+# Option 2: Disable enable conditions
+#   → Set TMOTMNAOUV = 255 (unreachable min temp)
+#   → B_fraouveb never true → FINAL_SWITCH_CONTROL never enables
+#   → Valve defaults to high pressure (de-energized)
+#   → Risk: ECU may still log a fault for "valve not responding"
+#
+# Option 3: Disable the DFC for AOUV
+#   → Find FID_CAOUV in the DFC switch table
+#   → Set the corresponding DFC byte to 0x00
+#   → Solenoid can be unplugged without EPC/limp
+#   → Least elegant: valve still gets commanded but nothing happens
+#
+# RECOMMENDED: Option 1 (POELNMOT=0, POELMILSOL=0)
+#   This is the correct calibration approach — tells the ECU to always
+#   request high pressure. Combined with setting DMILSOLHDR and DNMOTHDR
+#   to 0 (no hysteresis needed when always on).
+#
+# ============================================================================
+#  IMPLEMENTATION NOTES
+# ============================================================================
+#
+# These are all FW (Festwert = fixed value / scalar) parameters, not maps.
+# They're uint16 values stored somewhere in the calibration area.
+# Scanner approach: search for POELNMOT by finding the RPM threshold value
+# (likely ~2000-3000 RPM) near other AOUV parameters.
+#
+# The solenoid itself is a simple on/off output — no PWM.
+# B_aouv = 1 → solenoid energized → low pressure (fuel economy)
+# B_aouv = 0 → solenoid off → high pressure (default/safe)

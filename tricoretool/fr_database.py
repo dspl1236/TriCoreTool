@@ -307,6 +307,58 @@ CORE_CODEWORDS = [
 ]
 
 # =============================================================================
+# Oil pressure control (AOUV) — scalars for force-high-pressure patch
+# =============================================================================
+
+AOUV_PARAMS = [
+    FRParam("POELNMOT", ParamType.FW, TuningCategory.MISC,
+            "Schaltschwelle Regelölpumpe über Motordrehzahl",
+            "RPM threshold for switching to high oil pressure",
+            unit="RPM", value_min=0, value_max=8000,
+            notes="When RPM > POELNMOT → high oil pressure mode. "
+                  "Set to 0 to force high pressure always."),
+    FRParam("POELMILSOL", ParamType.FW, TuningCategory.MISC,
+            "Schaltschwelle Regelölpumpe über Motormoment",
+            "Torque threshold for switching to high oil pressure",
+            unit="Nm", value_min=0, value_max=500, scale=0.1,
+            notes="When torque > POELMILSOL → high oil pressure mode. "
+                  "Set to 0 to force high pressure always."),
+    FRParam("DMILSOLHDR", ParamType.FW, TuningCategory.MISC,
+            "Deltamoment für Hysterese Schaltung Regelölpumpe",
+            "Torque hysteresis for oil pressure switching",
+            unit="Nm", scale=0.1,
+            notes="Hysteresis band for torque-based switching. "
+                  "Set to 0 when forcing high pressure."),
+    FRParam("DNMOTHDR", ParamType.FW, TuningCategory.MISC,
+            "Deltadrehzahl für Hysterese Schaltung Regelölpumpe",
+            "RPM hysteresis for oil pressure switching",
+            unit="RPM",
+            notes="Hysteresis band for RPM-based switching. "
+                  "Set to 0 when forcing high pressure."),
+    FRParam("TMOTMNAOUV", ParamType.FW, TuningCategory.MISC,
+            "Untere Motortemperaturschwelle",
+            "Min coolant temp for oil valve enable",
+            unit="°C",
+            notes="Oil valve only operates above this temp."),
+    FRParam("TMOTMXAOUV", ParamType.FW, TuningCategory.MISC,
+            "Obere Motortemperaturschwelle",
+            "Max coolant temp for oil valve enable",
+            unit="°C"),
+    FRParam("TOELMNAOUV", ParamType.FW, TuningCategory.MISC,
+            "Untere Motoröltemperaturschwelle",
+            "Min oil temp for oil valve enable",
+            unit="°C"),
+    FRParam("TOELMXAOUV", ParamType.FW, TuningCategory.MISC,
+            "Obere Motoröltemperaturschwelle",
+            "Max oil temp for oil valve enable",
+            unit="°C"),
+    FRParam("TNSEMNAOUV", ParamType.FW, TuningCategory.MISC,
+            "Zeitschwelle nach Start",
+            "Min time after engine start for oil valve enable",
+            unit="s"),
+]
+
+# =============================================================================
 # Diagnostic codes — map to DFC switches for named DTC patching
 # =============================================================================
 
@@ -350,7 +402,8 @@ CORE_DIAGNOSTICS = [
 # Lookup functions
 # =============================================================================
 
-_ALL_PARAMS = {p.name: p for p in CORE_MAPS + CORE_CODEWORDS + CORE_DIAGNOSTICS}
+_ALL_PARAMS = {p.name: p for p in
+               CORE_MAPS + CORE_CODEWORDS + AOUV_PARAMS + CORE_DIAGNOSTICS}
 
 
 def get_param(name: str) -> FRParam | None:
