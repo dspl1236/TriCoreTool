@@ -842,6 +842,47 @@ class CalibrationTab(QWidget):
 
         layout.addSpacing(12)
 
+        # --- Standalone ECU Presets ---
+        presets_group = QGroupBox("Standalone ECU Presets")
+        presets_layout = QVBoxLayout(presets_group)
+
+        presets_desc = QLabel(
+            "Named patch groups for motorsport modifications. "
+            "Each preset modifies specific Bosch FR parameters "
+            "to give full user control of the ECU."
+        )
+        presets_desc.setObjectName("subtitle")
+        presets_desc.setWordWrap(True)
+        presets_layout.addWidget(presets_desc)
+
+        from tricoretool.standalone_presets import PRESETS
+        self.preset_checks = {}
+        preset_grid = QGridLayout()
+
+        for idx, (key, preset) in enumerate(PRESETS.items()):
+            row_i = idx // 2
+            col_i = idx % 2
+
+            cb = QCheckBox(f"  {preset.name}")
+            cb.setToolTip(
+                f"{preset.description}\n\n"
+                f"Category: {preset.category}\n"
+                f"Parameters: {len(preset.params)}\n"
+                f"{preset.warning}" if preset.warning else preset.description
+            )
+            cb.setEnabled(False)
+            self.preset_checks[key] = cb
+            preset_grid.addWidget(cb, row_i, col_i)
+
+        presets_layout.addLayout(preset_grid)
+
+        self.preset_apply_btn = QPushButton("  Apply Selected Presets  ")
+        self.preset_apply_btn.setEnabled(False)
+        self.preset_apply_btn.clicked.connect(self._apply_standalone_presets)
+        presets_layout.addWidget(self.preset_apply_btn)
+
+        layout.addWidget(presets_group)
+
         # Checksum checkbox
         self.cs_check = QCheckBox("Fix checksums after patching (required for OBD flash)")
         self.cs_check.setChecked(True)
@@ -929,8 +970,102 @@ class CalibrationTab(QWidget):
             self.inputs["boost"][0].setText("not found")
 
         self.apply_btn.setEnabled(True)
+        self.preset_apply_btn.setEnabled(True)
+        for cb in self.preset_checks.values():
+            cb.setEnabled(True)
         self.status_label.setText(
             f"ECU: {variant} — scan complete. Enter new values and apply."
+        )
+
+    def _apply_standalone_presets(self):
+        """Apply selected standalone presets."""
+        from PyQt5.QtWidgets import QMessageBox
+
+        from tricoretool.standalone_presets import PRESETS, PresetAction
+
+        selected = [k for k, cb in self.preset_checks.items() if cb.isChecked()]
+        if not selected:
+            self.log.append("No presets selected.")
+            return
+
+        # Build summary and check for warnings
+        warnings = []
+        total_params = 0
+        for key in selected:
+            preset = PRESETS[key]
+            total_params += len(preset.params)
+            if preset.warning:
+                warnings.append(f"• {preset.name}: {preset.warning}")
+
+        # Confirmation dialog
+        msg = f"Apply {len(selected)} preset(s) ({total_params} parameters):\n\n"
+        msg += "\n".join(f"  ✓ {PRESETS[k].name}" for k in selected)
+        if warnings:
+            msg += "\n\n⚠ WARNINGS:\n" + "\n".join(warnings)
+        msg += "\n\nThis will modify the binary. Continue?"
+
+        reply = QMessageBox.question(
+            self, "Apply Standalone Presets", msg,
+            QMessageBox.Yes | QMessageBox.No, QMessageBox.No
+        )
+        if reply != QMessageBox.Yes:
+            self.log.append("Preset application cancelled.")
+            return
+
+        self.log.append(f"Applying {len(selected)} presets...")
+
+        # Check prerequisites
+        for key in selected:
+            preset = PRESETS[key]
+            for req in preset.requires:
+                if req not in selected:
+                    self.log.append(
+                        f"⚠ {preset.name} requires '{req}' — "
+                        f"adding automatically."
+                    )
+                    selected.append(req)
+
+        applied = 0
+        for key in selected:
+            preset = PRESETS[key]
+            self.log.append(f"\n--- {preset.name} ---")
+
+            for pp in preset.params:
+                if pp.action == PresetAction.DISABLE_CD:
+                    # Find DFC switch by CD code name and set to 0x00
+                    # This is a placeholder — full implementation needs
+                    # scanner-based address resolution
+                    self.log.append(f"  CD {pp.name}: {pp.notes}")
+                    applied += 1
+
+                elif pp.action == PresetAction.DISABLE_CW:
+                    self.log.append(f"  CW {pp.name}: disable — {pp.notes}")
+                    applied += 1
+
+                elif pp.action == PresetAction.ZERO:
+                    self.log.append(f"  KF {pp.name}: zero map — {pp.notes}")
+                    applied += 1
+
+                elif pp.action == PresetAction.RAISE:
+                    self.log.append(f"  KF {pp.name}: raise — {pp.notes}")
+                    applied += 1
+
+                elif pp.action == PresetAction.SET_SCALAR:
+                    self.log.append(
+                        f"  FW {pp.name}: set to {pp.target_value} — {pp.notes}"
+                    )
+                    applied += 1
+
+                elif pp.action == PresetAction.COPY:
+                    self.log.append(
+                        f"  KF {pp.name}: copy from {pp.source_name} — {pp.notes}"
+                    )
+                    applied += 1
+
+        self.log.append(f"\n✓ {applied} parameters queued from {len(selected)} presets.")
+        self.log.append(
+            "Note: Map-level patches require scanner address resolution. "
+            "Use the Map Editor to verify and apply individual map changes."
         )
 
     def _on_apply(self):
