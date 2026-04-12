@@ -1,13 +1,13 @@
 # fr_database.py — Complete Parameter Listing
-# Total: 197 named parameters
+# Total: 220 named parameters
 # Confirmed dimensions: 197 maps
 
 
 ======================================================================
-  KF — 2D Maps: 80
+  KF — 2D Maps: 103
 ======================================================================
 
-  --- boost_control (25) ---
+  --- boost_control (28) ---
     KFLDRAPP                  [5×13=130B]   (mbar)   
       Boost pressure request map — target boost vs RPM×load
       → Primary boost target map. Confirmed on CCTA at 0x0509C0: 5×13, values 850-2400 m
@@ -30,6 +30,13 @@
       Boost base map — naturally aspirated mode
     KFPSMXRKAP                              (mbar)    [U]
       Max manifold pressure — fuel quality dependent
+    KFDLAQHOM                               (mbar)   
+      Boost request — homogeneous combustion mode
+    KFDLAQSCH                               (mbar)   
+      Boost request — stratified combustion mode
+    KFDLSO                                  (mbar)   
+      Boost pressure setpoint — base map
+      → Base boost setpoint map. Foundation for boost control.
     KFLBKHKSS                               (mbar)    [U]
       Boost limit — knock protection, stratified mode
     KFLBKHKSS2                              (mbar)   
@@ -61,15 +68,31 @@
     KFHLDSNMRL                              (RPM)    
       Boost hysteresis — min RPM/load
 
-  --- cold_start (3) ---
+  --- cold_start (4) ---
     KFZWSTTM                                (°KW)    
       Ignition timing — cranking/warmup temperature correction
     KFZWSTTMHD                              (°KW)    
       Ignition timing — start warmup, high tumble
     KFZWSTZT                                (°KW)    
       Ignition timing — additional start correction
+    KFKSTT                                  (factor) 
+      Cold start fuel enrichment vs temperature
+      → Extra fuel during cold cranking. Higher = richer start.
 
-  --- fueling (4) ---
+  --- emissions (5) ---
+    KFATKRARH                               (°C)     
+      Exhaust temp model — knock retard correction, homogeneous
+    KFATMKRH                                (°C)     
+      Exhaust temp model correction — homogeneous mode
+    KFATZWHS                                (°C)     
+      Exhaust temp correction — ignition timing effect
+    KFOSCFN                                 (Hz)     
+      O2 sensor oscillation frequency — normalized
+      → O2 sensor frequency characterization for cat monitoring.
+    KFOSCHN                                 (Hz)     
+      Post-cat O2 sensor oscillation — normalized
+
+  --- fueling (10) ---
     KFETAST                                 (°KW)     [U]
       Injection timing at engine start
     KFTVSA                    [5×8=80B]     (s)      
@@ -79,6 +102,30 @@
       Delay for fuel cut — catalyst heating active
     KFTVSAVG                  [5×8=80B]     (s)      
       Delay for fuel cut during gear changes
+    KFFWL                                   (factor) 
+      Warmup lambda correction factor map
+      → Base warmup enrichment factor. Modifies lambda target.
+    KFFWLRL                                 (factor) 
+      Warmup lambda correction — load dependent
+      → Load-dependent warmup enrichment. Higher load = more enrichment.
+    KFFWLHKHS                               (factor) 
+      Warmup lambda — knock protection mode
+    KFFWLN                                  (factor) 
+      Post-start warmup lambda correction
+    KFFWLW                                  (factor) 
+      Warmup phase lambda correction
+    KFTFUELAB                               (ms)     
+      Injector characterization — pulse width calibration
+      → Injector dead time / offset correction.
+
+  --- idle_control (3) ---
+    KFNSOLHT                                (RPM)    
+      Target idle speed — high temperature
+      → Idle RPM raised when engine is hot (thermal protection).
+    KFNLLNST                                (RPM)    
+      Target idle speed — post-start
+    KFNSA                                   (RPM)    
+      RPM threshold for overrun fuel cut activation
 
   --- ignition (13) ---
     KFZWOP                    [12×16=384B]  (°KW)    
@@ -127,7 +174,7 @@
       Knock regulation — retard recovery time constant
       → Controls how fast ignition advance recovers after knock.
 
-  --- lambda_afr (4) ---
+  --- lambda_afr (6) ---
     KFLAMKR                   [6×6=72B]     (λ)      
       Lambda target map — fuel enrichment at WOT
       → WOT enrichment. Values: 128=stoich (λ1.0), <128=rich, >128=lean. Critical for tu
@@ -139,6 +186,10 @@
     KFLSLIM                                 (λ)      
       Lambda safety limit map
       → Hard lambda limit for safety. Do not lean beyond.
+    KFWBHO1SW                               (λ)      
+      Wideband O2 sensor 1 target setpoint
+    KFWBHO1SWE                [12×10=240B]  (λ)      
+      Wideband O2 sensor 1 extended target
 
   --- misc (1) ---
     KFNMOTGR                                (RPM/s)  
@@ -168,9 +219,18 @@
     KFNMAXKI                                (RPM)    
       Rev limiter — knock-intensity-based RPM limit
 
-  --- throttle (1) ---
+  --- speed_limiter (1) ---
+    KFSELECT                                (km/h)   
+      Speed limiter selection map
+      → Multi-mode speed limiter map. May have valet/sport modes.
+
+  --- throttle (3) ---
     KFWDKMSNVP                              (kg/h)    [U]
       Throttle mass flow characterization
+    KFKHSWS                   [8×8=128B]    (°)      
+      Throttle response characteristic — angle mapping
+    KFKHWSW                                 (°)      
+      Throttle response — desired angle mapping
 
   --- torque_model (6) ---
     KFMIOP                    [8×7=112B]    (Nm)      [U]

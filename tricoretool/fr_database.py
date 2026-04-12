@@ -555,6 +555,126 @@ CORE_MAPS = [
 
     # --- RPM gradient (shared with AOUV) ---
 
+    # --- Cold start fuel (KFKSTT family) ---
+    FRParam("KFKSTT", ParamType.KF, TuningCategory.START,
+            "Kennfeld Kaltstarttemp",
+            "Cold start fuel enrichment vs temperature",
+            unit="factor", value_min=1.0, value_max=3.0,
+            notes="Extra fuel during cold cranking. Higher = richer start."),
+
+    # --- Exhaust temp model (KFAT family) ---
+    FRParam("KFATKRARH", ParamType.KF, TuningCategory.EMISSIONS,
+            "Kennfeld Abgastemperatur Klopfregelung Retard Homogen",
+            "Exhaust temp model — knock retard correction, homogeneous",
+            unit="°C"),
+    FRParam("KFATMKRH", ParamType.KF, TuningCategory.EMISSIONS,
+            "Kennfeld Abgastemperatur Modell Korrekt Homogen",
+            "Exhaust temp model correction — homogeneous mode",
+            unit="°C"),
+    FRParam("KFATZWHS", ParamType.KF, TuningCategory.EMISSIONS,
+            "Kennfeld Abgastemperatur Zündwinkel Homogen Schicht",
+            "Exhaust temp correction — ignition timing effect",
+            unit="°C"),
+
+    # --- O2 sensor oscillation (KFOSC family) ---
+    FRParam("KFOSCFN", ParamType.KF, TuningCategory.EMISSIONS,
+            "Kennfeld O2 Sensor Oszillation Frequenz Normiert",
+            "O2 sensor oscillation frequency — normalized",
+            unit="Hz",
+            notes="O2 sensor frequency characterization for cat monitoring."),
+    FRParam("KFOSCHN", ParamType.KF, TuningCategory.EMISSIONS,
+            "Kennfeld O2 Sensor Oszillation Hintere Normiert",
+            "Post-cat O2 sensor oscillation — normalized",
+            unit="Hz"),
+
+    # --- Wideband lambda sensor (KFWBHO family, remaining) ---
+    FRParam("KFWBHO1SW", ParamType.KF, TuningCategory.LAMBDA,
+            "Kennfeld Wideband Lambda Sonde 1 Sollwert",
+            "Wideband O2 sensor 1 target setpoint",
+            unit="λ"),
+    FRParam("KFWBHO1SWE", ParamType.KF, TuningCategory.LAMBDA,
+            "Kennfeld Wideband Lambda Sonde 1 Sollwert Erweitert",
+            "Wideband O2 sensor 1 extended target",
+            unit="λ", rows=12, cols=10),
+
+    # --- Fuel WOT enrichment (KFFWL family) ---
+    FRParam("KFFWL", ParamType.KF, TuningCategory.FUEL,
+            "Kennfeld Faktor Warmlauf Lambda",
+            "Warmup lambda correction factor map",
+            unit="factor",
+            notes="Base warmup enrichment factor. Modifies lambda target."),
+    FRParam("KFFWLRL", ParamType.KF, TuningCategory.FUEL,
+            "Kennfeld Faktor Warmlauf Lambda Relative Luftfüllung",
+            "Warmup lambda correction — load dependent",
+            unit="factor",
+            notes="Load-dependent warmup enrichment. Higher load = more enrichment."),
+    FRParam("KFFWLHKHS", ParamType.KF, TuningCategory.FUEL,
+            "Kennfeld Faktor Warmlauf Lambda Klopfschutz Homogen Schicht",
+            "Warmup lambda — knock protection mode",
+            unit="factor"),
+    FRParam("KFFWLN", ParamType.KF, TuningCategory.FUEL,
+            "Kennfeld Faktor Warmlauf Lambda Nachstart",
+            "Post-start warmup lambda correction",
+            unit="factor"),
+    FRParam("KFFWLW", ParamType.KF, TuningCategory.FUEL,
+            "Kennfeld Faktor Warmlauf Lambda Warmlauf",
+            "Warmup phase lambda correction",
+            unit="factor"),
+
+    # --- Idle speed (KFNSOL/KFNLL family) ---
+    FRParam("KFNSOLHT", ParamType.KF, TuningCategory.IDLE,
+            "Kennfeld Drehzahl Soll Hochtemperatur",
+            "Target idle speed — high temperature",
+            unit="RPM",
+            notes="Idle RPM raised when engine is hot (thermal protection)."),
+    FRParam("KFNLLNST", ParamType.KF, TuningCategory.IDLE,
+            "Kennfeld Drehzahl Leerlauf Nachstart",
+            "Target idle speed — post-start",
+            unit="RPM"),
+    FRParam("KFNSA", ParamType.KF, TuningCategory.IDLE,
+            "Kennfeld Drehzahl Schubabschaltung",
+            "RPM threshold for overrun fuel cut activation",
+            unit="RPM"),
+
+    # --- Speed limiter (KFSELECT) ---
+    FRParam("KFSELECT", ParamType.KF, TuningCategory.SPEED_LIMIT,
+            "Kennfeld Selektion",
+            "Speed limiter selection map",
+            unit="km/h",
+            notes="Multi-mode speed limiter map. May have valet/sport modes."),
+
+    # --- Throttle characterization ---
+    FRParam("KFKHSWS", ParamType.KF, TuningCategory.THROTTLE,
+            "Kennfeld Kennliniencharakteristik Homogen Schicht Winkel",
+            "Throttle response characteristic — angle mapping",
+            unit="°", rows=8, cols=8),
+    FRParam("KFKHWSW", ParamType.KF, TuningCategory.THROTTLE,
+            "Kennfeld Kennliniencharakteristik Winkel Sollwert",
+            "Throttle response — desired angle mapping",
+            unit="°"),
+
+    # --- Injection pulse width ---
+    FRParam("KFTFUELAB", ParamType.KF, TuningCategory.FUEL,
+            "Kennfeld Zeitkonstante Kraftstoff Labwerte",
+            "Injector characterization — pulse width calibration",
+            unit="ms",
+            notes="Injector dead time / offset correction."),
+
+    # --- Boost pressure request (KFDLAQ family) ---
+    FRParam("KFDLAQHOM", ParamType.KF, TuningCategory.BOOST,
+            "Kennfeld Druck Ladedruck Anforderung Homogen",
+            "Boost request — homogeneous combustion mode",
+            unit="mbar"),
+    FRParam("KFDLAQSCH", ParamType.KF, TuningCategory.BOOST,
+            "Kennfeld Druck Ladedruck Anforderung Schicht",
+            "Boost request — stratified combustion mode",
+            unit="mbar"),
+    FRParam("KFDLSO", ParamType.KF, TuningCategory.BOOST,
+            "Kennfeld Druck Ladedruck Soll",
+            "Boost pressure setpoint — base map",
+            unit="mbar",
+            notes="Base boost setpoint map. Foundation for boost control."),
+
     # --- TTRS boost limit maps (KFLBK family) ---
     FRParam("KFLBKHKSS", ParamType.KF, TuningCategory.BOOST,
             "Kennfeld Ladedruck Begrenzung Klopfschutz Schicht",
