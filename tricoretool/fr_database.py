@@ -73,30 +73,99 @@ class FRParam:
 
 # Confirmed map dimensions from Funktionsrahmen Stützstellen definitions
 # These are the EXACT sizes from Bosch's own documentation
+# 197 maps with confirmed rows×cols from EA888 MED17.5 + TTRS MED17.1.62
 CONFIRMED_DIMENSIONS = {
-    # Ignition — all 12×16 = 384B
-    'KFZW': (12, 16), 'KFZW2': (12, 16), 'KFZWOP': (12, 16),
-    'KFZWOP2': (12, 16), 'KFZWMN': (12, 16), 'KFZWMNGS': (12, 16),
-    'KFZWLB1': (12, 16), 'KFZWLB2': (12, 16),
-    'KFZWOPL': (12, 16), 'KFZWOPL2': (12, 16),
-    # Torque — 8×7 = 112B (confirmed from binary)
-    'KFMIOP': (8, 7), 'KFMIRL': (8, 7), 'KFMIRLS': (8, 7),
-    # Boost — various
-    'KFDLUR': (8, 8), 'KFDLUR1': (8, 8), 'KFDLUR2': (8, 8),
-    'KFLDRAPP': (5, 13),
-    # Lambda
-    'KFLAMKR': (6, 6),
-    # Rail pressure — 8×16
+    # === Ignition timing (12×16 = 384B unless noted) ===
+    'KFZW': (12, 16), 'KFZW2': (12, 16), 'KFZW2OUT': (12, 16),
+    'KFZWLB1': (12, 16), 'KFZWLB1OUT': (12, 16),
+    'KFZWLB2': (12, 16), 'KFZWLB2OUT': (12, 16),
+    'KFZWMN': (12, 16), 'KFZWMNGS': (12, 16), 'KFZWMNHKS': (12, 16),
+    'KFZWMNLB': (12, 16), 'KFZWMS': (12, 16), 'KFZWMSHKS': (12, 16),
+    'KFZWMSLB': (12, 16), 'KFZWOP': (12, 16), 'KFZWOP2': (12, 16),
+    'KFZWOPA': (12, 16), 'KFZWOPA2': (12, 16), 'KFZWOPL': (12, 16),
+    'KFZWOPL2': (12, 16), 'KFZWOPLA': (12, 16), 'KFZWOUT': (12, 16),
+    'KFZWSCH': (12, 10), 'KFDZWSCH': (12, 10), 'KFWDZWSCH': (12, 10),
+    'KFDZK': (12, 16), 'KFDZMNST': (12, 16), 'KFDZWHMM': (12, 16),
+    'KFDZWHKS': (8, 16), 'KFDZWHMML': (8, 16), 'KFDZWHSP': (8, 16),
+    'KFDZWKGAGL': (12, 16), 'KFDZWKGAGR': (12, 16), 'KFDZWSPM': (12, 16),
+    'KFDZWAGRS': (12, 10), 'KFDZWBS': (12, 10),
+    'KFSWKFZK': (12, 16), 'KFSWKFZKR': (12, 16),
+    # === VVT / Cam timing ===
+    'KFNWKHE': (12, 12), 'KFNWKHE1': (12, 16), 'KFNWKHE2': (8, 16),
+    'KFNWKHKE': (12, 12), 'KFNWKHKE1': (8, 16), 'KFNWKHKE2': (8, 16),
+    'KFNWKRE': (12, 12), 'KFNWKRE1': (8, 16), 'KFNWKRE2': (8, 16),
+    'KFNWSE': (12, 12), 'KFNWSE1': (8, 16), 'KFNWSE2': (8, 16),
+    'KFNWWLE': (12, 5), 'KFNWWLE1': (8, 16), 'KFNWWLE2': (8, 16),
+    'KFNWSVE': (4, 12), 'KFNWSVE1': (8, 16), 'KFNWSVE2': (8, 16),
+    'KFNWWLVE': (4, 5), 'KFNWWLVE1': (8, 16), 'KFNWWLVE2': (8, 16),
+    'KFNWKHLLE': (5, 12), 'KFNWKHLLKE': (5, 16), 'KFNWLLE': (5, 12),
+    'KFNWWLLE': (5, 16), 'KFNWLLVE': (4, 4), 'KFNWWLLVE': (4, 4),
+    'KFNWRDE': (6, 6), 'KFNWRPE': (6, 5), 'KFNWRSIE': (6, 5),
+    'KFNWRDGE': (5, 5), 'KFNWRPGE': (5, 5), 'KFNWRSIGE': (5, 5),
+    'KFNWEGLOWR': (5, 8), 'KFNWEGM': (5, 8),
+    # === Rail pressure (8×16 = 256B) ===
     'KFPRSOL': (8, 16), 'KFPRSOLHKS': (8, 16), 'KFPRSOLHMM': (8, 16),
     'KFPRSOLHOM': (8, 16), 'KFPRSOLKH': (8, 16), 'KFPRSOLOFF': (8, 16),
-    # VVT — 12×16 main, 5×5 small
-    'KFNWKHE': (12, 16), 'KFNWKHKE': (12, 16), 'KFNWKRE': (12, 16),
-    'KFNWSE': (12, 16), 'KFNWWLE': (12, 16),
-    'KFNWKHLLE': (5, 5), 'KFNWLLE': (5, 5),
-    # Timing corrections
-    'KFTVSA': (5, 8), 'KFTVSAKAT': (4, 8), 'KFTVSAVG': (5, 8),
-    # Air charge
+    'KFPRSOLSCH': (8, 16),
+    # === Boost control ===
+    'KFLDRAPP': (5, 13),
+    'KFDLUR': (8, 8), 'KFDLUR1': (8, 8), 'KFDLUR2': (8, 8),
+    'KFDLURS': (8, 8), 'KFDLURV': (8, 8), 'KFDPLGU': (8, 8),
+    'KFLDIBS': (8, 8), 'KFLDIMX': (8, 8), 'KFLDIOPU': (8, 16),
+    'KFLDIWL': (8, 8),
+    'KFLDRQ0': (10, 16), 'KFLDRQ0H': (10, 16),
+    'KFLDRQ1': (10, 16), 'KFLDRQ1H': (10, 16),
+    'KFLDRQ2': (10, 16), 'KFLDRQ2H': (6, 16),
+    # === Air charge / fill ===
     'KFLUAR': (8, 8), 'KFLUAR1': (8, 8), 'KFLUAR2': (8, 8),
+    'KFLUARS': (8, 8), 'KFLUARV': (8, 8),
+    'KFLURB': (8, 8), 'KFLURB1': (8, 8), 'KFLURB2': (8, 8),
+    'KFLURM1': (8, 8),
+    # === Lambda / AFR ===
+    'KFLAMKR': (6, 6), 'KFLAMKRL': (12, 6), 'KFSZKLAMFA': (12, 6),
+    'KFBDEMFA': (6, 6), 'KFLAFWL': (6, 6), 'KFTLAFA': (6, 6),
+    'KFZKLAMFAW': (6, 6),
+    # === Torque model ===
+    'KFMIOP': (8, 7), 'KFMIRL': (8, 7), 'KFMIRLS': (8, 7),
+    'KFLRST': (8, 7), 'KFLRST2': (8, 7), 'KFLRSZ': (8, 7), 'KFLRSZ2': (8, 7),
+    'KFMRES': (4, 6), 'KFMRESFS': (4, 6), 'KFMRESK': (4, 6),
+    'KFMRESKLW': (4, 6), 'KFMRESNL': (4, 6), 'KFMRESPS': (4, 6),
+    'KFMRESTA': (4, 6),
+    # === Knock evaluation ===
+    'KFKE0': (4, 16), 'KFKE1': (4, 16), 'KFKE2': (4, 16),
+    'KFKE3': (4, 16), 'KFMAKR': (4, 16), 'KFMAKRUK': (4, 16),
+    # === Timing corrections ===
+    'KFTVSA': (5, 8), 'KFTVSAKAT': (10, 8), 'KFTVSAVG': (5, 8),
+    'KFTVSAGI': (5, 8), 'KFTSAVGRL': (4, 8),
+    # === Exhaust temp ===
+    'KFTARX': (8, 12), 'KFTARXB': (8, 12), 'KFTARXZK': (8, 12),
+    # === Wideband lambda control ===
+    'KFWBHO1SLE': (8, 10), 'KFWBHO1SMX': (8, 10), 'KFWBHO1SS': (8, 10),
+    'KFWBHO1SWE': (12, 10), 'KFWBHO1SWL': (8, 12), 'KFWBHO1SWS': (8, 12),
+    'KFWBHK2S1': (8, 10), 'KFWBHP2S1': (8, 12), 'KFWBSKXA1Q': (6, 10),
+    'KFWEHK2K1': (8, 10), 'KFDWBHK2S1': (8, 10), 'KFDWBH1SKO': (12, 10),
+    'KFDWBHO1SK': (8, 10), 'KFDWESC1K1': (12, 10), 'KFDWESC1KB': (12, 10),
+    'KFFDWESC1K': (12, 10),
+    # === Injection timing ===
+    'KFTEMOTR': (6, 8), 'KFTEULR': (6, 8), 'KFKAPAKR': (6, 8),
+    'KFTEKAH': (4, 4), 'KFTEKAHM': (4, 4),
+    # === Fuel / mixture maps ===
+    'KFAMAL': (8, 8), 'KFAMAL1': (8, 8), 'KFAMAL2': (8, 8),
+    'KFFLDEO': (8, 8), 'KFFLLDE': (8, 8), 'KFFSLDE': (8, 8),
+    'KFFWLLDE': (8, 8), 'KFANFHOMKH': (8, 8), 'KFPLGUB': (8, 8),
+    'KFWPLGTA': (8, 8),
+    # === NW dwell / timing ===
+    'KFDWNWSUE': (8, 12), 'KFDWNWSUE1': (8, 16), 'KFDWNWSUE2': (8, 16),
+    'KFDWSZ': (8, 16), 'KFWNWEHMM': (8, 12), 'KFWNWESCH': (8, 12),
+    # === Misc ===
+    'KFKHSWS': (8, 8), 'KFKHSWSLL': (6, 8), 'KFKHWSSLL': (8, 8),
+    'KFVSTVG': (9, 8), 'KFVSTVO': (6, 8), 'KFGTSMU': (6, 8),
+    'KFBADE': (9, 7), 'KFVADE': (9, 7),
+    'KFGRPWBHDY': (8, 10), 'KFTWBHDY': (8, 10),
+    'KFFKRXTM': (10, 12), 'KFKASNH': (4, 4), 'KFKASNS': (4, 4),
+    'KFZTTR': (6, 8), 'KFXYZ_1': (4, 7), 'KFFPSTEB': (4, 4),
+    'KFDYESPF': (11, 16), 'KFDYESPFOF': (5, 16),
+    'KFFDLBTS': (12, 12),
 }
 
 

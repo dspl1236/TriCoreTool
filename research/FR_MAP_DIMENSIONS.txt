@@ -1,56 +1,230 @@
 # Confirmed Bosch MED17 Map Dimensions
 # Source: Funktionsrahmen Stützstellen definitions + binary analysis
-# Total: 36 maps with confirmed dimensions
+# Total: 197 maps with confirmed dimensions
+# Extracted from EA888 MED17.5 (5864 pages) + TTRS MED17.1.62 (15196 pages)
 
 
-## Ignition
-  KFZW                  12×16 =  384B  unit=°KW    X=nmot_w (RPM)          Y=rl_w (load %)
-  KFZW2                 12×16 =  384B  unit=°KW    X=nmot_w                Y=rl_w
-  KFZWLB1               12×16 =  384B  unit=°KW    X=nmot_w                Y=rl_w
-  KFZWLB2               12×16 =  384B  unit=°KW    X=nmot_w                Y=rl_w
-  KFZWMN                12×16 =  384B  unit=°KW    X=nmot_w                Y=rl_w
-  KFZWMNGS              12×16 =  384B  unit=°KW    X=nmot_w                Y=rl_w (gear shift)
-  KFZWOP                12×16 =  384B  unit=°KW    X=nmot_w                Y=rl_w
-  KFZWOP2               12×16 =  384B  unit=°KW    X=nmot_w                Y=rl_w
-  KFZWOPL               12×16 =  384B  unit=°KW    X=nmot_w                Y=rl_w
-  KFZWOPL2              12×16 =  384B  unit=°KW    X=nmot_w                Y=rl_w
+## Air Charge (9 maps)
+  KFLUAR                      8× 8 =  128B
+  KFLUAR1                     8× 8 =  128B
+  KFLUAR2                     8× 8 =  128B
+  KFLUARS                     8× 8 =  128B
+  KFLUARV                     8× 8 =  128B
+  KFLURB                      8× 8 =  128B
+  KFLURB1                     8× 8 =  128B
+  KFLURB2                     8× 8 =  128B
+  KFLURM1                     8× 8 =  128B
 
-## Torque
-  KFMIOP                 8× 7 =  128B  unit=Nm     X=nmot_w                Y=milsol_w (torque req)
-  KFMIRL                 8× 7 =  128B  unit=Nm     X=nmot_w                Y=milsol_w
-  KFMIRLS                8× 7 =  128B  unit=Nm     X=nmot_w                Y=miglsol_w
+## Boost (16 maps)
+  KFDLUR                      8× 8 =  128B
+  KFDLUR1                     8× 8 =  128B
+  KFDLUR2                     8× 8 =  128B
+  KFDLURS                     8× 8 =  128B
+  KFDLURV                     8× 8 =  128B
+  KFLDIBS                     8× 8 =  128B
+  KFLDIMX                     8× 8 =  128B
+  KFLDIOPU                    8×16 =  256B
+  KFLDIWL                     8× 8 =  128B
+  KFLDRAPP                    5×13 =  130B
+  KFLDRQ0                    10×16 =  320B
+  KFLDRQ0H                   10×16 =  320B
+  KFLDRQ1                    10×16 =  320B
+  KFLDRQ1H                   10×16 =  320B
+  KFLDRQ2                    10×16 =  320B
+  KFLDRQ2H                    6×16 =  192B
 
-## Boost
-  KFDLUR                 8× 8 =  128B  unit=%      X=nmot_w                Y=rl_w
-  KFDLUR1                8× 8 =  128B  unit=%      X=nmot_w                Y=rl_w
-  KFDLUR2                8× 8 =  128B  unit=%      X=nmot_w                Y=rl_w
-  KFLDRAPP               5×13 =  130B  unit=mbar   X=nmot_w                Y=driver demand
+## Exhaust Temp (3 maps)
+  KFTARX                      8×12 =  192B
+  KFTARXB                     8×12 =  192B
+  KFTARXZK                    8×12 =  192B
 
-## Lambda
-  KFLAMKR                6× 6 =   72B  unit=λ      X=nmot_w                Y=dzwlamfaw (ign retard)
+## Fuel (10 maps)
+  KFAMAL                      8× 8 =  128B
+  KFAMAL1                     8× 8 =  128B
+  KFAMAL2                     8× 8 =  128B
+  KFANFHOMKH                  8× 8 =  128B
+  KFFLDEO                     8× 8 =  128B
+  KFFLLDE                     8× 8 =  128B
+  KFFSLDE                     8× 8 =  128B
+  KFFWLLDE                    8× 8 =  128B
+  KFPLGUB                     8× 8 =  128B
+  KFWPLGTA                    8× 8 =  128B
 
-## Rail Pressure
-  KFPRSOLHKS             8×16 =  256B  unit=bar    X=nmot_w                Y=misol_w
-  KFPRSOLHMM             8×16 =  256B  unit=bar    X=nmot_w                Y=misol_w
-  KFPRSOLHOM             8×16 =  256B  unit=bar    X=nmot_w                Y=misol_w
-  KFPRSOLKH              8×16 =  256B  unit=bar    X=nmot_w                Y=misol_w
-  KFPRSOLOFF             8×16 =  256B  unit=bar    X=nmot_w                Y=misol_w
+## Ignition (37 maps)
+  KFDZK                      12×16 =  384B
+  KFDZMNST                   12×16 =  384B
+  KFDZWAGRS                  12×10 =  240B
+  KFDZWBS                    12×10 =  240B
+  KFDZWHKS                    8×16 =  256B
+  KFDZWHMM                   12×16 =  384B
+  KFDZWHMML                   8×16 =  256B
+  KFDZWHSP                    8×16 =  256B
+  KFDZWKGAGL                 12×16 =  384B
+  KFDZWKGAGR                 12×16 =  384B
+  KFDZWSCH                   12×10 =  240B
+  KFDZWSPM                   12×16 =  384B
+  KFSWKFZK                   12×16 =  384B
+  KFSWKFZKR                  12×16 =  384B
+  KFZW                       12×16 =  384B
+  KFZW2                      12×16 =  384B
+  KFZW2OUT                   12×16 =  384B
+  KFZWLB1                    12×16 =  384B
+  KFZWLB1OUT                 12×16 =  384B
+  KFZWLB2                    12×16 =  384B
+  KFZWLB2OUT                 12×16 =  384B
+  KFZWMN                     12×16 =  384B
+  KFZWMNGS                   12×16 =  384B
+  KFZWMNHKS                  12×16 =  384B
+  KFZWMNLB                   12×16 =  384B
+  KFZWMS                     12×16 =  384B
+  KFZWMSHKS                  12×16 =  384B
+  KFZWMSLB                   12×16 =  384B
+  KFZWOP                     12×16 =  384B
+  KFZWOP2                    12×16 =  384B
+  KFZWOPA                    12×16 =  384B
+  KFZWOPA2                   12×16 =  384B
+  KFZWOPL                    12×16 =  384B
+  KFZWOPL2                   12×16 =  384B
+  KFZWOPLA                   12×16 =  384B
+  KFZWOUT                    12×16 =  384B
+  KFZWSCH                    12×10 =  240B
 
-## VVT/Cam
-  KFNWKHE               12×16 =  384B  unit=°CA    X=nmot_w                Y=rl_w
-  KFNWKHKE              12×16 =  384B  unit=°CA    X=nmot_w                Y=rl_w
-  KFNWKHLLE              5× 5 =   50B  unit=°CA    X=nmot_w                Y=rl_w
-  KFNWKRE               12×16 =  384B  unit=°CA    X=nmot_w                Y=rl_w
-  KFNWLLE                5× 5 =   50B  unit=°CA    X=nmot_w                Y=rl_w
-  KFNWSE                12×16 =  384B  unit=°CA    X=nmot_w                Y=rl_w
-  KFNWWLE               12×16 =  384B  unit=°CA    X=nmot_w                Y=rl_w
+## Injection (7 maps)
+  KFKAPAKR                    6× 8 =   96B
+  KFKASNH                     4× 4 =   32B
+  KFKASNS                     4× 4 =   32B
+  KFTEKAH                     4× 4 =   32B
+  KFTEKAHM                    4× 4 =   32B
+  KFTEMOTR                    6× 8 =   96B
+  KFTEULR                     6× 8 =   96B
 
-## Timing Corr
-  KFTVSA                 5× 8 =   80B  unit=s      X=nmot_w                Y=tmot
-  KFTVSAKAT              4× 8 =   64B  unit=s      X=nmot_w                Y=tahsost_w
-  KFTVSAVG               5× 8 =   80B  unit=s      X=nmot_w                Y=tmot
+## Knock (6 maps)
+  KFKE0                       4×16 =  128B
+  KFKE1                       4×16 =  128B
+  KFKE2                       4×16 =  128B
+  KFKE3                       4×16 =  128B
+  KFMAKR                      4×16 =  128B
+  KFMAKRUK                    4×16 =  128B
 
-## Air Charge
-  KFLUAR                 8× 8 =  128B  unit=%      X=nmot_w                Y=rl_w
-  KFLUAR1                8× 8 =  128B  unit=%      X=nmot_w                Y=rl_w
-  KFLUAR2                8× 8 =  128B  unit=%      X=nmot_w                Y=rl_w
+## Lambda/AFR (6 maps)
+  KFBDEMFA                    6× 6 =   72B
+  KFLAFWL                     6× 6 =   72B
+  KFLAMKR                     6× 6 =   72B
+  KFLAMKRL                   12× 6 =  144B
+  KFTLAFA                     6× 6 =   72B
+  KFZKLAMFAW                  6× 6 =   72B
+
+## Misc (21 maps)
+  KFBADE                      9× 7 =  126B
+  KFDPLGU                     8× 8 =  128B
+  KFDYESPF                   11×16 =  352B
+  KFDYESPFOF                  5×16 =  160B
+  KFFKRXTM                   10×12 =  240B
+  KFFPSTEB                    4× 4 =   32B
+  KFGRPWBHDY                  8×10 =  160B
+  KFGTSMU                     6× 8 =   96B
+  KFKHSWS                     8× 8 =  128B
+  KFKHSWSLL                   6× 8 =   96B
+  KFKHWSSLL                   8× 8 =  128B
+  KFSZKLAMFA                 12× 6 =  144B
+  KFTWBHDY                    8×10 =  160B
+  KFVADE                      9× 7 =  126B
+  KFVSTVG                     9× 8 =  144B
+  KFVSTVO                     6× 8 =   96B
+  KFWDZWSCH                  12×10 =  240B
+  KFWNWEHMM                   8×12 =  192B
+  KFWNWESCH                   8×12 =  192B
+  KFXYZ_1                     4× 7 =   56B
+  KFZTTR                      6× 8 =   96B
+
+## Rail Pressure (7 maps)
+  KFPRSOL                     8×16 =  256B
+  KFPRSOLHKS                  8×16 =  256B
+  KFPRSOLHMM                  8×16 =  256B
+  KFPRSOLHOM                  8×16 =  256B
+  KFPRSOLKH                   8×16 =  256B
+  KFPRSOLOFF                  8×16 =  256B
+  KFPRSOLSCH                  8×16 =  256B
+
+## Timing Corr (5 maps)
+  KFTSAVGRL                   4× 8 =   64B
+  KFTVSA                      5× 8 =   80B
+  KFTVSAGI                    5× 8 =   80B
+  KFTVSAKAT                  10× 8 =  160B
+  KFTVSAVG                    5× 8 =   80B
+
+## Torque (14 maps)
+  KFLRST                      8× 7 =  112B
+  KFLRST2                     8× 7 =  112B
+  KFLRSZ                      8× 7 =  112B
+  KFLRSZ2                     8× 7 =  112B
+  KFMIOP                      8× 7 =  112B
+  KFMIRL                      8× 7 =  112B
+  KFMIRLS                     8× 7 =  112B
+  KFMRES                      4× 6 =   48B
+  KFMRESFS                    4× 6 =   48B
+  KFMRESK                     4× 6 =   48B
+  KFMRESKLW                   4× 6 =   48B
+  KFMRESNL                    4× 6 =   48B
+  KFMRESPS                    4× 6 =   48B
+  KFMRESTA                    4× 6 =   48B
+
+## VVT/Cam (35 maps)
+  KFNWEGLOWR                  5× 8 =   80B
+  KFNWEGM                     5× 8 =   80B
+  KFNWKHE                    12×12 =  288B
+  KFNWKHE1                   12×16 =  384B
+  KFNWKHE2                    8×16 =  256B
+  KFNWKHKE                   12×12 =  288B
+  KFNWKHKE1                   8×16 =  256B
+  KFNWKHKE2                   8×16 =  256B
+  KFNWKHLLE                   5×12 =  120B
+  KFNWKHLLKE                  5×16 =  160B
+  KFNWKRE                    12×12 =  288B
+  KFNWKRE1                    8×16 =  256B
+  KFNWKRE2                    8×16 =  256B
+  KFNWLLE                     5×12 =  120B
+  KFNWLLVE                    4× 4 =   32B
+  KFNWRDE                     6× 6 =   72B
+  KFNWRDGE                    5× 5 =   50B
+  KFNWRPE                     6× 5 =   60B
+  KFNWRPGE                    5× 5 =   50B
+  KFNWRSIE                    6× 5 =   60B
+  KFNWRSIGE                   5× 5 =   50B
+  KFNWSE                     12×12 =  288B
+  KFNWSE1                     8×16 =  256B
+  KFNWSE2                     8×16 =  256B
+  KFNWSVE                     4×12 =   96B
+  KFNWSVE1                    8×16 =  256B
+  KFNWSVE2                    8×16 =  256B
+  KFNWWLE                    12× 5 =  120B
+  KFNWWLE1                    8×16 =  256B
+  KFNWWLE2                    8×16 =  256B
+  KFNWWLLE                    5×16 =  160B
+  KFNWWLLVE                   4× 4 =   32B
+  KFNWWLVE                    4× 5 =   40B
+  KFNWWLVE1                   8×16 =  256B
+  KFNWWLVE2                   8×16 =  256B
+
+## Wideband Lambda (21 maps)
+  KFDWBH1SKO                 12×10 =  240B
+  KFDWBHK2S1                  8×10 =  160B
+  KFDWBHO1SK                  8×10 =  160B
+  KFDWESC1K1                 12×10 =  240B
+  KFDWESC1KB                 12×10 =  240B
+  KFDWNWSUE                   8×12 =  192B
+  KFDWNWSUE1                  8×16 =  256B
+  KFDWNWSUE2                  8×16 =  256B
+  KFDWSZ                      8×16 =  256B
+  KFFDLBTS                   12×12 =  288B
+  KFFDWESC1K                 12×10 =  240B
+  KFWBHK2S1                   8×10 =  160B
+  KFWBHO1SLE                  8×10 =  160B
+  KFWBHO1SMX                  8×10 =  160B
+  KFWBHO1SS                   8×10 =  160B
+  KFWBHO1SWE                 12×10 =  240B
+  KFWBHO1SWL                  8×12 =  192B
+  KFWBHO1SWS                  8×12 =  192B
+  KFWBHP2S1                   8×12 =  192B
+  KFWBSKXA1Q                  6×10 =  120B
+  KFWEHK2K1                   8×10 =  160B
