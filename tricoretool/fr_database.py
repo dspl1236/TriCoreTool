@@ -1042,6 +1042,148 @@ CORE_CURVES = [
             "Kennlinie Verhältnis Druck Drosselklappe Soll/Ist",
             "Throttle-pressure coupling curve",
             unit="ratio"),
+
+    # --- RPM thresholds ---
+    FRParam("KLDNOFF", ParamType.KL, TuningCategory.FUEL,
+            "Kennlinie Delta Drehzahl Offset",
+            "RPM offset for fuel cut reactivation",
+            unit="RPM"),
+    FRParam("KLDNVSA", ParamType.KL, TuningCategory.FUEL,
+            "Kennlinie Delta Drehzahl Schubabschalten",
+            "RPM delta for overrun fuel cut threshold",
+            unit="RPM"),
+    FRParam("KLDNFHO", ParamType.KL, TuningCategory.FUEL,
+            "Kennlinie Delta Drehzahl Freigabe Homogen",
+            "RPM delta for homogeneous mode release",
+            unit="RPM"),
+
+    # --- Boost curves ---
+    FRParam("KLDLUL", ParamType.KL, TuningCategory.BOOST,
+            "Kennlinie Druck Ladedruck Untere Lastgrenze",
+            "Boost lower load limit curve",
+            unit="mbar"),
+    FRParam("KLDLULS", ParamType.KL, TuningCategory.BOOST,
+            "Kennlinie Druck Ladedruck Untere Lastgrenze Sicherheit",
+            "Boost lower load limit — safety",
+            unit="mbar"),
+    FRParam("KLDLATRNL", ParamType.KL, TuningCategory.BOOST,
+            "Kennlinie Delta Ladedruck Transition",
+            "Boost pressure delta during mode transition",
+            unit="mbar"),
+
+    # --- Mass flow / air model ---
+    FRParam("KLMSUDKH", ParamType.KL, TuningCategory.TORQUE,
+            "Kennlinie Massenstrom Unterdruck DK Homogen",
+            "Mass flow through throttle — homogeneous mode",
+            unit="kg/h"),
+    FRParam("KLMSUDKKH", ParamType.KL, TuningCategory.TORQUE,
+            "Kennlinie Massenstrom Unterdruck DK Klopfschutz Homogen",
+            "Mass flow through throttle — knock protection",
+            unit="kg/h"),
+    FRParam("KLMSUDKTM", ParamType.KL, TuningCategory.TORQUE,
+            "Kennlinie Massenstrom Unterdruck DK Temperatur Modell",
+            "Mass flow through throttle — temperature model base",
+            unit="kg/h"),
+
+    # --- Cold start ---
+    FRParam("KLKSTAMN", ParamType.KL, TuningCategory.START,
+            "Kennlinie Kaltstart Adaption Minimum",
+            "Cold start adaptation — minimum factor",
+            unit="factor"),
+    FRParam("KLKSTAMX", ParamType.KL, TuningCategory.START,
+            "Kennlinie Kaltstart Adaption Maximum",
+            "Cold start adaptation — maximum factor",
+            unit="factor"),
+
+    # --- Idle speed curves ---
+    FRParam("KLNLOEL", ParamType.KL, TuningCategory.IDLE,
+            "Kennlinie Leerlaufdrehzahl Öltemperatur",
+            "Idle speed vs oil temperature",
+            unit="RPM",
+            notes="Raises idle when oil is cold for faster warmup."),
+    FRParam("KLNLTABG", ParamType.KL, TuningCategory.IDLE,
+            "Kennlinie Leerlaufdrehzahl Temperatur Abgas",
+            "Idle speed vs exhaust temperature",
+            unit="RPM"),
+
+    # --- Knock related curves ---
+    FRParam("KLFZWMNKH", ParamType.KL, TuningCategory.KNOCK,
+            "Kennlinie Faktor Zündwinkel Minimum Klopfen Homogen",
+            "Min ignition angle factor — knock, homogeneous",
+            unit="factor"),
+
+    # --- Injection characterization ---
+    FRParam("KLANFN", ParamType.KL, TuningCategory.FUEL,
+            "Kennlinie Anfettung Nachstart",
+            "Post-start enrichment curve",
+            unit="factor",
+            notes="Extra fuel after cranking completes. Tapers off with time."),
+    FRParam("KLANFV", ParamType.KL, TuningCategory.FUEL,
+            "Kennlinie Anfettung Vorstart",
+            "Pre-start enrichment curve",
+            unit="factor"),
+    FRParam("KLANFD", ParamType.KL, TuningCategory.FUEL,
+            "Kennlinie Anfettung Dauer",
+            "Enrichment duration curve",
+            unit="s"),
+
+    # --- Air fill curves ---
+    FRParam("KLRLNMXN", ParamType.KL, TuningCategory.TORQUE,
+            "Kennlinie Relative Luftfüllung Maximum Drehzahl",
+            "Max air fill vs RPM",
+            unit="%",
+            notes="Upper air fill limit per RPM. Affects max power."),
+    FRParam("KLRLVMX", ParamType.KL, TuningCategory.TORQUE,
+            "Kennlinie Relative Luftfüllung Maximum Geschwindigkeit",
+            "Max air fill vs vehicle speed",
+            unit="%"),
+
+    # --- Timing curves ---
+    FRParam("KLTVDHDP", ParamType.KL, TuningCategory.FUEL,
+            "Kennlinie Timing Verzögerung Hochdruck Pumpe",
+            "Fuel cut delay — high pressure pump active",
+            unit="s"),
+    FRParam("KLTVTEV", ParamType.KL, TuningCategory.FUEL,
+            "Kennlinie Timing Verzögerung TEV",
+            "Fuel cut delay — purge valve",
+            unit="s"),
+
+    # --- Compressor / turbo ---
+    FRParam("KLPITURBI", ParamType.KL, TuningCategory.BOOST,
+            "Kennlinie Pi Turbine Isentrop",
+            "Turbine pressure ratio — isentropic",
+            unit="ratio",
+            notes="Turbine efficiency characterization curve."),
+    FRParam("KLSQRFT", ParamType.KL, TuningCategory.BOOST,
+            "Kennlinie Quadratwurzel Turbinendruckverhältnis",
+            "Square root of turbine pressure ratio",
+            unit="ratio"),
+    FRParam("KLCPL", ParamType.KL, TuningCategory.BOOST,
+            "Kennlinie CP Luft",
+            "Specific heat capacity of air vs temperature",
+            unit="J/kgK"),
+
+    # --- Exhaust temp model curves ---
+    FRParam("KLTABPNT", ParamType.KL, TuningCategory.EMISSIONS,
+            "Kennlinie Temperatur Abgas Betriebspunkt",
+            "Exhaust temp at operating point",
+            unit="°C"),
+    FRParam("KLTAIKRMN", ParamType.KL, TuningCategory.EMISSIONS,
+            "Kennlinie Temperatur Abgas Integrator Klopfregelung Minimum",
+            "Exhaust temp — knock regulation minimum integrator",
+            unit="°C"),
+
+    # --- Cam timing curves ---
+    FRParam("KLNDNWE", ParamType.KL, TuningCategory.VVT,
+            "Kennlinie Nachdrehzahl Nockenwelle Einlass",
+            "Cam timing adjustment rate — intake",
+            unit="°CA/s"),
+
+    # --- Sensor characterization ---
+    FRParam("KLTNM", ParamType.KL, TuningCategory.MISC,
+            "Kennlinie Temperatur Drehzahl Modell",
+            "Temperature-RPM model characterization",
+            unit="°C"),
 ]
 
 # =============================================================================
@@ -1224,6 +1366,69 @@ CORE_CODEWORDS = [
     FRParam("CWENGSPENA", ParamType.CW, TuningCategory.MISC,
             "Codewort Engine Speed Enable",
             "Engine speed monitoring enable"),
+
+    # --- Additional boost CW ---
+    FRParam("CWLDUVST", ParamType.CW, TuningCategory.BOOST,
+            "Codewort Ladedruck UV Steuerung",
+            "Diverter valve control codeword",
+            universal=True,
+            notes="Controls diverter/recirculation valve behavior."),
+    FRParam("CWLBKABG", ParamType.CW, TuningCategory.BOOST,
+            "Codewort Ladedruck Begrenzung Abgas",
+            "Boost limit — exhaust-side configuration"),
+    FRParam("CWLDRSTKO", ParamType.CW, TuningCategory.BOOST,
+            "Codewort Ladedruck Stationär Koordination",
+            "Boost steady-state coordination"),
+    FRParam("CWLDIMX", ParamType.CW, TuningCategory.BOOST,
+            "Codewort Ladedruck Integrator Maximum",
+            "Boost integrator maximum config"),
+
+    # --- Torque / moment ---
+    FRParam("CWMDBGFZ", ParamType.CW, TuningCategory.TORQUE,
+            "Codewort Momentenstruktur BG Fahrzeug",
+            "Torque model — vehicle-side configuration"),
+    FRParam("CWMDBGMT", ParamType.CW, TuningCategory.TORQUE,
+            "Codewort Momentenstruktur BG Motor Temperatur",
+            "Torque model — engine temperature config"),
+    FRParam("CWMDASG", ParamType.CW, TuningCategory.TORQUE,
+            "Codewort Momentenstruktur Darstellung ASG",
+            "Torque model — automated manual gearbox config"),
+    FRParam("CWMDIST", ParamType.CW, TuningCategory.TORQUE,
+            "Codewort Momentenstruktur Istwert",
+            "Torque model — actual value configuration"),
+
+    # --- Air model ---
+    FRParam("CWBGFAWU", ParamType.CW, TuningCategory.TORQUE,
+            "Codewort BG Füllung Adaption Warmlauf",
+            "Air fill adaptation — warmup config"),
+    FRParam("CWBGELSV", ParamType.CW, TuningCategory.TORQUE,
+            "Codewort BG Einlass SV",
+            "Intake valve model config"),
+    FRParam("CWBGNLLKH", ParamType.CW, TuningCategory.IDLE,
+            "Codewort BG Leerlauf Kaltstart Heizung",
+            "Idle — cold start heating config"),
+
+    # --- VVT ---
+    FRParam("CWNWEVDA", ParamType.CW, TuningCategory.VVT,
+            "Codewort Nockenwelle Einlass VDA",
+            "Intake cam — variable valve timing enable"),
+    FRParam("CWNWEVO", ParamType.CW, TuningCategory.VVT,
+            "Codewort Nockenwelle Einlass Vollvariabel",
+            "Intake cam — fully variable mode enable"),
+
+    # --- Diagnostics ---
+    FRParam("CWPSUVSE", ParamType.CW, TuningCategory.EMISSIONS,
+            "Codewort Plausibilisierung UV Steuerung Elektrisch",
+            "Diverter valve electrical plausibility config",
+            universal=True),
+    FRParam("CWDLDUV", ParamType.CW, TuningCategory.BOOST,
+            "Codewort Diagnose Ladedruck UV",
+            "Diverter valve diagnostic config",
+            universal=True),
+    FRParam("CWDLRIKL", ParamType.CW, TuningCategory.THROTTLE,
+            "Codewort Diagnose Ladedruckregelung IKL",
+            "Boost regulation — intercooler diagnostic config",
+            universal=True),
 
     # --- Knock control ---
     FRParam("CWKRINT", ParamType.CW, TuningCategory.KNOCK,
