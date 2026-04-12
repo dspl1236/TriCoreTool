@@ -1,662 +1,1307 @@
-# fr_database.py — Complete Parameter Listing
-# Total: 526 named parameters
-# KF=284 KL=103 CW=75 CD=57 FW=9
-# Confirmed dimensions: 197 maps
+# Bosch MED17 Funktionsrahmen Parameter Database
+# =============================================
+# Source: EA888 MED17.5 (5,864pp) + TTRS MED17.1.62 (15,196pp)
+# Total: 526 named parameters, 197 confirmed dims
+# Module: tricoretool/fr_database.py
+
+## Summary
+
+  Type                      Count
+  ───────────────────────── ─────
+  KF — 2D Maps                284
+  KL — 1D Curves              103
+  CW — Codewords               75
+  CD — Diagnostics             57
+  FW — Scalars (AOUV)           9
+  ───────────────────────── ─────
+  TOTAL                       526
+
+## Coverage by Category
+
+  Category                  Count
+  ───────────────────────── ─────
+  torque_model                 78
+  emissions                    74
+  boost_control                72
+  fueling                      63
+  ignition                     42
+  variable_valve_timing        41
+  misc                         29
+  lambda_afr                   28
+  knock_control                25
+  idle_control                 17
+  rail_pressure                16
+  throttle                     14
+  cold_start                   14
+  wastegate                     6
+  rev_limiter                   5
+  speed_limiter                 2
+
+
+## Complete Parameter Listing
 
 
 ======================================================================
-  KF — 2D Maps: 284
+  KF — 2D Maps (284)
 ======================================================================
 
   --- boost_control (40) ---
-    KFLDRAPP                  [5×13]     Boost pressure request map — target boost vs RPM×load
-    KFDLUR                    [8×8]      Boost duty cycle base map
-    KFPSMXHOS                            Maximum manifold pressure — high octane (RON 98)
-    KFPSMXSCH                            Maximum manifold pressure — low octane / bad fuel
-    KFDLUR1                   [8×8]      Boost duty cycle — variant 1
-    KFDLUR2                   [8×8]      Boost duty cycle — variant 2
-    KFVPDKSE                             Throttle-boost pressure coupling map
-    KFVPDKLD                             Throttle position vs boost deviation
-    KFLDHBN                              Boost base map — naturally aspirated mode
-    KFPSMXRKAP                           Max manifold pressure — fuel quality dependent
-    KFDLAQHOM                            Boost request — homogeneous combustion mode
-    KFDLAQSCH                            Boost request — stratified combustion mode
-    KFDLSO                               Boost pressure setpoint — base map
-    KFSDLDSUA                            Boost pressure adaptation map
-    KFSVDLDUVP                           Boost target — diverter valve / recirculation
-    KFDLAQHMM                            Boost request — lean homogeneous mode
-    KFDLASO                              Boost setpoint offset map
-    KFDLULS                              Boost lower load limit — safety map
-    KFDLURS                   [8×8]      Boost duty cycle — safety variant
-    KFDLURV                   [8×8]      Boost duty cycle — feedforward value
-    KFDLUESIC                            Boost lower setting — safety characterization
-    KFSDLUSDMR                           Boost adaptation — torque regulation correction
-    KFSDLUSLBK                           Boost adaptation — charge flap correction
-    KFSDLUSOL                            Boost adaptation — target correction
-    KFSDLUSRRI                           Boost adaptation — recirculation correction
-    KFLBKHKSS                            Boost limit — knock protection, stratified mode
-    KFLBKHKSS2                           Boost limit — knock protection, stratified 2
-    KFLBKHMMS                            Boost limit — lean homogeneous
-    KFLBKHOKHS                           Boost limit — homogeneous knock protection
-    KFLBKHOMS                            Boost limit — homogeneous lean operation
-    KFLBKHOMTA                           Boost limit — lean, temperature correction A
-    KFLBKHOMTM                           Boost limit — lean, temperature correction M
-    KFLBKHOSS                            Boost limit — homogeneous stratified
-    KFLBKSCHS                            Boost limit — stratified mode
-    KFLBKSKHS                            Boost limit — stratified knock protection
-    KFLBKHTAKZ                           Boost limit — catalyst protection zone
-    KFLDRL                               Boost regulation — learned correction
-    KFLDRSNST                            Boost regulation — sensor characteristic
-    KFNLDIAPU                            Boost diagnostic — RPM/pressure threshold
-    KFHLDSNMRL                           Boost hysteresis — min RPM/load
+    KFLDRAPP                  [5×13]    (mbar)   
+      Boost pressure request map — target boost vs RPM×load
+      → Primary boost target map. Confirmed on CCTA at 0x0509C0: 5×13, values 850-2400 mbar absolute (1013=atm). Peak varies by tune: 2040 (stock), 2400 (Stage 1), 3307 (Stage 2+). NA engines show ~1092 mbar (sub-atm).
+    KFDLUR                    [8×8]     (%)      
+      Boost duty cycle base map
+    KFPSMXHOS                           (mbar)    [U]
+      Maximum manifold pressure — high octane (RON 98)
+      → Hard boost limit for high octane fuel. Safety map.
+    KFPSMXSCH                           (mbar)    [U]
+      Maximum manifold pressure — low octane / bad fuel
+    KFDLUR1                   [8×8]     (%)      
+      Boost duty cycle — variant 1
+    KFDLUR2                   [8×8]     (%)      
+      Boost duty cycle — variant 2
+    KFVPDKSE                            (ratio)  
+      Throttle-boost pressure coupling map
+    KFVPDKLD                            (ratio)  
+      Throttle position vs boost deviation
+    KFLDHBN                             (mbar)   
+      Boost base map — naturally aspirated mode
+    KFPSMXRKAP                          (mbar)    [U]
+      Max manifold pressure — fuel quality dependent
+    KFDLAQHOM                           (mbar)   
+      Boost request — homogeneous combustion mode
+    KFDLAQSCH                           (mbar)   
+      Boost request — stratified combustion mode
+    KFDLSO                              (mbar)   
+      Boost pressure setpoint — base map
+      → Base boost setpoint map. Foundation for boost control.
+    KFSDLDSUA                           (mbar)    [U]
+      Boost pressure adaptation map
+      → Boost self-learning correction. ECU adapts this over time.
+    KFSVDLDUVP                          (mbar)    [U]
+      Boost target — diverter valve / recirculation
+    KFDLAQHMM                           (mbar)   
+      Boost request — lean homogeneous mode
+    KFDLASO                             (mbar)   
+      Boost setpoint offset map
+    KFDLULS                             (mbar)   
+      Boost lower load limit — safety map
+    KFDLURS                   [8×8]     (%)      
+      Boost duty cycle — safety variant
+    KFDLURV                   [8×8]     (%)      
+      Boost duty cycle — feedforward value
+    KFDLUESIC                           (mbar)   
+      Boost lower setting — safety characterization
+    KFSDLUSDMR                          (mbar)    [U]
+      Boost adaptation — torque regulation correction
+    KFSDLUSLBK                          (mbar)    [U]
+      Boost adaptation — charge flap correction
+    KFSDLUSOL                           (mbar)    [U]
+      Boost adaptation — target correction
+    KFSDLUSRRI                          (mbar)    [U]
+      Boost adaptation — recirculation correction
+    KFLBKHKSS                           (mbar)    [U]
+      Boost limit — knock protection, stratified mode
+    KFLBKHKSS2                          (mbar)   
+      Boost limit — knock protection, stratified 2
+    KFLBKHMMS                           (mbar)    [U]
+      Boost limit — lean homogeneous
+    KFLBKHOKHS                          (mbar)    [U]
+      Boost limit — homogeneous knock protection
+    KFLBKHOMS                           (mbar)    [U]
+      Boost limit — homogeneous lean operation
+    KFLBKHOMTA                          (mbar)    [U]
+      Boost limit — lean, temperature correction A
+    KFLBKHOMTM                          (mbar)    [U]
+      Boost limit — lean, temperature correction M
+    KFLBKHOSS                           (mbar)   
+      Boost limit — homogeneous stratified
+    KFLBKSCHS                           (mbar)   
+      Boost limit — stratified mode
+    KFLBKSKHS                           (mbar)    [U]
+      Boost limit — stratified knock protection
+    KFLBKHTAKZ                          (mbar)    [U]
+      Boost limit — catalyst protection zone
+    KFLDRL                              (%)      
+      Boost regulation — learned correction
+    KFLDRSNST                           (mbar)   
+      Boost regulation — sensor characteristic
+    KFNLDIAPU                           (RPM)    
+      Boost diagnostic — RPM/pressure threshold
+    KFHLDSNMRL                          (RPM)    
+      Boost hysteresis — min RPM/load
 
   --- cold_start (9) ---
-    KFZWSTTM                             Ignition timing — cranking/warmup temperature correction
-    KFZWSTTMHD                           Ignition timing — start warmup, high tumble
-    KFZWSTZT                             Ignition timing — additional start correction
-    KFKSTT                               Cold start fuel enrichment vs temperature
-    KFKSTTHDR                            Cold start — high pressure fuel enrichment
-    KFWKSTT                              Warm/cold start — temperature characterization
-    KFWKSTTHDR                           Warm/cold start — high pressure variant
-    KFWKSTN                              Warm/cold start — post-start phase
-    KFWKSTAB                             Warm/cold start — enrichment cutoff
+    KFZWSTTM                            (°KW)    
+      Ignition timing — cranking/warmup temperature correction
+    KFZWSTTMHD                          (°KW)    
+      Ignition timing — start warmup, high tumble
+    KFZWSTZT                            (°KW)    
+      Ignition timing — additional start correction
+    KFKSTT                              (factor) 
+      Cold start fuel enrichment vs temperature
+      → Extra fuel during cold cranking. Higher = richer start.
+    KFKSTTHDR                           (factor) 
+      Cold start — high pressure fuel enrichment
+    KFWKSTT                             (factor) 
+      Warm/cold start — temperature characterization
+    KFWKSTTHDR                          (factor) 
+      Warm/cold start — high pressure variant
+    KFWKSTN                             (factor) 
+      Warm/cold start — post-start phase
+    KFWKSTAB                            (factor) 
+      Warm/cold start — enrichment cutoff
 
   --- emissions (26) ---
-    KFATKRARH                            Exhaust temp model — knock retard correction, homogeneous
-    KFATMKRH                             Exhaust temp model correction — homogeneous mode
-    KFATZWHS                             Exhaust temp correction — ignition timing effect
-    KFOSCFN                              O2 sensor oscillation frequency — normalized
-    KFOSCHN                              Post-cat O2 sensor oscillation — normalized
-    KFSTHO                               Catalyst heating strategy — optimized mode
-    KFCOMSV                              Component protection — safety valve coordination
-    KFATAPIXA                            Exhaust temp model — sensor A characterization
-    KFATAPIXB                            Exhaust temp model — sensor B characterization
-    KFATAPIXC                            Exhaust temp model — sensor C characterization
-    KFATVBRXA                            Exhaust temp — valve bridge correction A
-    KFATVPIXA                            Exhaust temp — valve pixel model A
-    KFATLAMS                             Exhaust temp correction — lambda, stratified mode
-    KFWLFHO                              Catalyst warmup — lambda factor, homogeneous
-    KFWMABG                              Catalyst warmup — torque offset during heating
-    KFWMFK                               Catalyst warmup — fuel torque correction factor
-    KFWMKAT                              Catalyst warmup — torque correction for cat temp
-    KFWEKOTANS                           Warmup injection correction — intake temp
-    KFWOLMSV                             Optimized warmup lambda — torque coordination
-    KFPUKL1                              EVAP purge characterization — mode 1
-    KFPUKL2                              EVAP purge characterization — mode 2
-    KFPUKL3                              EVAP purge characterization — mode 3
-    KFQPVOL                              EVAP purge quality — volume characterization
-    KFPVTMSV                             Purge valve timing — torque coordination
-    KFOSCKTD                             O2 sensor oscillation — catalyst thermal delay
-    KFOSCUN                              O2 sensor oscillation — lower threshold normalized
+    KFATKRARH                           (°C)     
+      Exhaust temp model — knock retard correction, homogeneous
+    KFATMKRH                            (°C)     
+      Exhaust temp model correction — homogeneous mode
+    KFATZWHS                            (°C)     
+      Exhaust temp correction — ignition timing effect
+    KFOSCFN                             (Hz)     
+      O2 sensor oscillation frequency — normalized
+      → O2 sensor frequency characterization for cat monitoring.
+    KFOSCHN                             (Hz)     
+      Post-cat O2 sensor oscillation — normalized
+    KFSTHO                                       
+      Catalyst heating strategy — optimized mode
+    KFCOMSV                                      
+      Component protection — safety valve coordination
+    KFATAPIXA                           (°C)     
+      Exhaust temp model — sensor A characterization
+    KFATAPIXB                           (°C)     
+      Exhaust temp model — sensor B characterization
+    KFATAPIXC                           (°C)     
+      Exhaust temp model — sensor C characterization
+    KFATVBRXA                           (°C)     
+      Exhaust temp — valve bridge correction A
+    KFATVPIXA                           (°C)     
+      Exhaust temp — valve pixel model A
+    KFATLAMS                            (°C)     
+      Exhaust temp correction — lambda, stratified mode
+    KFWLFHO                             (factor) 
+      Catalyst warmup — lambda factor, homogeneous
+    KFWMABG                             (Nm)     
+      Catalyst warmup — torque offset during heating
+    KFWMFK                              (factor) 
+      Catalyst warmup — fuel torque correction factor
+    KFWMKAT                             (Nm)     
+      Catalyst warmup — torque correction for cat temp
+    KFWEKOTANS                          (factor) 
+      Warmup injection correction — intake temp
+    KFWOLMSV                            (λ)      
+      Optimized warmup lambda — torque coordination
+    KFPUKL1                   [4×16]    (%)      
+      EVAP purge characterization — mode 1
+    KFPUKL2                             (%)      
+      EVAP purge characterization — mode 2
+    KFPUKL3                             (%)      
+      EVAP purge characterization — mode 3
+    KFQPVOL                             (ml)     
+      EVAP purge quality — volume characterization
+    KFPVTMSV                            (ms)      [U]
+      Purge valve timing — torque coordination
+    KFOSCKTD                            (s)      
+      O2 sensor oscillation — catalyst thermal delay
+    KFOSCUN                             (Hz)     
+      O2 sensor oscillation — lower threshold normalized
 
   --- fueling (33) ---
-    KFETAST                              Injection timing at engine start
-    KFTVSA                    [5×8]      Delay time for overrun fuel cut
-    KFTVSAKAT                 [10×8]     Delay for fuel cut — catalyst heating active
-    KFTVSAVG                  [5×8]      Delay for fuel cut during gear changes
-    KFFWL                                Warmup lambda correction factor map
-    KFFWLRL                              Warmup lambda correction — load dependent
-    KFFWLHKHS                            Warmup lambda — knock protection mode
-    KFFWLN                               Post-start warmup lambda correction
-    KFFWLW                               Warmup phase lambda correction
-    KFTFUELAB                            Injector characterization — pulse width calibration
-    KFFPBR                               Fuel pressure limitation map
-    KFFPBRKL1                            Fuel pressure limit — class 1
-    KFTEKAS                              Injection timing — cold start
-    KFTETK                               Injection timing — partially warm
-    KFTEVP                               Injection timing — pilot injection
-    KFAMAL                    [8×8]      Mixture enrichment — lean exhaust correction
-    KFAMAL1                   [8×8]      Mixture enrichment — lean exhaust variant 1
-    KFAMAL2                   [8×8]      Mixture enrichment — lean exhaust variant 2
-    KFFPBRKSH                            Fuel pressure limit — knock protection mode
-    KFFPBRKSVN                           Fuel pressure limit — knock protection variant N
-    KFFPSTEB                  [4×4]      Fuel pressure control — injection base
-    KFFPSTED                             Fuel pressure control — injection diagnostic
-    KFFRAT                               Fuel ratio correction factor map
-    KFTEMOTR                  [6×8]      Injection timing — engine temperature correction
-    KFTEULR                   [6×8]      Injection timing — lower load limit regulation
-    KFTVL                                Fuel cut delay — at idle
-    KFTVFRR                              Fuel cut delay — controller release
-    KFTVLDST                             Fuel cut delay — boost pressure during start
-    KFTVLAMBTS                           Fuel cut delay — lambda type-specific
-    KFTVLBTS                             Fuel cut delay — boost type-specific
-    KFTVSAGI                  [5×8]      Fuel cut delay — gear intervention
-    KFTVSGANG                            Fuel cut delay — per-gear
-    KFTVPWG1                             Fuel cut delay — throttle pedal module
+    KFETAST                             (°KW)     [U]
+      Injection timing at engine start
+    KFTVSA                    [5×8]     (s)      
+      Delay time for overrun fuel cut
+      → Time before fuel cut activates on decel. Shorter = more fuel saving. Longer = smoother decel.
+    KFTVSAKAT                 [10×8]    (s)      
+      Delay for fuel cut — catalyst heating active
+    KFTVSAVG                  [5×8]     (s)      
+      Delay for fuel cut during gear changes
+    KFFWL                               (factor) 
+      Warmup lambda correction factor map
+      → Base warmup enrichment factor. Modifies lambda target.
+    KFFWLRL                             (factor) 
+      Warmup lambda correction — load dependent
+      → Load-dependent warmup enrichment. Higher load = more enrichment.
+    KFFWLHKHS                           (factor) 
+      Warmup lambda — knock protection mode
+    KFFWLN                              (factor) 
+      Post-start warmup lambda correction
+    KFFWLW                              (factor) 
+      Warmup phase lambda correction
+    KFTFUELAB                           (ms)     
+      Injector characterization — pulse width calibration
+      → Injector dead time / offset correction.
+    KFFPBR                              (bar)    
+      Fuel pressure limitation map
+      → Hard limit on fuel system pressure. Safety-critical.
+    KFFPBRKL1                           (bar)    
+      Fuel pressure limit — class 1
+    KFTEKAS                             (°KW)    
+      Injection timing — cold start
+    KFTETK                              (°KW)    
+      Injection timing — partially warm
+    KFTEVP                              (°KW)    
+      Injection timing — pilot injection
+    KFAMAL                    [8×8]     (factor) 
+      Mixture enrichment — lean exhaust correction
+    KFAMAL1                   [8×8]     (factor) 
+      Mixture enrichment — lean exhaust variant 1
+    KFAMAL2                   [8×8]     (factor) 
+      Mixture enrichment — lean exhaust variant 2
+    KFFPBRKSH                           (bar)    
+      Fuel pressure limit — knock protection mode
+    KFFPBRKSVN                          (bar)    
+      Fuel pressure limit — knock protection variant N
+    KFFPSTEB                  [4×4]     (bar)    
+      Fuel pressure control — injection base
+    KFFPSTED                            (bar)    
+      Fuel pressure control — injection diagnostic
+    KFFRAT                              (factor) 
+      Fuel ratio correction factor map
+    KFTEMOTR                  [6×8]     (°KW)    
+      Injection timing — engine temperature correction
+    KFTEULR                   [6×8]     (°KW)    
+      Injection timing — lower load limit regulation
+    KFTVL                               (s)      
+      Fuel cut delay — at idle
+    KFTVFRR                             (s)      
+      Fuel cut delay — controller release
+    KFTVLDST                            (s)      
+      Fuel cut delay — boost pressure during start
+    KFTVLAMBTS                          (s)      
+      Fuel cut delay — lambda type-specific
+    KFTVLBTS                            (s)      
+      Fuel cut delay — boost type-specific
+    KFTVSAGI                  [5×8]     (s)      
+      Fuel cut delay — gear intervention
+    KFTVSGANG                           (s)      
+      Fuel cut delay — per-gear
+    KFTVPWG1                            (s)      
+      Fuel cut delay — throttle pedal module
 
   --- idle_control (8) ---
-    KFNSOLHT                             Target idle speed — high temperature
-    KFNLLNST                             Target idle speed — post-start
-    KFNSA                                RPM threshold for overrun fuel cut activation
-    KFNSKHLL                             Target idle RPM — catalyst heating phase
-    KFNSRLHO                             Target idle RPM — homogeneous mode correction
-    KFNSTAMX                             Max RPM during start phase
-    KFNSWRL                              RPM for fuel cut re-engagement — load-dependent
-    KFNTBKS                              RPM vs temperature — knock sensor correction
+    KFNSOLHT                            (RPM)    
+      Target idle speed — high temperature
+      → Idle RPM raised when engine is hot (thermal protection).
+    KFNLLNST                            (RPM)    
+      Target idle speed — post-start
+    KFNSA                               (RPM)    
+      RPM threshold for overrun fuel cut activation
+    KFNSKHLL                            (RPM)    
+      Target idle RPM — catalyst heating phase
+    KFNSRLHO                            (RPM)    
+      Target idle RPM — homogeneous mode correction
+    KFNSTAMX                            (RPM)    
+      Max RPM during start phase
+    KFNSWRL                             (RPM)    
+      RPM for fuel cut re-engagement — load-dependent
+    KFNTBKS                             (RPM)    
+      RPM vs temperature — knock sensor correction
 
   --- ignition (39) ---
-    KFZWOP                    [12×16]    Optimal ignition angle — base timing map
-    KFZWOP2                   [12×16]    Optimal ignition angle — secondary map (multi-map switching)
-    KFZWMN                    [12×16]    Minimum ignition angle — knock retard limit
-    KFZWSCH                   [12×10]    Ignition angle during overrun/decel (fuel cut)
-    KFTVSA                    [5×8]      Ignition timing correction for intake manifold conditions
-    KFZW                      [12×16]    Ignition angle — main operating map
-    KFZW2                     [12×16]    Ignition angle — variant 2 (multi-map switching)
-    KFZWLB1                   [12×16]    Ignition angle — charge motion flap closed
-    KFZWLB2                   [12×16]    Ignition angle — charge motion flap closed, variant 2
-    KFZWOPL                   [12×16]    Optimal ignition — charge flap in stratified position
-    KFZWOPL2                  [12×16]    Optimal ignition — charge flap stratified, variant 2
-    KFZWMNGS                  [12×16]    Min ignition angle during gear shift intervention
-    KFZWMNHKS                 [12×16]    Min ignition angle — knock protection active
-    KFDZWAGL                             Ignition retard for EGR — left bank
-    KFDZWAGR                             Ignition retard for EGR — right bank
-    KFDZWOM                              Ignition retard — optimal lean offset
-    KFDZWKG                              Ignition retard — knock limit delta
-    KFDZWOPHS                            Ignition retard — optimal homogeneous/stratified
-    KFZWOPA                   [12×16]    Optimal ignition — cranking/starter active
-    KFZWOPA2                  [12×16]    Optimal ignition — cranking variant 2
-    KFZWOPLA                  [12×16]    Optimal ignition — charge flap + cranking
-    KFZWMNKH                             Min ignition — catalyst heating mode
-    KFZWMNHSP                            Min ignition — homogeneous/stratified operating point
-    KFZWMNLB                  [12×16]    Min ignition — charge motion flap active
-    KFZWMNST                             Min ignition — engine start
-    KFZWMS                    [12×16]    Min ignition — stratified combustion
-    KFZWMSHKS                 [12×16]    Min ignition — stratified knock protection
-    KFZWMSLB                  [12×16]    Min ignition — stratified with charge flap
-    KFZWOPHS                             Optimal ignition — homogeneous/stratified transition
-    KFZWWLNM                             Ignition — warmup post-start modification
-    KFZWWLRL                             Ignition — warmup load-dependent correction
-    KFDZWAGL                             Ignition retard delta for EGR — left bank
-    KFDZWAGN                             Ignition retard delta for EGR — post-cat
-    KFDZWBS                   [12×10]    Ignition retard — operating start
-    KFDZWHKS                  [8×16]     Ignition retard — knock protection active
-    KFDZWHMM                  [12×16]    Ignition retard — lean homogeneous mode
-    KFDZWHSP                  [8×16]     Ignition retard — hom/strat transition point
-    KFDZWSPM                  [12×16]    Max ignition retard — absolute retard limit
-    KFSWKFZK                  [12×16]    Threshold for ignition map switching
+    KFZWOP                    [12×16]   (°KW)    
+      Optimal ignition angle — base timing map
+      → Primary ignition map. 12×16 confirmed from FR. Axes: RPM × relative air fill. Values are crank degrees BTDC. Most important map for power.
+    KFZWOP2                   [12×16]   (°KW)    
+      Optimal ignition angle — secondary map (multi-map switching)
+    KFZWMN                    [12×16]   (°KW)    
+      Minimum ignition angle — knock retard limit
+      → Floor for ignition advance after knock retard. Safety-critical — do not raise without knock sensor data.
+    KFZWSCH                   [12×10]   (°KW)    
+      Ignition angle during overrun/decel (fuel cut)
+    KFTVSA                    [5×8]     (°KW)     [U]
+      Ignition timing correction for intake manifold conditions
+    KFZW                      [12×16]   (°KW)    
+      Ignition angle — main operating map
+    KFZW2                     [12×16]   (°KW)    
+      Ignition angle — variant 2 (multi-map switching)
+    KFZWLB1                   [12×16]   (°KW)    
+      Ignition angle — charge motion flap closed
+      → Active when charge motion (tumble) flap is closed.
+    KFZWLB2                   [12×16]   (°KW)    
+      Ignition angle — charge motion flap closed, variant 2
+    KFZWOPL                   [12×16]   (°KW)    
+      Optimal ignition — charge flap in stratified position
+    KFZWOPL2                  [12×16]   (°KW)    
+      Optimal ignition — charge flap stratified, variant 2
+    KFZWMNGS                  [12×16]   (°KW)    
+      Min ignition angle during gear shift intervention
+    KFZWMNHKS                 [12×16]   (°KW)    
+      Min ignition angle — knock protection active
+    KFDZWAGL                  [12×16]   (°KW)    
+      Ignition retard for EGR — left bank
+    KFDZWAGR                  [12×16]   (°KW)    
+      Ignition retard for EGR — right bank
+    KFDZWOM                             (°KW)    
+      Ignition retard — optimal lean offset
+    KFDZWKG                             (°KW)    
+      Ignition retard — knock limit delta
+    KFDZWOPHS                           (°KW)    
+      Ignition retard — optimal homogeneous/stratified
+    KFZWOPA                   [12×16]   (°KW)    
+      Optimal ignition — cranking/starter active
+    KFZWOPA2                  [12×16]   (°KW)    
+      Optimal ignition — cranking variant 2
+    KFZWOPLA                  [12×16]   (°KW)    
+      Optimal ignition — charge flap + cranking
+    KFZWMNKH                  [12×16]   (°KW)    
+      Min ignition — catalyst heating mode
+    KFZWMNHSP                 [12×16]   (°KW)    
+      Min ignition — homogeneous/stratified operating point
+    KFZWMNLB                  [12×16]   (°KW)    
+      Min ignition — charge motion flap active
+    KFZWMNST                            (°KW)    
+      Min ignition — engine start
+    KFZWMS                    [12×16]   (°KW)    
+      Min ignition — stratified combustion
+    KFZWMSHKS                 [12×16]   (°KW)    
+      Min ignition — stratified knock protection
+    KFZWMSLB                  [12×16]   (°KW)    
+      Min ignition — stratified with charge flap
+    KFZWOPHS                            (°KW)    
+      Optimal ignition — homogeneous/stratified transition
+    KFZWWLNM                            (°KW)    
+      Ignition — warmup post-start modification
+    KFZWWLRL                            (°KW)    
+      Ignition — warmup load-dependent correction
+    KFDZWAGL                            (°KW)    
+      Ignition retard delta for EGR — left bank
+    KFDZWAGN                            (°KW)    
+      Ignition retard delta for EGR — post-cat
+    KFDZWBS                   [12×10]   (°KW)    
+      Ignition retard — operating start
+    KFDZWHKS                  [8×16]    (°KW)    
+      Ignition retard — knock protection active
+    KFDZWHMM                  [12×16]   (°KW)    
+      Ignition retard — lean homogeneous mode
+    KFDZWHSP                  [8×16]    (°KW)    
+      Ignition retard — hom/strat transition point
+    KFDZWSPM                  [12×16]   (°KW)    
+      Max ignition retard — absolute retard limit
+      → Hard limit on how far ignition can be retarded.
+    KFSWKFZK                  [12×16]   (°KW)    
+      Threshold for ignition map switching
 
   --- knock_control (13) ---
-    KFKRFKN                              Knock window / threshold map
-    KFKRINT1G                            Knock integration threshold — cylinder group 1
-    KFKRINT2G                            Knock integration threshold — cylinder group 2
-    KFKRINT3G                            Knock integration threshold — cylinder group 3
-    KFFTPKR                              Knock detection filter time constant map
-    KFTKRVFN                             Knock regulation — retard recovery time constant
-    KFKRINTG1                            Knock integration threshold — gear 1
-    KFKRINTG2                            Knock integration threshold — gear 2
-    KFKRINTG3                            Knock integration threshold — gear 3
-    KFKE4                                Knock evaluation threshold — level 4
-    KFKE5                                Knock evaluation threshold — level 5
-    KFKNKS                               Knock level correction — stratified mode
-    KFKNKSSK                             Knock level correction — stratified protection
+    KFKRFKN                                      
+      Knock window / threshold map
+    KFKRINT1G                 [4×16]             
+      Knock integration threshold — cylinder group 1
+      → Threshold for knock detection. Lower = more sensitive.
+    KFKRINT2G                 [4×16]             
+      Knock integration threshold — cylinder group 2
+    KFKRINT3G                 [4×16]             
+      Knock integration threshold — cylinder group 3
+    KFFTPKR                             (ms)     
+      Knock detection filter time constant map
+    KFTKRVFN                            (ms)     
+      Knock regulation — retard recovery time constant
+      → Controls how fast ignition advance recovers after knock.
+    KFKRINTG1                                    
+      Knock integration threshold — gear 1
+    KFKRINTG2                                    
+      Knock integration threshold — gear 2
+    KFKRINTG3                                    
+      Knock integration threshold — gear 3
+    KFKE4                     [4×16]             
+      Knock evaluation threshold — level 4
+    KFKE5                     [4×16]             
+      Knock evaluation threshold — level 5
+    KFKNKS                                       
+      Knock level correction — stratified mode
+    KFKNKSSK                                     
+      Knock level correction — stratified protection
 
   --- lambda_afr (22) ---
-    KFLAMKR                   [6×6]      Lambda target map — fuel enrichment at WOT
-    KFDLIMSC                             Lambda limit — stratified/homogeneous mode transition
-    KFDLIMTS                             Lambda limit — temperature protection
-    KFLSLIM                              Lambda safety limit map
-    KFWBHO1SW                            Wideband O2 sensor 1 target setpoint
-    KFWBHO1SWE                [12×10]    Wideband O2 sensor 1 extended target
-    KFLAMBTS                             Lambda target — BTS (type-specific enrichment)
-    KFLAMKRL                  [12×6]     Lambda enrichment — load-dependent variant
-    KFWBHO1SWL                [8×12]     Wideband O2 target — idle
-    KFWBHO1SWS                [8×12]     Wideband O2 target — stratified mode
-    KFWBHP2S1                 [8×12]     Wideband O2 sensor 2 — phase correction S1
-    KFFLAF                               Lambda enrichment factor — base
-    KFFLAFSSP                            Lambda enrichment — stratified start point
-    KFLAFWL                   [6×6]      Lambda enrichment factor — warmup phase
-    KFLAKH                               Lambda enrichment — catalyst heating, homogeneous
-    KFLANS                               Lambda enrichment — post-start
-    KFLANSKH                             Lambda enrichment — post-start catalyst heating
-    KFLASLS                              Lambda enrichment — stratified idle
-    KFWBSKXA1                            Wideband O2 sensor correction — signal A1
-    KFWBSKXA1Q                [6×10]     Wideband O2 sensor correction — quality weighted
-    KFWESC1K1                            Wideband O2 electrical characterization — C1/K1
-    KFWESHXK1                            Wideband O2 electrical characterization — heater
+    KFLAMKR                   [6×6]     (λ)      
+      Lambda target map — fuel enrichment at WOT
+      → WOT enrichment. Values: 128=stoich (λ1.0), <128=rich, >128=lean. Critical for turbo safety.
+    KFDLIMSC                            (λ)      
+      Lambda limit — stratified/homogeneous mode transition
+    KFDLIMTS                            (λ)      
+      Lambda limit — temperature protection
+      → Enrichment limit for component protection.
+    KFLSLIM                             (λ)      
+      Lambda safety limit map
+      → Hard lambda limit for safety. Do not lean beyond.
+    KFWBHO1SW                           (λ)      
+      Wideband O2 sensor 1 target setpoint
+    KFWBHO1SWE                [12×10]   (λ)      
+      Wideband O2 sensor 1 extended target
+    KFLAMBTS                            (λ)      
+      Lambda target — BTS (type-specific enrichment)
+    KFLAMKRL                  [12×6]    (λ)      
+      Lambda enrichment — load-dependent variant
+    KFWBHO1SWL                [8×12]    (λ)      
+      Wideband O2 target — idle
+    KFWBHO1SWS                [8×12]    (λ)      
+      Wideband O2 target — stratified mode
+    KFWBHP2S1                 [8×12]    (λ)      
+      Wideband O2 sensor 2 — phase correction S1
+    KFFLAF                              (factor) 
+      Lambda enrichment factor — base
+    KFFLAFSSP                           (factor) 
+      Lambda enrichment — stratified start point
+    KFLAFWL                   [6×6]     (factor) 
+      Lambda enrichment factor — warmup phase
+    KFLAKH                              (λ)      
+      Lambda enrichment — catalyst heating, homogeneous
+    KFLANS                              (λ)      
+      Lambda enrichment — post-start
+    KFLANSKH                            (λ)      
+      Lambda enrichment — post-start catalyst heating
+    KFLASLS                             (λ)      
+      Lambda enrichment — stratified idle
+    KFWBSKXA1                 [6×10]    (factor) 
+      Wideband O2 sensor correction — signal A1
+    KFWBSKXA1Q                [6×10]    (factor) 
+      Wideband O2 sensor correction — quality weighted
+    KFWESC1K1                 [12×10]   (V)      
+      Wideband O2 electrical characterization — C1/K1
+    KFWESHXK1                           (V)      
+      Wideband O2 electrical characterization — heater
 
   --- misc (7) ---
-    KFHSHUSOL                            Thermal management — heating strategy target
-    KFUSHK                               Heating/cooling switchover characterization
-    KFUSHKW                              Heating/cooling switchover — warmup
-    KFTASRNHOT                           Intake manifold temp limit — hot protection
-    KFTAVVMAPP                           Intake valve temp — variable valve application
-    KFVVTVATU                            Variable valve timing — min temperature limit
-    KFNMOTGR                             RPM gradient map — used by AOUV and torque monitoring
+    KFHSHUSOL                           (°C)     
+      Thermal management — heating strategy target
+    KFUSHK                              (°C)     
+      Heating/cooling switchover characterization
+    KFUSHKW                             (°C)     
+      Heating/cooling switchover — warmup
+    KFTASRNHOT                          (°C)      [U]
+      Intake manifold temp limit — hot protection
+    KFTAVVMAPP                          (°C)      [U]
+      Intake valve temp — variable valve application
+    KFVVTVATU                           (°C)     
+      Variable valve timing — min temperature limit
+    KFNMOTGR                            (RPM/s)  
+      RPM gradient map — used by AOUV and torque monitoring
+      → Maps RPM acceleration rate. Used by oil pressure switching and torque gradient monitoring.
 
   --- rail_pressure (6) ---
-    KFPRSOL                   [8×16]     Target fuel rail pressure map
-    KFPRSOLHOM                [8×16]     Rail pressure target — homogeneous combustion mode
-    KFPRSOLHKS                [8×16]     Rail pressure target — knock protection mode
-    KFPRSOLHMM                [8×16]     Rail pressure target — lean homogeneous mode
-    KFPRSOLKH                 [8×16]     Rail pressure target — catalyst heating mode
-    KFPRSOLOFF                [8×16]     Rail pressure offset for stratified and homogeneous modes
+    KFPRSOL                   [8×16]    (bar)    
+      Target fuel rail pressure map
+      → DI fuel pressure target. Higher = better atomization but more pump load. Key for high-power tunes.
+    KFPRSOLHOM                [8×16]    (bar)    
+      Rail pressure target — homogeneous combustion mode
+      → Main rail pressure map for normal stoichiometric operation.
+    KFPRSOLHKS                [8×16]    (bar)    
+      Rail pressure target — knock protection mode
+    KFPRSOLHMM                [8×16]    (bar)    
+      Rail pressure target — lean homogeneous mode
+    KFPRSOLKH                 [8×16]    (bar)    
+      Rail pressure target — catalyst heating mode
+    KFPRSOLOFF                [8×16]    (bar)    
+      Rail pressure offset for stratified and homogeneous modes
 
   --- rev_limiter (2) ---
-    KFNMAXKP                             Rev limiter — knock-point-based RPM limit
-    KFNMAXKI                             Rev limiter — knock-intensity-based RPM limit
+    KFNMAXKP                            (RPM)    
+      Rev limiter — knock-point-based RPM limit
+      → Dynamic rev limit based on knock activity.
+    KFNMAXKI                            (RPM)    
+      Rev limiter — knock-intensity-based RPM limit
 
   --- speed_limiter (1) ---
-    KFSELECT                             Speed limiter selection map
+    KFSELECT                            (km/h)   
+      Speed limiter selection map
+      → Multi-mode speed limiter map. May have valet/sport modes.
 
   --- throttle (7) ---
-    KFWDKMSNVP                           Throttle mass flow characterization
-    KFKHSWS                   [8×8]      Throttle response characteristic — angle mapping
-    KFKHWSW                              Throttle response — desired angle mapping
-    KFWDKOFST                            Throttle position offset map
-    KFWDKSCOM                            Throttle closing command map
-    KFWDKSST                             Throttle target position map
-    KFWDKTHO                             Throttle temp correction — homogeneous
+    KFWDKMSNVP                          (kg/h)    [U]
+      Throttle mass flow characterization
+    KFKHSWS                   [8×8]     (°)      
+      Throttle response characteristic — angle mapping
+    KFKHWSW                             (°)      
+      Throttle response — desired angle mapping
+    KFWDKOFST                           (°)      
+      Throttle position offset map
+    KFWDKSCOM                           (°)      
+      Throttle closing command map
+    KFWDKSST                            (°)      
+      Throttle target position map
+    KFWDKTHO                            (°)      
+      Throttle temp correction — homogeneous
 
   --- torque_model (42) ---
-    KFMIOP                    [8×7]      Torque at optimal ignition — WOT torque request map
-    KFMIRL                    [8×7]      Torque vs relative air fill — torque model base
-    KFMIRLS                   [8×7]      Torque model safety map (monitoring shadow copy)
-    KFLUAR                    [8×8]      Air charge correction — base map
-    KFLUAR1                   [8×8]      Air charge correction — variant 1
-    KFLUAR2                   [8×8]      Air charge correction — variant 2
-    KFMIOPS                              Torque at optimal ignition — stratified mode
-    KFMIRL_CL                            Torque model — closed loop correction
-    KFMISALFHO                           Torque safety — air fill correction factor homogeneous
-    KFMISALTMT                           Torque safety — lambda/temp correction
-    KFMRES                    [4×6]      Torque reserve map — base
-    KFMRESK                   [4×6]      Torque reserve — cold start
-    KFMRESKH                             Torque reserve — cold start with heater
-    KFLBKAPP                             Charge motion (tumble) flap application map
-    KFRLMN                               Minimum relative air fill map
-    KFRLMNSCH                            Min air fill — stratified mode
-    KFLURB                    [8×8]      Air fill reserve — base map
-    KFLURB1                   [8×8]      Air fill reserve — base variant 1
-    KFLURB2                   [8×8]      Air fill reserve — base variant 2
-    KFLURM                               Air fill reserve — minimum
-    KFLURM1                   [8×8]      Air fill reserve — minimum variant 1
-    KFMRESFS                  [4×6]      Torque reserve — stratified release
-    KFMRESNL                  [4×6]      Torque reserve — post-charge
-    KFMRESPS                  [4×6]      Torque reserve — PS coordination
-    KFMRESTA                  [4×6]      Torque reserve — engine start
-    KFMRESKLW                 [4×6]      Torque reserve — cold start warmup
-    KFLRSZ                    [8×7]      Air fill reserve — stratified ignition
-    KFLRSZ2                   [8×7]      Air fill reserve — stratified ignition variant 2
-    KFRLXPTN                             Max air fill — operating point N
-    KFRLXTSRN                            Max air fill — TSR operating point N
-    KFRLXV2N                             Max air fill — V2 operating point N
-    KFETASV                              Intake manifold efficiency loss map
-    KFETASVM                             Intake efficiency loss — model-based
-    KFNATL                               Natural aspiration air fill characterization
-    KFDTBH                               Torque delta — acceleration homogeneous
-    KFDTEAZWK                            Torque delta — ignition efficiency correction
-    KFDTMBH1                             Torque delta — accel, homogeneous mode 1
-    KFDTMBH2                             Torque delta — accel, homogeneous mode 2
-    KFDTMRS                              Torque delta — reserve for stratified mode
-    KFDTMTE                              Torque delta — temperature-dependent correction
-    KFDTMTR                              Torque delta — temperature regulation
-    KFDYMNTVS                            Dynamic torque — fuel cut coordination
+    KFMIOP                    [8×7]     (Nm)      [U]
+      Torque at optimal ignition — WOT torque request map
+      → THE map for Stage 1/2 power. Defines max torque the ECU will request at each RPM×load point. Confirmed structure: 8×7 on CCTA (330 Nm peak), stored as paired map with KFMIRLS safety copy immediately after. Raw value 3300 = 330.0 Nm.
+    KFMIRL                    [8×7]     (Nm)     
+      Torque vs relative air fill — torque model base
+      → Maps air fill to expected torque. Used for torque monitoring. Must match KFMIOP or monitoring will intervene.
+    KFMIRLS                   [8×7]     (Nm)     
+      Torque model safety map (monitoring shadow copy)
+      → Shadow copy for torque monitoring. Stored immediately after KFMIOP as identical copy. Must be raised alongside KFMIOP or ECU will detect torque deviation and limit power.
+    KFLUAR                    [8×8]     (%)      
+      Air charge correction — base map
+    KFLUAR1                   [8×8]     (%)      
+      Air charge correction — variant 1
+    KFLUAR2                   [8×8]     (%)      
+      Air charge correction — variant 2
+    KFMIOPS                             (Nm)     
+      Torque at optimal ignition — stratified mode
+    KFMIRL_CL                           (Nm)     
+      Torque model — closed loop correction
+    KFMISALFHO                          (factor) 
+      Torque safety — air fill correction factor homogeneous
+    KFMISALTMT                          (factor) 
+      Torque safety — lambda/temp correction
+    KFMRES                    [4×6]     (Nm)     
+      Torque reserve map — base
+    KFMRESK                   [4×6]     (Nm)     
+      Torque reserve — cold start
+    KFMRESKH                  [4×6]     (Nm)     
+      Torque reserve — cold start with heater
+    KFLBKAPP                            (°)       [U]
+      Charge motion (tumble) flap application map
+      → Controls the charge motion flap position. Affects combustion stability and emissions at part load.
+    KFRLMN                    [8×16]    (%)       [U]
+      Minimum relative air fill map
+      → Floor for air fill. Below this, engine can't run stable.
+    KFRLMNSCH                 [8×16]    (%)       [U]
+      Min air fill — stratified mode
+    KFLURB                    [8×8]     (%)      
+      Air fill reserve — base map
+    KFLURB1                   [8×8]     (%)      
+      Air fill reserve — base variant 1
+    KFLURB2                   [8×8]     (%)      
+      Air fill reserve — base variant 2
+    KFLURM                              (%)      
+      Air fill reserve — minimum
+    KFLURM1                   [8×8]     (%)      
+      Air fill reserve — minimum variant 1
+    KFMRESFS                  [4×6]     (Nm)     
+      Torque reserve — stratified release
+    KFMRESNL                  [4×6]     (Nm)     
+      Torque reserve — post-charge
+    KFMRESPS                  [4×6]     (Nm)     
+      Torque reserve — PS coordination
+    KFMRESTA                  [4×6]     (Nm)     
+      Torque reserve — engine start
+    KFMRESKLW                 [4×6]     (Nm)     
+      Torque reserve — cold start warmup
+    KFLRSZ                    [8×7]     (%)      
+      Air fill reserve — stratified ignition
+    KFLRSZ2                   [8×7]     (%)      
+      Air fill reserve — stratified ignition variant 2
+    KFRLXPTN                            (%)       [U]
+      Max air fill — operating point N
+    KFRLXTSRN                           (%)      
+      Max air fill — TSR operating point N
+    KFRLXV2N                            (%)      
+      Max air fill — V2 operating point N
+    KFETASV                             (factor) 
+      Intake manifold efficiency loss map
+    KFETASVM                            (factor)  [U]
+      Intake efficiency loss — model-based
+    KFNATL                              (%)      
+      Natural aspiration air fill characterization
+    KFDTBH                              (Nm)     
+      Torque delta — acceleration homogeneous
+    KFDTEAZWK                           (Nm)     
+      Torque delta — ignition efficiency correction
+    KFDTMBH1                            (Nm)     
+      Torque delta — accel, homogeneous mode 1
+    KFDTMBH2                            (Nm)     
+      Torque delta — accel, homogeneous mode 2
+    KFDTMRS                             (Nm)     
+      Torque delta — reserve for stratified mode
+    KFDTMTE                             (Nm)     
+      Torque delta — temperature-dependent correction
+    KFDTMTR                             (Nm)     
+      Torque delta — temperature regulation
+    KFDYMNTVS                           (Nm)     
+      Dynamic torque — fuel cut coordination
 
   --- variable_valve_timing (26) ---
-    KFNWKHE                   [12×12]    Intake cam phase target — main operating map
-    KFNWKRE                   [12×12]    Intake cam return / default position
-    KFNWSE                    [12×12]    Intake cam phase — main operating map
-    KFNWKHKE                  [12×12]    Intake cam phase — catalyst heating, cold engine
-    KFNWWLE                   [12×5]     Intake cam phase — warmup
-    KFNWKHLLE                 [5×12]     Intake cam phase — catalyst heating at idle
-    KFNWLLE                   [5×12]     Intake cam phase — idle
-    KFESBRXA                             Intake cam spread — engine braking mode A
-    KFEHBRXA                             Exhaust cam spread — engine braking mode A
-    KFNWKHE1                  [12×16]    Intake cam — catalyst heating variant 1
-    KFNWKHE2                  [8×16]     Intake cam — catalyst heating variant 2
-    KFNWKHKE1                 [8×16]     Intake cam — cold cat heating variant 1
-    KFNWKHKE2                 [8×16]     Intake cam — cold cat heating variant 2
-    KFNWKRE1                  [8×16]     Intake cam — knock regulation variant 1
-    KFNWKRE2                  [8×16]     Intake cam — knock regulation variant 2
-    KFNWSE1                   [8×16]     Intake cam spread — variant 1
-    KFNWSE2                   [8×16]     Intake cam spread — variant 2
-    KFNWWLE1                  [8×16]     Intake cam — warmup variant 1
-    KFNWWLE2                  [8×16]     Intake cam — warmup variant 2
-    KFNWWLLE                  [5×16]     Intake cam — warmup at idle
-    KFNWSAPE                             Intake cam — application target angle
-    KFNWRDE                   [6×6]      Intake cam — return rotation characterization
-    KFNWRPE                   [6×5]      Intake cam — return phase characterization
-    KFNWRSIE                  [6×5]      Intake cam — return safety characterization
-    KFWNWEHMM                 [8×12]     Throttle/cam coupling — lean homogeneous mode
-    KFWNWESCH                 [8×12]     Throttle/cam coupling — stratified mode
+    KFNWKHE                   [12×12]   (°CA)    
+      Intake cam phase target — main operating map
+      → Intake cam advance/retard target. Big effect on torque curve shape and spool.
+    KFNWKRE                   [12×12]   (°CA)    
+      Intake cam return / default position
+    KFNWSE                    [12×12]   (°CA)    
+      Intake cam phase — main operating map
+      → Primary VVT map. Advance = more overlap = better spool. Retard = less overlap = better idle stability.
+    KFNWKHKE                  [12×12]   (°CA)    
+      Intake cam phase — catalyst heating, cold engine
+    KFNWWLE                   [12×5]    (°CA)    
+      Intake cam phase — warmup
+    KFNWKHLLE                 [5×12]    (°CA)    
+      Intake cam phase — catalyst heating at idle
+    KFNWLLE                   [5×12]    (°CA)    
+      Intake cam phase — idle
+    KFESBRXA                            (°CA)    
+      Intake cam spread — engine braking mode A
+    KFEHBRXA                            (°CA)    
+      Exhaust cam spread — engine braking mode A
+    KFNWKHE1                  [12×16]   (°CA)    
+      Intake cam — catalyst heating variant 1
+    KFNWKHE2                  [8×16]    (°CA)    
+      Intake cam — catalyst heating variant 2
+    KFNWKHKE1                 [8×16]    (°CA)    
+      Intake cam — cold cat heating variant 1
+    KFNWKHKE2                 [8×16]    (°CA)    
+      Intake cam — cold cat heating variant 2
+    KFNWKRE1                  [8×16]    (°CA)    
+      Intake cam — knock regulation variant 1
+    KFNWKRE2                  [8×16]    (°CA)    
+      Intake cam — knock regulation variant 2
+    KFNWSE1                   [8×16]    (°CA)    
+      Intake cam spread — variant 1
+    KFNWSE2                   [8×16]    (°CA)    
+      Intake cam spread — variant 2
+    KFNWWLE1                  [8×16]    (°CA)    
+      Intake cam — warmup variant 1
+    KFNWWLE2                  [8×16]    (°CA)    
+      Intake cam — warmup variant 2
+    KFNWWLLE                  [5×16]    (°CA)    
+      Intake cam — warmup at idle
+    KFNWSAPE                            (°CA)    
+      Intake cam — application target angle
+    KFNWRDE                   [6×6]     (°CA)    
+      Intake cam — return rotation characterization
+    KFNWRPE                   [6×5]     (°CA)    
+      Intake cam — return phase characterization
+    KFNWRSIE                  [6×5]     (°CA)    
+      Intake cam — return safety characterization
+    KFWNWEHMM                 [8×12]    (°)      
+      Throttle/cam coupling — lean homogeneous mode
+    KFWNWESCH                 [8×12]    (°)      
+      Throttle/cam coupling — stratified mode
 
   --- wastegate (3) ---
-    KFWG1                                Wastegate duty cycle base map
-    KFMWG                                Wastegate torque request map
-    KFWGV                                Wastegate feedforward duty map
+    KFWG1                               (%)      
+      Wastegate duty cycle base map
+      → Primary wastegate control map. Higher = more closed = more boost.
+    KFMWG                               (Nm)      [U]
+      Wastegate torque request map
+    KFWGV                               (%)      
+      Wastegate feedforward duty map
+      → Feedforward WG duty based on operating point. Combined with PID feedback for final duty.
+
 
 
 ======================================================================
-  KL — 1D Curves: 103
+  KL — 1D Curves (103)
 ======================================================================
 
   --- boost_control (14) ---
-    KLLDRQ0GANG                          Boost regulation Q0 — per-gear correction
-    KLLDRQ1GANG                          Boost regulation Q1 — per-gear correction
-    KLLDRQ2GANG                          Boost regulation Q2 — per-gear correction
-    KLVPDKSE                             Throttle-pressure coupling curve
-    KLDLUL                               Boost lower load limit curve
-    KLDLULS                              Boost lower load limit — safety
-    KLDLATRNL                            Boost pressure delta during mode transition
-    KLPITURBI                            Turbine pressure ratio — isentropic
-    KLSQRFT                              Square root of turbine pressure ratio
-    KLCPL                                Specific heat capacity of air vs temperature
-    KLCPABEA                             Exhaust gas specific heat
-    KLDPLLK                              Intercooler pressure drop characterization
-    KLDPULUFI                            Air filter pressure drop
-    KLDLSHKFO                            Boost switching offset — HKF mode
+    KLLDRQ0GANG                         (%)      
+      Boost regulation Q0 — per-gear correction
+      → Gear-dependent boost correction for Q0 path. Allows different boost targets per gear.
+    KLLDRQ1GANG                         (%)      
+      Boost regulation Q1 — per-gear correction
+    KLLDRQ2GANG                         (%)      
+      Boost regulation Q2 — per-gear correction
+    KLVPDKSE                            (ratio)  
+      Throttle-pressure coupling curve
+    KLDLUL                              (mbar)   
+      Boost lower load limit curve
+    KLDLULS                             (mbar)   
+      Boost lower load limit — safety
+    KLDLATRNL                           (mbar)   
+      Boost pressure delta during mode transition
+    KLPITURBI                           (ratio)  
+      Turbine pressure ratio — isentropic
+      → Turbine efficiency characterization curve.
+    KLSQRFT                             (ratio)  
+      Square root of turbine pressure ratio
+    KLCPL                               (J/kgK)  
+      Specific heat capacity of air vs temperature
+    KLCPABEA                            (J/kgK)  
+      Exhaust gas specific heat
+    KLDPLLK                             (mbar)   
+      Intercooler pressure drop characterization
+      → Intercooler restriction vs flow rate.
+    KLDPULUFI                           (mbar)   
+      Air filter pressure drop
+    KLDLSHKFO                           (mbar)   
+      Boost switching offset — HKF mode
 
   --- cold_start (4) ---
-    KLKSTAMN                             Cold start adaptation — minimum factor
-    KLKSTAMX                             Cold start adaptation — maximum factor
-    KLKIWMA                              Cold start integration — warmup A
-    KLKIWMFK                             Cold start integration — fuel correction
+    KLKSTAMN                            (factor) 
+      Cold start adaptation — minimum factor
+    KLKSTAMX                            (factor) 
+      Cold start adaptation — maximum factor
+    KLKIWMA                             (factor) 
+      Cold start integration — warmup A
+    KLKIWMFK                            (factor) 
+      Cold start integration — fuel correction
 
   --- emissions (8) ---
-    KLATMABKHK                           Exhaust temp decay factor — main cat (during key-off)
-    KLATMABKVK                           Exhaust temp decay factor — pre-cat (during key-off)
-    KLTABPNT                             Exhaust temp at operating point
-    KLTAIKRMN                            Exhaust temp — knock regulation minimum integrator
-    KLATMEOH                             Exhaust temp model — engine-off heat soak
-    KLATRP                               Exhaust temp — regulation point
-    KLSWBHTKR                            Wideband O2 heater threshold — knock regulation
-    KLSWKH                               Cat heating warmup threshold
+    KLATMABKHK                          (factor) 
+      Exhaust temp decay factor — main cat (during key-off)
+    KLATMABKVK                          (factor) 
+      Exhaust temp decay factor — pre-cat (during key-off)
+    KLTABPNT                            (°C)     
+      Exhaust temp at operating point
+    KLTAIKRMN                           (°C)     
+      Exhaust temp — knock regulation minimum integrator
+    KLATMEOH                            (°C)     
+      Exhaust temp model — engine-off heat soak
+    KLATRP                              (°C)     
+      Exhaust temp — regulation point
+    KLSWBHTKR                           (°C)     
+      Wideband O2 heater threshold — knock regulation
+    KLSWKH                              (°C)     
+      Cat heating warmup threshold
 
   --- fueling (20) ---
-    KLTVNW                               Fuel cut delay vs cam position
-    KLTVTSV                              Pressure-dependent fuel cut delay
-    KLWLAFWL                             Warmup lambda offset — enrichment during warmup
-    KLDNOFF                              RPM offset for fuel cut reactivation
-    KLDNVSA                              RPM delta for overrun fuel cut threshold
-    KLDNFHO                              RPM delta for homogeneous mode release
-    KLANFN                               Post-start enrichment curve
-    KLANFV                               Pre-start enrichment curve
-    KLANFD                               Enrichment duration curve
-    KLTVDHDP                             Fuel cut delay — high pressure pump active
-    KLTVTEV                              Fuel cut delay — purge valve
-    KLANFIN                              Enrichment — injector correction
-    KLANFP                               Enrichment — proportional correction
-    KLANLT                               Post-start enrichment — lambda vs temp
-    KLFLBKH                              Lambda factor — knock sensor, homogeneous
-    KLFLBKKH                             Lambda factor — knock sensor, cold start
-    KLWLLBKHKS                           Warmup lambda — knock protection
-    KLIMA                                Internal engine work characterization
-    KLTVDTPR                             Fuel cut delay — DT check
-    KLTVRSTHDR                           Fuel cut delay — HDR reset
+    KLTVNW                              (s)      
+      Fuel cut delay vs cam position
+    KLTVTSV                             (s)      
+      Pressure-dependent fuel cut delay
+    KLWLAFWL                            (λ)      
+      Warmup lambda offset — enrichment during warmup
+      → Extra fuel enrichment during warmup. Higher = richer.
+    KLDNOFF                             (RPM)    
+      RPM offset for fuel cut reactivation
+    KLDNVSA                             (RPM)    
+      RPM delta for overrun fuel cut threshold
+    KLDNFHO                             (RPM)    
+      RPM delta for homogeneous mode release
+    KLANFN                              (factor) 
+      Post-start enrichment curve
+      → Extra fuel after cranking completes. Tapers off with time.
+    KLANFV                              (factor) 
+      Pre-start enrichment curve
+    KLANFD                              (s)      
+      Enrichment duration curve
+    KLTVDHDP                            (s)      
+      Fuel cut delay — high pressure pump active
+    KLTVTEV                             (s)      
+      Fuel cut delay — purge valve
+    KLANFIN                             (factor) 
+      Enrichment — injector correction
+    KLANFP                              (factor) 
+      Enrichment — proportional correction
+    KLANLT                              (factor) 
+      Post-start enrichment — lambda vs temp
+    KLFLBKH                             (factor) 
+      Lambda factor — knock sensor, homogeneous
+    KLFLBKKH                            (factor) 
+      Lambda factor — knock sensor, cold start
+    KLWLLBKHKS                          (factor) 
+      Warmup lambda — knock protection
+    KLIMA                               (J)      
+      Internal engine work characterization
+    KLTVDTPR                            (s)      
+      Fuel cut delay — DT check
+    KLTVRSTHDR                          (s)      
+      Fuel cut delay — HDR reset
 
   --- idle_control (6) ---
-    KLNLOEL                              Idle speed vs oil temperature
-    KLNLTABG                             Idle speed vs exhaust temperature
-    KLNLSTP                              Idle speed — engine stop threshold
-    KLNLTUM                              Idle speed vs ambient temperature
-    KLNSADI                              Target RPM — integrator adaptation
-    KLNSADP                              Target RPM — proportional adaptation
+    KLNLOEL                             (RPM)    
+      Idle speed vs oil temperature
+      → Raises idle when oil is cold for faster warmup.
+    KLNLTABG                            (RPM)    
+      Idle speed vs exhaust temperature
+    KLNLSTP                             (RPM)    
+      Idle speed — engine stop threshold
+    KLNLTUM                             (RPM)    
+      Idle speed vs ambient temperature
+    KLNSADI                             (RPM)    
+      Target RPM — integrator adaptation
+    KLNSADP                             (RPM)    
+      Target RPM — proportional adaptation
 
   --- ignition (4) ---
-    KLDZWTMHKS                           Ignition retard vs coolant temp — knock protection
-    KLDZWOM_UC                           Optimal ignition temperature offset — undercooling
-    KLDZWOM_UM                           Optimal ignition temperature offset — overheating
-    KLDZWETAKH                           Ignition retard — efficiency cat heating
+    KLDZWTMHKS                          (°KW)    
+      Ignition retard vs coolant temp — knock protection
+      → Temperature-dependent ignition retard. Cold engine = more retard.
+    KLDZWOM_UC                          (°KW)    
+      Optimal ignition temperature offset — undercooling
+    KLDZWOM_UM                          (°KW)    
+      Optimal ignition temperature offset — overheating
+    KLDZWETAKH                          (°KW)    
+      Ignition retard — efficiency cat heating
 
   --- knock_control (1) ---
-    KLFZWMNKH                            Min ignition angle factor — knock, homogeneous
+    KLFZWMNKH                           (factor) 
+      Min ignition angle factor — knock, homogeneous
 
   --- lambda_afr (4) ---
-    KLLAMKORR                            Lambda correction curve — altitude/pressure compensation
-    KLFLAKH                              Lambda correction factor — knock protection mode
-    KLZKLAMFMN                           Lambda timing — minimum factor
-    KLFRKHK2K1                           Wideband filter ratio — K2/K1
+    KLLAMKORR                           (λ)      
+      Lambda correction curve — altitude/pressure compensation
+    KLFLAKH                             (factor) 
+      Lambda correction factor — knock protection mode
+    KLZKLAMFMN                          (factor) 
+      Lambda timing — minimum factor
+    KLFRKHK2K1                          (factor) 
+      Wideband filter ratio — K2/K1
 
   --- misc (3) ---
-    KLTNM                                Temperature-RPM model characterization
-    KLTMDMNKS                            Temp model — min delta, knock sensor
-    KLTMOTDIFF                           Engine temp differential model
+    KLTNM                               (°C)     
+      Temperature-RPM model characterization
+    KLTMDMNKS                           (°C)     
+      Temp model — min delta, knock sensor
+    KLTMOTDIFF                          (°C)     
+      Engine temp differential model
 
   --- rail_pressure (8) ---
-    KLPRMAX                              Maximum rail pressure vs RPM
-    KLPRSOLFAK                           Rail pressure correction factor
-    KLPRSST                              Rail pressure target during cranking/start
-    KLPRAIL                              Rail pressure characterization
-    KLPRHLSU                             Rail pressure ramp-up target
-    KLPRMAXTF                            Max rail pressure — temp correction
-    KLPROSTHD                            Rail pressure offset — high pressure
-    KLHDEV                               High pressure injector characterization
+    KLPRMAX                             (bar)    
+      Maximum rail pressure vs RPM
+      → Hard limit on fuel rail pressure. Raise for high-power tunes.
+    KLPRSOLFAK                          (factor) 
+      Rail pressure correction factor
+    KLPRSST                             (bar)    
+      Rail pressure target during cranking/start
+    KLPRAIL                             (bar)    
+      Rail pressure characterization
+    KLPRHLSU                            (bar)    
+      Rail pressure ramp-up target
+    KLPRMAXTF                           (factor) 
+      Max rail pressure — temp correction
+    KLPROSTHD                           (bar)    
+      Rail pressure offset — high pressure
+    KLHDEV                              (bar)    
+      High pressure injector characterization
 
   --- rev_limiter (2) ---
-    KLNMXDO                              Rev limiter torque reduction curve
-    KLREDNMX                             Rev limiter reduction curve
+    KLNMXDO                             (RPM)    
+      Rev limiter torque reduction curve
+      → Torque reduction profile as RPM approaches limit.
+    KLREDNMX                            (%)      
+      Rev limiter reduction curve
 
   --- torque_model (19) ---
-    KLMISALUHM                           Torque model safety correction — air fill homogeneous
-    KLMISALULL                           Torque monitoring threshold for overrun detection
-    KLMRESLT                             Torque reserve vs temperature
-    KLMSABPNT                            Exhaust mass flow correction point
-    KLMSUDKH                             Mass flow through throttle — homogeneous mode
-    KLMSUDKKH                            Mass flow through throttle — knock protection
-    KLMSUDKTM                            Mass flow through throttle — temperature model base
-    KLRLNMXN                             Max air fill vs RPM
-    KLRLVMX                              Max air fill vs vehicle speed
-    KLMISAFON1                           Torque safety correction factor — variant 1
-    KLMISAFON2                           Torque safety correction factor — variant 2
-    KLMISAFON3                           Torque safety correction factor — variant 3
-    KLMRESTM                             Torque reserve vs engine temperature
-    KLMRESTO                             Torque reserve vs oil temperature
-    KLMRHO                               Torque reserve — homogeneous mode
-    KLMRHOFS                             Torque reserve — homogeneous/stratified release
-    KLMRKFHO                             Torque reserve — fuel, homogeneous mode
-    KLMSUDKPED                           Mass flow — throttle pedal characterization
-    KLRLSTEND                            Air fill — start phase end
+    KLMISALUHM                          (Nm)     
+      Torque model safety correction — air fill homogeneous
+    KLMISALULL                          (Nm)     
+      Torque monitoring threshold for overrun detection
+    KLMRESLT                            (Nm)     
+      Torque reserve vs temperature
+    KLMSABPNT                           (kg/h)   
+      Exhaust mass flow correction point
+    KLMSUDKH                            (kg/h)   
+      Mass flow through throttle — homogeneous mode
+    KLMSUDKKH                           (kg/h)   
+      Mass flow through throttle — knock protection
+    KLMSUDKTM                           (kg/h)   
+      Mass flow through throttle — temperature model base
+    KLRLNMXN                            (%)      
+      Max air fill vs RPM
+      → Upper air fill limit per RPM. Affects max power.
+    KLRLVMX                             (%)      
+      Max air fill vs vehicle speed
+    KLMISAFON1                          (factor) 
+      Torque safety correction factor — variant 1
+    KLMISAFON2                          (factor) 
+      Torque safety correction factor — variant 2
+    KLMISAFON3                          (factor) 
+      Torque safety correction factor — variant 3
+    KLMRESTM                            (Nm)     
+      Torque reserve vs engine temperature
+    KLMRESTO                            (Nm)     
+      Torque reserve vs oil temperature
+    KLMRHO                              (Nm)     
+      Torque reserve — homogeneous mode
+    KLMRHOFS                            (Nm)     
+      Torque reserve — homogeneous/stratified release
+    KLMRKFHO                            (Nm)     
+      Torque reserve — fuel, homogeneous mode
+    KLMSUDKPED                          (kg/h)   
+      Mass flow — throttle pedal characterization
+    KLRLSTEND                           (%)      
+      Air fill — start phase end
 
   --- variable_valve_timing (7) ---
-    KLNDNWE                              Cam timing adjustment rate — intake
-    KLNSWLHDR                            Cam timing — warmup HDR correction
-    KLNSWLKORR                           Cam timing — warmup correction
-    KLNSWSTAMX                           Cam timing — start phase maximum
-    KLNDNWAMN                            Exhaust cam — minimum adjustment rate
-    KLNDNWEMN                            Intake cam — minimum adjustment rate
-    KLTNWE                               Cam timing — temperature characterization
+    KLNDNWE                             (°CA/s)  
+      Cam timing adjustment rate — intake
+    KLNSWLHDR                           (°CA)    
+      Cam timing — warmup HDR correction
+    KLNSWLKORR                          (°CA)    
+      Cam timing — warmup correction
+    KLNSWSTAMX                          (°CA)    
+      Cam timing — start phase maximum
+    KLNDNWAMN                           (°CA/s)  
+      Exhaust cam — minimum adjustment rate
+    KLNDNWEMN                           (°CA/s)  
+      Intake cam — minimum adjustment rate
+    KLTNWE                              (°CA)    
+      Cam timing — temperature characterization
 
   --- wastegate (3) ---
-    KLWGMX                               Maximum wastegate duty cycle vs RPM
-    KLWGS                                Wastegate duty target curve
-    KLSWGS                               Wastegate control switching threshold
+    KLWGMX                              (%)      
+      Maximum wastegate duty cycle vs RPM
+      → Limits WG duty. Raise for faster spool / higher boost.
+    KLWGS                               (%)      
+      Wastegate duty target curve
+    KLSWGS                              (%)      
+      Wastegate control switching threshold
+
 
 
 ======================================================================
-  CW — Codewords: 75
+  CW — Codewords (75)
 ======================================================================
 
   --- boost_control (14) ---
-    CWLDRPLS                             Boost control PID enable/config
-    CWLDRPID                             Boost PID controller tuning selector
-    CWLDRADAP                            Boost pressure adaptation enable
-    CWLDREG                              Boost regulation strategy selector
-    CWLBK                                Boost pressure sensor configuration
-    CWDLDP                               Boost pressure pump control
-    CWPSLDE                              Boost pressure plausibility check config
-    CWPSLDE2                             Boost pressure plausibility 2
-    CWLDUVST                             Diverter valve control codeword
-    CWLBKABG                             Boost limit — exhaust-side configuration
-    CWLDRSTKO                            Boost steady-state coordination
-    CWLDIMX                              Boost integrator maximum config
-    CWDLDUV                              Diverter valve diagnostic config
-    CWDLDR                               Boost deviation diagnosis config
+    CWLDRPLS                                     
+      Boost control PID enable/config
+      → Configures the boost control PID loop behavior.
+    CWLDRPID                                     
+      Boost PID controller tuning selector
+      → Selects PID gains for boost control.
+    CWLDRADAP                                    
+      Boost pressure adaptation enable
+      → Enables boost pressure self-learning.
+    CWLDREG                                      
+      Boost regulation strategy selector
+    CWLBK                                         [U]
+      Boost pressure sensor configuration
+    CWDLDP                                        [U]
+      Boost pressure pump control
+    CWPSLDE                                       [U]
+      Boost pressure plausibility check config
+      → Configures boost plausibility limits. May need adjustment for big turbo builds.
+    CWPSLDE2                                      [U]
+      Boost pressure plausibility 2
+    CWLDUVST                                      [U]
+      Diverter valve control codeword
+      → Controls diverter/recirculation valve behavior.
+    CWLBKABG                                     
+      Boost limit — exhaust-side configuration
+    CWLDRSTKO                                    
+      Boost steady-state coordination
+    CWLDIMX                                      
+      Boost integrator maximum config
+    CWDLDUV                                       [U]
+      Diverter valve diagnostic config
+    CWDLDR                                       
+      Boost deviation diagnosis config
+      → Controls boost over/underboost detection sensitivity.
 
   --- cold_start (1) ---
-    CWSTADAP                             Start adaptation enable/config
+    CWSTADAP                                     
+      Start adaptation enable/config
 
   --- emissions (6) ---
-    CWSAWE                               Secondary air system forwarding config
-    CWATM                                Exhaust temperature model config
-    CWDLSH                               Post-cat O2 sensor diagnostic mode
-    CWPSUVSE                             Diverter valve electrical plausibility config
-    CWAGR                                EGR system configuration
-    CWDKATSP                             Catalyst storage diagnosis config
+    CWSAWE                                        [U]
+      Secondary air system forwarding config
+      → SAI system operation mode.
+    CWATM                                        
+      Exhaust temperature model config
+    CWDLSH                                       
+      Post-cat O2 sensor diagnostic mode
+      → Controls how post-cat O2 is diagnosed.
+    CWPSUVSE                                      [U]
+      Diverter valve electrical plausibility config
+    CWAGR                                        
+      EGR system configuration
+    CWDKATSP                                     
+      Catalyst storage diagnosis config
 
   --- fueling (5) ---
-    CWBGFKMS                             Fuel mass flow calculation method
-    CWFUEDK                              Fuel enrichment via throttle model
-    CWFKPLSINI                           Injector plausibility check config
-    CWEVAB                               Injector cutoff configuration
-    CWBDE                                Direct injection system configuration
+    CWBGFKMS                                      [U]
+      Fuel mass flow calculation method
+    CWFUEDK                                       [U]
+      Fuel enrichment via throttle model
+    CWFKPLSINI                                    [U]
+      Injector plausibility check config
+    CWEVAB                                       
+      Injector cutoff configuration
+    CWBDE                                        
+      Direct injection system configuration
 
   --- idle_control (3) ---
-    CWNLKO                               Idle speed controller coordination
-    CWBGNLLKH                            Idle — cold start heating config
-    CWLLDE                               Idle charge motion flap config
+    CWNLKO                                        [U]
+      Idle speed controller coordination
+    CWBGNLLKH                                    
+      Idle — cold start heating config
+    CWLLDE                                       
+      Idle charge motion flap config
 
   --- knock_control (6) ---
-    CWKRINT                              Knock integration method selector
-    CWKRREF                              Knock reference signal method
-    CWKRVKR                              Knock control strategy variant
-    CWREFI                               Knock reference intensity selector
-    CWVFN                                Knock filter variant selector
-    CWKRAPP                              Knock control application mode
+    CWKRINT                                      
+      Knock integration method selector
+    CWKRREF                                      
+      Knock reference signal method
+    CWKRVKR                                      
+      Knock control strategy variant
+    CWREFI                                       
+      Knock reference intensity selector
+    CWVFN                                        
+      Knock filter variant selector
+    CWKRAPP                                      
+      Knock control application mode
 
   --- lambda_afr (2) ---
-    CWLAMKO                              Lambda coordination mode selector
-    CWLRA                                Lambda control adaptation enable
+    CWLAMKO                                      
+      Lambda coordination mode selector
+    CWLRA                                        
+      Lambda control adaptation enable
 
   --- misc (5) ---
-    CWSTOPENA                            Start/stop system enable
-    CWENGSPENA                           Engine speed monitoring enable
-    CWGGEGAS                             EGAS (electronic throttle) overall monitoring
-    CWAMSV                               Engine cycle control safety config
-    CWDSS                                MAP sensor configuration
+    CWSTOPENA                                    
+      Start/stop system enable
+      → Enables/disables auto start-stop.
+    CWENGSPENA                                   
+      Engine speed monitoring enable
+    CWGGEGAS                                     
+      EGAS (electronic throttle) overall monitoring
+    CWAMSV                                       
+      Engine cycle control safety config
+    CWDSS                                        
+      MAP sensor configuration
 
   --- rail_pressure (2) ---
-    CWHDRPSOL                            Rail pressure control configuration
-    CWPRSOLAP                            Rail pressure application mode
+    CWHDRPSOL                                    
+      Rail pressure control configuration
+    CWPRSOLAP                                    
+      Rail pressure application mode
 
   --- rev_limiter (1) ---
-    CWNMAXS                              Rev limiter configuration
+    CWNMAXS                                      
+      Rev limiter configuration
+      → Configures rev limiter behavior and type.
 
   --- speed_limiter (1) ---
-    CWVPSKO                              Speed limiter coordination codeword
+    CWVPSKO                                       [U]
+      Speed limiter coordination codeword
+      → Configures speed limiter behavior. Relevant for speed limiter removal.
 
   --- throttle (7) ---
-    CWBGWDKBA                            Throttle base calculation selector
-    CWBGDVENL                            Throttle nonlinearity compensation
-    CWBKDVENL                            Throttle characteristic compensation
-    CWWDKSOM                             Throttle special measures codeword
-    CWDDKV                               Virtual throttle characteristic config
-    CWDVEFO                              Throttle feedforward optimization
-    CWDLRIKL                             Boost regulation — intercooler diagnostic config
+    CWBGWDKBA                                     [U]
+      Throttle base calculation selector
+    CWBGDVENL                                     [U]
+      Throttle nonlinearity compensation
+    CWBKDVENL                                     [U]
+      Throttle characteristic compensation
+    CWWDKSOM                                      [U]
+      Throttle special measures codeword
+    CWDDKV                                        [U]
+      Virtual throttle characteristic config
+    CWDVEFO                                       [U]
+      Throttle feedforward optimization
+    CWDLRIKL                                      [U]
+      Boost regulation — intercooler diagnostic config
 
   --- torque_model (17) ---
-    CWBGRLP                              Air fill calculation priority selector
-    CWBGMSHMDK                           Mass flow calculation method (MAF vs throttle model)
-    CWBGLWM                              Charge cycle model selector
-    CWBGADAP                             Pressure adaptation model selector
-    CWBGRLMXS                            Max air fill safety model selector
-    CWAFR                                Air fill correction enable
-    CWRLAPPL                             Air fill application mode
-    CWMDAPP                              Torque model application mode
-    CWMDARE                              Torque model representation
-    CWMODAP                              Model application mode
-    CWMDBGFZ                             Torque model — vehicle-side configuration
-    CWMDBGMT                             Torque model — engine temperature config
-    CWMDASG                              Torque model — automated manual gearbox config
-    CWMDIST                              Torque model — actual value configuration
-    CWBGFAWU                             Air fill adaptation — warmup config
-    CWBGELSV                             Intake valve model config
-    CWHFM                                Hot-film MAF sensor configuration
+    CWBGRLP                                       [U]
+      Air fill calculation priority selector
+      → Selects which air fill model to prioritize. Relevant for MAF-delete / speed-density conversion.
+    CWBGMSHMDK                                    [U]
+      Mass flow calculation method (MAF vs throttle model)
+      → Key for MAF-delete: switches mass flow calc from HFM (hot film MAF) to DK (throttle model).
+    CWBGLWM                                       [U]
+      Charge cycle model selector
+      → Selects the gas exchange model variant.
+    CWBGADAP                                     
+      Pressure adaptation model selector
+      → Adaption between measured and modeled intake pressure.
+    CWBGRLMXS                                     [U]
+      Max air fill safety model selector
+    CWAFR                                        
+      Air fill correction enable
+      → Enables/disables air fill adaption.
+    CWRLAPPL                                      [U]
+      Air fill application mode
+    CWMDAPP                                       [U]
+      Torque model application mode
+      → Configures the torque model behavior. Affects how requested torque is interpreted.
+    CWMDARE                                      
+      Torque model representation
+      → Selects torque calculation/display mode.
+    CWMODAP                                       [U]
+      Model application mode
+    CWMDBGFZ                                     
+      Torque model — vehicle-side configuration
+    CWMDBGMT                                     
+      Torque model — engine temperature config
+    CWMDASG                                      
+      Torque model — automated manual gearbox config
+    CWMDIST                                      
+      Torque model — actual value configuration
+    CWBGFAWU                                     
+      Air fill adaptation — warmup config
+    CWBGELSV                                     
+      Intake valve model config
+    CWHFM                                        
+      Hot-film MAF sensor configuration
 
   --- variable_valve_timing (5) ---
-    CWPIRGKL1                            VVT PI controller config — intake
-    CWPIRGKL2                            VVT PI controller config — exhaust
-    CWNWEGTR                             Cam timing gear engagement config
-    CWNWEVDA                             Intake cam — variable valve timing enable
-    CWNWEVO                              Intake cam — fully variable mode enable
+    CWPIRGKL1                                     [U]
+      VVT PI controller config — intake
+      → PI controller gains for intake cam phasing.
+    CWPIRGKL2                                     [U]
+      VVT PI controller config — exhaust
+    CWNWEGTR                                      [U]
+      Cam timing gear engagement config
+    CWNWEVDA                                     
+      Intake cam — variable valve timing enable
+    CWNWEVO                                      
+      Intake cam — fully variable mode enable
+
 
 
 ======================================================================
-  CD — Diagnostics: 57
+  CD — Diagnostics (57)
 ======================================================================
 
   --- boost_control (4) ---
-    CDCLDR                               Boost pressure deviation diagnosis
-    CDLBK                                Boost pressure sensor diagnosis
-    CDLBKO                               Boost pressure sensor offset diagnosis
-    CDLBKF                               Boost pressure sensor fine diagnosis
+    CDCLDR                                       
+      Boost pressure deviation diagnosis
+      → Detects over/underboost. Disable for big turbo builds.
+    CDLBK                                        
+      Boost pressure sensor diagnosis
+    CDLBKO                                       
+      Boost pressure sensor offset diagnosis
+    CDLBKF                                       
+      Boost pressure sensor fine diagnosis
 
   --- emissions (34) ---
-    CDKAT                                Catalyst efficiency monitoring enable
-    CDLSH                                Post-cat lambda sensor diagnosis enable
-    CDHSH                                Post-cat O2 heater diagnosis enable
-    CDSAI                                Secondary air injection diagnosis enable
-    CDAGR                                EGR valve diagnosis enable
-    CDTKS1                               EVAP system — small leak detection
-    CDTKS2                               EVAP system — large leak detection
-    CDTKS3                               EVAP system — very small leak detection
-    CDTKS4                               EVAP system — purge flow check
-    CDAGRE                               EGR electrical diagnosis enable
-    CDAGRS                               EGR actuator diagnosis enable
-    CDAGRL                               EGR leak detection enable
-    CDAGRV                               EGR pre-check enable
-    CDALLR                               All controller diagnostics master enable
-    CDLSV                                Pre-cat O2 sensor diagnosis enable
-    CDLSVE                               Pre-cat O2 sensor electrical diagnosis
-    CDLSHV                               Post-cat O2 sensor pre-check
-    CDDYLSH                              Post-cat O2 dynamic response check
-    CDHSV                                Pre-cat O2 heater diagnosis enable
-    CDHSHE                               Post-cat O2 heater electrical diagnosis
-    CDATR                                Exhaust temp sensor rationality check
-    CDATS                                Exhaust temp sensor diagnosis
-    CDSLS                                Secondary air system flow diagnosis
-    CDSLSE                               Secondary air system electrical diagnosis
-    CDCMD                                Misfire detection — master enable
-    CDCTA                                Intake temperature sensor diagnosis
-    CDCTM                                Coolant temperature sensor diagnosis
-    CDCTES                               Fuel temperature sensor diagnosis
-    CDCTANKL                             Fuel level sensor diagnosis
-    CDCUVSE                              Diverter valve electrical diagnosis
-    CDCWFS                               Immobilizer communication diagnosis
-    CDKATF                               Catalyst fine monitoring enable
-    CDKATSP                              Catalyst storage capacity monitoring
-    CDPCV                                PCV valve diagnosis
+    CDKAT                                        
+      Catalyst efficiency monitoring enable
+      → Master switch for cat monitoring. Disable for decat. Prevents P0420/P0430.
+    CDLSH                                        
+      Post-cat lambda sensor diagnosis enable
+      → Post-cat O2 sensor monitoring. Disable for decat.
+    CDHSH                                        
+      Post-cat O2 heater diagnosis enable
+    CDSAI                                        
+      Secondary air injection diagnosis enable
+      → SAI system monitoring. Disable for SAI delete.
+    CDAGR                                        
+      EGR valve diagnosis enable
+      → EGR monitoring. Disable for EGR delete.
+    CDTKS1                                       
+      EVAP system — small leak detection
+    CDTKS2                                       
+      EVAP system — large leak detection
+    CDTKS3                                       
+      EVAP system — very small leak detection
+    CDTKS4                                       
+      EVAP system — purge flow check
+    CDAGRE                                       
+      EGR electrical diagnosis enable
+    CDAGRS                                       
+      EGR actuator diagnosis enable
+    CDAGRL                                       
+      EGR leak detection enable
+    CDAGRV                                       
+      EGR pre-check enable
+    CDALLR                                       
+      All controller diagnostics master enable
+    CDLSV                                        
+      Pre-cat O2 sensor diagnosis enable
+    CDLSVE                                       
+      Pre-cat O2 sensor electrical diagnosis
+    CDLSHV                                       
+      Post-cat O2 sensor pre-check
+    CDDYLSH                                      
+      Post-cat O2 dynamic response check
+    CDHSV                                        
+      Pre-cat O2 heater diagnosis enable
+    CDHSHE                                       
+      Post-cat O2 heater electrical diagnosis
+    CDATR                                        
+      Exhaust temp sensor rationality check
+    CDATS                                        
+      Exhaust temp sensor diagnosis
+    CDSLS                                        
+      Secondary air system flow diagnosis
+      → SAI flow monitoring. Disable for SAI delete.
+    CDSLSE                                       
+      Secondary air system electrical diagnosis
+    CDCMD                                        
+      Misfire detection — master enable
+    CDCTA                                        
+      Intake temperature sensor diagnosis
+    CDCTM                                        
+      Coolant temperature sensor diagnosis
+    CDCTES                                       
+      Fuel temperature sensor diagnosis
+    CDCTANKL                                     
+      Fuel level sensor diagnosis
+    CDCUVSE                                      
+      Diverter valve electrical diagnosis
+    CDCWFS                                       
+      Immobilizer communication diagnosis
+    CDKATF                                       
+      Catalyst fine monitoring enable
+    CDKATSP                                      
+      Catalyst storage capacity monitoring
+    CDPCV                                        
+      PCV valve diagnosis
 
   --- fueling (5) ---
-    CDHELSU                              High pressure fuel pump diagnosis
-    CDHRLSU                              Fuel rail pressure regulation diagnosis
-    CDICLSU                              Injector circuit diagnosis
-    CDPLLSU                              Fuel pressure plausibility check
-    CDLDP                                Low pressure fuel pump diagnosis
+    CDHELSU                                      
+      High pressure fuel pump diagnosis
+    CDHRLSU                                      
+      Fuel rail pressure regulation diagnosis
+    CDICLSU                                      
+      Injector circuit diagnosis
+    CDPLLSU                                      
+      Fuel pressure plausibility check
+    CDLDP                                        
+      Low pressure fuel pump diagnosis
 
   --- ignition (1) ---
-    CDZGST                               Ignition system diagnosis
+    CDZGST                                       
+      Ignition system diagnosis
 
   --- knock_control (5) ---
-    CDSKNO                               Knock sensor system diagnosis
-    CDKKS1                               Knock sensor 1 diagnosis
-    CDKKS2                               Knock sensor 2 diagnosis
-    CDKKS3                               Knock sensor 3 diagnosis
-    CDKKS4                               Knock sensor 4 diagnosis
+    CDSKNO                                       
+      Knock sensor system diagnosis
+    CDKKS1                                       
+      Knock sensor 1 diagnosis
+    CDKKS2                                       
+      Knock sensor 2 diagnosis
+    CDKKS3                                       
+      Knock sensor 3 diagnosis
+    CDKKS4                                       
+      Knock sensor 4 diagnosis
 
   --- misc (5) ---
-    CDEDSS                               Intake manifold pressure sensor diagnosis
-    CDEHFM                               MAF sensor diagnosis
-    CDEGFE                               Crankshaft position sensor diagnosis
-    CDFRST                               Freeze frame storage diagnosis
-    CDVKT                                Crankshaft correlation check
+    CDEDSS                                       
+      Intake manifold pressure sensor diagnosis
+    CDEHFM                                       
+      MAF sensor diagnosis
+    CDEGFE                                       
+      Crankshaft position sensor diagnosis
+    CDFRST                                       
+      Freeze frame storage diagnosis
+    CDVKT                                        
+      Crankshaft correlation check
 
   --- variable_valve_timing (3) ---
-    CDNWS                                Cam timing system diagnosis — intake
-    CDCNWSE                              Cam timing actuator electrical diagnosis
-    CDCANWSE                             Cam timing response diagnosis
+    CDNWS                                        
+      Cam timing system diagnosis — intake
+    CDCNWSE                                      
+      Cam timing actuator electrical diagnosis
+    CDCANWSE                                     
+      Cam timing response diagnosis
+
 
 
 ======================================================================
-  FW — AOUV: 9
+  FW — AOUV Scalars (9)
 ======================================================================
 
   --- misc (9) ---
-    POELNMOT                             RPM threshold for switching to high oil pressure
-    POELMILSOL                           Torque threshold for switching to high oil pressure
-    DMILSOLHDR                           Torque hysteresis for oil pressure switching
-    DNMOTHDR                             RPM hysteresis for oil pressure switching
-    TMOTMNAOUV                           Min coolant temp for oil valve enable
-    TMOTMXAOUV                           Max coolant temp for oil valve enable
-    TOELMNAOUV                           Min oil temp for oil valve enable
-    TOELMXAOUV                           Max oil temp for oil valve enable
-    TNSEMNAOUV                           Min time after engine start for oil valve enable
+    POELNMOT                            (RPM)    
+      RPM threshold for switching to high oil pressure
+      → When RPM > POELNMOT → high oil pressure mode. Set to 0 to force high pressure always.
+    POELMILSOL                          (Nm)     
+      Torque threshold for switching to high oil pressure
+      → When torque > POELMILSOL → high oil pressure mode. Set to 0 to force high pressure always.
+    DMILSOLHDR                          (Nm)     
+      Torque hysteresis for oil pressure switching
+      → Hysteresis band for torque-based switching. Set to 0 when forcing high pressure.
+    DNMOTHDR                            (RPM)    
+      RPM hysteresis for oil pressure switching
+      → Hysteresis band for RPM-based switching. Set to 0 when forcing high pressure.
+    TMOTMNAOUV                          (°C)     
+      Min coolant temp for oil valve enable
+      → Oil valve only operates above this temp.
+    TMOTMXAOUV                          (°C)     
+      Max coolant temp for oil valve enable
+    TOELMNAOUV                          (°C)     
+      Min oil temp for oil valve enable
+    TOELMXAOUV                          (°C)     
+      Max oil temp for oil valve enable
+    TNSEMNAOUV                          (s)      
+      Min time after engine start for oil valve enable
 
