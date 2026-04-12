@@ -1,13 +1,13 @@
 # fr_database.py — Complete Parameter Listing
-# Generated from Bosch Funktionsrahmen extraction
-# Total: 152 named parameters
+# Total: 178 named parameters
+# Confirmed dimensions: 197 maps
 
 
 ======================================================================
-  KF — 2D Maps (Kennfeld): 49
+  KF — 2D Maps (Kennfeld): 65
 ======================================================================
 
-  --- boost_control (6) ---
+  --- boost_control (10) ---
     KFLDRAPP                  [5×13=130B] (mbar)   
       Boost pressure request map — target boost vs RPM×load
       → Primary boost target map. Confirmed on CCTA at 0x0509C0: 5×13, values 850-2400 m
@@ -22,6 +22,22 @@
       Boost duty cycle — variant 1
     KFDLUR2                   [8×8=128B]  (%)      
       Boost duty cycle — variant 2
+    KFVPDKSE                              (ratio)  
+      Throttle-boost pressure coupling map
+    KFVPDKLD                              (ratio)  
+      Throttle position vs boost deviation
+    KFLDHBN                               (mbar)   
+      Boost base map — naturally aspirated mode
+    KFPSMXRKAP                            (mbar)    [UNIVERSAL]
+      Max manifold pressure — fuel quality dependent
+
+  --- cold_start (3) ---
+    KFZWSTTM                              (°KW)    
+      Ignition timing — cranking/warmup temperature correction
+    KFZWSTTMHD                            (°KW)    
+      Ignition timing — start warmup, high tumble
+    KFZWSTZT                              (°KW)    
+      Ignition timing — additional start correction
 
   --- fueling (4) ---
     KFETAST                               (°KW)     [UNIVERSAL]
@@ -65,14 +81,39 @@
     KFZWMNHKS                 [12×16=384B] (°KW)    
       Min ignition angle — knock protection active
 
-  --- knock_control (1) ---
+  --- knock_control (6) ---
     KFKRFKN                                        
       Knock window / threshold map
+    KFKRINT1G                 [4×16]               
+      Knock integration threshold — cylinder group 1
+      → Threshold for knock detection. Lower = more sensitive.
+    KFKRINT2G                 [4×16]               
+      Knock integration threshold — cylinder group 2
+    KFKRINT3G                 [4×16]               
+      Knock integration threshold — cylinder group 3
+    KFFTPKR                               (ms)     
+      Knock detection filter time constant map
+    KFTKRVFN                              (ms)     
+      Knock regulation — retard recovery time constant
+      → Controls how fast ignition advance recovers after knock.
 
-  --- lambda_afr (1) ---
+  --- lambda_afr (4) ---
     KFLAMKR                   [6×6=72B]   (λ)      
       Lambda target map — fuel enrichment at WOT
       → WOT enrichment. Values: 128=stoich (λ1.0), <128=rich, >128=lean. Critical for tu
+    KFDLIMSC                              (λ)      
+      Lambda limit — stratified/homogeneous mode transition
+    KFDLIMTS                              (λ)      
+      Lambda limit — temperature protection
+      → Enrichment limit for component protection.
+    KFLSLIM                               (λ)      
+      Lambda safety limit map
+      → Hard lambda limit for safety. Do not lean beyond.
+
+  --- misc (1) ---
+    KFNMOTGR                              (RPM/s)  
+      RPM gradient map — used by AOUV and torque monitoring
+      → Maps RPM acceleration rate. Used by oil pressure switching and torque gradient m
 
   --- rail_pressure (6) ---
     KFPRSOL                   [8×16=256B] (bar)    
@@ -213,10 +254,10 @@
 
 
 ======================================================================
-  CW — Codewords (Configuration Switches): 37
+  CW — Codewords (Configuration Switches): 47
 ======================================================================
 
-  --- boost_control (8) ---
+  --- boost_control (9) ---
     CWLDRPLS                                       
       Boost control PID enable/config
       → Configures the boost control PID loop behavior.
@@ -237,6 +278,9 @@
       → Configures boost plausibility limits. May need adjustment for big turbo builds.
     CWPSLDE2                                        [UNIVERSAL]
       Boost pressure plausibility 2
+    CWDLDR                                         
+      Boost deviation diagnosis config
+      → Controls boost over/underboost detection sensitivity.
 
   --- emissions (3) ---
     CWSAWE                                          [UNIVERSAL]
@@ -260,12 +304,39 @@
     CWNLKO                                          [UNIVERSAL]
       Idle speed controller coordination
 
+  --- knock_control (5) ---
+    CWKRINT                                        
+      Knock integration method selector
+    CWKRREF                                        
+      Knock reference signal method
+    CWKRVKR                                        
+      Knock control strategy variant
+    CWREFI                                         
+      Knock reference intensity selector
+    CWVFN                                          
+      Knock filter variant selector
+
+  --- lambda_afr (1) ---
+    CWLAMKO                                        
+      Lambda coordination mode selector
+
   --- misc (2) ---
     CWSTOPENA                                      
       Start/stop system enable
       → Enables/disables auto start-stop.
     CWENGSPENA                                     
       Engine speed monitoring enable
+
+  --- rail_pressure (2) ---
+    CWHDRPSOL                                      
+      Rail pressure control configuration
+    CWPRSOLAP                                      
+      Rail pressure application mode
+
+  --- rev_limiter (1) ---
+    CWNMAXS                                        
+      Rev limiter configuration
+      → Configures rev limiter behavior and type.
 
   --- speed_limiter (1) ---
     CWVPSKO                                         [UNIVERSAL]

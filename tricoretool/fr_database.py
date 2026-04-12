@@ -477,6 +477,89 @@ CORE_MAPS = [
             "Delay for fuel cut during gear changes",
             unit="s", value_min=0, value_max=10, scale=0.01,
             rows=5, cols=8, x_axis="nmot_w", y_axis="tmot"),
+
+    # --- Start / warmup ignition ---
+    FRParam("KFZWSTTM", ParamType.KF, TuningCategory.START,
+            "Kennfeld Zündwinkel Starttemperatur",
+            "Ignition timing — cranking/warmup temperature correction",
+            unit="°KW", value_min=-20, value_max=55, scale=0.75),
+    FRParam("KFZWSTTMHD", ParamType.KF, TuningCategory.START,
+            "Kennfeld Zündwinkel Starttemperatur Hochdrall",
+            "Ignition timing — start warmup, high tumble",
+            unit="°KW", value_min=-20, value_max=55, scale=0.75),
+    FRParam("KFZWSTZT", ParamType.KF, TuningCategory.START,
+            "Kennfeld Zündwinkel Start Zusatz Temperatur",
+            "Ignition timing — additional start correction",
+            unit="°KW", value_min=-20, value_max=30, scale=0.75),
+
+    # --- Knock detection & regulation ---
+    FRParam("KFKRINT1G", ParamType.KF, TuningCategory.KNOCK,
+            "Kennfeld Klopfintegration Schwelle Zylindergruppe 1",
+            "Knock integration threshold — cylinder group 1",
+            unit="", rows=4, cols=16,
+            notes="Threshold for knock detection. Lower = more sensitive."),
+    FRParam("KFKRINT2G", ParamType.KF, TuningCategory.KNOCK,
+            "Kennfeld Klopfintegration Schwelle Zylindergruppe 2",
+            "Knock integration threshold — cylinder group 2",
+            unit="", rows=4, cols=16),
+    FRParam("KFKRINT3G", ParamType.KF, TuningCategory.KNOCK,
+            "Kennfeld Klopfintegration Schwelle Zylindergruppe 3",
+            "Knock integration threshold — cylinder group 3",
+            unit="", rows=4, cols=16),
+    FRParam("KFFTPKR", ParamType.KF, TuningCategory.KNOCK,
+            "Kennfeld Filterzeit Parameter Klopfregelung",
+            "Knock detection filter time constant map",
+            unit="ms"),
+    FRParam("KFTKRVFN", ParamType.KF, TuningCategory.KNOCK,
+            "Kennfeld Zeitkonstante Klopfregelung VFN",
+            "Knock regulation — retard recovery time constant",
+            unit="ms",
+            notes="Controls how fast ignition advance recovers after knock."),
+
+    # --- Lambda coordination ---
+    FRParam("KFDLIMSC", ParamType.KF, TuningCategory.LAMBDA,
+            "Kennfeld Delta Lambda Limit Schicht",
+            "Lambda limit — stratified/homogeneous mode transition",
+            unit="λ"),
+    FRParam("KFDLIMTS", ParamType.KF, TuningCategory.LAMBDA,
+            "Kennfeld Delta Lambda Limit Temperatur Schutz",
+            "Lambda limit — temperature protection",
+            unit="λ",
+            notes="Enrichment limit for component protection."),
+    FRParam("KFLSLIM", ParamType.KF, TuningCategory.LAMBDA,
+            "Kennfeld Lambda Sicherheit Limit",
+            "Lambda safety limit map",
+            unit="λ",
+            notes="Hard lambda limit for safety. Do not lean beyond."),
+
+    # --- Boost / throttle coupling ---
+    FRParam("KFVPDKSE", ParamType.KF, TuningCategory.BOOST,
+            "Kennfeld Verhältnis Druck Drosselklappe Soll/Ist",
+            "Throttle-boost pressure coupling map",
+            unit="ratio"),
+    FRParam("KFVPDKLD", ParamType.KF, TuningCategory.BOOST,
+            "Kennfeld Verhältnis Druck Drosselklappe Ladedruck",
+            "Throttle position vs boost deviation",
+            unit="ratio"),
+    FRParam("KFLDHBN", ParamType.KF, TuningCategory.BOOST,
+            "Kennfeld Ladedruck Homogen Basis Natürlich",
+            "Boost base map — naturally aspirated mode",
+            unit="mbar"),
+
+    # --- Max pressure coordination ---
+    FRParam("KFPSMXRKAP", ParamType.KF, TuningCategory.BOOST,
+            "Kennfeld Druck Saugrohr Maximum Kraftstoff Applikation",
+            "Max manifold pressure — fuel quality dependent",
+            unit="mbar", value_min=800, value_max=3500,
+            universal=True),
+
+    # --- RPM gradient (shared with AOUV) ---
+    FRParam("KFNMOTGR", ParamType.KF, TuningCategory.MISC,
+            "Kennfeld Motordrehzahl Gradient",
+            "RPM gradient map — used by AOUV and torque monitoring",
+            unit="RPM/s",
+            notes="Maps RPM acceleration rate. Used by oil pressure "
+                  "switching and torque gradient monitoring."),
 ]
 
 # =============================================================================
@@ -774,6 +857,48 @@ CORE_CODEWORDS = [
     FRParam("CWENGSPENA", ParamType.CW, TuningCategory.MISC,
             "Codewort Engine Speed Enable",
             "Engine speed monitoring enable"),
+
+    # --- Knock control ---
+    FRParam("CWKRINT", ParamType.CW, TuningCategory.KNOCK,
+            "Codewort Klopfintegration Methode",
+            "Knock integration method selector"),
+    FRParam("CWKRREF", ParamType.CW, TuningCategory.KNOCK,
+            "Codewort Klopfreferenz Methode",
+            "Knock reference signal method"),
+    FRParam("CWKRVKR", ParamType.CW, TuningCategory.KNOCK,
+            "Codewort Klopfregelung Variante",
+            "Knock control strategy variant"),
+    FRParam("CWREFI", ParamType.CW, TuningCategory.KNOCK,
+            "Codewort Referenzintensität",
+            "Knock reference intensity selector"),
+    FRParam("CWVFN", ParamType.CW, TuningCategory.KNOCK,
+            "Codewort VFN Filter",
+            "Knock filter variant selector"),
+
+    # --- Lambda ---
+    FRParam("CWLAMKO", ParamType.CW, TuningCategory.LAMBDA,
+            "Codewort Lambda Koordination",
+            "Lambda coordination mode selector"),
+
+    # --- Rev limiter ---
+    FRParam("CWNMAXS", ParamType.CW, TuningCategory.REV_LIMIT,
+            "Codewort Drehzahl Maximum Soll",
+            "Rev limiter configuration",
+            notes="Configures rev limiter behavior and type."),
+
+    # --- Rail pressure ---
+    FRParam("CWHDRPSOL", ParamType.CW, TuningCategory.RAIL_PRESSURE,
+            "Codewort Hochdruck Raildruck Sollwert",
+            "Rail pressure control configuration"),
+    FRParam("CWPRSOLAP", ParamType.CW, TuningCategory.RAIL_PRESSURE,
+            "Codewort Raildruck Soll Applikation",
+            "Rail pressure application mode"),
+
+    # --- Boost diagnosis ---
+    FRParam("CWDLDR", ParamType.CW, TuningCategory.BOOST,
+            "Codewort Diagnose Ladedruck Regelung",
+            "Boost deviation diagnosis config",
+            notes="Controls boost over/underboost detection sensitivity."),
 ]
 
 # =============================================================================
