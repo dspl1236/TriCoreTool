@@ -124,12 +124,7 @@ def apply_preset(data: bytearray, preset: StandalonePreset,
             result.skipped += 1
 
         elif pp.action == PresetAction.COPY:
-            patch = PatchResult(
-                param_name=pp.name, action=pp.action,
-                success=False,
-                notes=f"Map copy pending: {pp.source_name} → {pp.name}",
-            )
-            result.skipped += 1
+            patch = _apply_copy_map(data, pp, torque_hits)
 
         if patch.success:
             result.applied += 1
@@ -245,7 +240,17 @@ def _apply_raise_map(data: bytearray, pp, torque_hits, boost_hits,
         hits = boost_hits
 
     if hits:
-        h = hits[0]
+        # For KFMIOP, find the confirmed 8×7 map (256B at stride=16)
+        # The 480B maps are larger torque structures, not the KFMIOP pair
+        best = None
+        for h in hits:
+            if h.size_bytes == 256 and h.confidence == "confirmed":
+                best = h
+                break
+        if not best:
+            best = hits[0]
+
+        h = best
         n_vals = h.size_bytes // 2
         changed = 0
         for i in range(n_vals):
@@ -266,6 +271,35 @@ def _apply_raise_map(data: bytearray, pp, torque_hits, boost_hits,
     return PatchResult(
         param_name=pp.name, action=pp.action, success=False,
         notes=f"No scanner match for {pp.name}",
+    )
+
+
+def _apply_copy_map(data: bytearray, pp, torque_hits) -> PatchResult:
+    """Copy one map's data to another map's location (KFMIRLS = KFMIOP)."""
+    if pp.name == "KFMIRLS" and pp.source_name == "KFMIOP":
+        # KFMIRLS is always 128 bytes after KFMIOP (112B map + 16B axis)
+        # Find the confirmed KFMIOP (8×7 = 256B at stride=16)
+        for h in torque_hits:
+            if h.size_bytes == 256 and h.confidence == "confirmed":
+                src_addr = h.offset
+                dst_addr = src_addr + 128  # Fixed offset for safety copy
+                map_bytes = 112  # 8×7×2 = 112B actual map data
+
+                # Copy KFMIOP data to KFMIRLS position
+                for i in range(map_bytes):
+                    data[dst_addr + i] = data[src_addr + i]
+
+                return PatchResult(
+                    param_name=pp.name, action=pp.action, success=True,
+                    address=dst_addr, size_bytes=map_bytes,
+                    old_value=f"safety copy at 0x{dst_addr:06X}",
+                    new_value=f"copied from KFMIOP at 0x{src_addr:06X}",
+                    notes="Safety map synced to match torque request",
+                )
+
+    return PatchResult(
+        param_name=pp.name, action=pp.action, success=False,
+        notes=f"Map copy not implemented for {pp.source_name} → {pp.name}",
     )
 
 

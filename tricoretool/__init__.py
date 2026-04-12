@@ -1,3 +1,3 @@
 """TriCoreTool — Bosch MED17/ME17/EDC17 TriCore ECU tuning suite."""
 
-__version__ = "0.6.0"
+__version__ = "0.6.1"
