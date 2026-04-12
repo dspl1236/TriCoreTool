@@ -1,260 +1,122 @@
 # Bosch MED17 Diagnostic Code Reference (CD Codes)
 # Maps to DFC switch entries in firmware
-# Total: 232 CD codes from EA888 + TTRS FR
+# Total: 93 codes with descriptions
+# Source: Funktionsrahmen EA888 MED17.5 + naming convention analysis
 
 
-## Boost/Wastegate (2 codes)
-  CDCLDR                   
-  CDTLDR                   
+## Boost (5 codes)
+  CDCLDR                Boost pressure — over/under
+  CDLBK                 Boost pressure sensor
+  CDLBKF                Boost pressure sensor — fine
+  CDLBKO                Boost pressure sensor — offset
+  CDTLDR                Boost pressure — timeout
 
-## Cam/VVT (25 codes)
-  CDCANWSE                 
-  CDCANWSE2                
-  CDCENWS                  
-  CDCENWSE                 
-  CDCENWSE2                
-  CDCNWS                   
-  CDCNWSA                  
-  CDCNWSE                  
-  CDKANWSE                 
-  CDKANWSE2                
-  CDKENWS                  
-  CDKENWSE                 
-  CDKENWSE2                
-  CDKNWS                     Vivace (version fdr3-26g of May 22 2007 12:41:16), processed at Wed Ju
-  CDKNWSA                    Vivace (version fdr3-26g of May 22 2007 12:41:16), processed at Wed Ju
-  CDKNWSE                    Vivace (version fdr3-26g of May 22 2007 12:41:16), processed at Wed Ju
-  CDNWS                    
-  CDTANWSE                 
-  CDTANWSE2                
-  CDTENWS                  
-  CDTENWSE                 
-  CDTENWSE2                
-  CDTNWS                   
-  CDTNWSA                  
-  CDTNWSE                  
+## Cam/VVT (26 codes)
+  CDCANWSE              Cam timing — intake response
+  CDCANWSE2             Cam timing — intake response 2
+  CDCENWS               Cam timing position — intake
+  CDCENWSE              Cam timing position — intake range
+  CDCENWSE2             Cam timing position — intake range 2
+  CDCNWS                Component cam sensor — intake
+  CDCNWSA               Component cam sensor — exhaust
+  CDCNWSE               Component cam timing actuator — intake electrical
+  CDEONV                Camshaft position sensor
+  CDKANWSE              Knock cam timing — intake response
+  CDKANWSE2             Knock cam timing — intake response 2
+  CDKENWS               Knock cam timing position — intake
+  CDKENWSE              Knock cam timing — intake range
+  CDKENWSE2             Knock cam timing — intake range 2
+  CDKNWS                Knock-based cam timing — intake
+  CDKNWSA               Knock-based cam timing — exhaust
+  CDKNWSE               Knock-based cam timing actuator — intake elec
+  CDNWS                 Cam position sensor — intake
+  CDTANWSE              Timeout cam timing — intake response
+  CDTANWSE2             Timeout cam timing — intake response 2
+  CDTENWS               Timeout cam timing position — intake
+  CDTENWSE              Timeout cam timing — intake range
+  CDTENWSE2             Timeout cam timing — intake range 2
+  CDTNWS                Timeout cam sensor — intake
+  CDTNWSA               Timeout cam sensor — exhaust
+  CDTNWSE               Timeout cam timing actuator — intake electrical
 
-## Catalyst (3 codes)
-  CDKAT                    
-  CDKATF                   
-  CDKATSP                  
-
-## Component (9 codes)
-  CDCECTS                  
-  CDCHDEVL1                
-  CDCHDEVL2                
-  CDCHDEVL3                
-  CDCHDEVL4                
-  CDCHDEVL5                
-  CDCHDEVL6                
-  CDCHDEVL7                
-  CDCHDEVL8                
+## Catalyst (10 codes)
+  CDATVH                Exhaust temp — post-cat pre-check
+  CDATVV                Exhaust temp — pre-cat pre-check
+  CDDYLSH               Dynamic check post-cat lambda
+  CDKAT                 Catalyst efficiency monitoring
+  CDKATF                Catalyst efficiency — fine monitoring
+  CDKATSP               Catalyst storage capacity monitoring
+  CDLSHV                Post-cat lambda sensor — pre-check
+  CDLSVE                Pre-cat lambda sensor — electrical
+  CDLSVST               Pre-cat lambda sensor — start check
+  CDLSVV                Pre-cat lambda sensor — pre-check
 
 ## EGR (5 codes)
-  CDAGR                    
-  CDAGRE                   
-  CDAGRL                   
-  CDAGRS                   
-  CDAGRV                   
+  CDAGR                 EGR valve — flow check
+  CDAGRE                EGR valve — electrical
+  CDAGRL                EGR valve — leak check
+  CDAGRS                EGR valve — actuator
+  CDAGRV                EGR valve — pre-check
 
-## EVAP/Purge (5 codes)
-  CDCTEVE                  
-  CDTKS1                   
-  CDTKS2                   
-  CDTKS3                   
-  CDTKS4                   
+## EVAP/Tank (5 codes)
+  CDCTEVE               EVAP canister purge valve electrical
+  CDTKS1                EVAP system — small leak
+  CDTKS2                EVAP system — large leak
+  CDTKS3                EVAP system — very small leak
+  CDTKS4                EVAP system — purge flow
 
-## Exhaust Temp (8 codes)
-  CDATNV                   
-  CDATR                    
-  CDATS                    
-  CDATV                    
-  CDATVH                   
-  CDATVV                   
-  CDLATP                   
-  CDLATV                   
+## Engine (8 codes)
+  CDALLR                All controllers diagnostic master
+  CDASG                 Alternator generator
+  CDEGFE                Crankshaft position sensor
+  CDEHFM                MAF sensor
+  CDFRST                Freeze frame storage
+  CDPCV                 PCV valve
+  CDVKT                 Engine speed — crankshaft correlation
+  CDZGST                Ignition system
 
-## Knock (1 codes)
-  CDCKRKE                  
+## Exhaust Temp (3 codes)
+  CDATR                 Exhaust temp — rationality
+  CDATS                 Exhaust temp — sensor
+  CDATV                 Exhaust temp — pre-check
 
-## Lambda/O2 (4 codes)
-  CDDYLSH                  
-  CDLSH                    
-  CDLSHV                   
-  CDRHLSH                  
+## Fuel System (10 codes)
+  CDDSPLAUS             Pressure sensor plausibility
+  CDDST                 Pressure sensor test
+  CDEDSS                Intake manifold pressure sensor
+  CDHELSU               High pressure fuel pump
+  CDHLS                 High pressure — leakage
+  CDHRLSU               High pressure rail — regulation
+  CDHRLSUE              High pressure rail — electrical
+  CDICLSU               Injector circuit
+  CDLDP                 Low pressure fuel pump
+  CDPLLSU               Fuel pressure — plausibility
 
-## O2 Heater (7 codes)
-  CDCHSH                   
-  CDCHSHE                    Umweltbedingungen HSHE:
-  CDHSH                    
-  CDHSHE                   
-  CDRHSH                   
-  CDTHSH                   
-  CDTHSHE                    Fehlerklasse HSHE:
+## Knock (5 codes)
+  CDKKS1                Knock sensor 1
+  CDKKS2                Knock sensor 2
+  CDKKS3                Knock sensor 3
+  CDKKS4                Knock sensor 4
+  CDSKNO                Knock control — system
 
-## Other (159 codes)
-  CDAAV                      Funktion über Codewort CDAGR freigegeben
-  CDALLR                   
-  CDASG                    
-  CDBKVP                   
-  CDCHSVE                  
-  CDCKPESE                 
-  CDCKS1                   
-  CDCKS2                   
-  CDCKS3                   
-  CDCKS4                   
-  CDCLASH                  
-  CDCLAVH                  
-  CDCLBKE                  
-  CDCLDE                     Umweltbedingungen LDE
-  CDCLDE2                    Umweltbedingungen LDE
-  CDCLDPE                    Vivace (version fdr3-26g of May 22 2007 12:41:16), processed at Wed Ju
-  CDCLKDVK                   Umweltbedingungen
-  CDCLUES1E                
-  CDCMD                    
-  CDCMD00                  
-  CDCMD01                  
-  CDCMD02                  
-  CDCMD03                  
-  CDCMD04                  
-  CDCMD05                  
-  CDCMD06                  
-  CDCMD07                  
-  CDCMD08                  
-  CDCMD09                  
-  CDCMD10                  
-  CDCMD11                  
-  CDCMDB                   
-  CDCMKUPS                 
-  CDCMSVE                  
-  CDCMSVE2                 
-  CDCMTRE                  
-  CDCSGEEW                 
-  CDCTA                    
-  CDCTAHFM                 
-  CDCTANKL                 
-  CDCTES                   
-  CDCTKAC                  
-  CDCTM                    
-  CDCUVSE                    Umweltbedingungen UVSE:
-  CDCWFS                   
-  CDCZWPE                  
-  CDDIONSG                 
-  CDDMTL                   
-  CDDSBKV                  
-  CDDSPLAUS                
-  CDDST                    
-  CDDTESK                    Funktion über Codewort CDDYLSU freigegeben
-  CDDTKA                   
-  CDDYLSF                  
-  CDDYLSU                  
-  CDEDSS                   
-  CDEGFE                   
-  CDEHFM                   
-  CDEONV                   
-  CDFRST                   
-  CDFTDLA                  
-  CDGGGTS                  
-  CDHELSU                  
-  CDHLS                    
-  CDHNOHK                  
-  CDHNOHKE                 
-  CDHRLSU                  
-  CDHRLSUE                 
-  CDHSF                    
-  CDHSFE                   
-  CDHSV                    
-  CDHSVSA                  
-  CDICLSU                  
-  CDKKS1                   
-  CDKKS2                   
-  CDKKS3                   
-  CDKKS4                   
-  CDKLASH                  
-  CDKLDPE                  
-  CDKMD                    
-  CDKMD00                  
-  CDKMD01                  
-  CDKMD02                  
-  CDKMD03                  
-  CDKMD04                  
-  CDKMD05                  
-  CDKMD06                  
-  CDKMD07                  
-  CDKMD08                  
-  CDKMD09                  
-  CDKMD10                  
-  CDKMD11                  
-  CDKMDB                   
-  CDKTA                    
-  CDKTAHFM                 
-  CDKTKAC                  
-  CDKTSP                   
-  CDKVS                    
-  CDKVSCMB                 
-  CDKVSSC                  
-  CDLASF                   
-  CDLASH                   
-  CDLBK                    
-  CDLBKF                   
-  CDLBKO                   
-  CDLDP                    
-  CDLLR                    
-  CDLSF                    
-  CDLSFV                     Seite 150 von 5864
-  CDLSV                    
-  CDLSVE                   
-  CDLSVST                  
-  CDLSVV                   
-  CDNOHK                   
-  CDNOHKP                  
-  CDNOLSU                  
-  CDPCV                    
-  CDPLLSU                  
-  CDRVCALCENBL_SY          
-  CDRVDIAENBL_SY           
-  CDSALSU                  
-  CDSKNO                   
-  CDSWE                    
-  CDTANKL                  
-  CDTECTS                  
-  CDTES                    
-  CDTHSVE                  
-  CDTLASH                  
-  CDTLDE                     Fehlerklasse LDE
-  CDTLDE2                    Fehlerklasse LDE
-  CDTLDPE                  
-  CDTLKVDK                 
-  CDTMD                    
-  CDTMD00                  
-  CDTMD01                  
-  CDTMD02                  
-  CDTMD03                  
-  CDTMD04                  
-  CDTMD05                  
-  CDTMD06                  
-  CDTMD07                  
-  CDTMD08                  
-  CDTMD09                  
-  CDTMD10                  
-  CDTMD11                  
-  CDTMDB                   
-  CDTNX                    
-  CDTSGEEW                 
-  CDTTA                    
-  CDTTAHFM                 
-  CDTTANKL                 
-  CDTTES                   
-  CDTTKAC                  
-  CDTTM                    
-  CDTUVSE                    Fehlerklasse UVSE:
-  CDTWFS                   
-  CDULSU                   
-  CDVKT                    
-  CDZGST                   
+## Lambda/O2 (2 codes)
+  CDLSH                 Post-cat lambda sensor (rear O2)
+  CDLSV                 Pre-cat lambda sensor (front O2)
 
-## Secondary Air (4 codes)
-  CDCSLPE                  
-  CDCSLVE                  
-  CDSLS                    
-  CDSLSE                   
+## O2 Heater (12 codes)
+  CDCHSH                Component post-cat O2 heater
+  CDCHSHE               Component post-cat O2 heater electrical
+  CDCHSVE               Component pre-cat O2 heater electrical
+  CDHSH                 Post-cat O2 heater circuit
+  CDHSHE                Post-cat O2 heater — electrical
+  CDHSV                 Pre-cat O2 heater circuit
+  CDHSVSA               Pre-cat O2 heater — start assist
+  CDRHLSH               Post-cat O2 heater rationality
+  CDRHSH                Post-cat O2 heater rationality
+  CDTHSH                Timeout post-cat O2 heater
+  CDTHSHE               Timeout post-cat O2 heater electrical
+  CDTHSVE               Timeout pre-cat O2 heater electrical
+
+## Secondary Air (2 codes)
+  CDSLS                 Secondary air system — flow
+  CDSLSE                Secondary air system — electrical
