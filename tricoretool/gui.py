@@ -703,6 +703,22 @@ class MapsTab(QWidget):
                          f"{min_deg:.1f}\u2013{max_deg:.1f}\u00b0", h.confidence,
                          h.description[:70] + _fr_label("IGNITION_MAP", h)))
 
+        # VVT / cam timing maps
+        from tricoretool.scanner import find_vvt_maps
+        for h in find_vvt_maps(data):
+            rows.append(("VVT Map", h.offset, f"{h.size_bytes}B",
+                         f"range {h.value_range[0]}-{h.value_range[1]}",
+                         h.confidence,
+                         h.description[:70] + _fr_label("VVT_MAP", h)))
+
+        # Rail pressure maps
+        from tricoretool.scanner import find_rail_pressure_maps
+        for h in find_rail_pressure_maps(data):
+            rows.append(("Rail Pressure", h.offset, f"{h.size_bytes}B",
+                         f"{h.value_range[0]*0.1:.0f}-{h.value_range[1]*0.1:.0f} bar",
+                         h.confidence,
+                         h.description[:70] + _fr_label("RAIL_PRESSURE_MAP", h)))
+
         # AOUV oil pressure control
         for h in find_aouv_oil_pressure(data):
             rows.append(("Oil Pressure", h.offset, f"{h.size_bytes}B",
@@ -1248,9 +1264,9 @@ class DTCTab(QWidget):
         table_layout.addLayout(table_header)
 
         self.dtc_table = QTableWidget()
-        self.dtc_table.setColumnCount(4)
+        self.dtc_table.setColumnCount(5)
         self.dtc_table.setHorizontalHeaderLabels(
-            ["Index", "Address", "State", "Action"])
+            ["Index", "Address", "FR Name", "State", "Action"])
         self.dtc_table.horizontalHeader().setStretchLastSection(True)
         self.dtc_table.horizontalHeader().setSectionResizeMode(
             QHeaderView.ResizeToContents)
@@ -1406,12 +1422,20 @@ class DTCTab(QWidget):
         self._populate_codewords()
 
     def _populate_table(self):
-        """Fill the DFC switch table from primary block."""
+        """Fill the DFC switch table from primary block with FR labels."""
+        from tricoretool.fr_database import CORE_DIAGNOSTICS
+
         self.dtc_table.setRowCount(0)
         block = self.analysis.primary_block if self.analysis else None
         if not block:
             self.switch_count_label.setText("No primary DFC block")
             return
+
+        # Build a CD code lookup by position index
+        # CD codes in the FR are ordered by subsystem — we map by index
+        cd_by_index = {}
+        for idx, param in enumerate(CORE_DIAGNOSTICS):
+            cd_by_index[idx] = param
 
         max_show = min(block.length, 500)
         self.dtc_table.setRowCount(max_show)
@@ -1431,6 +1455,17 @@ class DTCTab(QWidget):
             addr_item.setFlags(addr_item.flags() & ~Qt.ItemIsEditable)
             self.dtc_table.setItem(i, 1, addr_item)
 
+            # FR name — try to match known CD codes
+            fr_name = ""
+            if i < len(CORE_DIAGNOSTICS):
+                p = CORE_DIAGNOSTICS[i]
+                fr_name = f"{p.name} — {p.english}"
+            fr_item = QTableWidgetItem(fr_name)
+            fr_item.setFlags(fr_item.flags() & ~Qt.ItemIsEditable)
+            if fr_name:
+                fr_item.setForeground(QColor(COLORS["blue"]))
+            self.dtc_table.setItem(i, 2, fr_item)
+
             if val == 0x01:
                 state = QTableWidgetItem("ON")
                 state.setForeground(QColor(COLORS["green"]))
@@ -1438,13 +1473,13 @@ class DTCTab(QWidget):
                 state = QTableWidgetItem("OFF")
                 state.setForeground(QColor(COLORS["red"]))
             state.setFlags(state.flags() & ~Qt.ItemIsEditable)
-            self.dtc_table.setItem(i, 2, state)
+            self.dtc_table.setItem(i, 3, state)
 
             btn = QPushButton("Disable" if val == 0x01 else "Enable")
             btn.setMinimumWidth(90)
             btn.setMaximumHeight(26)
             btn.clicked.connect(lambda checked, idx=i, a=addr: self._toggle_switch(idx, a))
-            self.dtc_table.setCellWidget(i, 3, btn)
+            self.dtc_table.setCellWidget(i, 4, btn)
 
     def _toggle_switch(self, row: int, addr: int):
         """Toggle a single DFC switch."""
@@ -1459,15 +1494,20 @@ class DTCTab(QWidget):
         state_item = QTableWidgetItem(state_text)
         state_item.setForeground(QColor(color))
         state_item.setFlags(state_item.flags() & ~Qt.ItemIsEditable)
-        self.dtc_table.setItem(row, 2, state_item)
+        self.dtc_table.setItem(row, 3, state_item)
 
         btn_text = "Disable" if new_val == 0x01 else "Enable"
-        btn = self.dtc_table.cellWidget(row, 3)
+        btn = self.dtc_table.cellWidget(row, 4)
         if btn:
             btn.setText(btn_text)
 
+        # Show FR name in log if known
+        from tricoretool.fr_database import CORE_DIAGNOSTICS
+        fr_name = ""
+        if row < len(CORE_DIAGNOSTICS):
+            fr_name = f" ({CORE_DIAGNOSTICS[row].name})"
         action = "disabled" if new_val == 0x00 else "re-enabled"
-        self.log.append(f"DFC_{row:04d} at 0x{addr:06X} {action}")
+        self.log.append(f"DFC_{row:04d}{fr_name} at 0x{addr:06X} {action}")
 
     def _apply_preset(self, preset: str):
         """Apply a DTC preset with confirmation dialog."""
@@ -2591,24 +2631,49 @@ class MapEditorWidget(QWidget):
             "Speed": "SPEED_LIMITER", "Rev": "REV_LIMITER",
             "Torque": "TORQUE_MAP", "Boost": "BOOST_MAP",
             "Lambda": "LAMBDA_TABLE", "Ignition": "IGNITION_MAP",
+            "VVT": "VVT_MAP", "Rail Pressure": "RAIL_PRESSURE_MAP",
         }.get(type_str, "")
 
         fr_match = identify_map_candidate(
             scanner_type, 0, 0, size_bytes)
 
         fr_label = ""
+        fr_info_parts = []
         if fr_match:
             fr_label = f" [{fr_match.name}]"
             # Auto-set columns from confirmed dimensions
             if fr_match.name in CONFIRMED_DIMENSIONS:
-                _, cols = CONFIRMED_DIMENSIONS[fr_match.name]
-                self.cols_input.setText(str(cols))
+                rows_fr, cols_fr = CONFIRMED_DIMENSIONS[fr_match.name]
+                self.cols_input.setText(str(cols_fr))
+                fr_info_parts.append(f"{rows_fr}×{cols_fr}")
             elif fr_match.cols > 0:
                 self.cols_input.setText(str(fr_match.cols))
 
+            # Show unit and axis info
+            if fr_match.unit:
+                fr_info_parts.append(f"Unit: {fr_match.unit}")
+            if fr_match.x_axis:
+                axis_labels = {
+                    "nmot_w": "RPM", "rl_w": "Load %",
+                    "misol_w": "Torque Nm", "tmot": "Coolant °C",
+                    "tahsost_w": "Intake Air °C",
+                }
+                x_label = axis_labels.get(fr_match.x_axis, fr_match.x_axis)
+                y_label = axis_labels.get(fr_match.y_axis, fr_match.y_axis)
+                fr_info_parts.append(f"Axes: {x_label} × {y_label}")
+            if fr_match.scale != 1.0:
+                fr_info_parts.append(f"Scale: ×{fr_match.scale}")
+            if fr_match.english:
+                fr_info_parts.append(fr_match.english)
+
         self.map_title.setText(f"{type_str}{fr_label} at 0x{offset:06X}")
         self.elem_size_label.setText(f"Element: {elem_sz * 8}-bit")
-        self.map_info.setText(desc[:120])
+
+        # Show FR metadata if available, otherwise scanner description
+        if fr_info_parts:
+            self.map_info.setText(" | ".join(fr_info_parts[:4]))
+        else:
+            self.map_info.setText(desc[:120])
 
         self._populate_grid(offset, size_bytes, elem_sz)
         self._populate_hex(offset, size_bytes)
