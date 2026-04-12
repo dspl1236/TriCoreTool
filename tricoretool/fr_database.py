@@ -480,6 +480,121 @@ CORE_MAPS = [
 ]
 
 # =============================================================================
+# KL Curves — 1D correction/characterization curves
+# =============================================================================
+
+CORE_CURVES = [
+    # --- Ignition corrections ---
+    FRParam("KLDZWTMHKS", ParamType.KL, TuningCategory.IGNITION,
+            "Kennlinie Delta Zündwinkel Temperatur HKS",
+            "Ignition retard vs coolant temp — knock protection",
+            unit="°KW", value_min=-20, value_max=10,
+            notes="Temperature-dependent ignition retard. Cold engine = more retard."),
+    FRParam("KLDZWOM_UC", ParamType.KL, TuningCategory.IGNITION,
+            "Kennlinie Delta Zündwinkel optimal Motor UC",
+            "Optimal ignition temperature offset — undercooling",
+            unit="°KW"),
+    FRParam("KLDZWOM_UM", ParamType.KL, TuningCategory.IGNITION,
+            "Kennlinie Delta Zündwinkel optimal Motor UM",
+            "Optimal ignition temperature offset — overheating",
+            unit="°KW"),
+
+    # --- Lambda / AFR corrections ---
+    FRParam("KLLAMKORR", ParamType.KL, TuningCategory.LAMBDA,
+            "Kennlinie Lambda Korrektur",
+            "Lambda correction curve — altitude/pressure compensation",
+            unit="λ"),
+    FRParam("KLFLAKH", ParamType.KL, TuningCategory.LAMBDA,
+            "Kennlinie Faktor Lambda Korrekt HKS",
+            "Lambda correction factor — knock protection mode",
+            unit="factor"),
+
+    # --- Rail pressure ---
+    FRParam("KLPRMAX", ParamType.KL, TuningCategory.RAIL_PRESSURE,
+            "Kennlinie Raildruck Maximum",
+            "Maximum rail pressure vs RPM",
+            unit="bar",
+            notes="Hard limit on fuel rail pressure. Raise for high-power tunes."),
+    FRParam("KLPRSOLFAK", ParamType.KL, TuningCategory.RAIL_PRESSURE,
+            "Kennlinie Raildruck Soll Faktor",
+            "Rail pressure correction factor",
+            unit="factor"),
+    FRParam("KLPRSST", ParamType.KL, TuningCategory.RAIL_PRESSURE,
+            "Kennlinie Raildruck Soll Start",
+            "Rail pressure target during cranking/start",
+            unit="bar"),
+
+    # --- Torque corrections ---
+    FRParam("KLMISALUHM", ParamType.KL, TuningCategory.TORQUE,
+            "Kennlinie Moment Istwert Sicherheit Abgleich Luft HM",
+            "Torque model safety correction — air fill homogeneous",
+            unit="Nm"),
+    FRParam("KLMISALULL", ParamType.KL, TuningCategory.TORQUE,
+            "Kennlinie Moment Istwert Sicherheit Abgleich Last Leerlauf",
+            "Torque monitoring threshold for overrun detection",
+            unit="Nm"),
+    FRParam("KLMRESLT", ParamType.KL, TuningCategory.TORQUE,
+            "Kennlinie Momentenreserve Leistung Temperatur",
+            "Torque reserve vs temperature",
+            unit="Nm"),
+
+    # --- Wastegate ---
+    FRParam("KLWGMX", ParamType.KL, TuningCategory.WASTEGATE,
+            "Kennlinie Wastegate Maximum",
+            "Maximum wastegate duty cycle vs RPM",
+            unit="%",
+            notes="Limits WG duty. Raise for faster spool / higher boost."),
+    FRParam("KLWGS", ParamType.KL, TuningCategory.WASTEGATE,
+            "Kennlinie Wastegate Soll",
+            "Wastegate duty target curve",
+            unit="%"),
+
+    # --- Rev limiter ---
+    FRParam("KLNMXDO", ParamType.KL, TuningCategory.REV_LIMIT,
+            "Kennlinie Drehzahl Maximum Drehmoment Override",
+            "Rev limiter torque reduction curve",
+            unit="RPM",
+            notes="Torque reduction profile as RPM approaches limit."),
+    FRParam("KLREDNMX", ParamType.KL, TuningCategory.REV_LIMIT,
+            "Kennlinie Reduktion Drehzahl Maximum",
+            "Rev limiter reduction curve",
+            unit="%"),
+
+    # --- Timing / fuel cut ---
+    FRParam("KLTVNW", ParamType.KL, TuningCategory.FUEL,
+            "Kennlinie Timing Verzögerung Nockenwelle",
+            "Fuel cut delay vs cam position",
+            unit="s"),
+    FRParam("KLTVTSV", ParamType.KL, TuningCategory.FUEL,
+            "Kennlinie Timing Verzögerung Temperatur Sicherheitsventil",
+            "Pressure-dependent fuel cut delay",
+            unit="s"),
+
+    # --- Exhaust temp ---
+    FRParam("KLATMABKHK", ParamType.KL, TuningCategory.EMISSIONS,
+            "Kennlinie Abgastemperatur Abnahme Hauptkatalysator",
+            "Exhaust temp decay factor — main cat (during key-off)",
+            unit="factor"),
+    FRParam("KLATMABKVK", ParamType.KL, TuningCategory.EMISSIONS,
+            "Kennlinie Abgastemperatur Abnahme Vorkatalysator",
+            "Exhaust temp decay factor — pre-cat (during key-off)",
+            unit="factor"),
+
+    # --- Mass flow / fuel ---
+    FRParam("KLMSABPNT", ParamType.KL, TuningCategory.TORQUE,
+            "Kennlinie Massenstrom Abgas Punkt",
+            "Exhaust mass flow correction point",
+            unit="kg/h"),
+
+    # --- Warmup ---
+    FRParam("KLWLAFWL", ParamType.KL, TuningCategory.FUEL,
+            "Kennlinie Warmlauf Offset Lambda",
+            "Warmup lambda offset — enrichment during warmup",
+            unit="λ",
+            notes="Extra fuel enrichment during warmup. Higher = richer."),
+]
+
+# =============================================================================
 # Codewords — configuration switches for feature enable/disable
 # =============================================================================
 
@@ -858,7 +973,8 @@ CORE_DIAGNOSTICS = [
 # =============================================================================
 
 _ALL_PARAMS = {p.name: p for p in
-               CORE_MAPS + CORE_CODEWORDS + AOUV_PARAMS + CORE_DIAGNOSTICS}
+               CORE_MAPS + CORE_CURVES + CORE_CODEWORDS + AOUV_PARAMS
+               + CORE_DIAGNOSTICS}
 
 
 def get_param(name: str) -> FRParam | None:
