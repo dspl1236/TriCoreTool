@@ -1124,14 +1124,14 @@ def find_vvt_maps(data: bytes) -> list[MapCandidate]:
     Find VVT / cam timing maps (KFNWKHE/KFNWSE family).
 
     From Funktionsrahmen: main VVT maps are 12×12 = 288 bytes (144 uint16).
-    Variant maps are 8×16 = 256 bytes. Idle/small maps are 5×12 = 120 bytes.
-    Values represent cam phase angle in °CA (typically 0-5000 raw at 0.1 scale = 0-500°).
+    Values represent cam phase angle in °CA.
 
     Signature:
-    - 288 bytes (12×12) — primary target
+    - 288 bytes (12×12) — distinct from 12×16=384B ignition maps
     - All uint16 values in plausible cam range (0-5000 raw)
-    - NOT flat (>20 unique values)
-    - Moderate variation across rows and columns
+    - NOT flat (>30 unique values for high-confidence)
+    - Mean value in typical cam range (100-2500)
+    - Both row and column spread > 100 (2D variation required)
     """
     candidates = []
     cal_start = 0x40000
@@ -1141,37 +1141,53 @@ def find_vvt_maps(data: bytes) -> list[MapCandidate]:
 
     for offset in range(cal_start, cal_end - block_bytes, 2):
         first = struct.unpack_from("<H", data, offset)[0]
+        if first > 5000:
+            continue
         last = struct.unpack_from("<H", data, offset + block_bytes - 2)[0]
-        if first > 5000 or last > 5000:
+        if last > 5000:
             continue
 
         vals = [struct.unpack_from("<H", data, offset + i * 2)[0]
                 for i in range(n_vals)]
 
+        # All values must be in range
+        if any(v > 5000 for v in vals):
+            continue
+
         min_v, max_v = min(vals), max(vals)
-        if max_v > 5000 or max_v - min_v < 200:
+        if max_v - min_v < 200:
             continue
 
         unique = len(set(vals))
-        if unique < 20:
+        if unique < 25:
             continue
 
         mean = sum(vals) / n_vals
-        if mean < 100 or mean > 4000:
+        if mean < 50 or mean > 3500:
             continue
 
-        # Row/col spread (12×12)
+        # Row/col spread (12×12) — require genuine 2D variation
         row_avgs = [sum(vals[r*12:(r+1)*12]) / 12 for r in range(12)]
         col_avgs = [sum(vals[r*12 + c] for r in range(12)) / 12 for c in range(12)]
         row_spread = max(row_avgs) - min(row_avgs)
         col_spread = max(col_avgs) - min(col_avgs)
 
-        if row_spread < 100 and col_spread < 100:
+        if row_spread < 100 or col_spread < 50:
             continue
 
-        if unique > 60 and row_spread > 500:
+        # Smoothness check — adjacent cells shouldn't jump wildly
+        jumps = 0
+        for r in range(12):
+            for c in range(11):
+                diff = abs(vals[r*12 + c] - vals[r*12 + c + 1])
+                if diff > max_v * 0.5:
+                    jumps += 1
+        if jumps > 10:
+            continue
+
+        if unique > 80 and row_spread > 300 and col_spread > 200:
             confidence = "high"
-        elif unique > 30 and row_spread > 200:
+        elif unique > 40 and row_spread > 150:
             confidence = "medium"
         else:
             confidence = "low"
@@ -1209,14 +1225,15 @@ def find_rail_pressure_maps(data: bytes) -> list[MapCandidate]:
     Find rail pressure target maps (KFPRSOL family).
 
     From Funktionsrahmen: all KFPRSOL maps are 8×16 = 256 bytes (128 uint16).
-    Values represent fuel rail pressure in bar (0.1 bar/raw).
-    Typical range: 300-2000 raw (30-200 bar).
+    Values represent fuel rail pressure (typical 50-200 bar).
 
     Signature:
     - 256 bytes (8×16)
-    - All uint16 values in plausible rail pressure range (200-2500 raw)
+    - All uint16 values in plausible rail pressure range (300-2500 raw)
     - NOT flat (>15 unique values)
-    - Values generally increase with load (row axis)
+    - Rows should be monotonically increasing (pressure rises with load)
+    - First row average < last row average (load progression)
+    - Mean value in mid-range (600-1800)
     """
     candidates = []
     cal_start = 0x40000
@@ -1226,16 +1243,19 @@ def find_rail_pressure_maps(data: bytes) -> list[MapCandidate]:
 
     for offset in range(cal_start, cal_end - block_bytes, 2):
         first = struct.unpack_from("<H", data, offset)[0]
+        if not (300 <= first <= 2500):
+            continue
         last = struct.unpack_from("<H", data, offset + block_bytes - 2)[0]
-        if not (200 <= first <= 2500) or not (200 <= last <= 2500):
+        if not (300 <= last <= 2500):
             continue
 
         vals = [struct.unpack_from("<H", data, offset + i * 2)[0]
                 for i in range(n_vals)]
 
-        min_v, max_v = min(vals), max(vals)
-        if min_v < 200 or max_v > 2500:
+        if any(v < 300 or v > 2500 for v in vals):
             continue
+
+        min_v, max_v = min(vals), max(vals)
         if max_v - min_v < 200:
             continue
 
@@ -1244,22 +1264,28 @@ def find_rail_pressure_maps(data: bytes) -> list[MapCandidate]:
             continue
 
         mean = sum(vals) / n_vals
-        if mean < 300 or mean > 2000:
+        if mean < 600 or mean > 1800:
             continue
 
-        # Row averages (8 rows of 16) — pressure should increase with load
+        # Row averages (8 rows of 16) — pressure must increase with load
         row_avgs = [sum(vals[r*16:(r+1)*16]) / 16 for r in range(8)]
-        row_spread = max(row_avgs) - min(row_avgs)
-        if row_spread < 100:
+
+        # Require at least 5 of 7 row transitions to be increasing
+        increases = sum(1 for i in range(7) if row_avgs[i+1] > row_avgs[i])
+        if increases < 5:
             continue
 
-        # Column spread
+        # Last row must be significantly higher than first
+        if row_avgs[-1] - row_avgs[0] < 200:
+            continue
+
+        row_spread = max(row_avgs) - min(row_avgs)
         col_avgs = [sum(vals[r*16 + c] for r in range(8)) / 8 for c in range(16)]
         col_spread = max(col_avgs) - min(col_avgs)
 
-        if unique > 40 and row_spread > 300 and col_spread > 100:
+        if unique > 40 and row_spread > 400 and increases >= 6 and col_spread > 50:
             confidence = "high"
-        elif unique > 20:
+        elif unique > 20 and row_spread > 200:
             confidence = "medium"
         else:
             confidence = "low"
@@ -1271,7 +1297,8 @@ def find_rail_pressure_maps(data: bytes) -> list[MapCandidate]:
             confidence=confidence,
             description=(
                 f"8×16 rail pressure: {unique} unique, "
-                f"range {min_v*0.1:.0f}-{max_v*0.1:.0f} bar"
+                f"range {min_v*0.1:.0f}-{max_v*0.1:.0f} bar, "
+                f"rows {row_avgs[0]*0.1:.0f}→{row_avgs[-1]*0.1:.0f} bar"
             ),
             encoding="uint16 LE",
             value_range=(min_v, max_v),
