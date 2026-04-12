@@ -978,31 +978,39 @@ class CalibrationTab(QWidget):
         )
 
     def _apply_standalone_presets(self):
-        """Apply selected standalone presets."""
+        """Apply selected standalone presets using the preset engine."""
         from PyQt5.QtWidgets import QMessageBox
 
-        from tricoretool.standalone_presets import PRESETS, PresetAction
+        from tricoretool.preset_engine import apply_preset, format_apply_result
+        from tricoretool.standalone_presets import PRESETS
 
         selected = [k for k, cb in self.preset_checks.items() if cb.isChecked()]
         if not selected:
             self.log.append("No presets selected.")
             return
 
-        # Build summary and check for warnings
+        # Check prerequisites and auto-add
         warnings = []
         total_params = 0
-        for key in selected:
+        for key in list(selected):
             preset = PRESETS[key]
             total_params += len(preset.params)
             if preset.warning:
                 warnings.append(f"• {preset.name}: {preset.warning}")
+            for req in preset.requires:
+                if req not in selected:
+                    selected.append(req)
+                    total_params += len(PRESETS[req].params)
+                    warnings.append(
+                        f"• {PRESETS[req].name} auto-added "
+                        f"(required by {preset.name})"
+                    )
 
-        # Confirmation dialog
         msg = f"Apply {len(selected)} preset(s) ({total_params} parameters):\n\n"
         msg += "\n".join(f"  ✓ {PRESETS[k].name}" for k in selected)
         if warnings:
             msg += "\n\n⚠ WARNINGS:\n" + "\n".join(warnings)
-        msg += "\n\nThis will modify the binary. Continue?"
+        msg += "\n\nThis will modify the binary in memory. Continue?"
 
         reply = QMessageBox.question(
             self, "Apply Standalone Presets", msg,
@@ -1012,60 +1020,18 @@ class CalibrationTab(QWidget):
             self.log.append("Preset application cancelled.")
             return
 
-        self.log.append(f"Applying {len(selected)} presets...")
+        self.log.clear()
+        self.log.append(f"Applying {len(selected)} presets...\n")
 
-        # Check prerequisites
         for key in selected:
             preset = PRESETS[key]
-            for req in preset.requires:
-                if req not in selected:
-                    self.log.append(
-                        f"⚠ {preset.name} requires '{req}' — "
-                        f"adding automatically."
-                    )
-                    selected.append(req)
+            result = apply_preset(self.data, preset)
+            self.log.append(format_apply_result(result))
+            self.log.append("")
 
-        applied = 0
-        for key in selected:
-            preset = PRESETS[key]
-            self.log.append(f"\n--- {preset.name} ---")
-
-            for pp in preset.params:
-                if pp.action == PresetAction.DISABLE_CD:
-                    # Find DFC switch by CD code name and set to 0x00
-                    # This is a placeholder — full implementation needs
-                    # scanner-based address resolution
-                    self.log.append(f"  CD {pp.name}: {pp.notes}")
-                    applied += 1
-
-                elif pp.action == PresetAction.DISABLE_CW:
-                    self.log.append(f"  CW {pp.name}: disable — {pp.notes}")
-                    applied += 1
-
-                elif pp.action == PresetAction.ZERO:
-                    self.log.append(f"  KF {pp.name}: zero map — {pp.notes}")
-                    applied += 1
-
-                elif pp.action == PresetAction.RAISE:
-                    self.log.append(f"  KF {pp.name}: raise — {pp.notes}")
-                    applied += 1
-
-                elif pp.action == PresetAction.SET_SCALAR:
-                    self.log.append(
-                        f"  FW {pp.name}: set to {pp.target_value} — {pp.notes}"
-                    )
-                    applied += 1
-
-                elif pp.action == PresetAction.COPY:
-                    self.log.append(
-                        f"  KF {pp.name}: copy from {pp.source_name} — {pp.notes}"
-                    )
-                    applied += 1
-
-        self.log.append(f"\n✓ {applied} parameters queued from {len(selected)} presets.")
         self.log.append(
-            "Note: Map-level patches require scanner address resolution. "
-            "Use the Map Editor to verify and apply individual map changes."
+            "Done. Changes are in memory — use 'Apply Calibration Patches' "
+            "to save, or the DTC tab for diagnostic code changes."
         )
 
     def _on_apply(self):
