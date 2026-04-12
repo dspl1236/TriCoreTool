@@ -203,11 +203,6 @@ CORE_MAPS = [
             "Kennfeld Zündwinkel Schub",
             "Ignition angle during overrun/decel (fuel cut)",
             unit="°KW", value_min=-10, value_max=30, scale=0.75),
-    FRParam("KFTVSA", ParamType.KF, TuningCategory.IGNITION,
-            "Kennfeld Timing Verstellung Saugrohr",
-            "Ignition timing correction for intake manifold conditions",
-            unit="°KW", value_min=-20, value_max=20, scale=0.75,
-            universal=True),
 
     # --- Torque model ---
     FRParam("KFMIOP", ParamType.KF, TuningCategory.TORQUE,
@@ -708,10 +703,6 @@ CORE_MAPS = [
             unit="Nm", rows=4, cols=6),
 
     # --- Ignition retard delta maps (KFDZ family) ---
-    FRParam("KFDZWAGL", ParamType.KF, TuningCategory.IGNITION,
-            "Kennfeld Delta Zündwinkel AGR Links",
-            "Ignition retard for EGR — left bank",
-            unit="°KW", rows=12, cols=16),
     FRParam("KFDZWAGR", ParamType.KF, TuningCategory.IGNITION,
             "Kennfeld Delta Zündwinkel AGR Rechts",
             "Ignition retard for EGR — right bank",
