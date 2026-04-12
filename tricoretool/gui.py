@@ -703,9 +703,11 @@ class MapsTab(QWidget):
                          f"{min_deg:.1f}\u2013{max_deg:.1f}\u00b0", h.confidence,
                          h.description[:70] + _fr_label("IGNITION_MAP", h)))
 
-        # VVT / cam timing maps
+        # VVT / cam timing maps (high-confidence only — ~10 per binary)
         from tricoretool.scanner import find_vvt_maps
         for h in find_vvt_maps(data):
+            if h.confidence != "high":
+                continue
             rows.append(("VVT Map", h.offset, f"{h.size_bytes}B",
                          f"range {h.value_range[0]}-{h.value_range[1]}",
                          h.confidence,
@@ -2335,7 +2337,9 @@ class CompareTab(QWidget):
         self.export_btn.setEnabled(True)
 
     def _classify_region(self, region):
-        """Simple heuristic classification of a diff region."""
+        """Classify a diff region with FR identification."""
+        from tricoretool.fr_database import CONFIRMED_DIMENSIONS
+
         if region.length <= 2:
             if region.length == 2:
                 sv = int.from_bytes(region.original, "little")
@@ -2346,8 +2350,18 @@ class CompareTab(QWidget):
                     return "Torque value?"
             if region.length == 1 and set(region.original + region.modified) <= {0, 1}:
                 return "Diagnostic switch"
+
+        # Try to match size against known FR map dimensions
         if region.length >= 32:
+            size_b = region.length
+            matches = [name for name, (r, c) in CONFIRMED_DIMENSIONS.items()
+                       if r * c * 2 == size_b]
+            if matches:
+                names = ", ".join(matches[:3])
+                extra = f" +{len(matches)-3}" if len(matches) > 3 else ""
+                return f"Map ({size_b}B) → {names}{extra}"
             return f"Map ({region.length}B)"
+
         return f"Calibration ({region.length}B)"
 
     def _export_json(self):
