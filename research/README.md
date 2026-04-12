@@ -6,12 +6,12 @@ Extracted from two Bosch factory calibration documents (21,060 pages total):
 
 ## fr_database.py — Named Parameter Database
 
-**178 named parameters** with full metadata:
+**197 named parameters** with full metadata:
 
 | Type | Count | Description |
 |------|-------|-------------|
-| KF (2D maps) | 65 | Ignition, torque, boost, VVT, rail pressure, lambda, fuel |
-| KL (1D curves) | 21 | Temperature, altitude, knock, wastegate corrections |
+| KF (2D maps) | 80 | Ignition, torque, boost, VVT, rail pressure, lambda, fuel |
+| KL (1D curves) | 25 | Temperature, altitude, knock, wastegate corrections |
 | CW (codewords) | 47 | MAF model, boost PID, torque config, VVT, throttle |
 | CD (diagnostics) | 37 | Catalyst, O2, EGR, SAI, EVAP, boost, VVT, fuel DTCs |
 | FW (scalars) | 9 | AOUV oil pressure control thresholds |

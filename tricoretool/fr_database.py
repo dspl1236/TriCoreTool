@@ -554,6 +554,72 @@ CORE_MAPS = [
             universal=True),
 
     # --- RPM gradient (shared with AOUV) ---
+
+    # --- TTRS boost limit maps (KFLBK family) ---
+    FRParam("KFLBKHKSS", ParamType.KF, TuningCategory.BOOST,
+            "Kennfeld Ladedruck Begrenzung Klopfschutz Schicht",
+            "Boost limit — knock protection, stratified mode",
+            unit="mbar", value_min=800, value_max=3500, universal=True),
+    FRParam("KFLBKHKSS2", ParamType.KF, TuningCategory.BOOST,
+            "Kennfeld Ladedruck Begrenzung Klopfschutz Schicht 2",
+            "Boost limit — knock protection, stratified 2",
+            unit="mbar", value_min=800, value_max=3500),
+    FRParam("KFLBKHMMS", ParamType.KF, TuningCategory.BOOST,
+            "Kennfeld Ladedruck Begrenzung Homogen Mager Schicht",
+            "Boost limit — lean homogeneous",
+            unit="mbar", value_min=800, value_max=3500, universal=True),
+    FRParam("KFLBKHOKHS", ParamType.KF, TuningCategory.BOOST,
+            "Kennfeld Ladedruck Begrenzung Homogen Klopfschutz",
+            "Boost limit — homogeneous knock protection",
+            unit="mbar", value_min=800, value_max=3500, universal=True),
+    FRParam("KFLBKHOMS", ParamType.KF, TuningCategory.BOOST,
+            "Kennfeld Ladedruck Begrenzung Homogen Mager",
+            "Boost limit — homogeneous lean operation",
+            unit="mbar", value_min=800, value_max=3500, universal=True),
+    FRParam("KFLBKHOMTA", ParamType.KF, TuningCategory.BOOST,
+            "Kennfeld Ladedruck Begrenzung Homogen Mager Temperatur A",
+            "Boost limit — lean, temperature correction A",
+            unit="mbar", value_min=800, value_max=3500, universal=True),
+    FRParam("KFLBKHOMTM", ParamType.KF, TuningCategory.BOOST,
+            "Kennfeld Ladedruck Begrenzung Homogen Mager Temperatur M",
+            "Boost limit — lean, temperature correction M",
+            unit="mbar", value_min=800, value_max=3500, universal=True),
+    FRParam("KFLBKHOSS", ParamType.KF, TuningCategory.BOOST,
+            "Kennfeld Ladedruck Begrenzung Homogen Schicht",
+            "Boost limit — homogeneous stratified",
+            unit="mbar", value_min=800, value_max=3500),
+    FRParam("KFLBKSCHS", ParamType.KF, TuningCategory.BOOST,
+            "Kennfeld Ladedruck Begrenzung Schicht",
+            "Boost limit — stratified mode",
+            unit="mbar", value_min=800, value_max=3500),
+    FRParam("KFLBKSKHS", ParamType.KF, TuningCategory.BOOST,
+            "Kennfeld Ladedruck Begrenzung Schicht Klopfschutz",
+            "Boost limit — stratified knock protection",
+            unit="mbar", value_min=800, value_max=3500, universal=True),
+    FRParam("KFLBKHTAKZ", ParamType.KF, TuningCategory.BOOST,
+            "Kennfeld Ladedruck Begrenzung Homogen TAK Zone",
+            "Boost limit — catalyst protection zone",
+            unit="mbar", value_min=800, value_max=3500, universal=True),
+
+    # --- TTRS boost regulation (KFLDR family) ---
+    FRParam("KFLDRL", ParamType.KF, TuningCategory.BOOST,
+            "Kennfeld Ladedruck Regelung Lernwert",
+            "Boost regulation — learned correction",
+            unit="%"),
+    FRParam("KFLDRSNST", ParamType.KF, TuningCategory.BOOST,
+            "Kennfeld Ladedruck Regelung Sensor Steigung",
+            "Boost regulation — sensor characteristic",
+            unit="mbar"),
+
+    # --- Boost diagnostic ---
+    FRParam("KFNLDIAPU", ParamType.KF, TuningCategory.BOOST,
+            "Kennfeld Drehzahl Ladedruck Diagnose APU",
+            "Boost diagnostic — RPM/pressure threshold",
+            unit="RPM"),
+    FRParam("KFHLDSNMRL", ParamType.KF, TuningCategory.BOOST,
+            "Kennfeld Hysterese Ladedruck Drehzahl Minimum RL",
+            "Boost hysteresis — min RPM/load",
+            unit="RPM"),
     FRParam("KFNMOTGR", ParamType.KF, TuningCategory.MISC,
             "Kennfeld Motordrehzahl Gradient",
             "RPM gradient map — used by AOUV and torque monitoring",
@@ -675,6 +741,26 @@ CORE_CURVES = [
             "Warmup lambda offset — enrichment during warmup",
             unit="λ",
             notes="Extra fuel enrichment during warmup. Higher = richer."),
+
+    # --- TTRS boost per-gear curves ---
+    FRParam("KLLDRQ0GANG", ParamType.KL, TuningCategory.BOOST,
+            "Kennlinie Ladedruck Regelung Q0 Gang",
+            "Boost regulation Q0 — per-gear correction",
+            unit="%",
+            notes="Gear-dependent boost correction for Q0 path. "
+                  "Allows different boost targets per gear."),
+    FRParam("KLLDRQ1GANG", ParamType.KL, TuningCategory.BOOST,
+            "Kennlinie Ladedruck Regelung Q1 Gang",
+            "Boost regulation Q1 — per-gear correction",
+            unit="%"),
+    FRParam("KLLDRQ2GANG", ParamType.KL, TuningCategory.BOOST,
+            "Kennlinie Ladedruck Regelung Q2 Gang",
+            "Boost regulation Q2 — per-gear correction",
+            unit="%"),
+    FRParam("KLVPDKSE", ParamType.KL, TuningCategory.BOOST,
+            "Kennlinie Verhältnis Druck Drosselklappe Soll/Ist",
+            "Throttle-pressure coupling curve",
+            unit="ratio"),
 ]
 
 # =============================================================================
@@ -1171,17 +1257,20 @@ def identify_map_candidate(name: str, value_min: float, value_max: float,
             overlap = min(phys_max, param.value_max) - max(phys_min, param.value_min)
             score += max(0, overlap / range_span) * 0.5
 
-        # Scanner type bonus
+        # Scanner type bonus — strong signal, should dominate over weak dim matches
         type_bonus = 0
         if name == "SPEED_LIMITER" and param.category == TuningCategory.SPEED_LIMIT:
-            type_bonus = 0.5
+            type_bonus = 2.0
         elif name == "TORQUE_MAP" and param.category == TuningCategory.TORQUE:
-            type_bonus = 0.5
+            type_bonus = 1.5
         elif name == "BOOST_MAP" and param.category == TuningCategory.BOOST:
-            type_bonus = 0.5
+            type_bonus = 1.5
         elif name == "LAMBDA_TABLE" and param.category == TuningCategory.LAMBDA:
-            type_bonus = 0.5
+            type_bonus = 1.5
         elif name == "REV_LIMITER" and param.category == TuningCategory.REV_LIMIT:
+            type_bonus = 2.0
+        elif name == "IGNITION_MAP" and param.category == TuningCategory.IGNITION:
+            type_bonus = 1.5
             type_bonus = 0.5
         score += type_bonus
 
