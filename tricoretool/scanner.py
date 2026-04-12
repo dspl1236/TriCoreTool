@@ -789,6 +789,8 @@ class ScanResults:
     lambda_tables: list[MapCandidate] = field(default_factory=list)
     ignition_maps: list[MapCandidate] = field(default_factory=list)
     aouv_blocks: list[MapCandidate] = field(default_factory=list)
+    vvt_maps: list[MapCandidate] = field(default_factory=list)
+    rail_pressure_maps: list[MapCandidate] = field(default_factory=list)
     switch_clusters: list[MapCandidate] = field(default_factory=list)
     dtc_blocks: list[DTCBlockInfo] = field(default_factory=list)
     all_candidates: list[MapCandidate] = field(default_factory=list)
@@ -1117,6 +1119,179 @@ def find_ignition_maps(data: bytes) -> list[MapCandidate]:
     return candidates
 
 
+def find_vvt_maps(data: bytes) -> list[MapCandidate]:
+    """
+    Find VVT / cam timing maps (KFNWKHE/KFNWSE family).
+
+    From Funktionsrahmen: main VVT maps are 12×12 = 288 bytes (144 uint16).
+    Variant maps are 8×16 = 256 bytes. Idle/small maps are 5×12 = 120 bytes.
+    Values represent cam phase angle in °CA (typically 0-5000 raw at 0.1 scale = 0-500°).
+
+    Signature:
+    - 288 bytes (12×12) — primary target
+    - All uint16 values in plausible cam range (0-5000 raw)
+    - NOT flat (>20 unique values)
+    - Moderate variation across rows and columns
+    """
+    candidates = []
+    cal_start = 0x40000
+    cal_end = min(len(data), 0x80000)
+    block_bytes = 288  # 12×12 × 2
+    n_vals = 144
+
+    for offset in range(cal_start, cal_end - block_bytes, 2):
+        first = struct.unpack_from("<H", data, offset)[0]
+        last = struct.unpack_from("<H", data, offset + block_bytes - 2)[0]
+        if first > 5000 or last > 5000:
+            continue
+
+        vals = [struct.unpack_from("<H", data, offset + i * 2)[0]
+                for i in range(n_vals)]
+
+        min_v, max_v = min(vals), max(vals)
+        if max_v > 5000 or max_v - min_v < 200:
+            continue
+
+        unique = len(set(vals))
+        if unique < 20:
+            continue
+
+        mean = sum(vals) / n_vals
+        if mean < 100 or mean > 4000:
+            continue
+
+        # Row/col spread (12×12)
+        row_avgs = [sum(vals[r*12:(r+1)*12]) / 12 for r in range(12)]
+        col_avgs = [sum(vals[r*12 + c] for r in range(12)) / 12 for c in range(12)]
+        row_spread = max(row_avgs) - min(row_avgs)
+        col_spread = max(col_avgs) - min(col_avgs)
+
+        if row_spread < 100 and col_spread < 100:
+            continue
+
+        if unique > 60 and row_spread > 500:
+            confidence = "high"
+        elif unique > 30 and row_spread > 200:
+            confidence = "medium"
+        else:
+            confidence = "low"
+
+        candidates.append(MapCandidate(
+            "VVT_MAP",
+            offset=offset,
+            size_bytes=block_bytes,
+            confidence=confidence,
+            description=(
+                f"12×12 VVT map: {unique} unique, "
+                f"mean={mean:.0f}, range {min_v}-{max_v}"
+            ),
+            encoding="uint16 LE",
+            value_range=(min_v, max_v),
+        ))
+
+    # Dedup overlapping
+    if candidates:
+        candidates.sort(key=lambda c: c.offset)
+        filtered = [candidates[0]]
+        for c in candidates[1:]:
+            if c.offset >= filtered[-1].offset + filtered[-1].size_bytes:
+                filtered.append(c)
+            elif c.confidence == "high" and filtered[-1].confidence != "high":
+                filtered[-1] = c
+        candidates = filtered
+
+    candidates.sort(key=lambda c: (-{"high": 3, "medium": 2, "low": 1}.get(c.confidence, 0), c.offset))
+    return candidates
+
+
+def find_rail_pressure_maps(data: bytes) -> list[MapCandidate]:
+    """
+    Find rail pressure target maps (KFPRSOL family).
+
+    From Funktionsrahmen: all KFPRSOL maps are 8×16 = 256 bytes (128 uint16).
+    Values represent fuel rail pressure in bar (0.1 bar/raw).
+    Typical range: 300-2000 raw (30-200 bar).
+
+    Signature:
+    - 256 bytes (8×16)
+    - All uint16 values in plausible rail pressure range (200-2500 raw)
+    - NOT flat (>15 unique values)
+    - Values generally increase with load (row axis)
+    """
+    candidates = []
+    cal_start = 0x40000
+    cal_end = min(len(data), 0x80000)
+    block_bytes = 256  # 8×16 × 2
+    n_vals = 128
+
+    for offset in range(cal_start, cal_end - block_bytes, 2):
+        first = struct.unpack_from("<H", data, offset)[0]
+        last = struct.unpack_from("<H", data, offset + block_bytes - 2)[0]
+        if not (200 <= first <= 2500) or not (200 <= last <= 2500):
+            continue
+
+        vals = [struct.unpack_from("<H", data, offset + i * 2)[0]
+                for i in range(n_vals)]
+
+        min_v, max_v = min(vals), max(vals)
+        if min_v < 200 or max_v > 2500:
+            continue
+        if max_v - min_v < 200:
+            continue
+
+        unique = len(set(vals))
+        if unique < 15:
+            continue
+
+        mean = sum(vals) / n_vals
+        if mean < 300 or mean > 2000:
+            continue
+
+        # Row averages (8 rows of 16) — pressure should increase with load
+        row_avgs = [sum(vals[r*16:(r+1)*16]) / 16 for r in range(8)]
+        row_spread = max(row_avgs) - min(row_avgs)
+        if row_spread < 100:
+            continue
+
+        # Column spread
+        col_avgs = [sum(vals[r*16 + c] for r in range(8)) / 8 for c in range(16)]
+        col_spread = max(col_avgs) - min(col_avgs)
+
+        if unique > 40 and row_spread > 300 and col_spread > 100:
+            confidence = "high"
+        elif unique > 20:
+            confidence = "medium"
+        else:
+            confidence = "low"
+
+        candidates.append(MapCandidate(
+            "RAIL_PRESSURE_MAP",
+            offset=offset,
+            size_bytes=block_bytes,
+            confidence=confidence,
+            description=(
+                f"8×16 rail pressure: {unique} unique, "
+                f"range {min_v*0.1:.0f}-{max_v*0.1:.0f} bar"
+            ),
+            encoding="uint16 LE",
+            value_range=(min_v, max_v),
+        ))
+
+    # Dedup
+    if candidates:
+        candidates.sort(key=lambda c: c.offset)
+        filtered = [candidates[0]]
+        for c in candidates[1:]:
+            if c.offset >= filtered[-1].offset + filtered[-1].size_bytes:
+                filtered.append(c)
+            elif c.confidence == "high" and filtered[-1].confidence != "high":
+                filtered[-1] = c
+        candidates = filtered
+
+    candidates.sort(key=lambda c: (-{"high": 3, "medium": 2, "low": 1}.get(c.confidence, 0), c.offset))
+    return candidates
+
+
 def scan_binary(data: bytes) -> ScanResults:
     """
     Perform a comprehensive structural scan of a MED17/ME17/EDC17 binary.
@@ -1159,6 +1334,12 @@ def scan_binary(data: bytes) -> ScanResults:
     # Step 3f: Find AOUV oil pressure control block
     results.aouv_blocks = find_aouv_oil_pressure(data)
 
+    # Step 3g: Find VVT / cam timing maps (KFNW family, 12×12)
+    results.vvt_maps = find_vvt_maps(data)
+
+    # Step 3h: Find rail pressure target maps (KFPRSOL family, 8×16)
+    results.rail_pressure_maps = find_rail_pressure_maps(data)
+
     # Step 4: Find diagnostic switch clusters
     if is_diesel:
         # Diesel cal area starts at 0x1A0000
@@ -1179,6 +1360,8 @@ def scan_binary(data: bytes) -> ScanResults:
         + results.torque_request_maps
         + results.boost_targets
         + results.ignition_maps
+        + results.vvt_maps
+        + results.rail_pressure_maps
         + results.switch_clusters
     )
 
@@ -1186,7 +1369,9 @@ def scan_binary(data: bytes) -> ScanResults:
 
 
 def print_scan_results(results: ScanResults) -> str:
-    """Format scan results as a human-readable report."""
+    """Format scan results as a human-readable report with FR labels."""
+    from tricoretool.fr_database import identify_map_candidate
+
     lines = [
         "=" * 60,
         "TriCoreTool Binary Pattern Scan",
@@ -1210,12 +1395,30 @@ def print_scan_results(results: ScanResults) -> str:
         ("boost", results.boost_targets, "Boost Target Maps"),
         ("lambda", results.lambda_tables, "Lambda Enrichment Tables"),
         ("ignition", results.ignition_maps, "Ignition Timing Maps (KFZW)"),
+        ("vvt", results.vvt_maps, "VVT / Cam Timing Maps (KFNW)"),
+        ("rail_pressure", results.rail_pressure_maps, "Rail Pressure Maps (KFPRSOL)"),
+        ("aouv", results.aouv_blocks, "AOUV Oil Pressure Control"),
         ("switch", results.switch_clusters, "Diagnostic Switch Clusters"),
     ]:
         lines.append(f"\n{label}: ({len(items)} found)")
-        for c in items[:10]:  # Limit output
+        for c in items[:10]:
+            # Try FR identification
+            fr = identify_map_candidate(
+                c.name, c.value_range[0], c.value_range[1], c.size_bytes
+            )
+            fr_label = f" → {fr.name}" if fr else ""
             lines.append(
-                f"  0x{c.offset:06X} [{c.confidence:6s}] {c.description}"
+                f"  0x{c.offset:06X} [{c.confidence:6s}] "
+                f"{c.description}{fr_label}"
+            )
+
+    # DTC blocks summary
+    if results.dtc_blocks:
+        lines.append(f"\nDTC Blocks: ({len(results.dtc_blocks)} found)")
+        for blk in results.dtc_blocks[:5]:
+            lines.append(
+                f"  0x{blk.address:06X} {blk.length} switches, "
+                f"{blk.enabled_count} enabled / {blk.disabled_count} disabled"
             )
 
     lines.append("=" * 60)
