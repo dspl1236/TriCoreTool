@@ -1,0 +1,101 @@
+# Bosch MED17 Funktionsrahmen Research Database
+
+Extracted from two Bosch factory calibration documents (21,060 pages total):
+- **EA888 2.0L ULEV MED17.5** — D175X56H_M08C0, 5,864 pages (complete)
+- **TTRS/RS3 2.5 TFSI MED17.1.62** — D17162A01C000, 15,196 pages (complete)
+
+## fr_database.py — Named Parameter Database
+
+**152 named parameters** with full metadata:
+
+| Type | Count | Description |
+|------|-------|-------------|
+| KF (2D maps) | 49 | Ignition, torque, boost, VVT, rail pressure, lambda, fuel |
+| KL (1D curves) | 21 | Temperature, altitude, knock, wastegate corrections |
+| CW (codewords) | 37 | MAF model, boost PID, torque config, VVT, throttle |
+| CD (diagnostics) | 37 | Catalyst, O2, EGR, SAI, EVAP, boost, VVT, fuel DTCs |
+| FW (scalars) | 9 | AOUV oil pressure control thresholds |
+
+**197 maps with confirmed dimensions** from FR Stützstellen.
+
+### Coverage by Tuning Category
+
+| Category | Params | Key Parameters |
+|----------|--------|----------------|
+| emissions | 29 | KLATMABKHK, KLATMABKVK, CWSAWE, CWATM |
+| torque_model | 20 | KFMIOP, KFMIRL, KFMIRLS, KFLUAR |
+| boost_control | 16 | KFLDRAPP, KFDLUR, KFPSMXHOS, KFPSMXSCH |
+| ignition | 15 | KFZWOP, KFZWOP2, KFZWMN, KFZWSCH |
+| fueling | 14 | KFTVSA, KFETAST, KFTVSAKAT, KFTVSAVG |
+| misc | 14 | CWSTOPENA, CWENGSPENA, POELNMOT, POELMILSOL |
+| variable_valve_timing | 13 | KFNWKHE, KFNWKRE, KFNWSE, KFNWKHKE |
+| rail_pressure | 9 | KFPRSOL, KFPRSOLHOM, KFPRSOLHKS, KFPRSOLHMM |
+| throttle | 7 | KFWDKMSNVP, CWBGWDKBA, CWBGDVENL, CWBKDVENL |
+| rev_limiter | 4 | KFNMAXKP, KFNMAXKI, KLNMXDO, KLREDNMX |
+| wastegate | 4 | KFWG1, KFMWG, KLWGMX, KLWGS |
+| lambda_afr | 3 | KFLAMKR, KLLAMKORR, KLFLAKH |
+| knock_control | 2 | KFKRFKN, CDSKNO |
+| speed_limiter | 1 | CWVPSKO |
+| idle_control | 1 | CWNLKO |
+
+## Research Files
+
+| File | Description |
+|------|-------------|
+| `FR_MASTER_DATABASE.txt` | All 4,242 params tagged [BOTH]/[EA888]/[TTRS] |
+| `FR_MAP_DIMENSIONS.txt` | 197 maps with confirmed rows×cols |
+| `FR_TUNING_REFERENCE.txt` | 487 maps organized by tuning category |
+| `FR_DIAGNOSTIC_CODES.txt` | 93 CD codes with descriptions by subsystem |
+| `FR_CODEWORD_REFERENCE.txt` | 338 CW configuration switches |
+| `FR_CONFIRMED_ADDRESSES.txt` | Scanner-verified addresses for 7 VAG PNs |
+| `FR_AOUV_OIL_PRESSURE.txt` | Complete AOUV reverse engineering + patch strategy |
+| `FR_EA888_MED17_5_COMPLETE.txt` | Full EA888 extraction (692 KF, 352 KL, 338 CW) |
+| `FR_MED17_1_62_COMPLETE.txt` | Full TTRS extraction (662 KF, 463 KL, 329 CW) |
+| `FR_cross_variant_common.txt` | Parameters common to both variants |
+
+## Key Confirmed Map Structures
+
+From binary analysis of 74 SGO files across 45 VAG part numbers:
+
+| Map | FR Name | Structure | Scale | Notes |
+|-----|---------|-----------|-------|-------|
+| Torque request | KFMIOP | 8×7 + shadow | 0.1 Nm | Paired with KFMIRLS |
+| Torque safety | KFMIRLS | 8×7 | 0.1 Nm | Must match KFMIOP |
+| Boost target | KFLDRAPP | 5×13 | 1 mbar | 850-3307 mbar range |
+| Lambda WOT | KFLAMKR | 6×6 | 1/128 λ | uint8, 128=stoich |
+| Ignition base | KFZWOP | 12×16 | 0.0075° | All KFZW* are 384B |
+| Rail pressure | KFPRSOL | 8×16 | 0.1 bar | All KFPRSOL* are 256B |
+| VVT intake | KFNWKHE | 12×12 | 0.1 °CA | Main cam timing |
+| Speed limiter | scalar | 1×1 | 0.01 km/h | uint16 |
+
+## AOUV Oil Pressure Control
+
+Variable oil pump solenoid found in **100% of MED17/ME17 TriCore binaries**:
+- 06J (EA888 2.0T): 1 copy per binary
+- 07K (2.5L 5-cyl): 2 copies per binary
+- Also in 1K0, 8J0, 8P0
+
+Stock calibration (universal): POELNMOT=1954 RPM, POELMILSOL=60.9 Nm
+
+**Force high pressure patch:** Set POELNMOT=0 and POELMILSOL=0
+→ ECU always commands high oil pressure, no EPC/limp
+
+## Dimension Distribution
+
+| Size | Bytes | Count | Example Maps |
+|------|-------|-------|--------------|
+| 12×16 | 384 | 31 | KFZW, KFZW2, KFZW2OUT |
+| 8×8 | 128 | 30 | KFDLUR, KFDLUR1, KFDLUR2 |
+| 8×16 | 256 | 27 | KFDZWHKS, KFDZWHMML, KFDZWHSP |
+| 12×10 | 240 | 10 | KFZWSCH, KFDZWSCH, KFWDZWSCH |
+| 8×12 | 192 | 9 | KFTARX, KFTARXB, KFTARXZK |
+| 8×10 | 160 | 9 | KFWBHO1SLE, KFWBHO1SMX, KFWBHO1SS |
+| 4×4 | 32 | 7 | KFNWLLVE, KFNWWLLVE, KFTEKAH |
+| 8×7 | 112 | 7 | KFMIOP, KFMIRL, KFMIRLS |
+| 4×6 | 48 | 7 | KFMRES, KFMRESFS, KFMRESK |
+| 6×8 | 96 | 7 | KFTEMOTR, KFTEULR, KFKAPAKR |
+| 6×6 | 72 | 6 | KFNWRDE, KFLAMKR, KFBDEMFA |
+| 4×16 | 128 | 6 | KFKE0, KFKE1, KFKE2 |
+| 12×12 | 288 | 5 | KFNWKHE, KFNWKHKE, KFNWKRE |
+| 5×8 | 80 | 5 | KFNWEGLOWR, KFNWEGM, KFTVSA |
+| 10×16 | 320 | 5 | KFLDRQ0, KFLDRQ0H, KFLDRQ1 |
