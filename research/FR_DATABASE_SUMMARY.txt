@@ -1,13 +1,13 @@
 # fr_database.py — Complete Parameter Listing
-# Total: 220 named parameters
+# Total: 252 named parameters
 # Confirmed dimensions: 197 maps
 
 
 ======================================================================
-  KF — 2D Maps: 103
+  KF — 2D Maps: 135
 ======================================================================
 
-  --- boost_control (28) ---
+  --- boost_control (30) ---
     KFLDRAPP                  [5×13=130B]   (mbar)   
       Boost pressure request map — target boost vs RPM×load
       → Primary boost target map. Confirmed on CCTA at 0x0509C0: 5×13, values 850-2400 m
@@ -37,6 +37,11 @@
     KFDLSO                                  (mbar)   
       Boost pressure setpoint — base map
       → Base boost setpoint map. Foundation for boost control.
+    KFSDLDSUA                               (mbar)    [U]
+      Boost pressure adaptation map
+      → Boost self-learning correction. ECU adapts this over time.
+    KFSVDLDUVP                              (mbar)    [U]
+      Boost target — diverter valve / recirculation
     KFLBKHKSS                               (mbar)    [U]
       Boost limit — knock protection, stratified mode
     KFLBKHKSS2                              (mbar)   
@@ -79,7 +84,7 @@
       Cold start fuel enrichment vs temperature
       → Extra fuel during cold cranking. Higher = richer start.
 
-  --- emissions (5) ---
+  --- emissions (7) ---
     KFATKRARH                               (°C)     
       Exhaust temp model — knock retard correction, homogeneous
     KFATMKRH                                (°C)     
@@ -91,8 +96,12 @@
       → O2 sensor frequency characterization for cat monitoring.
     KFOSCHN                                 (Hz)     
       Post-cat O2 sensor oscillation — normalized
+    KFSTHO                                           
+      Catalyst heating strategy — optimized mode
+    KFCOMSV                                          
+      Component protection — safety valve coordination
 
-  --- fueling (10) ---
+  --- fueling (15) ---
     KFETAST                                 (°KW)     [U]
       Injection timing at engine start
     KFTVSA                    [5×8=80B]     (s)      
@@ -117,6 +126,17 @@
     KFTFUELAB                               (ms)     
       Injector characterization — pulse width calibration
       → Injector dead time / offset correction.
+    KFFPBR                                  (bar)    
+      Fuel pressure limitation map
+      → Hard limit on fuel system pressure. Safety-critical.
+    KFFPBRKL1                               (bar)    
+      Fuel pressure limit — class 1
+    KFTEKAS                                 (°KW)    
+      Injection timing — cold start
+    KFTETK                                  (°KW)    
+      Injection timing — partially warm
+    KFTEVP                                  (°KW)    
+      Injection timing — pilot injection
 
   --- idle_control (3) ---
     KFNSOLHT                                (RPM)    
@@ -127,7 +147,7 @@
     KFNSA                                   (RPM)    
       RPM threshold for overrun fuel cut activation
 
-  --- ignition (13) ---
+  --- ignition (18) ---
     KFZWOP                    [12×16=384B]  (°KW)    
       Optimal ignition angle — base timing map
       → Primary ignition map. 12×16 confirmed from FR. Axes: RPM × relative air fill. Va
@@ -157,8 +177,18 @@
       Min ignition angle during gear shift intervention
     KFZWMNHKS                 [12×16=384B]  (°KW)    
       Min ignition angle — knock protection active
+    KFDZWAGL                                (°KW)    
+      Ignition retard for EGR — left bank
+    KFDZWAGR                                (°KW)    
+      Ignition retard for EGR — right bank
+    KFDZWOM                                 (°KW)    
+      Ignition retard — optimal lean offset
+    KFDZWKG                                 (°KW)    
+      Ignition retard — knock limit delta
+    KFDZWOPHS                               (°KW)    
+      Ignition retard — optimal homogeneous/stratified
 
-  --- knock_control (6) ---
+  --- knock_control (9) ---
     KFKRFKN                                          
       Knock window / threshold map
     KFKRINT1G                                        
@@ -173,8 +203,14 @@
     KFTKRVFN                                (ms)     
       Knock regulation — retard recovery time constant
       → Controls how fast ignition advance recovers after knock.
+    KFKRINTG1                                        
+      Knock integration threshold — gear 1
+    KFKRINTG2                                        
+      Knock integration threshold — gear 2
+    KFKRINTG3                                        
+      Knock integration threshold — gear 3
 
-  --- lambda_afr (6) ---
+  --- lambda_afr (8) ---
     KFLAMKR                   [6×6=72B]     (λ)      
       Lambda target map — fuel enrichment at WOT
       → WOT enrichment. Values: 128=stoich (λ1.0), <128=rich, >128=lean. Critical for tu
@@ -190,6 +226,10 @@
       Wideband O2 sensor 1 target setpoint
     KFWBHO1SWE                [12×10=240B]  (λ)      
       Wideband O2 sensor 1 extended target
+    KFLAMBTS                                (λ)      
+      Lambda target — BTS (type-specific enrichment)
+    KFLAMKRL                  [12×6=144B]   (λ)      
+      Lambda enrichment — load-dependent variant
 
   --- misc (1) ---
     KFNMOTGR                                (RPM/s)  
@@ -232,7 +272,7 @@
     KFKHWSW                                 (°)      
       Throttle response — desired angle mapping
 
-  --- torque_model (6) ---
+  --- torque_model (16) ---
     KFMIOP                    [8×7=112B]    (Nm)      [U]
       Torque at optimal ignition — WOT torque request map
       → THE map for Stage 1/2 power. Defines max torque the ECU will request at each RPM
@@ -248,8 +288,30 @@
       Air charge correction — variant 1
     KFLUAR2                   [8×8=128B]    (%)      
       Air charge correction — variant 2
+    KFMIOPS                                 (Nm)     
+      Torque at optimal ignition — stratified mode
+    KFMIRL_CL                               (Nm)     
+      Torque model — closed loop correction
+    KFMISALFHO                              (factor) 
+      Torque safety — air fill correction factor homogeneous
+    KFMISALTMT                              (factor) 
+      Torque safety — lambda/temp correction
+    KFMRES                    [4×6=48B]     (Nm)     
+      Torque reserve map — base
+    KFMRESK                   [4×6=48B]     (Nm)     
+      Torque reserve — cold start
+    KFMRESKH                                (Nm)     
+      Torque reserve — cold start with heater
+    KFLBKAPP                                (°)       [U]
+      Charge motion (tumble) flap application map
+      → Controls the charge motion flap position. Affects combustion stability and emiss
+    KFRLMN                                  (%)       [U]
+      Minimum relative air fill map
+      → Floor for air fill. Below this, engine can't run stable.
+    KFRLMNSCH                               (%)       [U]
+      Min air fill — stratified mode
 
-  --- variable_valve_timing (7) ---
+  --- variable_valve_timing (9) ---
     KFNWKHE                   [12×12=288B]  (°CA)    
       Intake cam phase target — main operating map
       → Intake cam advance/retard target. Big effect on torque curve shape and spool.
@@ -266,13 +328,20 @@
       Intake cam phase — catalyst heating at idle
     KFNWLLE                   [5×12=120B]   (°CA)    
       Intake cam phase — idle
+    KFESBRXA                                (°CA)    
+      Intake cam spread — engine braking mode A
+    KFEHBRXA                                (°CA)    
+      Exhaust cam spread — engine braking mode A
 
-  --- wastegate (2) ---
+  --- wastegate (3) ---
     KFWG1                                   (%)      
       Wastegate duty cycle base map
       → Primary wastegate control map. Higher = more closed = more boost.
     KFMWG                                   (Nm)      [U]
       Wastegate torque request map
+    KFWGV                                   (%)      
+      Wastegate feedforward duty map
+      → Feedforward WG duty based on operating point. Combined with PID feedback for fin
 
 
 ======================================================================
