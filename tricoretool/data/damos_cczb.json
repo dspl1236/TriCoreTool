@@ -1,0 +1,4066 @@
+{
+  "source": "WinOLS DAMOS MED17.5 CCZB 211HP Golf 6 GTI",
+  "variant": "MED17.5",
+  "engine": "CCZB",
+  "power": "211HP",
+  "note": "Addresses are calibration-specific. Use as reference for map dimensions and FR names.",
+  "total_entries": 1014,
+  "maps": {
+    "CDF1": {
+      "addr": "0x04F63E",
+      "size": 2
+    },
+    "CDKOSC": {
+      "addr": "0x05049A",
+      "size": 8
+    },
+    "CDKTFMX": {
+      "addr": "0x052B18",
+      "size": 2
+    },
+    "CDP": {
+      "addr": "0x0541EA",
+      "size": 2
+    },
+    "CDU": {
+      "addr": "0x0541FE",
+      "size": 1
+    },
+    "CDYSF": {
+      "addr": "0x05264C",
+      "size": 1
+    },
+    "CDYSFE": {
+      "addr": "0x05264D",
+      "size": 1
+    },
+    "CDYSFS": {
+      "addr": "0x05264E",
+      "size": 1
+    },
+    "CDYSH": {
+      "addr": "0x0526AC",
+      "size": 2
+    },
+    "CDYSHE": {
+      "addr": "0x0526AE",
+      "size": 2
+    },
+    "CDYSHS": {
+      "addr": "0x0526B0",
+      "size": 2
+    },
+    "CWDA_ctDebOvrVltgOn_C": {
+      "addr": "0x05EFDE",
+      "size": 2
+    },
+    "CWDLSX": {
+      "addr": "0x05338C",
+      "size": 1
+    },
+    "CWHLS": {
+      "addr": "0x058584",
+      "size": 1
+    },
+    "CWVF2ME_C": {
+      "addr": "0x0607C9",
+      "size": 1
+    },
+    "CW[0]": {
+      "addr": "0x05C2CE",
+      "size": 1
+    },
+    "CW[1]": {
+      "addr": "0x05C2CF",
+      "size": 1
+    },
+    "FW1": {
+      "addr": "0x04E4FB",
+      "size": 1
+    },
+    "FW2": {
+      "addr": "0x04E4FC",
+      "size": 1
+    },
+    "FWBHK2S1": {
+      "addr": "0x04DF90",
+      "size": 64
+    },
+    "FWBHP2S1": {
+      "addr": "0x04E194",
+      "size": 64
+    },
+    "FWBKS": {
+      "addr": "0x052300",
+      "size": 2
+    },
+    "FWDKMSNVP": {
+      "addr": "0x057070",
+      "size": 256
+    },
+    "FWEHK2K1": {
+      "addr": "0x04E1D4",
+      "size": 64
+    },
+    "FWEHP2K1": {
+      "addr": "0x04E214",
+      "size": 64
+    },
+    "FWEHT": {
+      "addr": "0x056F44",
+      "size": 9
+    },
+    "FWEMRFA": {
+      "addr": "0x056F5C",
+      "size": 6
+    },
+    "FWESABRGM": {
+      "addr": "0x04E26A",
+      "size": 48
+    },
+    "FWET": {
+      "addr": "0x056F6C",
+      "size": 9
+    },
+    "FWFLBHSP": {
+      "addr": "0x06175A",
+      "size": 1
+    },
+    "FWFLBZWMN": {
+      "addr": "0x06175B",
+      "size": 1
+    },
+    "FWG1": {
+      "addr": "0x05AF86",
+      "size": 160
+    },
+    "FWGS1": {
+      "addr": "0x05B046",
+      "size": 96
+    },
+    "FWGV": {
+      "addr": "0x04E43A",
+      "size": 128
+    },
+    "FWHK2XS": {
+      "addr": "0x04E31A",
+      "size": 6
+    },
+    "FWHXXS": {
+      "addr": "0x04E327",
+      "size": 6
+    },
+    "FWHXXSO": {
+      "addr": "0x04E334",
+      "size": 6
+    },
+    "FWHZMSV": {
+      "addr": "0x05E150",
+      "size": 15
+    },
+    "FWIHDR": {
+      "addr": "0x0584E0",
+      "size": 8
+    },
+    "FWKSTAB": {
+      "addr": "0x055F78",
+      "size": 16
+    },
+    "FWKSTN": {
+      "addr": "0x055F92",
+      "size": 16
+    },
+    "FWKSTTHP2[0]": {
+      "addr": "0x056456",
+      "size": 168
+    },
+    "FWKSTTHP2[1]": {
+      "addr": "0x05651A",
+      "size": 168
+    },
+    "FWKSTTHP2[2]": {
+      "addr": "0x0565DE",
+      "size": 168
+    },
+    "FWKSTTHP2[3]": {
+      "addr": "0x0566A2",
+      "size": 168
+    },
+    "FWKSTTHP2[4]": {
+      "addr": "0x056766",
+      "size": 168
+    },
+    "FWKSTTHP2[5]": {
+      "addr": "0x05682A",
+      "size": 168
+    },
+    "FWKSTTSHX[0]": {
+      "addr": "0x0568EE",
+      "size": 168
+    },
+    "FWKSTTSHX[1]": {
+      "addr": "0x0569B2",
+      "size": 168
+    },
+    "FWKSTTSHX[2]": {
+      "addr": "0x056A76",
+      "size": 168
+    },
+    "FWKSTTSHX[3]": {
+      "addr": "0x056B3A",
+      "size": 168
+    },
+    "FWKSTTSHX[4]": {
+      "addr": "0x056BFE",
+      "size": 168
+    },
+    "FWKSTTSHX[5]": {
+      "addr": "0x056CC2",
+      "size": 168
+    },
+    "FWKSTT[0]": {
+      "addr": "0x055FBE",
+      "size": 168
+    },
+    "FWKSTT[1]": {
+      "addr": "0x056082",
+      "size": 168
+    },
+    "FWKSTT[2]": {
+      "addr": "0x056146",
+      "size": 168
+    },
+    "FWKSTT[3]": {
+      "addr": "0x05620A",
+      "size": 168
+    },
+    "FWKSTT[4]": {
+      "addr": "0x0562CE",
+      "size": 168
+    },
+    "FWKSTT[5]": {
+      "addr": "0x056392",
+      "size": 168
+    },
+    "FWL": {
+      "addr": "0x04F311",
+      "size": 48
+    },
+    "FWLBTSGAI": {
+      "addr": "0x059DE2",
+      "size": 384
+    },
+    "FWLFHO": {
+      "addr": "0x0549EC",
+      "size": 24
+    },
+    "FWLHDE[0]": {
+      "addr": "0x054F8F",
+      "size": 144
+    },
+    "FWLHDE[1]": {
+      "addr": "0x05501F",
+      "size": 144
+    },
+    "FWLHDE[2]": {
+      "addr": "0x0550AF",
+      "size": 144
+    },
+    "FWLHDE[3]": {
+      "addr": "0x05513F",
+      "size": 144
+    },
+    "FWLHDE[4]": {
+      "addr": "0x0551CF",
+      "size": 144
+    },
+    "FWLHDE[5]": {
+      "addr": "0x05525F",
+      "size": 144
+    },
+    "FWLKFTBR": {
+      "addr": "0x050F03",
+      "size": 40
+    },
+    "FWLLDE": {
+      "addr": "0x05B3D2",
+      "size": 128
+    },
+    "FWLN": {
+      "addr": "0x0552FE",
+      "size": 18
+    },
+    "FWLNDE": {
+      "addr": "0x055324",
+      "size": 72
+    },
+    "FWLNEE": {
+      "addr": "0x055380",
+      "size": 72
+    },
+    "FWLRLHDE[0]": {
+      "addr": "0x0554E8",
+      "size": 48
+    },
+    "FWLRLHDE[1]": {
+      "addr": "0x055518",
+      "size": 48
+    },
+    "FWLRLHDE[2]": {
+      "addr": "0x055548",
+      "size": 48
+    },
+    "FWLRLHDE[3]": {
+      "addr": "0x055578",
+      "size": 48
+    },
+    "FWLRLHDE[4]": {
+      "addr": "0x0555A8",
+      "size": 48
+    },
+    "FWLRLHDE[5]": {
+      "addr": "0x0555D8",
+      "size": 48
+    },
+    "FWLRL[0]": {
+      "addr": "0x0553C8",
+      "size": 48
+    },
+    "FWLRL[1]": {
+      "addr": "0x0553F8",
+      "size": 48
+    },
+    "FWLRL[2]": {
+      "addr": "0x055428",
+      "size": 48
+    },
+    "FWLRL[3]": {
+      "addr": "0x055458",
+      "size": 48
+    },
+    "FWLRL[4]": {
+      "addr": "0x055488",
+      "size": 48
+    },
+    "FWLRL[5]": {
+      "addr": "0x0554B8",
+      "size": 48
+    },
+    "FWL[0]": {
+      "addr": "0x054C2F",
+      "size": 144
+    },
+    "FWL[1]": {
+      "addr": "0x054CBF",
+      "size": 144
+    },
+    "FWL[2]": {
+      "addr": "0x054D4F",
+      "size": 144
+    },
+    "FWL[3]": {
+      "addr": "0x054DDF",
+      "size": 144
+    },
+    "FWL[4]": {
+      "addr": "0x054E6F",
+      "size": 144
+    },
+    "FWL[5]": {
+      "addr": "0x054EFF",
+      "size": 144
+    },
+    "FWMABG": {
+      "addr": "0x0510BA",
+      "size": 200
+    },
+    "FWMABGW": {
+      "addr": "0x0510B4",
+      "size": 1
+    },
+    "FWMBEA": {
+      "addr": "0x0513F8",
+      "size": 8
+    },
+    "FWMBEF": {
+      "addr": "0x051412",
+      "size": 8
+    },
+    "FWMBEK": {
+      "addr": "0x05142C",
+      "size": 8
+    },
+    "FWMFK": {
+      "addr": "0x051182",
+      "size": 200
+    },
+    "FWMFKW": {
+      "addr": "0x0510B5",
+      "size": 1
+    },
+    "FWMKATW": {
+      "addr": "0x0510B6",
+      "size": 1
+    },
+    "FWMKAT[0]": {
+      "addr": "0x05124A",
+      "size": 200
+    },
+    "FWMKAT[1]": {
+      "addr": "0x051312",
+      "size": 200
+    },
+    "FWMWHSPF": {
+      "addr": "0x04EBEF",
+      "size": 1
+    },
+    "FWMZAPWF": {
+      "addr": "0x0510B7",
+      "size": 1
+    },
+    "FWMZFPWF": {
+      "addr": "0x0510B8",
+      "size": 1
+    },
+    "FWMZKPWF": {
+      "addr": "0x0510B9",
+      "size": 1
+    },
+    "FWNSNW": {
+      "addr": "0x05566A",
+      "size": 30
+    },
+    "FWNWSAPE": {
+      "addr": "0x05EEF0",
+      "size": 96
+    },
+    "FWNWWKE": {
+      "addr": "0x04E6E8",
+      "size": 64
+    },
+    "FWPHDR": {
+      "addr": "0x0584F1",
+      "size": 8
+    },
+    "FWPLGTA": {
+      "addr": "0x0506E4",
+      "size": 64
+    },
+    "FWRLDKNM": {
+      "addr": "0x0508E0",
+      "size": 12
+    },
+    "FWSFMWHSPF": {
+      "addr": "0x05F007",
+      "size": 1
+    },
+    "FWSFRKS": {
+      "addr": "0x05F008",
+      "size": 1
+    },
+    "FWSTAABRG": {
+      "addr": "0x055698",
+      "size": 48
+    },
+    "FWSTAARL": {
+      "addr": "0x0556C8",
+      "size": 36
+    },
+    "FWSTAB": {
+      "addr": "0x054AE5",
+      "size": 6
+    },
+    "FWTBR": {
+      "addr": "0x050F43",
+      "size": 120
+    },
+    "FWTIHO1PH": {
+      "addr": "0x0546FA",
+      "size": 2
+    },
+    "FWTVTEV": {
+      "addr": "0x06051E",
+      "size": 60
+    },
+    "FWWBHO1PH": {
+      "addr": "0x0546FC",
+      "size": 2
+    },
+    "FWWLMLHDE[0]": {
+      "addr": "0x05580C",
+      "size": 48
+    },
+    "FWWLMLHDE[1]": {
+      "addr": "0x05583C",
+      "size": 48
+    },
+    "FWWLMLHDE[2]": {
+      "addr": "0x05586C",
+      "size": 48
+    },
+    "FWWLMLHDE[3]": {
+      "addr": "0x05589C",
+      "size": 48
+    },
+    "FWWLMLHDE[4]": {
+      "addr": "0x0558CC",
+      "size": 48
+    },
+    "FWWLMLHDE[5]": {
+      "addr": "0x0558FC",
+      "size": 48
+    },
+    "FWWLML[0]": {
+      "addr": "0x0556EC",
+      "size": 48
+    },
+    "FWWLML[1]": {
+      "addr": "0x05571C",
+      "size": 48
+    },
+    "FWWLML[2]": {
+      "addr": "0x05574C",
+      "size": 48
+    },
+    "FWWLML[3]": {
+      "addr": "0x05577C",
+      "size": 48
+    },
+    "FWWLML[4]": {
+      "addr": "0x0557AC",
+      "size": 48
+    },
+    "FWWLML[5]": {
+      "addr": "0x0557DC",
+      "size": 48
+    },
+    "FWWLNW": {
+      "addr": "0x055936",
+      "size": 15
+    },
+    "FWWNS": {
+      "addr": "0x055960",
+      "size": 64
+    },
+    "FWWSTAARL": {
+      "addr": "0x0559A0",
+      "size": 36
+    },
+    "KFA": {
+      "addr": "0x056FD4",
+      "size": 2
+    },
+    "KFADASTEP": {
+      "addr": "0x05FA33",
+      "size": 36
+    },
+    "KFALE": {
+      "addr": "0x052648",
+      "size": 2
+    },
+    "KFAMAL1": {
+      "addr": "0x0539BE",
+      "size": 64
+    },
+    "KFAMAL2": {
+      "addr": "0x0539FE",
+      "size": 64
+    },
+    "KFAMAL[0]": {
+      "addr": "0x05393E",
+      "size": 64
+    },
+    "KFAMAL[1]": {
+      "addr": "0x05397E",
+      "size": 64
+    },
+    "KFARI": {
+      "addr": "0x05264A",
+      "size": 2
+    },
+    "KFATAPIXA": {
+      "addr": "0x04D728",
+      "size": 126
+    },
+    "KFATLAMS": {
+      "addr": "0x04D86E",
+      "size": 120
+    },
+    "KFATVBRXA": {
+      "addr": "0x04D9A4",
+      "size": 56
+    },
+    "KFATVPIXA": {
+      "addr": "0x04D9FC",
+      "size": 98
+    },
+    "KFATZWHS": {
+      "addr": "0x04DA72",
+      "size": 72
+    },
+    "KFATZWMS": {
+      "addr": "0x04DACE",
+      "size": 72
+    },
+    "KFBADE": {
+      "addr": "0x056DD6",
+      "size": 63
+    },
+    "KFBS_UC": {
+      "addr": "0x041B13",
+      "size": 1
+    },
+    "KFBS_UM": {
+      "addr": "0x0413F3",
+      "size": 1
+    },
+    "KFCOMSV": {
+      "addr": "0x04C54E",
+      "size": 96
+    },
+    "KFDLAQHOM": {
+      "addr": "0x057836",
+      "size": 100
+    },
+    "KFDLASO": {
+      "addr": "0x05CF0E",
+      "size": 100
+    },
+    "KFDLATRNL": {
+      "addr": "0x04DCA2",
+      "size": 50
+    },
+    "KFDLAZGST": {
+      "addr": "0x0578A8",
+      "size": 36
+    },
+    "KFDLUR1": {
+      "addr": "0x05354A",
+      "size": 128
+    },
+    "KFDLUR2": {
+      "addr": "0x0535CA",
+      "size": 128
+    },
+    "KFDLUR[0]": {
+      "addr": "0x05344A",
+      "size": 128
+    },
+    "KFDLUR[1]": {
+      "addr": "0x0534CA",
+      "size": 128
+    },
+    "KFDMSTES": {
+      "addr": "0x0605F8",
+      "size": 60
+    },
+    "KFDMTE": {
+      "addr": "0x06068E",
+      "size": 15
+    },
+    "KFDNBNSKH": {
+      "addr": "0x05FA6E",
+      "size": 36
+    },
+    "KFDNBURNS": {
+      "addr": "0x05FAA8",
+      "size": 36
+    },
+    "KFDPBSLSMF": {
+      "addr": "0x054346",
+      "size": 72
+    },
+    "KFDPLGU": {
+      "addr": "0x0505C0",
+      "size": 128
+    },
+    "KFDPSLFHMN": {
+      "addr": "0x05439E",
+      "size": 18
+    },
+    "KFDPSLFHMX": {
+      "addr": "0x0543C0",
+      "size": 18
+    },
+    "KFDPSLIHMX": {
+      "addr": "0x0543E2",
+      "size": 18
+    },
+    "KFDTGW": {
+      "addr": "0x04E355",
+      "size": 64
+    },
+    "KFDTMBH1": {
+      "addr": "0x057B20",
+      "size": 144
+    },
+    "KFDTMBH2": {
+      "addr": "0x057BCA",
+      "size": 144
+    },
+    "KFDTMBH3": {
+      "addr": "0x057C74",
+      "size": 144
+    },
+    "KFDTMBH4": {
+      "addr": "0x057D1E",
+      "size": 144
+    },
+    "KFDTMRS[0]": {
+      "addr": "0x057DB9",
+      "size": 20
+    },
+    "KFDTMRS[1]": {
+      "addr": "0x057DD9",
+      "size": 20
+    },
+    "KFDTMTE[0]": {
+      "addr": "0x057DF9",
+      "size": 20
+    },
+    "KFDTMTE[1]": {
+      "addr": "0x057E19",
+      "size": 20
+    },
+    "KFDTMTR4AC": {
+      "addr": "0x057E79",
+      "size": 20
+    },
+    "KFDTMTR[0]": {
+      "addr": "0x057E39",
+      "size": 20
+    },
+    "KFDTMTR[1]": {
+      "addr": "0x057E59",
+      "size": 20
+    },
+    "KFDTMTU[0]": {
+      "addr": "0x057E99",
+      "size": 20
+    },
+    "KFDTMTU[1]": {
+      "addr": "0x057EB9",
+      "size": 20
+    },
+    "KFDWBH1SKO": {
+      "addr": "0x04DD60",
+      "size": 80
+    },
+    "KFDWBHK2S1": {
+      "addr": "0x04DDB0",
+      "size": 80
+    },
+    "KFDWBHO1SK": {
+      "addr": "0x04DE00",
+      "size": 80
+    },
+    "KFDWGSQ": {
+      "addr": "0x05ABCE",
+      "size": 140
+    },
+    "KFDWNWCSE": {
+      "addr": "0x054153",
+      "size": 16
+    },
+    "KFDWNWDMXE": {
+      "addr": "0x054177",
+      "size": 30
+    },
+    "KFDYESPF": {
+      "addr": "0x04E76B",
+      "size": 52
+    },
+    "KFDYMNTVS": {
+      "addr": "0x0592CF",
+      "size": 30
+    },
+    "KFDZK": {
+      "addr": "0x0614DC",
+      "size": 192
+    },
+    "KFDZMNST": {
+      "addr": "0x061768",
+      "size": 24
+    },
+    "KFDZWHKS": {
+      "addr": "0x06138E",
+      "size": 64
+    },
+    "KFDZWHSP": {
+      "addr": "0x0613CE",
+      "size": 64
+    },
+    "KFDZWKG": {
+      "addr": "0x060FF0",
+      "size": 96
+    },
+    "KFDZWOHKS": {
+      "addr": "0x050C9E",
+      "size": 192
+    },
+    "KFDZWOHSP": {
+      "addr": "0x050D7C",
+      "size": 192
+    },
+    "KFDZWOM": {
+      "addr": "0x0622FD",
+      "size": 20
+    },
+    "KFDZWSPM": {
+      "addr": "0x06178E",
+      "size": 32
+    },
+    "KFE": {
+      "addr": "0x0527E0",
+      "size": 2
+    },
+    "KFEAKHKS": {
+      "addr": "0x04DB3A",
+      "size": 128
+    },
+    "KFEENR": {
+      "addr": "0x05CB88",
+      "size": 2
+    },
+    "KFEHBRXA": {
+      "addr": "0x04DBD6",
+      "size": 64
+    },
+    "KFETAKHKTL": {
+      "addr": "0x058DA6",
+      "size": 128
+    },
+    "KFETAKHKTT": {
+      "addr": "0x058E26",
+      "size": 128
+    },
+    "KFETAKHKW": {
+      "addr": "0x058EA6",
+      "size": 128
+    },
+    "KFETAKHLMN": {
+      "addr": "0x05E1C4",
+      "size": 32
+    },
+    "KFETAKHTMN": {
+      "addr": "0x05E1F8",
+      "size": 32
+    },
+    "KFETASLAD": {
+      "addr": "0x058F26",
+      "size": 128
+    },
+    "KFETASLFA": {
+      "addr": "0x058FA6",
+      "size": 128
+    },
+    "KFETAST": {
+      "addr": "0x0515D4",
+      "size": 512
+    },
+    "KFETASVM": {
+      "addr": "0x051A1D",
+      "size": 256
+    },
+    "KFETAVFZG": {
+      "addr": "0x05DDB3",
+      "size": 16
+    },
+    "KFETAWSSLP": {
+      "addr": "0x050268",
+      "size": 16
+    },
+    "KFEXLACTX": {
+      "addr": "0x04DC29",
+      "size": 21
+    },
+    "KFFAZBKS": {
+      "addr": "0x051EE0",
+      "size": 70
+    },
+    "KFFDLBTS": {
+      "addr": "0x059A94",
+      "size": 192
+    },
+    "KFFHOTMHDR": {
+      "addr": "0x05287C",
+      "size": 32
+    },
+    "KFFHOTMKO": {
+      "addr": "0x05251C",
+      "size": 16
+    },
+    "KFFKASX": {
+      "addr": "0x06070A",
+      "size": 20
+    },
+    "KFFKPBRRES": {
+      "addr": "0x04F86E",
+      "size": 288
+    },
+    "KFFKRXTM": {
+      "addr": "0x05B241",
+      "size": 16
+    },
+    "KFFKTMRFS": {
+      "addr": "0x05C6CC",
+      "size": 9
+    },
+    "KFFKUPRLLB": {
+      "addr": "0x04F9C8",
+      "size": 360
+    },
+    "KFFKUPRLMX": {
+      "addr": "0x04FB6A",
+      "size": 360
+    },
+    "KFFLAF": {
+      "addr": "0x051F48",
+      "size": 112
+    },
+    "KFFLAFSSP": {
+      "addr": "0x051FB8",
+      "size": 2
+    },
+    "KFFLDEO": {
+      "addr": "0x05B252",
+      "size": 128
+    },
+    "KFFLLDE": {
+      "addr": "0x05B2D2",
+      "size": 128
+    },
+    "KFFLTA": {
+      "addr": "0x052EEE",
+      "size": 16
+    },
+    "KFFMSML": {
+      "addr": "0x05028A",
+      "size": 64
+    },
+    "KFFNSAMX": {
+      "addr": "0x054852",
+      "size": 36
+    },
+    "KFFNSHO": {
+      "addr": "0x054C17",
+      "size": 24
+    },
+    "KFFPBR": {
+      "addr": "0x04FD0C",
+      "size": 360
+    },
+    "KFFPBRKL1": {
+      "addr": "0x04FEAE",
+      "size": 360
+    },
+    "KFFPDSLS": {
+      "addr": "0x05075C",
+      "size": 128
+    },
+    "KFFRKHK2K1": {
+      "addr": "0x05F009",
+      "size": 64
+    },
+    "KFFRKHP2K1": {
+      "addr": "0x05F066",
+      "size": 64
+    },
+    "KFFRKHP2MX": {
+      "addr": "0x05F0CA",
+      "size": 128
+    },
+    "KFFRMIN": {
+      "addr": "0x05CF82",
+      "size": 40
+    },
+    "KFFRTMKI": {
+      "addr": "0x05DACE",
+      "size": 108
+    },
+    "KFFSLDE": {
+      "addr": "0x05B352",
+      "size": 128
+    },
+    "KFFTEVFX": {
+      "addr": "0x060728",
+      "size": 16
+    },
+    "KFFTPKR": {
+      "addr": "0x059304",
+      "size": 24
+    },
+    "KFFTSRRX": {
+      "addr": "0x050AA6",
+      "size": 36
+    },
+    "KFFWLHDE[0]": {
+      "addr": "0x054F8F",
+      "size": 144
+    },
+    "KFFWLHDE[1]": {
+      "addr": "0x05501F",
+      "size": 144
+    },
+    "KFFWLHDE[2]": {
+      "addr": "0x0550AF",
+      "size": 144
+    },
+    "KFFWLHDE[3]": {
+      "addr": "0x05513F",
+      "size": 144
+    },
+    "KFFWLHDE[4]": {
+      "addr": "0x0551CF",
+      "size": 144
+    },
+    "KFFWLHDE[5]": {
+      "addr": "0x05525F",
+      "size": 144
+    },
+    "KFFWLKFTBR": {
+      "addr": "0x050F03",
+      "size": 40
+    },
+    "KFFWLLDE": {
+      "addr": "0x05B3D2",
+      "size": 128
+    },
+    "KFFWLN": {
+      "addr": "0x0552FE",
+      "size": 18
+    },
+    "KFFWLNDE": {
+      "addr": "0x055324",
+      "size": 72
+    },
+    "KFFWLNEE": {
+      "addr": "0x055380",
+      "size": 72
+    },
+    "KFFWLRLHDE[0]": {
+      "addr": "0x0554E8",
+      "size": 48
+    },
+    "KFFWLRLHDE[1]": {
+      "addr": "0x055518",
+      "size": 48
+    },
+    "KFFWLRLHDE[2]": {
+      "addr": "0x055548",
+      "size": 48
+    },
+    "KFFWLRLHDE[3]": {
+      "addr": "0x055578",
+      "size": 48
+    },
+    "KFFWLRLHDE[4]": {
+      "addr": "0x0555A8",
+      "size": 48
+    },
+    "KFFWLRLHDE[5]": {
+      "addr": "0x0555D8",
+      "size": 48
+    },
+    "KFFWLRL[0]": {
+      "addr": "0x0553C8",
+      "size": 48
+    },
+    "KFFWLRL[1]": {
+      "addr": "0x0553F8",
+      "size": 48
+    },
+    "KFFWLRL[2]": {
+      "addr": "0x055428",
+      "size": 48
+    },
+    "KFFWLRL[3]": {
+      "addr": "0x055458",
+      "size": 48
+    },
+    "KFFWLRL[4]": {
+      "addr": "0x055488",
+      "size": 48
+    },
+    "KFFWLRL[5]": {
+      "addr": "0x0554B8",
+      "size": 48
+    },
+    "KFFWL[0]": {
+      "addr": "0x054C2F",
+      "size": 144
+    },
+    "KFFWL[1]": {
+      "addr": "0x054CBF",
+      "size": 144
+    },
+    "KFFWL[2]": {
+      "addr": "0x054D4F",
+      "size": 144
+    },
+    "KFFWL[3]": {
+      "addr": "0x054DDF",
+      "size": 144
+    },
+    "KFFWL[4]": {
+      "addr": "0x054E6F",
+      "size": 144
+    },
+    "KFFWL[5]": {
+      "addr": "0x054EFF",
+      "size": 144
+    },
+    "KFGLTA": {
+      "addr": "0x052F0C",
+      "size": 16
+    },
+    "KFGRPWBHDY": {
+      "addr": "0x04DE50",
+      "size": 160
+    },
+    "KFHFM": {
+      "addr": "0x0575C2",
+      "size": 6
+    },
+    "KFHKPB": {
+      "addr": "0x05CC42",
+      "size": 98
+    },
+    "KFHO": {
+      "addr": "0x05E4E6",
+      "size": 4
+    },
+    "KFHSSLDSUP": {
+      "addr": "0x05BC66",
+      "size": 512
+    },
+    "KFHSUSOL": {
+      "addr": "0x0585A8",
+      "size": 112
+    },
+    "KFIWG": {
+      "addr": "0x05AC5A",
+      "size": 208
+    },
+    "KFKAPAKR": {
+      "addr": "0x06097C",
+      "size": 200
+    },
+    "KFKASNH": {
+      "addr": "0x060738",
+      "size": 16
+    },
+    "KFKATI": {
+      "addr": "0x0548DE",
+      "size": 144
+    },
+    "KFKDBGKV": {
+      "addr": "0x04F68A",
+      "size": 72
+    },
+    "KFKE0": {
+      "addr": "0x05931C",
+      "size": 52
+    },
+    "KFKE1": {
+      "addr": "0x059350",
+      "size": 52
+    },
+    "KFKE2": {
+      "addr": "0x059384",
+      "size": 52
+    },
+    "KFKE3": {
+      "addr": "0x0593B8",
+      "size": 52
+    },
+    "KFKHFM": {
+      "addr": "0x05726E",
+      "size": 392
+    },
+    "KFKHFMUG": {
+      "addr": "0x057432",
+      "size": 392
+    },
+    "KFKHOATI": {
+      "addr": "0x05498C",
+      "size": 48
+    },
+    "KFKNKSSK": {
+      "addr": "0x051FD0",
+      "size": 35
+    },
+    "KFKORMTMOD": {
+      "addr": "0x06042A",
+      "size": 64
+    },
+    "KFKRFKN": {
+      "addr": "0x05950C",
+      "size": 32
+    },
+    "KFKRINT1G": {
+      "addr": "0x0593FB",
+      "size": 40
+    },
+    "KFKRINT2G": {
+      "addr": "0x059433",
+      "size": 40
+    },
+    "KFKRINT3G": {
+      "addr": "0x05946B",
+      "size": 40
+    },
+    "KFKS": {
+      "addr": "0x059496",
+      "size": 1
+    },
+    "KFKSTTHP2[0]": {
+      "addr": "0x055D60",
+      "size": 24
+    },
+    "KFKSTTHP2[1]": {
+      "addr": "0x055D8A",
+      "size": 24
+    },
+    "KFKSTTHP2[2]": {
+      "addr": "0x055DB4",
+      "size": 24
+    },
+    "KFKSTTHP2[3]": {
+      "addr": "0x055DDE",
+      "size": 24
+    },
+    "KFKSTTHP2[4]": {
+      "addr": "0x055E08",
+      "size": 24
+    },
+    "KFKSTTHP2[5]": {
+      "addr": "0x055E32",
+      "size": 24
+    },
+    "KFKSTTSHX[0]": {
+      "addr": "0x055E5C",
+      "size": 24
+    },
+    "KFKSTTSHX[1]": {
+      "addr": "0x055E86",
+      "size": 24
+    },
+    "KFKSTTSHX[2]": {
+      "addr": "0x055EB0",
+      "size": 24
+    },
+    "KFKSTTSHX[3]": {
+      "addr": "0x055EDA",
+      "size": 24
+    },
+    "KFKSTTSHX[4]": {
+      "addr": "0x055F04",
+      "size": 24
+    },
+    "KFKSTTSHX[5]": {
+      "addr": "0x055F2E",
+      "size": 24
+    },
+    "KFKSTT[0]": {
+      "addr": "0x055BD4",
+      "size": 48
+    },
+    "KFKSTT[1]": {
+      "addr": "0x055C16",
+      "size": 48
+    },
+    "KFKSTT[2]": {
+      "addr": "0x055C58",
+      "size": 48
+    },
+    "KFKSTT[3]": {
+      "addr": "0x055C9A",
+      "size": 48
+    },
+    "KFKSTT[4]": {
+      "addr": "0x055CDC",
+      "size": 48
+    },
+    "KFKSTT[5]": {
+      "addr": "0x055D1E",
+      "size": 48
+    },
+    "KFKSWF": {
+      "addr": "0x053F6A",
+      "size": 36
+    },
+    "KFLADSLS": {
+      "addr": "0x05980A",
+      "size": 18
+    },
+    "KFLAFWL": {
+      "addr": "0x04F311",
+      "size": 48
+    },
+    "KFLAMKR": {
+      "addr": "0x04F341",
+      "size": 36
+    },
+    "KFLAMKRL": {
+      "addr": "0x04F365",
+      "size": 36
+    },
+    "KFLANS": {
+      "addr": "0x05A052",
+      "size": 288
+    },
+    "KFLANSKH": {
+      "addr": "0x05983C",
+      "size": 144
+    },
+    "KFLASWLR": {
+      "addr": "0x05A172",
+      "size": 144
+    },
+    "KFLBKAPP": {
+      "addr": "0x05A272",
+      "size": 64
+    },
+    "KFLBKAPPRN": {
+      "addr": "0x05A2CC",
+      "size": 64
+    },
+    "KFLBKHKHS2": {
+      "addr": "0x05A320",
+      "size": 36
+    },
+    "KFLBKHKSS": {
+      "addr": "0x05A35E",
+      "size": 64
+    },
+    "KFLBKHKSS2": {
+      "addr": "0x05A3B8",
+      "size": 64
+    },
+    "KFLBKHOKHS": {
+      "addr": "0x05A40C",
+      "size": 36
+    },
+    "KFLBKHOMS": {
+      "addr": "0x05A452",
+      "size": 120
+    },
+    "KFLBKHOMS2": {
+      "addr": "0x05A4EC",
+      "size": 120
+    },
+    "KFLBKHOMTA": {
+      "addr": "0x05A586",
+      "size": 120
+    },
+    "KFLBKHOMTM": {
+      "addr": "0x05A618",
+      "size": 64
+    },
+    "KFLBKHOTA2": {
+      "addr": "0x05A67A",
+      "size": 120
+    },
+    "KFLBKHOTM2": {
+      "addr": "0x05A70C",
+      "size": 64
+    },
+    "KFLBKHTAK2": {
+      "addr": "0x05A76E",
+      "size": 120
+    },
+    "KFLBKHTAKZ": {
+      "addr": "0x05A808",
+      "size": 120
+    },
+    "KFLBTS": {
+      "addr": "0x059B54",
+      "size": 192
+    },
+    "KFLBTSLBKO": {
+      "addr": "0x059C14",
+      "size": 192
+    },
+    "KFLBTSLG": {
+      "addr": "0x059CDE",
+      "size": 16
+    },
+    "KFLDHBN": {
+      "addr": "0x05B464",
+      "size": 64
+    },
+    "KFLKOXML": {
+      "addr": "0x05CE12",
+      "size": 40
+    },
+    "KFLMSKH": {
+      "addr": "0x0598F0",
+      "size": 128
+    },
+    "KFLMSLS": {
+      "addr": "0x059994",
+      "size": 128
+    },
+    "KFLRSG1": {
+      "addr": "0x05CFAA",
+      "size": 112
+    },
+    "KFLRSG2": {
+      "addr": "0x05D01A",
+      "size": 112
+    },
+    "KFLRSG4": {
+      "addr": "0x05D08A",
+      "size": 112
+    },
+    "KFLRSP1": {
+      "addr": "0x05D0FA",
+      "size": 112
+    },
+    "KFLRSP2": {
+      "addr": "0x05D16A",
+      "size": 112
+    },
+    "KFLRSP3": {
+      "addr": "0x05D1DA",
+      "size": 112
+    },
+    "KFLRSP4": {
+      "addr": "0x05D24A",
+      "size": 112
+    },
+    "KFLUAR1": {
+      "addr": "0x053796",
+      "size": 128
+    },
+    "KFLUAR2": {
+      "addr": "0x053816",
+      "size": 128
+    },
+    "KFLUARMN": {
+      "addr": "0x053896",
+      "size": 128
+    },
+    "KFLUAR[0]": {
+      "addr": "0x053696",
+      "size": 128
+    },
+    "KFLUAR[1]": {
+      "addr": "0x053716",
+      "size": 128
+    },
+    "KFLURB1": {
+      "addr": "0x053B3E",
+      "size": 128
+    },
+    "KFLURB2": {
+      "addr": "0x053BBE",
+      "size": 128
+    },
+    "KFLURB[0]": {
+      "addr": "0x053A3E",
+      "size": 128
+    },
+    "KFLURB[1]": {
+      "addr": "0x053ABE",
+      "size": 128
+    },
+    "KFLURM1": {
+      "addr": "0x053D3E",
+      "size": 128
+    },
+    "KFLURM[0]": {
+      "addr": "0x053C3E",
+      "size": 128
+    },
+    "KFLURM[1]": {
+      "addr": "0x053CBE",
+      "size": 128
+    },
+    "KFMAKRMNSP": {
+      "addr": "0x057751",
+      "size": 52
+    },
+    "KFMAKRMXSP": {
+      "addr": "0x057785",
+      "size": 52
+    },
+    "KFMDSM": {
+      "addr": "0x05DE96",
+      "size": 60
+    },
+    "KFMDSRL": {
+      "addr": "0x05DED2",
+      "size": 352
+    },
+    "KFMIOP": {
+      "addr": "0x05D91E",
+      "size": 384
+    },
+    "KFMIRL": {
+      "addr": "0x05DBA2",
+      "size": 384
+    },
+    "KFMISALFHO": {
+      "addr": "0x053FB9",
+      "size": 10
+    },
+    "KFMISALTMT": {
+      "addr": "0x053FD0",
+      "size": 24
+    },
+    "KFMI_UC": {
+      "addr": "0x041B40",
+      "size": 64
+    },
+    "KFMI_UM": {
+      "addr": "0x041424",
+      "size": 64
+    },
+    "KFMODI": {
+      "addr": "0x0540D2",
+      "size": 96
+    },
+    "KFMRESFS": {
+      "addr": "0x05C705",
+      "size": 24
+    },
+    "KFMRESI": {
+      "addr": "0x05C71D",
+      "size": 24
+    },
+    "KFMRESKH": {
+      "addr": "0x05C765",
+      "size": 24
+    },
+    "KFMRESK[0]": {
+      "addr": "0x05C735",
+      "size": 24
+    },
+    "KFMRESK[1]": {
+      "addr": "0x05C74D",
+      "size": 24
+    },
+    "KFMRESNL": {
+      "addr": "0x05C77D",
+      "size": 24
+    },
+    "KFMRESTA": {
+      "addr": "0x05C795",
+      "size": 16
+    },
+    "KFMRES[0]": {
+      "addr": "0x05C6D5",
+      "size": 24
+    },
+    "KFMRES[1]": {
+      "addr": "0x05C6ED",
+      "size": 24
+    },
+    "KFMSNWDKVP": {
+      "addr": "0x05012C",
+      "size": 256
+    },
+    "KFMSUDKN": {
+      "addr": "0x05E47C",
+      "size": 96
+    },
+    "KFMWG": {
+      "addr": "0x051804",
+      "size": 242
+    },
+    "KFNATLW": {
+      "addr": "0x051B1E",
+      "size": 512
+    },
+    "KFNLLNST": {
+      "addr": "0x05EA44",
+      "size": 36
+    },
+    "KFNMAXKI[0]": {
+      "addr": "0x05E7B1",
+      "size": 36
+    },
+    "KFNMAXKI[1]": {
+      "addr": "0x05E7D5",
+      "size": 36
+    },
+    "KFNMAXKI[2]": {
+      "addr": "0x05E7F9",
+      "size": 36
+    },
+    "KFNMAXKI[3]": {
+      "addr": "0x05E81D",
+      "size": 36
+    },
+    "KFNMAXKP[0]": {
+      "addr": "0x05E841",
+      "size": 36
+    },
+    "KFNMAXKP[1]": {
+      "addr": "0x05E865",
+      "size": 36
+    },
+    "KFNMAXKP[2]": {
+      "addr": "0x05E889",
+      "size": 36
+    },
+    "KFNMAXKP[3]": {
+      "addr": "0x05E8AD",
+      "size": 36
+    },
+    "KFNSA": {
+      "addr": "0x055613",
+      "size": 18
+    },
+    "KFNSKHLL": {
+      "addr": "0x05E9AE",
+      "size": 64
+    },
+    "KFNSOLHT": {
+      "addr": "0x05E942",
+      "size": 16
+    },
+    "KFNSRLHO": {
+      "addr": "0x0549BC",
+      "size": 48
+    },
+    "KFNSTAMX": {
+      "addr": "0x05FAE0",
+      "size": 32
+    },
+    "KFNSWRL": {
+      "addr": "0x055625",
+      "size": 48
+    },
+    "KFNTBKS": {
+      "addr": "0x052010",
+      "size": 160
+    },
+    "KFNWEGM[0]": {
+      "addr": "0x04E86B",
+      "size": 40
+    },
+    "KFNWEGM[1]": {
+      "addr": "0x04E893",
+      "size": 40
+    },
+    "KFNWEGM[2]": {
+      "addr": "0x04E8BB",
+      "size": 40
+    },
+    "KFNWKHE1": {
+      "addr": "0x05EAB6",
+      "size": 192
+    },
+    "KFNWKHKE1": {
+      "addr": "0x05EB76",
+      "size": 192
+    },
+    "KFNWKHLLE": {
+      "addr": "0x05EC36",
+      "size": 16
+    },
+    "KFNWKHLLKE": {
+      "addr": "0x05EC46",
+      "size": 16
+    },
+    "KFNWKRE1": {
+      "addr": "0x05EC56",
+      "size": 192
+    },
+    "KFNWLLE": {
+      "addr": "0x05ED16",
+      "size": 16
+    },
+    "KFNWRDE": {
+      "addr": "0x060CF2",
+      "size": 25
+    },
+    "KFNWRPE": {
+      "addr": "0x060D0B",
+      "size": 25
+    },
+    "KFNWRSIE": {
+      "addr": "0x060D24",
+      "size": 25
+    },
+    "KFNWSE1": {
+      "addr": "0x05ED26",
+      "size": 192
+    },
+    "KFNWTME": {
+      "addr": "0x05EDF2",
+      "size": 24
+    },
+    "KFNWWLE1": {
+      "addr": "0x05EE0A",
+      "size": 192
+    },
+    "KFNWWLLE": {
+      "addr": "0x05EECA",
+      "size": 16
+    },
+    "KFO": {
+      "addr": "0x05CD08",
+      "size": 4
+    },
+    "KFOSCFN": {
+      "addr": "0x05035E",
+      "size": 128
+    },
+    "KFOSCHN": {
+      "addr": "0x050402",
+      "size": 128
+    },
+    "KFPLGUB": {
+      "addr": "0x050664",
+      "size": 128
+    },
+    "KFPOASR": {
+      "addr": "0x05BA2C",
+      "size": 240
+    },
+    "KFPRNL": {
+      "addr": "0x052DC6",
+      "size": 24
+    },
+    "KFPRO2": {
+      "addr": "0x04EDBE",
+      "size": 2
+    },
+    "KFPROO": {
+      "addr": "0x04EDC0",
+      "size": 2
+    },
+    "KFPROU": {
+      "addr": "0x04EDC2",
+      "size": 2
+    },
+    "KFPRSOLHKS": {
+      "addr": "0x058120",
+      "size": 128
+    },
+    "KFPRSOLHMM": {
+      "addr": "0x0581A0",
+      "size": 128
+    },
+    "KFPRSOLHOM": {
+      "addr": "0x058220",
+      "size": 128
+    },
+    "KFPRSOLKH": {
+      "addr": "0x0582A0",
+      "size": 128
+    },
+    "KFPRSOLOFF": {
+      "addr": "0x058320",
+      "size": 128
+    },
+    "KFPRSOLSCH": {
+      "addr": "0x0583A0",
+      "size": 128
+    },
+    "KFPRZ1": {
+      "addr": "0x04EDC4",
+      "size": 2
+    },
+    "KFPRZ2": {
+      "addr": "0x04EDC6",
+      "size": 2
+    },
+    "KFPRZ2NL": {
+      "addr": "0x04EDC8",
+      "size": 2
+    },
+    "KFPSF": {
+      "addr": "0x04F542",
+      "size": 64
+    },
+    "KFPSLSDYN": {
+      "addr": "0x050302",
+      "size": 4
+    },
+    "KFPSLTMTA": {
+      "addr": "0x0507E6",
+      "size": 16
+    },
+    "KFPSNS": {
+      "addr": "0x0520C2",
+      "size": 50
+    },
+    "KFPSS": {
+      "addr": "0x052296",
+      "size": 10
+    },
+    "KFPVTMSV": {
+      "addr": "0x05052E",
+      "size": 96
+    },
+    "KFPWG": {
+      "addr": "0x05AD2A",
+      "size": 208
+    },
+    "KFRAK": {
+      "addr": "0x05CA14",
+      "size": 12
+    },
+    "KFRAMNLIM": {
+      "addr": "0x0523A0",
+      "size": 2
+    },
+    "KFRIN": {
+      "addr": "0x0579F0",
+      "size": 2
+    },
+    "KFRINF": {
+      "addr": "0x052984",
+      "size": 30
+    },
+    "KFRINH": {
+      "addr": "0x052A02",
+      "size": 30
+    },
+    "KFRINSTART": {
+      "addr": "0x0579F2",
+      "size": 2
+    },
+    "KFRKUMTOH2": {
+      "addr": "0x056E2A",
+      "size": 32
+    },
+    "KFRKUMTOHO": {
+      "addr": "0x056E5E",
+      "size": 32
+    },
+    "KFRLATR": {
+      "addr": "0x04DCE0",
+      "size": 25
+    },
+    "KFRLMN": {
+      "addr": "0x0509AA",
+      "size": 120
+    },
+    "KFSDLDSUA": {
+      "addr": "0x05BE8E",
+      "size": 192
+    },
+    "KFSDLUSDMR": {
+      "addr": "0x05470E",
+      "size": 24
+    },
+    "KFSDLUSLBK": {
+      "addr": "0x054746",
+      "size": 72
+    },
+    "KFSDLUSOL": {
+      "addr": "0x0547AE",
+      "size": 72
+    },
+    "KFSDLUSRRI": {
+      "addr": "0x054806",
+      "size": 24
+    },
+    "KFSGANG": {
+      "addr": "0x05A8E2",
+      "size": 96
+    },
+    "KFSN": {
+      "addr": "0x05CB86",
+      "size": 2
+    },
+    "KFSTHO": {
+      "addr": "0x055F52",
+      "size": 24
+    },
+    "KFSVDLDUVP": {
+      "addr": "0x05BF80",
+      "size": 512
+    },
+    "KFSWALUMV": {
+      "addr": "0x05449E",
+      "size": 8
+    },
+    "KFSWALUMV1": {
+      "addr": "0x0544AE",
+      "size": 8
+    },
+    "KFSWKFZK": {
+      "addr": "0x06159C",
+      "size": 192
+    },
+    "KFSWKFZKR": {
+      "addr": "0x06165C",
+      "size": 192
+    },
+    "KFSZFNM": {
+      "addr": "0x060E38",
+      "size": 64
+    },
+    "KFSZFRL": {
+      "addr": "0x060E8A",
+      "size": 64
+    },
+    "KFSZKLAMFA": {
+      "addr": "0x04F38A",
+      "size": 96
+    },
+    "KFSZMN": {
+      "addr": "0x060ECA",
+      "size": 128
+    },
+    "KFSZMX": {
+      "addr": "0x060F4A",
+      "size": 128
+    },
+    "KFTARX": {
+      "addr": "0x05B4A4",
+      "size": 240
+    },
+    "KFTARXB": {
+      "addr": "0x05B594",
+      "size": 240
+    },
+    "KFTARXZK": {
+      "addr": "0x05B684",
+      "size": 240
+    },
+    "KFTBR": {
+      "addr": "0x050F03",
+      "size": 40
+    },
+    "KFTCONSTTP": {
+      "addr": "0x050906",
+      "size": 48
+    },
+    "KFTDDNWNPE": {
+      "addr": "0x0541A0",
+      "size": 20
+    },
+    "KFTDLDTVM": {
+      "addr": "0x05AE14",
+      "size": 64
+    },
+    "KFTEKAH": {
+      "addr": "0x060748",
+      "size": 16
+    },
+    "KFTETK": {
+      "addr": "0x05210C",
+      "size": 50
+    },
+    "KFTEVP": {
+      "addr": "0x06048E",
+      "size": 45
+    },
+    "KFTFUELAB": {
+      "addr": "0x050BC0",
+      "size": 32
+    },
+    "KFTKRVFN": {
+      "addr": "0x059548",
+      "size": 64
+    },
+    "KFTLAFA": {
+      "addr": "0x04F3EA",
+      "size": 48
+    },
+    "KFTNSEADMX": {
+      "addr": "0x04EB32",
+      "size": 8
+    },
+    "KFTNVNWFAE": {
+      "addr": "0x051E51",
+      "size": 20
+    },
+    "KFTOCHLW": {
+      "addr": "0x05100F",
+      "size": 9
+    },
+    "KFTONVGW": {
+      "addr": "0x04E395",
+      "size": 64
+    },
+    "KFTOSPMVRL": {
+      "addr": "0x05102D",
+      "size": 25
+    },
+    "KFTOSPMWC": {
+      "addr": "0x05104E",
+      "size": 8
+    },
+    "KFTPRAEDQ": {
+      "addr": "0x05AE72",
+      "size": 80
+    },
+    "KFTSAVGRL": {
+      "addr": "0x04E8FE",
+      "size": 64
+    },
+    "KFTVFRRMB": {
+      "addr": "0x05452D",
+      "size": 12
+    },
+    "KFTVLAMBTS": {
+      "addr": "0x059D04",
+      "size": 96
+    },
+    "KFTVLBTS": {
+      "addr": "0x059D82",
+      "size": 96
+    },
+    "KFTVLDST": {
+      "addr": "0x04DD2E",
+      "size": 24
+    },
+    "KFTVPHTEV": {
+      "addr": "0x0604D4",
+      "size": 48
+    },
+    "KFTVPWG1Q": {
+      "addr": "0x05AEE6",
+      "size": 120
+    },
+    "KFTVSA": {
+      "addr": "0x04E93E",
+      "size": 40
+    },
+    "KFTVSAGNG": {
+      "addr": "0x04E97B",
+      "size": 48
+    },
+    "KFTVSAGNG2": {
+      "addr": "0x04E9C1",
+      "size": 48
+    },
+    "KFTVSAKAT": {
+      "addr": "0x04E9F2",
+      "size": 32
+    },
+    "KFTVWG": {
+      "addr": "0x04E3D5",
+      "size": 64
+    },
+    "KFTXFTA": {
+      "addr": "0x052F2E",
+      "size": 25
+    },
+    "KFUSFKW": {
+      "addr": "0x05CAF0",
+      "size": 36
+    },
+    "KFUSHKW": {
+      "addr": "0x05CCB2",
+      "size": 36
+    },
+    "KFV": {
+      "addr": "0x05C9FC",
+      "size": 2
+    },
+    "KFVADE": {
+      "addr": "0x056E7E",
+      "size": 63
+    },
+    "KFVPDKLD": {
+      "addr": "0x05316A",
+      "size": 120
+    },
+    "KFVPDKSE": {
+      "addr": "0x05BB3A",
+      "size": 192
+    },
+    "KFVSTVG": {
+      "addr": "0x060AD0",
+      "size": 96
+    },
+    "KFVSTVO": {
+      "addr": "0x060B30",
+      "size": 96
+    },
+    "KFVTFUEL": {
+      "addr": "0x050BF0",
+      "size": 48
+    },
+    "KFVZMSVDW": {
+      "addr": "0x05E136",
+      "size": 16
+    },
+    "KFWBHK2S1": {
+      "addr": "0x04DF90",
+      "size": 64
+    },
+    "KFWBHP2S1": {
+      "addr": "0x04E194",
+      "size": 64
+    },
+    "KFWDKMSNVP": {
+      "addr": "0x057070",
+      "size": 256
+    },
+    "KFWEHK2K1": {
+      "addr": "0x04E1D4",
+      "size": 64
+    },
+    "KFWEHP2K1": {
+      "addr": "0x04E214",
+      "size": 64
+    },
+    "KFWESABRGM": {
+      "addr": "0x04E26A",
+      "size": 48
+    },
+    "KFWG1": {
+      "addr": "0x05AF86",
+      "size": 160
+    },
+    "KFWGS1": {
+      "addr": "0x05B046",
+      "size": 96
+    },
+    "KFWGV": {
+      "addr": "0x04E43A",
+      "size": 128
+    },
+    "KFWHZMSV": {
+      "addr": "0x05E150",
+      "size": 15
+    },
+    "KFWKSTAB": {
+      "addr": "0x055F78",
+      "size": 16
+    },
+    "KFWKSTN": {
+      "addr": "0x055F92",
+      "size": 16
+    },
+    "KFWKSTTHP2[0]": {
+      "addr": "0x056456",
+      "size": 168
+    },
+    "KFWKSTTHP2[1]": {
+      "addr": "0x05651A",
+      "size": 168
+    },
+    "KFWKSTTHP2[2]": {
+      "addr": "0x0565DE",
+      "size": 168
+    },
+    "KFWKSTTHP2[3]": {
+      "addr": "0x0566A2",
+      "size": 168
+    },
+    "KFWKSTTHP2[4]": {
+      "addr": "0x056766",
+      "size": 168
+    },
+    "KFWKSTTHP2[5]": {
+      "addr": "0x05682A",
+      "size": 168
+    },
+    "KFWKSTTSHX[0]": {
+      "addr": "0x0568EE",
+      "size": 168
+    },
+    "KFWKSTTSHX[1]": {
+      "addr": "0x0569B2",
+      "size": 168
+    },
+    "KFWKSTTSHX[2]": {
+      "addr": "0x056A76",
+      "size": 168
+    },
+    "KFWKSTTSHX[3]": {
+      "addr": "0x056B3A",
+      "size": 168
+    },
+    "KFWKSTTSHX[4]": {
+      "addr": "0x056BFE",
+      "size": 168
+    },
+    "KFWKSTTSHX[5]": {
+      "addr": "0x056CC2",
+      "size": 168
+    },
+    "KFWKSTT[0]": {
+      "addr": "0x055FBE",
+      "size": 168
+    },
+    "KFWKSTT[1]": {
+      "addr": "0x056082",
+      "size": 168
+    },
+    "KFWKSTT[2]": {
+      "addr": "0x056146",
+      "size": 168
+    },
+    "KFWKSTT[3]": {
+      "addr": "0x05620A",
+      "size": 168
+    },
+    "KFWKSTT[4]": {
+      "addr": "0x0562CE",
+      "size": 168
+    },
+    "KFWKSTT[5]": {
+      "addr": "0x056392",
+      "size": 168
+    },
+    "KFWLBTSGAI": {
+      "addr": "0x059DE2",
+      "size": 384
+    },
+    "KFWLFHO": {
+      "addr": "0x0549EC",
+      "size": 24
+    },
+    "KFWMABG": {
+      "addr": "0x0510BA",
+      "size": 200
+    },
+    "KFWMFK": {
+      "addr": "0x051182",
+      "size": 200
+    },
+    "KFWMKAT[0]": {
+      "addr": "0x05124A",
+      "size": 200
+    },
+    "KFWMKAT[1]": {
+      "addr": "0x051312",
+      "size": 200
+    },
+    "KFWNSNW": {
+      "addr": "0x05566A",
+      "size": 30
+    },
+    "KFWNWSAPE": {
+      "addr": "0x05EEF0",
+      "size": 96
+    },
+    "KFWNWWKE": {
+      "addr": "0x04E6E8",
+      "size": 64
+    },
+    "KFWPLGTA": {
+      "addr": "0x0506E4",
+      "size": 64
+    },
+    "KFWSTAABRG": {
+      "addr": "0x055698",
+      "size": 48
+    },
+    "KFWSTAARL": {
+      "addr": "0x0556C8",
+      "size": 36
+    },
+    "KFWTBR": {
+      "addr": "0x050F43",
+      "size": 120
+    },
+    "KFWTVTEV": {
+      "addr": "0x06051E",
+      "size": 60
+    },
+    "KFWWLMLHDE[0]": {
+      "addr": "0x05580C",
+      "size": 48
+    },
+    "KFWWLMLHDE[1]": {
+      "addr": "0x05583C",
+      "size": 48
+    },
+    "KFWWLMLHDE[2]": {
+      "addr": "0x05586C",
+      "size": 48
+    },
+    "KFWWLMLHDE[3]": {
+      "addr": "0x05589C",
+      "size": 48
+    },
+    "KFWWLMLHDE[4]": {
+      "addr": "0x0558CC",
+      "size": 48
+    },
+    "KFWWLMLHDE[5]": {
+      "addr": "0x0558FC",
+      "size": 48
+    },
+    "KFWWLML[0]": {
+      "addr": "0x0556EC",
+      "size": 48
+    },
+    "KFWWLML[1]": {
+      "addr": "0x05571C",
+      "size": 48
+    },
+    "KFWWLML[2]": {
+      "addr": "0x05574C",
+      "size": 48
+    },
+    "KFWWLML[3]": {
+      "addr": "0x05577C",
+      "size": 48
+    },
+    "KFWWLML[4]": {
+      "addr": "0x0557AC",
+      "size": 48
+    },
+    "KFWWLML[5]": {
+      "addr": "0x0557DC",
+      "size": 48
+    },
+    "KFWWLNW": {
+      "addr": "0x055936",
+      "size": 15
+    },
+    "KFWWNS": {
+      "addr": "0x055960",
+      "size": 64
+    },
+    "KFWWSTAARL": {
+      "addr": "0x0559A0",
+      "size": 36
+    },
+    "KFXFTA": {
+      "addr": "0x052F56",
+      "size": 16
+    },
+    "KFZGVG": {
+      "addr": "0x060D92",
+      "size": 8
+    },
+    "KFZK": {
+      "addr": "0x06159C",
+      "size": 192
+    },
+    "KFZKR": {
+      "addr": "0x06165C",
+      "size": 192
+    },
+    "KFZW": {
+      "addr": "0x061050",
+      "size": 192
+    },
+    "KFZW2": {
+      "addr": "0x061110",
+      "size": 192
+    },
+    "KFZWKEVABO": {
+      "addr": "0x06141A",
+      "size": 192
+    },
+    "KFZWKHKTL": {
+      "addr": "0x059026",
+      "size": 64
+    },
+    "KFZWKHKTT": {
+      "addr": "0x059066",
+      "size": 64
+    },
+    "KFZWKHKW": {
+      "addr": "0x0590A6",
+      "size": 64
+    },
+    "KFZWLATE": {
+      "addr": "0x0617AE",
+      "size": 192
+    },
+    "KFZWLATELB": {
+      "addr": "0x06186E",
+      "size": 192
+    },
+    "KFZWLB1": {
+      "addr": "0x0611D0",
+      "size": 192
+    },
+    "KFZWLB2": {
+      "addr": "0x061290",
+      "size": 192
+    },
+    "KFZWMN": {
+      "addr": "0x06192E",
+      "size": 192
+    },
+    "KFZWMNGS[0]": {
+      "addr": "0x0619EE",
+      "size": 192
+    },
+    "KFZWMNGS[1]": {
+      "addr": "0x061AAE",
+      "size": 192
+    },
+    "KFZWMNHKS": {
+      "addr": "0x061B6E",
+      "size": 192
+    },
+    "KFZWMNHSP": {
+      "addr": "0x061C2E",
+      "size": 192
+    },
+    "KFZWMNKH": {
+      "addr": "0x061CEE",
+      "size": 192
+    },
+    "KFZWMNLB": {
+      "addr": "0x061DAE",
+      "size": 192
+    },
+    "KFZWMNSLS": {
+      "addr": "0x061E6E",
+      "size": 192
+    },
+    "KFZWMNST": {
+      "addr": "0x061F2E",
+      "size": 192
+    },
+    "KFZWMS": {
+      "addr": "0x061FEE",
+      "size": 192
+    },
+    "KFZWMSHKS": {
+      "addr": "0x0620AE",
+      "size": 192
+    },
+    "KFZWMSLB": {
+      "addr": "0x06216E",
+      "size": 192
+    },
+    "KFZWOP": {
+      "addr": "0x062312",
+      "size": 192
+    },
+    "KFZWOP2": {
+      "addr": "0x0623D2",
+      "size": 192
+    },
+    "KFZWOPL": {
+      "addr": "0x062492",
+      "size": 192
+    },
+    "KFZWOPL2": {
+      "addr": "0x062552",
+      "size": 192
+    },
+    "KFZWSTTHP2": {
+      "addr": "0x06264C",
+      "size": 64
+    },
+    "KFZWSTTM": {
+      "addr": "0x062699",
+      "size": 30
+    },
+    "KFZWSTTSHX": {
+      "addr": "0x0626CA",
+      "size": 64
+    },
+    "KFZWSTZT": {
+      "addr": "0x06271C",
+      "size": 64
+    },
+    "KFZWWLNM": {
+      "addr": "0x0627EE",
+      "size": 100
+    },
+    "KFZWWLRL": {
+      "addr": "0x062868",
+      "size": 100
+    },
+    "KFZW_UC": {
+      "addr": "0x041B80",
+      "size": 64
+    },
+    "KFZW_UM": {
+      "addr": "0x041464",
+      "size": 64
+    },
+    "KF[0]": {
+      "addr": "0x05D538",
+      "size": 128
+    },
+    "KF[1]": {
+      "addr": "0x05D5B8",
+      "size": 128
+    },
+    "KL1": {
+      "addr": "0x04FEAE",
+      "size": 360
+    },
+    "KL15": {
+      "addr": "0x04ED41",
+      "size": 1
+    },
+    "KL15TALV": {
+      "addr": "0x0544BC",
+      "size": 1
+    },
+    "KLA": {
+      "addr": "0x0592AD",
+      "size": 1
+    },
+    "KLADDBKS": {
+      "addr": "0x052454",
+      "size": 12
+    },
+    "KLAF": {
+      "addr": "0x05FF72",
+      "size": 1026
+    },
+    "KLAFEMS": {
+      "addr": "0x05CB22",
+      "size": 6
+    },
+    "KLAFTE": {
+      "addr": "0x0605A6",
+      "size": 28
+    },
+    "KLAFUGD": {
+      "addr": "0x057016",
+      "size": 2
+    },
+    "KLAGDE": {
+      "addr": "0x04C4CF",
+      "size": 1
+    },
+    "KLALAHKAB": {
+      "addr": "0x05CCFE",
+      "size": 4
+    },
+    "KLAMFA": {
+      "addr": "0x04F38A",
+      "size": 96
+    },
+    "KLANFD": {
+      "addr": "0x05D2F4",
+      "size": 12
+    },
+    "KLANFIN": {
+      "addr": "0x05D30E",
+      "size": 12
+    },
+    "KLANFIP": {
+      "addr": "0x05D328",
+      "size": 12
+    },
+    "KLANFN": {
+      "addr": "0x05D33C",
+      "size": 6
+    },
+    "KLANFP": {
+      "addr": "0x05D350",
+      "size": 12
+    },
+    "KLANFV": {
+      "addr": "0x05D362",
+      "size": 2
+    },
+    "KLANLN": {
+      "addr": "0x05D36C",
+      "size": 3
+    },
+    "KLANLT": {
+      "addr": "0x05D37A",
+      "size": 4
+    },
+    "KLANLV": {
+      "addr": "0x05D386",
+      "size": 3
+    },
+    "KLASSE": {
+      "addr": "0x06293E",
+      "size": 1
+    },
+    "KLATMABKHK": {
+      "addr": "0x0513DA",
+      "size": 6
+    },
+    "KLATMABKVK": {
+      "addr": "0x0513E0",
+      "size": 6
+    },
+    "KLBAITR": {
+      "addr": "0x060BFA",
+      "size": 6
+    },
+    "KLBI": {
+      "addr": "0x052B52",
+      "size": 1
+    },
+    "KLBIHDR": {
+      "addr": "0x05850E",
+      "size": 14
+    },
+    "KLBOLIM": {
+      "addr": "0x05236C",
+      "size": 16
+    },
+    "KLBTS": {
+      "addr": "0x059A90",
+      "size": 2
+    },
+    "KLD": {
+      "addr": "0x05316A",
+      "size": 120
+    },
+    "KLDADAPDAE": {
+      "addr": "0x05AA5E",
+      "size": 18
+    },
+    "KLDCTAUTAB": {
+      "addr": "0x052492",
+      "size": 10
+    },
+    "KLDCTMATAB": {
+      "addr": "0x0524A8",
+      "size": 10
+    },
+    "KLDCTUMTAB": {
+      "addr": "0x0524BE",
+      "size": 10
+    },
+    "KLDETAKH": {
+      "addr": "0x0590F4",
+      "size": 12
+    },
+    "KLDFRHK2K1": {
+      "addr": "0x05F14A",
+      "size": 12
+    },
+    "KLDFRKFRAK": {
+      "addr": "0x05CA14",
+      "size": 12
+    },
+    "KLDFRKORAK": {
+      "addr": "0x05CA2E",
+      "size": 12
+    },
+    "KLDIAGID": {
+      "addr": "0x04EC68",
+      "size": 78
+    },
+    "KLDIDX": {
+      "addr": "0x04ECB6",
+      "size": 39
+    },
+    "KLDL": {
+      "addr": "0x053145",
+      "size": 1
+    },
+    "KLDLAQ": {
+      "addr": "0x0578D8",
+      "size": 5
+    },
+    "KLDLSHKFO": {
+      "addr": "0x05CD08",
+      "size": 4
+    },
+    "KLDLUL": {
+      "addr": "0x0531F4",
+      "size": 16
+    },
+    "KLDLUWSKH": {
+      "addr": "0x05910A",
+      "size": 8
+    },
+    "KLDMDSTPADP": {
+      "addr": "0x0533E3",
+      "size": 4
+    },
+    "KLDMFKTLIM": {
+      "addr": "0x052AF8",
+      "size": 10
+    },
+    "KLDMHKTLIM": {
+      "addr": "0x052B0E",
+      "size": 10
+    },
+    "KLDML": {
+      "addr": "0x05D398",
+      "size": 12
+    },
+    "KLDMWDK": {
+      "addr": "0x053FF9",
+      "size": 6
+    },
+    "KLDMXRLU": {
+      "addr": "0x053DBE",
+      "size": 16
+    },
+    "KLDNFHO": {
+      "addr": "0x05FB05",
+      "size": 4
+    },
+    "KLDNLLDE": {
+      "addr": "0x05C7AC",
+      "size": 6
+    },
+    "KLDNOFF": {
+      "addr": "0x05D3B2",
+      "size": 12
+    },
+    "KLDNVSA[0]": {
+      "addr": "0x04EA17",
+      "size": 4
+    },
+    "KLDNVSA[1]": {
+      "addr": "0x04EA20",
+      "size": 4
+    },
+    "KLDP": {
+      "addr": "0x053108",
+      "size": 2
+    },
+    "KLDPLLKMQ": {
+      "addr": "0x051D48",
+      "size": 10
+    },
+    "KLDPMN": {
+      "addr": "0x053138",
+      "size": 1
+    },
+    "KLDPSIWML": {
+      "addr": "0x0543FE",
+      "size": 8
+    },
+    "KLDPSLSUB": {
+      "addr": "0x050808",
+      "size": 16
+    },
+    "KLDPSLSVUB": {
+      "addr": "0x05082A",
+      "size": 16
+    },
+    "KLDPSLWML": {
+      "addr": "0x054410",
+      "size": 8
+    },
+    "KLDPULUFIQ": {
+      "addr": "0x051D68",
+      "size": 10
+    },
+    "KLDPVDNMOT": {
+      "addr": "0x05B0B4",
+      "size": 12
+    },
+    "KLDPVDPWGQ": {
+      "addr": "0x05A962",
+      "size": 30
+    },
+    "KLDS": {
+      "addr": "0x053146",
+      "size": 1
+    },
+    "KLDTAHFKST": {
+      "addr": "0x04F608",
+      "size": 12
+    },
+    "KLDTANSKST": {
+      "addr": "0x04F621",
+      "size": 12
+    },
+    "KLDTDWGS": {
+      "addr": "0x05AA7E",
+      "size": 12
+    },
+    "KLDTEMSFAB": {
+      "addr": "0x0544DD",
+      "size": 8
+    },
+    "KLDTETMST": {
+      "addr": "0x0544EB",
+      "size": 8
+    },
+    "KLDTMFXTM": {
+      "addr": "0x057ED7",
+      "size": 8
+    },
+    "KLDTPLDP": {
+      "addr": "0x052F74",
+      "size": 12
+    },
+    "KLDTPREM1U": {
+      "addr": "0x054256",
+      "size": 8
+    },
+    "KLDTPREM2U": {
+      "addr": "0x054268",
+      "size": 8
+    },
+    "KLDTPREM3U": {
+      "addr": "0x05427A",
+      "size": 8
+    },
+    "KLDTPRMNEG": {
+      "addr": "0x05428C",
+      "size": 8
+    },
+    "KLDTPRQ": {
+      "addr": "0x05AA9A",
+      "size": 14
+    },
+    "KLDTPRTMPQ": {
+      "addr": "0x05AAB8",
+      "size": 14
+    },
+    "KLDTPXF": {
+      "addr": "0x052F8E",
+      "size": 12
+    },
+    "KLDTWGSP": {
+      "addr": "0x05B0CA",
+      "size": 4
+    },
+    "KLDTWGSS": {
+      "addr": "0x05AAD4",
+      "size": 12
+    },
+    "KLDUS": {
+      "addr": "0x05314D",
+      "size": 5
+    },
+    "KLDVRHDRF": {
+      "addr": "0x052242",
+      "size": 12
+    },
+    "KLDWBHDY": {
+      "addr": "0x04E29A",
+      "size": 10
+    },
+    "KLDWGSPUQ": {
+      "addr": "0x05B0DA",
+      "size": 10
+    },
+    "KLDWNWFE": {
+      "addr": "0x051E6E",
+      "size": 3
+    },
+    "KLDYCOR": {
+      "addr": "0x052BCE",
+      "size": 8
+    },
+    "KLDZWLA_UC": {
+      "addr": "0x041BC9",
+      "size": 8
+    },
+    "KLDZWLA_UM": {
+      "addr": "0x0414AD",
+      "size": 8
+    },
+    "KLDZWOM_UC": {
+      "addr": "0x041BD1",
+      "size": 8
+    },
+    "KLDZWOM_UM": {
+      "addr": "0x0414B5",
+      "size": 8
+    },
+    "KLDZWTMHKS": {
+      "addr": "0x06140E",
+      "size": 12
+    },
+    "KLEANF": {
+      "addr": "0x052638",
+      "size": 2
+    },
+    "KLEANH": {
+      "addr": "0x052698",
+      "size": 2
+    },
+    "KLEANRP": {
+      "addr": "0x052644",
+      "size": 1
+    },
+    "KLETALA_UC": {
+      "addr": "0x041BE2",
+      "size": 8
+    },
+    "KLETALA_UM": {
+      "addr": "0x0414C6",
+      "size": 8
+    },
+    "KLETAMN": {
+      "addr": "0x05DDD2",
+      "size": 12
+    },
+    "KLETAMNLL": {
+      "addr": "0x05DDEC",
+      "size": 12
+    },
+    "KLETAVGMN": {
+      "addr": "0x05DD46",
+      "size": 32
+    },
+    "KLETAZW_UC": {
+      "addr": "0x041BF3",
+      "size": 8
+    },
+    "KLETAZW_UM": {
+      "addr": "0x0414D7",
+      "size": 8
+    },
+    "KLFAFEO": {
+      "addr": "0x05CB2B",
+      "size": 2
+    },
+    "KLFAKSP": {
+      "addr": "0x050E42",
+      "size": 5
+    },
+    "KLFAKSP_UC": {
+      "addr": "0x041BFB",
+      "size": 8
+    },
+    "KLFAKSP_UM": {
+      "addr": "0x0414DF",
+      "size": 8
+    },
+    "KLFAKWQ": {
+      "addr": "0x05B0EA",
+      "size": 5
+    },
+    "KLFDBKS": {
+      "addr": "0x052254",
+      "size": 5
+    },
+    "KLFDRLASR": {
+      "addr": "0x05BC08",
+      "size": 12
+    },
+    "KLFDYNPLS": {
+      "addr": "0x05B0FA",
+      "size": 16
+    },
+    "KLFEXPSL": {
+      "addr": "0x050FCA",
+      "size": 12
+    },
+    "KLFIFEO": {
+      "addr": "0x05CB30",
+      "size": 2
+    },
+    "KLFKVNWNM": {
+      "addr": "0x051E8C",
+      "size": 10
+    },
+    "KLFLAKH": {
+      "addr": "0x04E728",
+      "size": 8
+    },
+    "KLFLBKKH": {
+      "addr": "0x04E742",
+      "size": 8
+    },
+    "KLFMRMNWI": {
+      "addr": "0x05E22A",
+      "size": 16
+    },
+    "KLFNSHO": {
+      "addr": "0x054A09",
+      "size": 4
+    },
+    "KLFPDAEQ": {
+      "addr": "0x05B108",
+      "size": 6
+    },
+    "KLFRAGMN": {
+      "addr": "0x0523AA",
+      "size": 14
+    },
+    "KLFRAMIH": {
+      "addr": "0x05C94A",
+      "size": 12
+    },
+    "KLFRAMIL": {
+      "addr": "0x05C956",
+      "size": 12
+    },
+    "KLFRAMN": {
+      "addr": "0x0523B8",
+      "size": 16
+    },
+    "KLFRKHP2ST": {
+      "addr": "0x05F15B",
+      "size": 4
+    },
+    "KLFRKSTMST": {
+      "addr": "0x05F16B",
+      "size": 20
+    },
+    "KLFRMULTOE": {
+      "addr": "0x052536",
+      "size": 8
+    },
+    "KLFRTMKI": {
+      "addr": "0x05DB41",
+      "size": 4
+    },
+    "KLFSTIMLPR": {
+      "addr": "0x059124",
+      "size": 8
+    },
+    "KLFSTKTAGE": {
+      "addr": "0x059136",
+      "size": 4
+    },
+    "KLFSTKTFHO": {
+      "addr": "0x059144",
+      "size": 4
+    },
+    "KLFSTKTMST": {
+      "addr": "0x059151",
+      "size": 16
+    },
+    "KLFSTKTTNS": {
+      "addr": "0x059174",
+      "size": 8
+    },
+    "KLFTEAD": {
+      "addr": "0x06046A",
+      "size": 5
+    },
+    "KLFTTANKST": {
+      "addr": "0x052268",
+      "size": 6
+    },
+    "KLFTVLUEM1": {
+      "addr": "0x057EE8",
+      "size": 8
+    },
+    "KLFWMBEA": {
+      "addr": "0x0513F8",
+      "size": 8
+    },
+    "KLFWMBEF": {
+      "addr": "0x051412",
+      "size": 8
+    },
+    "KLFWMBEK": {
+      "addr": "0x05142C",
+      "size": 8
+    },
+    "KLFZDYNLR": {
+      "addr": "0x05271A",
+      "size": 8
+    },
+    "KLFZDYNRL": {
+      "addr": "0x05272C",
+      "size": 8
+    },
+    "KLFZLBTS": {
+      "addr": "0x059F68",
+      "size": 5
+    },
+    "KLGDDMKR": {
+      "addr": "0x052280",
+      "size": 16
+    },
+    "KLGPHDR": {
+      "addr": "0x05852C",
+      "size": 14
+    },
+    "KLHDEV": {
+      "addr": "0x05F6FC",
+      "size": 20
+    },
+    "KLHDEV_UM": {
+      "addr": "0x0414FC",
+      "size": 8
+    },
+    "KLHDHSPANZ": {
+      "addr": "0x04EBCD",
+      "size": 12
+    },
+    "KLHFEOV": {
+      "addr": "0x05CB35",
+      "size": 4
+    },
+    "KLHO": {
+      "addr": "0x05804F",
+      "size": 1
+    },
+    "KLHOF": {
+      "addr": "0x058042",
+      "size": 2
+    },
+    "KLHON": {
+      "addr": "0x058044",
+      "size": 2
+    },
+    "KLHU": {
+      "addr": "0x058050",
+      "size": 1
+    },
+    "KLHV": {
+      "addr": "0x057F39",
+      "size": 5
+    },
+    "KLHV[0]": {
+      "addr": "0x057F4F",
+      "size": 5
+    },
+    "KLHV[1]": {
+      "addr": "0x057F5A",
+      "size": 5
+    },
+    "KLILFEMS": {
+      "addr": "0x05CB48",
+      "size": 12
+    },
+    "KLIMFKGIB": {
+      "addr": "0x05CA4A",
+      "size": 4
+    },
+    "KLIMFKIB": {
+      "addr": "0x05CA4E",
+      "size": 4
+    },
+    "KLIMFKPB": {
+      "addr": "0x05CA52",
+      "size": 4
+    },
+    "KLIMHKGIB": {
+      "addr": "0x05CDA6",
+      "size": 4
+    },
+    "KLIMHKIB": {
+      "addr": "0x05CDAA",
+      "size": 4
+    },
+    "KLIMHKPB": {
+      "addr": "0x05CDAE",
+      "size": 4
+    },
+    "KLIMIT": {
+      "addr": "0x04C4DA",
+      "size": 2
+    },
+    "KLIMLSPRMT": {
+      "addr": "0x054299",
+      "size": 8
+    },
+    "KLIMLSPRTA": {
+      "addr": "0x0542A7",
+      "size": 8
+    },
+    "KLIMLVFZ": {
+      "addr": "0x0580C4",
+      "size": 12
+    },
+    "KLIMSTEFV": {
+      "addr": "0x0606B0",
+      "size": 8
+    },
+    "KLINDNDAE": {
+      "addr": "0x05AAF6",
+      "size": 20
+    },
+    "KLINDNMT": {
+      "addr": "0x05A980",
+      "size": 16
+    },
+    "KLINDRLS": {
+      "addr": "0x05A990",
+      "size": 12
+    },
+    "KLISENT": {
+      "addr": "0x05B124",
+      "size": 20
+    },
+    "KLISENTA": {
+      "addr": "0x05190C",
+      "size": 20
+    },
+    "KLITHMS": {
+      "addr": "0x057EF5",
+      "size": 4
+    },
+    "KLKDSBKS": {
+      "addr": "0x06037E",
+      "size": 8
+    },
+    "KLKFPSS": {
+      "addr": "0x052296",
+      "size": 10
+    },
+    "KLKIPLSUT": {
+      "addr": "0x0578F6",
+      "size": 22
+    },
+    "KLKIWMA": {
+      "addr": "0x051446",
+      "size": 8
+    },
+    "KLKIWMFK": {
+      "addr": "0x051460",
+      "size": 8
+    },
+    "KLKIWMK": {
+      "addr": "0x05147A",
+      "size": 8
+    },
+    "KLKSTAAINI": {
+      "addr": "0x05FB0E",
+      "size": 4
+    },
+    "KLKSTAMN": {
+      "addr": "0x05FB18",
+      "size": 5
+    },
+    "KLKSTAMX": {
+      "addr": "0x05FB23",
+      "size": 5
+    },
+    "KLKTKVK": {
+      "addr": "0x057A0C",
+      "size": 22
+    },
+    "KLL": {
+      "addr": "0x053224",
+      "size": 1
+    },
+    "KLLAKHFH": {
+      "addr": "0x059A1E",
+      "size": 8
+    },
+    "KLLAMKORR": {
+      "addr": "0x052550",
+      "size": 16
+    },
+    "KLLAMUK": {
+      "addr": "0x0607D3",
+      "size": 4
+    },
+    "KLLFPRSG": {
+      "addr": "0x058462",
+      "size": 12
+    },
+    "KLLFVGAA": {
+      "addr": "0x060C0E",
+      "size": 12
+    },
+    "KLLUTS": {
+      "addr": "0x054828",
+      "size": 8
+    },
+    "KLMISAFON1": {
+      "addr": "0x053FFF",
+      "size": 9
+    },
+    "KLMISAFON2": {
+      "addr": "0x054008",
+      "size": 9
+    },
+    "KLMISALULL[0]": {
+      "addr": "0x054011",
+      "size": 8
+    },
+    "KLMISALULL[1]": {
+      "addr": "0x054019",
+      "size": 8
+    },
+    "KLMLDSLKMX": {
+      "addr": "0x04E568",
+      "size": 10
+    },
+    "KLMLDSLMX": {
+      "addr": "0x04E572",
+      "size": 10
+    },
+    "KLMLDSODMX": {
+      "addr": "0x04E57C",
+      "size": 10
+    },
+    "KLMLDSOFMX": {
+      "addr": "0x04E586",
+      "size": 10
+    },
+    "KLMLSKHAGE": {
+      "addr": "0x04E5F4",
+      "size": 8
+    },
+    "KLMMN": {
+      "addr": "0x0606C1",
+      "size": 1
+    },
+    "KLMRESLT": {
+      "addr": "0x05C7B7",
+      "size": 4
+    },
+    "KLMRESTM": {
+      "addr": "0x05C7BF",
+      "size": 3
+    },
+    "KLMRHO": {
+      "addr": "0x05C7CD",
+      "size": 10
+    },
+    "KLMRHOFS": {
+      "addr": "0x05C7E2",
+      "size": 10
+    },
+    "KLMRKFHO": {
+      "addr": "0x05DE4A",
+      "size": 3
+    },
+    "KLMSABPNTQ": {
+      "addr": "0x05192C",
+      "size": 10
+    },
+    "KLMSUDKFHO": {
+      "addr": "0x05E4E6",
+      "size": 4
+    },
+    "KLMSUDKKH[0]": {
+      "addr": "0x05E4F7",
+      "size": 24
+    },
+    "KLMSUDKKH[1]": {
+      "addr": "0x05E51D",
+      "size": 24
+    },
+    "KLMSUDKKH[2]": {
+      "addr": "0x05E543",
+      "size": 24
+    },
+    "KLMSUDKPED": {
+      "addr": "0x05E560",
+      "size": 6
+    },
+    "KLMSUDKSH": {
+      "addr": "0x05E570",
+      "size": 8
+    },
+    "KLMSUDKTM[0]": {
+      "addr": "0x05E585",
+      "size": 24
+    },
+    "KLMSUDKTM[1]": {
+      "addr": "0x05E5AB",
+      "size": 24
+    },
+    "KLMSUDKTM[2]": {
+      "addr": "0x05E5D1",
+      "size": 24
+    },
+    "KLMXETKHLL": {
+      "addr": "0x052810",
+      "size": 16
+    },
+    "KLMXETKHTL": {
+      "addr": "0x052820",
+      "size": 16
+    },
+    "KLNDNWEMN": {
+      "addr": "0x04E538",
+      "size": 6
+    },
+    "KLNEHDP": {
+      "addr": "0x04C5F6",
+      "size": 70
+    },
+    "KLNFSKHM": {
+      "addr": "0x05E9F7",
+      "size": 8
+    },
+    "KLNINDDAE": {
+      "addr": "0x05AB0A",
+      "size": 20
+    },
+    "KLNLLKHAGE": {
+      "addr": "0x05EA0A",
+      "size": 8
+    },
+    "KLNLLKHM": {
+      "addr": "0x05EA1B",
+      "size": 8
+    },
+    "KLNLLV[0]": {
+      "addr": "0x05EA7A",
+      "size": 5
+    },
+    "KLNLLV[1]": {
+      "addr": "0x05EA85",
+      "size": 5
+    },
+    "KLNMTIND": {
+      "addr": "0x05A9AE",
+      "size": 16
+    },
+    "KLNMXDO": {
+      "addr": "0x053207",
+      "size": 2
+    },
+    "KLNO": {
+      "addr": "0x058051",
+      "size": 1
+    },
+    "KLNOF": {
+      "addr": "0x058046",
+      "size": 2
+    },
+    "KLNOGAPT": {
+      "addr": "0x058955",
+      "size": 10
+    },
+    "KLNON": {
+      "addr": "0x058048",
+      "size": 2
+    },
+    "KLNPR1INTU": {
+      "addr": "0x0542B0",
+      "size": 8
+    },
+    "KLNPR2INTU": {
+      "addr": "0x0542B8",
+      "size": 8
+    },
+    "KLNSADI": {
+      "addr": "0x05487C",
+      "size": 4
+    },
+    "KLNSADP": {
+      "addr": "0x05488E",
+      "size": 12
+    },
+    "KLNSOMXHS": {
+      "addr": "0x05E915",
+      "size": 8
+    },
+    "KLNSWLHDR": {
+      "addr": "0x0528A8",
+      "size": 10
+    },
+    "KLNSWLKORR": {
+      "addr": "0x05256C",
+      "size": 10
+    },
+    "KLNSWSTAMX": {
+      "addr": "0x0559CE",
+      "size": 4
+    },
+    "KLNU": {
+      "addr": "0x058052",
+      "size": 1
+    },
+    "KLNUPDSI": {
+      "addr": "0x05273C",
+      "size": 4
+    },
+    "KLNV": {
+      "addr": "0x057F44",
+      "size": 5
+    },
+    "KLOBK": {
+      "addr": "0x05D3BE",
+      "size": 18
+    },
+    "KLOBP": {
+      "addr": "0x05D3D0",
+      "size": 18
+    },
+    "KLOFF": {
+      "addr": "0x057F6C",
+      "size": 1
+    },
+    "KLOFSLSUOK": {
+      "addr": "0x0527D2",
+      "size": 14
+    },
+    "KLORAMIH": {
+      "addr": "0x05C962",
+      "size": 12
+    },
+    "KLORAMIL": {
+      "addr": "0x05C96E",
+      "size": 12
+    },
+    "KLORAMN": {
+      "addr": "0x0523C8",
+      "size": 16
+    },
+    "KLPBR": {
+      "addr": "0x05F72A",
+      "size": 24
+    },
+    "KLPDAEQ": {
+      "addr": "0x05B140",
+      "size": 6
+    },
+    "KLPITURBI": {
+      "addr": "0x051952",
+      "size": 26
+    },
+    "KLPLK": {
+      "addr": "0x05D3E2",
+      "size": 18
+    },
+    "KLPRAIL": {
+      "addr": "0x0571FE",
+      "size": 6
+    },
+    "KLPRHLSU": {
+      "addr": "0x058706",
+      "size": 8
+    },
+    "KLPRMAX": {
+      "addr": "0x058475",
+      "size": 12
+    },
+    "KLPRMAXTF": {
+      "addr": "0x052DE2",
+      "size": 6
+    },
+    "KLPROSTHD": {
+      "addr": "0x04EADB",
+      "size": 12
+    },
+    "KLPROSTHD2": {
+      "addr": "0x04EAEF",
+      "size": 12
+    },
+    "KLPRSOLFAK": {
+      "addr": "0x058489",
+      "size": 6
+    },
+    "KLPRSST": {
+      "addr": "0x058497",
+      "size": 12
+    },
+    "KLPSOLNGRD": {
+      "addr": "0x05C1A2",
+      "size": 32
+    },
+    "KLREDNMX": {
+      "addr": "0x05DD6B",
+      "size": 9
+    },
+    "KLRKAKORR": {
+      "addr": "0x052588",
+      "size": 16
+    },
+    "KLRKMXHDP": {
+      "addr": "0x052DF2",
+      "size": 8
+    },
+    "KLRLSIND": {
+      "addr": "0x05A9CC",
+      "size": 12
+    },
+    "KLRLSTEND": {
+      "addr": "0x054A0D",
+      "size": 8
+    },
+    "KLRMT": {
+      "addr": "0x05D40D",
+      "size": 6
+    },
+    "KLRPSLBLK": {
+      "addr": "0x054422",
+      "size": 4
+    },
+    "KLRPSLTIG": {
+      "addr": "0x054430",
+      "size": 4
+    },
+    "KLRSTHDR": {
+      "addr": "0x04EB03",
+      "size": 6
+    },
+    "KLSDKSUA": {
+      "addr": "0x05C1C9",
+      "size": 6
+    },
+    "KLSIMLKHKT": {
+      "addr": "0x04E60E",
+      "size": 16
+    },
+    "KLSMLMIN": {
+      "addr": "0x04F634",
+      "size": 10
+    },
+    "KLSQRFT": {
+      "addr": "0x051D8C",
+      "size": 24
+    },
+    "KLSTKHP2": {
+      "addr": "0x05F749",
+      "size": 6
+    },
+    "KLSU": {
+      "addr": "0x0545A8",
+      "size": 2
+    },
+    "KLSURW": {
+      "addr": "0x052A92",
+      "size": 10
+    },
+    "KLSWGSQ": {
+      "addr": "0x05B154",
+      "size": 12
+    },
+    "KLTABPNT": {
+      "addr": "0x05197A",
+      "size": 6
+    },
+    "KLTABTUM": {
+      "addr": "0x057F01",
+      "size": 12
+    },
+    "KLTALUST": {
+      "addr": "0x054027",
+      "size": 8
+    },
+    "KLTANSKQ": {
+      "addr": "0x05B16C",
+      "size": 11
+    },
+    "KLTDAE": {
+      "addr": "0x05AB2C",
+      "size": 12
+    },
+    "KLTDAUFTA": {
+      "addr": "0x052F9F",
+      "size": 8
+    },
+    "KLTDAUXFTA": {
+      "addr": "0x052FAD",
+      "size": 8
+    },
+    "KLTDDAE": {
+      "addr": "0x05AB46",
+      "size": 6
+    },
+    "KLTDGRDPS": {
+      "addr": "0x04E2B8",
+      "size": 20
+    },
+    "KLTDHPSTTA": {
+      "addr": "0x057F13",
+      "size": 4
+    },
+    "KLTDWGSQ": {
+      "addr": "0x05B186",
+      "size": 12
+    },
+    "KLTFLPR": {
+      "addr": "0x050C43",
+      "size": 8
+    },
+    "KLTFLTANS": {
+      "addr": "0x050C55",
+      "size": 8
+    },
+    "KLTFRGAD": {
+      "addr": "0x05A9E6",
+      "size": 12
+    },
+    "KLTHMDTMS": {
+      "addr": "0x057F1D",
+      "size": 5
+    },
+    "KLTIKRPR": {
+      "addr": "0x05F750",
+      "size": 24
+    },
+    "KLTKAATOZ": {
+      "addr": "0x0588B8",
+      "size": 50
+    },
+    "KLTKHMXHAG": {
+      "addr": "0x04E628",
+      "size": 8
+    },
+    "KLTKKTA": {
+      "addr": "0x05891C",
+      "size": 50
+    },
+    "KLTLAFAKR": {
+      "addr": "0x04F47A",
+      "size": 6
+    },
+    "KLTLAFAMN": {
+      "addr": "0x04F485",
+      "size": 4
+    },
+    "KLTLD1SDTA": {
+      "addr": "0x052FBD",
+      "size": 12
+    },
+    "KLTLD2SDTA": {
+      "addr": "0x052FD1",
+      "size": 12
+    },
+    "KLTLDUMSDK": {
+      "addr": "0x05C1F2",
+      "size": 32
+    },
+    "KLTMF1PR": {
+      "addr": "0x0542CA",
+      "size": 8
+    },
+    "KLTMF2PR": {
+      "addr": "0x0542D2",
+      "size": 8
+    },
+    "KLTMOTDIFF": {
+      "addr": "0x056D71",
+      "size": 6
+    },
+    "KLTMOTKQ": {
+      "addr": "0x05B19C",
+      "size": 9
+    },
+    "KLTMTAMSV": {
+      "addr": "0x050FFA",
+      "size": 4
+    },
+    "KLTMVST": {
+      "addr": "0x060C28",
+      "size": 12
+    },
+    "KLTNMXPR[0]": {
+      "addr": "0x05E8DC",
+      "size": 9
+    },
+    "KLTNMXPR[1]": {
+      "addr": "0x05E8E5",
+      "size": 9
+    },
+    "KLTNMXPR[2]": {
+      "addr": "0x05E8EE",
+      "size": 9
+    },
+    "KLTNMXPR[3]": {
+      "addr": "0x05E8F7",
+      "size": 9
+    },
+    "KLTNWEDSTE": {
+      "addr": "0x04E545",
+      "size": 12
+    },
+    "KLTNWIFE": {
+      "addr": "0x051E7E",
+      "size": 5
+    },
+    "KLTOICRSH": {
+      "addr": "0x058D1C",
+      "size": 8
+    },
+    "KLTOSPM_N": {
+      "addr": "0x05105E",
+      "size": 7
+    },
+    "KLTOSPM_TU": {
+      "addr": "0x05106B",
+      "size": 5
+    },
+    "KLTPLHKAB": {
+      "addr": "0x05CD16",
+      "size": 8
+    },
+    "KLTPLSOL": {
+      "addr": "0x05B1B2",
+      "size": 5
+    },
+    "KLTRQINRS": {
+      "addr": "0x04EA2E",
+      "size": 8
+    },
+    "KLTRQOFS": {
+      "addr": "0x04EA40",
+      "size": 8
+    },
+    "KLTSFPABTA": {
+      "addr": "0x052FE5",
+      "size": 12
+    },
+    "KLTSTCONMV": {
+      "addr": "0x04C64A",
+      "size": 12
+    },
+    "KLTSWITCH": {
+      "addr": "0x051074",
+      "size": 3
+    },
+    "KLTTBMH": {
+      "addr": "0x05338E",
+      "size": 8
+    },
+    "KLTTKBKS": {
+      "addr": "0x0522A6",
+      "size": 5
+    },
+    "KLTTOSPM1": {
+      "addr": "0x05107C",
+      "size": 6
+    },
+    "KLTTOSPM2": {
+      "addr": "0x051086",
+      "size": 6
+    },
+    "KLTUMTFUEL": {
+      "addr": "0x050C66",
+      "size": 8
+    },
+    "KLTVDTPR": {
+      "addr": "0x05AB5A",
+      "size": 6
+    },
+    "KLTVGWWPED": {
+      "addr": "0x04E4C1",
+      "size": 6
+    },
+    "KLTVRSTHDR": {
+      "addr": "0x04EB11",
+      "size": 12
+    },
+    "KLTVTSV": {
+      "addr": "0x05F768",
+      "size": 24
+    },
+    "KLTWEHK2K1": {
+      "addr": "0x04E2CC",
+      "size": 12
+    },
+    "KLTWSKWTMS": {
+      "addr": "0x04E68F",
+      "size": 12
+    },
+    "KLTZMSST": {
+      "addr": "0x04EB63",
+      "size": 12
+    },
+    "KLUBLEMX": {
+      "addr": "0x0522B1",
+      "size": 8
+    },
+    "KLUBSTBKS": {
+      "addr": "0x0522C0",
+      "size": 10
+    },
+    "KLVANF": {
+      "addr": "0x05C7F1",
+      "size": 4
+    },
+    "KLVDKPMQ": {
+      "addr": "0x05AB6E",
+      "size": 12
+    },
+    "KLVZATSMSV": {
+      "addr": "0x05E098",
+      "size": 10
+    },
+    "KLVZMSVDCL": {
+      "addr": "0x05E16A",
+      "size": 4
+    },
+    "KLVZMSVT6": {
+      "addr": "0x05E175",
+      "size": 6
+    },
+    "KLVZMSVUB": {
+      "addr": "0x05E188",
+      "size": 10
+    },
+    "KLWBHP2S1": {
+      "addr": "0x04E2DF",
+      "size": 6
+    },
+    "KLWEHP2K1": {
+      "addr": "0x04E2EC",
+      "size": 6
+    },
+    "KLWESABR": {
+      "addr": "0x04E300",
+      "size": 6
+    },
+    "KLWESHXK1": {
+      "addr": "0x04E30D",
+      "size": 6
+    },
+    "KLWFWHK2XS": {
+      "addr": "0x04E31A",
+      "size": 6
+    },
+    "KLWFWHXXS": {
+      "addr": "0x04E327",
+      "size": 6
+    },
+    "KLWFWHXXSO": {
+      "addr": "0x04E334",
+      "size": 6
+    },
+    "KLWGMX": {
+      "addr": "0x04E4D6",
+      "size": 6
+    },
+    "KLWLAFWL": {
+      "addr": "0x04F489",
+      "size": 6
+    },
+    "KLWLLBKHKS": {
+      "addr": "0x0559E0",
+      "size": 6
+    },
+    "KLWMKKHFSO": {
+      "addr": "0x051482",
+      "size": 10
+    },
+    "KLWMKKHHSO": {
+      "addr": "0x05148C",
+      "size": 10
+    },
+    "KLWMKKHVSO": {
+      "addr": "0x051496",
+      "size": 10
+    },
+    "KLWMSABST[0]": {
+      "addr": "0x05E5F4",
+      "size": 4
+    },
+    "KLWMSABST[1]": {
+      "addr": "0x05E602",
+      "size": 4
+    },
+    "KLWNSLBK": {
+      "addr": "0x054A22",
+      "size": 10
+    },
+    "KLWNWSLRE": {
+      "addr": "0x060D4C",
+      "size": 12
+    },
+    "KLWSATAVS": {
+      "addr": "0x04E6AA",
+      "size": 12
+    },
+    "KLWSATWVSO": {
+      "addr": "0x04E6C4",
+      "size": 12
+    },
+    "KLWSTADAP": {
+      "addr": "0x05FB3A",
+      "size": 5
+    },
+    "KLWTDY": {
+      "addr": "0x04E343",
+      "size": 8
+    },
+    "KLWWLFHO": {
+      "addr": "0x054A2C",
+      "size": 8
+    },
+    "KLWWLLBK": {
+      "addr": "0x054A40",
+      "size": 5
+    },
+    "KLZANSFHO": {
+      "addr": "0x0559EF",
+      "size": 8
+    },
+    "KLZGAPS0": {
+      "addr": "0x060DA2",
+      "size": 8
+    },
+    "KLZGAPS1": {
+      "addr": "0x060DAA",
+      "size": 8
+    },
+    "KLZGAPS2": {
+      "addr": "0x060DB2",
+      "size": 8
+    },
+    "KLZGAPS3": {
+      "addr": "0x060DBA",
+      "size": 8
+    },
+    "KLZGLMN": {
+      "addr": "0x060DCC",
+      "size": 8
+    },
+    "KLZKNSADI": {
+      "addr": "0x0548A8",
+      "size": 12
+    },
+    "KLZLBTS": {
+      "addr": "0x059F87",
+      "size": 8
+    },
+    "KL[0]": {
+      "addr": "0x05D4F4",
+      "size": 8
+    },
+    "KL[1]": {
+      "addr": "0x05D4FC",
+      "size": 8
+    },
+    "POABW": {
+      "addr": "0x052417",
+      "size": 1
+    },
+    "POASR": {
+      "addr": "0x05BA2C",
+      "size": 240
+    },
+    "PODSLS": {
+      "addr": "0x04E598",
+      "size": 1
+    },
+    "POFF": {
+      "addr": "0x04E5AD",
+      "size": 1
+    },
+    "POFFS": {
+      "addr": "0x05444A",
+      "size": 1
+    },
+    "POFS": {
+      "addr": "0x0622D2",
+      "size": 2
+    },
+    "PORAMX": {
+      "addr": "0x05C9BA",
+      "size": 2
+    },
+    "PORAMXF": {
+      "addr": "0x05C9BC",
+      "size": 2
+    },
+    "POS": {
+      "addr": "0x05279A",
+      "size": 2
+    },
+    "POSDK": {
+      "addr": "0x05279C",
+      "size": 2
+    },
+    "POSHS": {
+      "addr": "0x05857E",
+      "size": 2
+    },
+    "POTPWM_C": {
+      "addr": "0x0607CC",
+      "size": 1
+    },
+    "POUTTON": {
+      "addr": "0x059260",
+      "size": 12
+    },
+    "PO_UC": {
+      "addr": "0x041B23",
+      "size": 1
+    },
+    "PO_UM": {
+      "addr": "0x0413FC",
+      "size": 1
+    },
+    "POfs_C": {
+      "addr": "0x04115B",
+      "size": 1
+    },
+    "POnDeb_C": {
+      "addr": "0x041140",
+      "size": 1
+    }
+  }
+}
