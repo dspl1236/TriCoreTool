@@ -242,3 +242,36 @@ The 06E906023 ECU is closely related to the Simos8.5 (4G0907551D) in your C7 A6.
 Both are Continental (not Siemens) TriCore ECUs for VAG 3.0T platforms.
 Block layout confirmed from VW_Flash: CBOOT=0x80020000, ASW=0x80080000, CAL=0xA0040000.
 The 06E variant uses different addresses (CAL at 0x80380000) and BCB compression.
+
+### Bench Dump Results (Pflash_ori.bin + D-Flash_ori.bin)
+
+Raw bench dump bypasses BCB compression — fully scannable!
+
+**Pflash_ori.bin:** 4,194,304 bytes (4MB), **D-Flash_ori.bin:** 65,536 bytes (64KB)
+
+Identified as: **MED17.1**, VAG PN: **06E906023A**
+
+MED17 block headers (different from MED17.5!):
+- 0x000000: Absolute Constants (16KB)
+- 0x004000: Customer Block (48KB)
+- 0x018000: Startup (32KB)
+- 0x020000: ASW #0 (3456KB)
+- **No Dataset(0x60) block** — cal data is embedded inside the ASW region
+
+Scanner results:
+- Speed: 1 — **257 km/h** at 0x39DF82 (stock 3.0T SC limit)
+- Ignition: 3 × 12×16 maps (0x0408CC, 0x040A4C, 0x042CD8)
+- VVT: 12 total, 4 high-confidence (12×12 cam timing)
+- Boost: 2 — 1145-1495 mbar target maps
+- AOUV: 2 — **universal fingerprint confirmed** (14482/609/69/130)
+- DTC: 5 blocks (1770 + 439 + 128 switches)
+
+Preset results on bench dump:
+- Oil pressure: **2/2 ✓** — POELNMOT/POELMILSOL at 0x0282EA
+- VVT disable: **17/22 ✓** — 4 cam maps zeroed
+- Speed remove: 0/1 — found but context fingerprint pattern doesn't match MED17.1
+- Torque raise: pending (scanner finds maps but preset matching needs tuning)
+
+**AOUV universal calibration now confirmed across 5 engine families:**
+06J (EA888 2.0T), 07K (2.5L 5-cyl), 8J0 (TT), 1K0 (Golf V), **06E (3.0T SC)**
+All use identical values: POELNMOT=1954 RPM, POELMILSOL=609 (60.9 Nm)
