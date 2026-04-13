@@ -139,19 +139,41 @@ def apply_preset(data: bytearray, preset: StandalonePreset,
 def _apply_scalar(data: bytearray, pp, speed_hits, aouv_hits) -> PatchResult:
     """Apply a scalar value patch."""
     if pp.name == "speed_limiter":
-        # Use scanner-found speed limiter address
-        ctx = [h for h in speed_hits if "context fingerprint" in h.description]
-        if ctx:
-            addr = ctx[0].offset
+        # Find best speed limiter: prefer context fingerprint, then confirmed,
+        # then high, then medium — covers all MED17 variants
+        best = None
+        for priority in ["context fingerprint", "confirmed", "high", "medium"]:
+            for h in speed_hits:
+                if priority in h.description or h.confidence == priority:
+                    best = h
+                    break
+            if best:
+                break
+
+        # Additional filter: value should be a plausible speed limit (100-350 km/h)
+        if best:
+            val = struct.unpack_from("<H", data, best.offset)[0]
+            if val < 10000 or val > 35000:  # 100-350 km/h range
+                best = None
+
+        if best:
+            addr = best.offset
             old_val = struct.unpack_from("<H", data, addr)[0]
             new_val = int(pp.target_value) if pp.target_value else 65535
             struct.pack_into("<H", data, addr, new_val)
+
+            # Also patch any doubled value at addr+2 (common pattern)
+            if addr + 2 < len(data):
+                next_val = struct.unpack_from("<H", data, addr + 2)[0]
+                if next_val == old_val:
+                    struct.pack_into("<H", data, addr + 2, new_val)
+
             return PatchResult(
                 param_name=pp.name, action=pp.action, success=True,
                 address=addr, size_bytes=2,
                 old_value=f"{old_val/100:.1f} km/h",
                 new_value=f"{new_val/100:.1f} km/h",
-                notes="Speed limiter patched via scanner address",
+                notes=f"Speed limiter patched [{best.confidence}]",
             )
 
     elif pp.name == "POELNMOT":
