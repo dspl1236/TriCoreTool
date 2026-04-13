@@ -325,65 +325,74 @@ def _apply_copy_map(data: bytearray, pp, torque_hits) -> PatchResult:
 def _apply_disable_cd(data: bytearray, pp, primary_dtc) -> PatchResult:
     """Disable a diagnostic code by zeroing its DFC switch.
 
-    Uses DAMOS address database to find exact byte position for each CD code.
-    Falls back to scanner-found DTC block + offset calculation if DAMOS
-    profile is not available for this SW version.
+    Strategy:
+      1. DAMOS direct address (for CCZB SW version where cal starts at 0x040000)
+      2. Cal-relative offset (for other SW versions / binary sizes)
+         CD block lives at cal_start + 0x0191A6, same relative position
     """
     from tricoretool.damos_db import DAMOS_CCZB
+    from tricoretool.scanner import find_cal_range
 
-    # Strategy 1: DAMOS direct address lookup (most reliable)
-    cd_addr = DAMOS_CCZB.cd_codes.get(pp.name, 0)
-    if cd_addr and cd_addr < len(data):
-        old_val = data[cd_addr]
-        if old_val == 0x00:
-            return PatchResult(
-                param_name=pp.name, action=pp.action, success=True,
-                address=cd_addr, size_bytes=1,
-                old_value="already disabled",
-                new_value="0x00 (disabled)",
-                notes=f"CD already off — {pp.notes}",
-            )
-        data[cd_addr] = 0x00
+    # Get DAMOS address for this CD code (reference address for CCZB)
+    damos_addr = DAMOS_CCZB.cd_codes.get(pp.name, 0)
+    if not damos_addr:
+        return PatchResult(
+            param_name=pp.name, action=pp.action, success=False,
+            notes=f"CD {pp.name} not in DAMOS profile",
+        )
+
+    # Calculate the cal-relative offset from CCZB reference
+    CCZB_CAL_START = 0x040000
+    cd_rel_offset = damos_addr - CCZB_CAL_START
+
+    # Find this binary's cal start
+    cal_start, _ = find_cal_range(bytes(data))
+    cd_addr = cal_start + cd_rel_offset
+
+    if cd_addr >= len(data) or cd_addr < 0:
+        return PatchResult(
+            param_name=pp.name, action=pp.action, success=False,
+            notes=f"CD {pp.name} address 0x{cd_addr:06X} out of range",
+        )
+
+    old_val = data[cd_addr]
+    if old_val == 0x00:
         return PatchResult(
             param_name=pp.name, action=pp.action, success=True,
             address=cd_addr, size_bytes=1,
-            old_value=f"0x{old_val:02X} (enabled)",
+            old_value="already disabled",
             new_value="0x00 (disabled)",
-            notes=f"CD disabled via DAMOS — {pp.notes}",
+            notes=f"CD already off — {pp.notes}",
         )
 
-    # Strategy 2: Check if the CD code exists elsewhere in the DAMOS
-    # contiguous block (0x0591A6-0x0591F2 on CCZB) by scanning for it
-    # in the primary DTC block region found by scanner
-    if primary_dtc:
-        # The CCZB CD block starts at 0x0591A6. If scanner found a DTC
-        # block near this range, try to match
-        for block in primary_dtc if isinstance(primary_dtc, list) else [primary_dtc]:
-            block_addr = block.address if hasattr(block, 'address') else 0
-            # Check if the DAMOS CD range overlaps with scanner block
-            if block_addr and 0x058000 <= block_addr <= 0x05A000:
-                # This block is in the CD region — but we don't know
-                # which byte is which CD code without DAMOS
-                pass
-
+    data[cd_addr] = 0x00
     return PatchResult(
-        param_name=pp.name, action=pp.action, success=False,
-        notes=f"CD {pp.name} not in DAMOS profile for this SW — use DTC tab",
+        param_name=pp.name, action=pp.action, success=True,
+        address=cd_addr, size_bytes=1,
+        old_value=f"0x{old_val:02X} (enabled)",
+        new_value="0x00 (disabled)",
+        notes=f"CD disabled (cal+0x{cd_rel_offset:06X}) — {pp.notes}",
     )
 
 
 def _apply_disable_cw(data: bytearray, pp) -> PatchResult:
-    """Disable a CW codeword using DAMOS address."""
+    """Disable a CW codeword using cal-relative offset from DAMOS."""
     from tricoretool.damos_db import DAMOS_CCZB
+    from tricoretool.scanner import find_cal_range
 
-    cw_addr = DAMOS_CCZB.cw_codes.get(pp.name)
-    if cw_addr is None:
+    damos_addr = DAMOS_CCZB.cw_codes.get(pp.name)
+    if damos_addr is None:
         return PatchResult(
             param_name=pp.name, action=pp.action, success=False,
             notes=f"CW {pp.name} not in DAMOS profile",
         )
 
-    if cw_addr >= len(data):
+    CCZB_CAL_START = 0x040000
+    cw_rel_offset = damos_addr - CCZB_CAL_START
+    cal_start, _ = find_cal_range(bytes(data))
+    cw_addr = cal_start + cw_rel_offset
+
+    if cw_addr >= len(data) or cw_addr < 0:
         return PatchResult(
             param_name=pp.name, action=pp.action, success=False,
             notes=f"CW {pp.name} address 0x{cw_addr:06X} out of range",
@@ -405,7 +414,7 @@ def _apply_disable_cw(data: bytearray, pp) -> PatchResult:
         address=cw_addr, size_bytes=1,
         old_value=f"0x{old_val:02X} (enabled)",
         new_value="0x00 (disabled)",
-        notes=f"CW disabled via DAMOS — {pp.notes}",
+        notes=f"CW disabled (cal+0x{cw_rel_offset:06X}) — {pp.notes}",
     )
 
 
