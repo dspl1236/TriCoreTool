@@ -627,7 +627,7 @@ def cmd_frf(args):
     """Decrypt FRF files and extract flash blocks."""
     import glob
 
-    from tricoretool.frf_extract import process_frf
+    from tricoretool.frf_extract import frf_to_binary, process_frf
 
     files = []
     for path in args.files:
@@ -642,20 +642,111 @@ def cmd_frf(args):
         return
 
     out_dir = args.output or "frf_output"
+    do_scan = getattr(args, 'scan', False)
 
     for frf_path in files:
         name = os.path.basename(frf_path)
-        result = process_frf(frf_path, output_dir=out_dir)
-        if result.success:
-            n_enc = sum(1 for b in result.blocks if b.is_encrypted)
-            total_kb = sum(b.size for b in result.blocks) // 1024
-            hw = result.hw_number or "?"
-            print(f"  ✓ {name}: HW={hw}, {len(result.blocks)} blocks ({total_kb}KB), "
-                  f"{n_enc} encrypted")
+
+        # Full decrypt pipeline
+        binary = frf_to_binary(frf_path)
+        if binary:
+            print(f"  ✓ {name}: {len(binary):,} bytes decrypted")
+
+            # Save decrypted binary
+            os.makedirs(out_dir, exist_ok=True)
+            bin_name = name.replace(".frf", ".bin").replace("FL_", "")
+            out_path = os.path.join(out_dir, bin_name)
+            with open(out_path, "wb") as f:
+                f.write(binary)
+            print(f"    Saved: {out_path}")
+
+            # Scan if requested
+            if do_scan:
+                from tricoretool.scanner import scan_binary
+                results = scan_binary(binary)
+                vvt_hi = len([v for v in results.vvt_maps
+                              if v.confidence == "high"])
+                print(f"    Speed: {len(results.speed_limiters)}, "
+                      f"Ign: {len(results.ignition_maps)}, "
+                      f"VVT: {vvt_hi}, "
+                      f"AOUV: {len(results.aouv_blocks)}, "
+                      f"DTC: {len(results.dtc_blocks)}")
         else:
-            print(f"  ✗ {name}: {result.error}")
+            # Fallback to block-level extraction without AES decrypt
+            result = process_frf(frf_path, output_dir=out_dir)
+            if result.success:
+                n_enc = sum(1 for b in result.blocks if b.is_encrypted)
+                total_kb = sum(b.size for b in result.blocks) // 1024
+                hw = result.hw_number or "?"
+                print(f"  ○ {name}: HW={hw}, {len(result.blocks)} blocks "
+                      f"({total_kb}KB), {n_enc} still encrypted")
+            else:
+                print(f"  ✗ {name}: {result.error}")
 
     print(f"\nOutput: {out_dir}/")
+
+
+def cmd_preset(args):
+    """Apply standalone ECU presets."""
+    from tricoretool.standalone_presets import PRESETS, list_presets
+
+    if args.list:
+        print("Available standalone presets:\n")
+        for key, name, category in list_presets():
+            preset = PRESETS[key]
+            n_params = len(preset.params)
+            reqs = f" (requires: {', '.join(preset.requires)})" if preset.requires else ""
+            print(f"  {key:<22s} {name}")
+            print(f"  {'':22s} {preset.description[:70]}")
+            print(f"  {'':22s} {n_params} params, category: {category}{reqs}")
+            print()
+        return
+
+    if not args.file or not args.apply:
+        print("Usage: tricoretool preset FILE --apply PRESET [PRESET ...]")
+        print("       tricoretool preset --list")
+        return
+
+    # Load binary (supports .bin, .sgo, .frf)
+    from tricoretool.patch_engine import PatchEngine
+    engine = PatchEngine()
+    try:
+        info = engine.load(args.file)
+    except Exception as e:
+        print(f"  ✗ Load failed: {e}")
+        return
+
+    variant = info.variant.name if info.variant else "Unknown"
+    print(f"  Loaded: {os.path.basename(args.file)} ({len(engine.data):,} bytes) — {variant}")
+
+    from tricoretool.preset_engine import apply_preset, format_apply_result
+
+    for key in args.apply:
+        if key not in PRESETS:
+            print(f"  ✗ Unknown preset: {key}")
+            print(f"    Available: {', '.join(PRESETS.keys())}")
+            continue
+
+        preset = PRESETS[key]
+        # Check prerequisites
+        for req in preset.requires:
+            if req not in args.apply:
+                print(f"  ⚠ {preset.name} requires '{req}' — adding automatically")
+                args.apply.append(req)
+
+        result = apply_preset(engine.data, preset, raise_factor=args.factor)
+        print(format_apply_result(result))
+        print()
+
+    if args.fix_checksums:
+        from tricoretool.checksum_correction import correct_checksums
+        cs = correct_checksums(engine.data)
+        print(f"  Checksums: {cs.valid_after}/{cs.total_structures} valid")
+
+    out_path = args.output or args.file + ".patched.bin"
+    with open(out_path, "wb") as f:
+        f.write(engine.data)
+    print(f"  ✓ Saved: {out_path}")
 
 
 def cmd_cal(args):
@@ -830,6 +921,22 @@ def main():
         help="Decrypt FRF files and extract flash blocks")
     p_frf.add_argument("files", nargs="+", help="FRF file(s) or directory")
     p_frf.add_argument("-o", "--output", help="Output directory (default: frf_output)")
+    p_frf.add_argument("--scan", action="store_true",
+        help="Scan decrypted binary for calibration maps")
+
+    # ── preset: apply standalone presets ──
+    p_preset = sub.add_parser("preset",
+        help="Apply standalone ECU presets (VVT disable, torque unlimit, etc.)")
+    p_preset.add_argument("--list", action="store_true",
+        help="List available presets")
+    p_preset.add_argument("file", nargs="?", help="Binary file to patch (.bin/.sgo/.frf)")
+    p_preset.add_argument("--apply", nargs="+", metavar="PRESET",
+        help="Preset(s) to apply (e.g. vvt_disable torque_unlimit)")
+    p_preset.add_argument("--factor", type=float, default=1.2,
+        help="Raise factor for torque/boost (default: 1.20 = +20%%)")
+    p_preset.add_argument("--fix-checksums", action="store_true",
+        help="Correct checksums after patching")
+    p_preset.add_argument("-o", "--output", help="Output file path")
 
     args = parser.parse_args()
 
@@ -858,6 +965,7 @@ def main():
         "swap": cmd_swap,
         "cal": cmd_cal,
         "frf-extract": cmd_frf,
+        "preset": cmd_preset,
     }
 
     if args.command in commands:
