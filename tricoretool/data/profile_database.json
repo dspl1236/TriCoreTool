@@ -1,11 +1,11 @@
 {
   "version": "0.6.5",
-  "last_updated": "2024-10-02",
+  "last_updated": "2024-10-02 VW flashdaten",
   "total_engine_families": 13,
   "total_confirmed_profiles": 10,
   "families": {
     "06J": {
-      "description": "VW Golf GTI / Audi A4 2.0T EA113 (MED17.5)",
+      "description": "2.0T EA113/EA888 gen1/2 (Golf 6 GTI, Audi A3/TT)",
       "processor": "TC1766",
       "ecus": [
         "MED17.5"
@@ -16,11 +16,14 @@
       "aouv_pct": 100,
       "emissions_pct": 100,
       "speed_scan": "confirmed",
-      "notes": "Reference family \u2014 all scanners validated"
+      "notes": "Confirmed scanner baseline",
+      "variant": "MED17.5",
+      "encrypt": "none",
+      "speed_scanner": "pattern_A"
     },
     "07K": {
-      "description": "VW Golf R / Audi TTS 2.5L 5-cyl (MED17.1.6)",
-      "processor": "TC1797",
+      "description": "2.5L 5cyl EA855 (Audi TT RS, R8)",
+      "processor": "TC1766",
       "ecus": [
         "MED17.1.6"
       ],
@@ -28,33 +31,40 @@
       "files": 45,
       "cd_block_pct": 100,
       "aouv_pct": 100,
-      "speed_scan": "confirmed"
+      "speed_scan": "confirmed",
+      "variant": "MED17.5",
+      "encrypt": "none",
+      "speed_scanner": "pattern_A"
     },
     "06E": {
-      "description": "Audi S4/S5/A6 3.0T SC V6 (MED17.1.6)",
+      "description": "3.0T SC V6 EA837 (Audi S4/S5 B8)",
       "processor": "TC1797",
       "ecus": [
         "MED17.1.6"
       ],
       "format": "FRF",
-      "encrypt": "0x01",
+      "encrypt": "0x11_BCB",
       "files": 18,
       "cd_block_pct": 100,
-      "speed_scan": "confirmed"
+      "speed_scan": "confirmed",
+      "variant": "MED17.1",
+      "speed_scanner": "pattern_A"
     },
     "03H": {
-      "description": "Porsche Cayenne / VW Phaeton 3.6 VR6 (MED17.1/MED9.1)",
-      "processor": "TC1797/MPC5567",
+      "description": "3.6 VR6 EA390 (Porsche Cayenne / VW Phaeton)",
+      "processor": "TC1797",
       "ecus": [
         "MED17.1",
         "MED9.1"
       ],
-      "format": "SGO+FRF",
+      "format": "FRF/SGO",
       "files": 104,
-      "notes": "03H906023=MED17.1 (works), 03H906026=MED9.1 (separate tool)"
+      "notes": "03H906023=MED17.1 (works), 03H906026=MED9.1 (separate tool)",
+      "variant": "MED17.1",
+      "encrypt": "0x11_BCB"
     },
     "07P": {
-      "description": "Audi S6/S8 4.2 V8 FSI (MED17.1)",
+      "description": "4.2 V8 EA824 (Audi S6/S8 C6)",
       "processor": "TC1797",
       "ecus": [
         "MED17.1"
@@ -63,11 +73,13 @@
       "encrypt": "0x11_BCB",
       "files": 18,
       "cd_block_pct": 100,
-      "speed_scan": "confirmed"
+      "speed_scan": "confirmed",
+      "variant": "MED17.1",
+      "speed_scanner": "pattern_A"
     },
     "03L": {
-      "description": "VW Golf / Passat EA189 2.0 TDI (EDC17C46/C54)",
-      "processor": "TC1797",
+      "description": "2.0 TDI EA189 (Golf 6/Passat/Tiguan \u2014 Dieselgate era)",
+      "processor": "TC1796",
       "ecus": [
         "EDC17C46",
         "EDC17C54"
@@ -76,10 +88,13 @@
       "files": 300,
       "cd_block_pct": 100,
       "speed_scan": "confirmed",
-      "notes": "DPF/EGR presets target family"
+      "notes": "DPF/EGR presets target family",
+      "variant": "EDC17C46",
+      "encrypt": "none",
+      "speed_scanner": "pattern_A"
     },
     "4G0": {
-      "description": "Audi A6/A7 C7 3.0 TDI (EDC17CP44)",
+      "description": "Audi A6/A7 C7 3.0 TDI V6",
       "processor": "TC1797",
       "ecus": [
         "EDC17CP44"
@@ -89,10 +104,11 @@
       "files": 20,
       "cd_block_pct": 100,
       "speed_scan": "confirmed",
-      "notes": "DPF/EGR preset candidate"
+      "notes": "DPF/EGR preset candidate",
+      "variant": "EDC17CP44"
     },
     "4H0": {
-      "description": "Audi A8 D4 4.2 TDI (EDC17CP44)",
+      "description": "Audi A8 D4 4.2 TDI / 3.0 TDI",
       "processor": "TC1797",
       "ecus": [
         "EDC17CP44"
@@ -100,10 +116,11 @@
       "format": "FRF",
       "encrypt": "0x11_BCB",
       "files": 20,
-      "notes": "Sub-family of 4G0"
+      "notes": "Sub-family of 4G0",
+      "variant": "EDC17CP44"
     },
     "8J0": {
-      "description": "Audi TT 8J 2.0T TFSI (MED17.5)",
+      "description": "Audi TT (8J) 2.0T TFSI",
       "processor": "TC1766",
       "ecus": [
         "MED17.5"
@@ -112,35 +129,76 @@
       "files": 8,
       "cd_block_pct": 100,
       "aouv_pct": 100,
-      "emissions_pct": 100
+      "emissions_pct": 100,
+      "variant": "MED17.5",
+      "encrypt": "none",
+      "speed_scanner": "pattern_A"
     },
     "1K0": {
-      "description": "VW Golf V / Jetta 2.0T (MED17.5 / MED9.1)",
-      "processor": "TC1766/MPC5566",
+      "description": "VW Golf V / Jetta 2.0T",
+      "processor": "TC1766",
       "ecus": [
         "MED17.5",
         "MED9.1"
       ],
       "format": "SGO",
       "files": 2,
-      "notes": "MED9.1 variant: no AOUV"
+      "notes": "MED9.1 variant: no AOUV",
+      "variant": "MED17.5 / MED9.1",
+      "encrypt": "none"
     },
     "06K": {
-      "description": "VW Golf VII / Audi A3 EA888 gen3 2.0T (MED17.5.25)",
-      "processor": "TC1766B",
-      "ecus": [
-        "MED17.5.25"
-      ],
+      "description": "2.0T EA888 gen3 MED17.5 (Golf 7 GTI, Audi A3 8V)",
+      "files": 6,
+      "processor": "TC1766",
+      "variant": "MED17.5",
       "format": "FRF",
       "encrypt": "0x2A_BCB",
-      "files": 6,
-      "cd_block_pct": 100,
-      "speed_scan": "FRF_block_mode",
-      "confirmed_offsets": {
-        "vmax_EU_256": "FD_02+0x000A1C (25600 = 256 km/h)",
-        "vmax_US_192": "FD_02+0x00126A (19200 = 192 km/h)"
-      },
-      "notes": "5-block FRF (163KB+3.4MB+3.7MB+12KB+786KB). AES keys unknown for 04E/05E variants."
+      "speed_scanner": "pattern_D",
+      "block_layout": "5 blocks (FD_01 boot 160KB, FD_02 main 3.4MB, FD_03 cal 3.7MB, FD_04 DFLASH 16KB, FD_05 ext 768KB)",
+      "speed_limit_block": "FD_02",
+      "notes": "EU=256 km/h, US=192 km/h. AES key unknown for 05E/04E/04L/05L variants.",
+      "confirmed_sw": [
+        "06K906016B_9610 (US 192)",
+        "06K906016C_9609 (EU 256)",
+        "06K906016G_2439 (195)"
+      ],
+      "source": "2024 VW flashdaten Oct"
+    },
+    "04E": {
+      "description": "1.4 TSI EA211 MED17.x (Golf 7 base/Polo)",
+      "format": "FRF",
+      "encrypt": "0x2A_AES_unknown",
+      "status": "AES key unknown \u2014 decryption pending",
+      "source": "2024 VW flashdaten Oct"
+    },
+    "04L": {
+      "description": "2.0 TDI EA288 EDC17 (Golf 7/Passat B8 diesel)",
+      "format": "FRF",
+      "encrypt": "0xA1_AES_unknown",
+      "status": "AES key unknown \u2014 decryption pending",
+      "source": "2024 VW flashdaten Oct"
+    },
+    "05L": {
+      "description": "3.0 TDI V6 EA897 (Audi A4/A6 B9)",
+      "format": "FRF",
+      "encrypt": "0x2A_AES_unknown",
+      "status": "AES key unknown \u2014 decryption pending",
+      "source": "2024 VW flashdaten Oct"
+    },
+    "05E": {
+      "description": "2.0T EA888 gen3b MED17.x (Golf 7 R / S3 8V late)",
+      "format": "FRF",
+      "encrypt": "0x2A_AES_unknown",
+      "status": "AES key unknown \u2014 decryption pending",
+      "source": "2024 VW flashdaten Oct"
+    },
+    "04C": {
+      "description": "1.0 TSI EA211 MED17.x (Polo / Up!)",
+      "format": "FRF",
+      "encrypt": "0xA1_AES_unknown",
+      "status": "AES key unknown \u2014 decryption pending",
+      "source": "2024 VW flashdaten Oct"
     }
   },
   "tested_frfs": [
@@ -243,7 +301,7 @@
       "files_vw2024": 147
     }
   },
-  "total": 11,
+  "total": 768,
   "blocked_total": 5,
   "vw2024_flashdaten": {
     "extracted": "D:/ECU FLASH/Flashdaten_Volkswagen_20241002",

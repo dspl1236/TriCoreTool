@@ -366,35 +366,57 @@ def find_speed_limiter(data: bytes,
             value_range=(val, val),
         ))
 
-    # FRF block mode: permissive single-value scan (search_start=0 signals FRF context)
-    # The strict pre/post SGO patterns don't match EA888 gen3 FRF calibration layout.
-    # Use lower confidence; deduplicate against existing hits.
-    if not apply_addr_filter:  # only in FRF block mode
-        existing_offsets = {c.offset for c in candidates}
-        for i in range(search_start, search_end, 2):
-            if i in existing_offsets:
-                continue
-            val = struct.unpack_from("<H", data, i)[0]
-            if not (15000 <= val <= 26000) or val in FALSE_POS_VALS:
-                continue
-            # Require 8+ zero bytes immediately before (isolation check)
-            pre = data[max(0, i - 10):i]
-            if pre.count(b'\x00') < 8:
-                continue
-            # Skip if same value already found at a nearby offset (duplicates)
-            if any(abs(c.offset - i) < 32 and c.value_range[0] == val
-                   for c in candidates):
-                continue
-            kmh = val / 100.0
-            candidates.append(MapCandidate(
-                "VMAX_SPEED_LIMITER",
-                offset=i,
-                size_bytes=2,
-                confidence="low",
-                description=f"Speed limiter candidate: {kmh:.1f} km/h (FRF zero-isolated)",
-                encoding="uint16 LE, km/h × 100",
-                value_range=(val, val),
-            ))
+    # Pattern D: EA888 gen3 / 06K FRF style — isolated market speed, zero pre,
+    # small-or-zero post (no adjacent RPM table).  Catches EU 256 km/h, US 192 km/h,
+    # and other market variants where the limiter sits alone in sparse cal data.
+    # Only fires when NOT already found by Patterns A–C (dedup by offset).
+    MARKET_SPEEDS = {
+        19200,          # 192 km/h  US/global
+        19500,          # 195 km/h  specific markets
+        20000,          # 200 km/h
+        24000,          # 240 km/h
+        24500,          # 245 km/h
+        25000,          # 250 km/h  DE/EU standard
+        25500,          # 255 km/h
+        25600,          # 256 km/h  newer EA888 gen3 EU
+        26000,          # 260 km/h
+    }
+    found_offsets = {c.offset for c in candidates}
+
+    for i in range(search_start, search_end, 2):
+        if i in found_offsets:
+            continue
+        val = struct.unpack_from("<H", data, i)[0]
+        if val not in MARKET_SPEEDS:
+            continue
+        if val in FALSE_POS_VALS:
+            continue
+
+        # Require 8+ zero bytes in preceding 10 bytes
+        if i < 10:
+            continue
+        pre10 = data[i - 10:i]
+        if pre10.count(0x00) < 8:
+            continue
+
+        # Post: first two words must be small (≤ 1000) — no RPM table follows
+        if i + 6 > len(data):
+            continue
+        post1 = struct.unpack_from("<H", data, i + 2)[0]
+        post2 = struct.unpack_from("<H", data, i + 4)[0]
+        if post1 > 1000 or post2 > 1000:
+            continue
+
+        kmh = val / 100.0
+        candidates.append(MapCandidate(
+            "VMAX_SPEED_LIMITER",
+            offset=i,
+            size_bytes=2,
+            confidence="medium",
+            description=f"Speed limiter candidate: {kmh:.1f} km/h (pattern D, isolated market speed)",
+            encoding="uint16 LE, km/h × 100",
+            value_range=(val, val),
+        ))
 
     return candidates
 
