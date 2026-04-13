@@ -428,6 +428,38 @@ PROFILE_07K906055M = FirmwareProfile(
 FIRMWARE_PROFILES: dict[str, FirmwareProfile] = {
     "06J906026AF": PROFILE_06J906026AF,
     "07K906055M": PROFILE_07K906055M,
+    "06E906023A": FirmwareProfile(
+        vag_pn="06E906023A",
+        bosch_hw="1037517998",
+        sw_version="06E906023A",
+        ecu_variant="MED17.1",
+        processor="TC1797",
+        flash_size=4194304,
+        description="Audi 3.0T TFSI Supercharged (C7 A6/A7/A8)",
+        maps=[],
+        patches={},
+        notes=(
+            "MED17.1 TC1797 4MB PFLASH + 64KB DFLASH. "
+            "Speed 257 km/h @ 0x39DF82. AOUV @ 0x0282EA. "
+            "No Dataset(0x60) block. 06E FRF: BCB compressed. "
+            "Bench dump fully scannable."
+        ),
+    ),
+    "03H906023A": FirmwareProfile(
+        vag_pn="03H906023A",
+        bosch_hw="1037517998",
+        sw_version="03H906023A",
+        ecu_variant="MED17.1",
+        processor="TC1797",
+        flash_size=4194304,
+        description="Porsche Cayenne V6 (92A)",
+        maps=[],
+        patches={},
+        notes=(
+            "MED17.1 TC1797 4MB. Speed 180 km/h. AOUV @ 0x027402. "
+            "Same block layout as 06E. 2011+2013 bench dumps validated."
+        ),
+    ),
 }
 
 
