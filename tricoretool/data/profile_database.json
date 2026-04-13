@@ -1,1020 +1,283 @@
 {
-  "total": 169,
-  "sampled_from": 230,
-  "cd_pct": 100,
-  "aouv_pct": 100,
-  "variants": {
-    "MED17.1": 4,
-    "MED17.5": 32,
-    "MED17.5.2": 43,
-    "ME17.5.6": 45
+  "version": "0.6.5",
+  "last_updated": "2026-04-13",
+  "summary": {
+    "total_files": 504,
+    "total_engine_families": 9,
+    "ecu_variants": [
+      "MED17.1",
+      "MED17.5",
+      "MED17.5.2",
+      "ME17.5.6",
+      "MED9.1",
+      "EDC17C46",
+      "EDC17CP04"
+    ]
   },
-  "base_pns": [
-    "03H906023",
-    "06E906023",
-    "06J906021",
-    "06J906026",
-    "06J906027",
-    "06J907309",
-    "07K906055"
-  ],
-  "profiles": [
-    {
-      "file": "06J906021B__6991.sgo",
-      "pn": "06J906021B",
-      "variant": "MED17.1",
-      "size": 2097152,
-      "cd_block": true,
-      "aouv": true
-    },
-    {
-      "file": "06J906026AA_4303.sgo",
-      "pn": "06J906026D",
-      "variant": "MED17.5",
-      "size": 1540096,
-      "cd_block": true,
-      "aouv": true
-    },
-    {
-      "file": "06J906026AC_2938.sgo",
-      "pn": "06J906026B",
-      "variant": "MED17.5",
-      "size": 1540096,
-      "cd_block": true,
-      "aouv": true
-    },
-    {
-      "file": "06J906026AF_4060.sgo",
-      "pn": "06J906026AFB",
-      "variant": "MED17.5",
-      "size": 1540096,
-      "cd_block": true,
-      "aouv": true
-    },
-    {
-      "file": "06J906026AR_5271.sgo",
-      "pn": "06J906026D",
-      "variant": "MED17.5",
-      "size": 1540096,
-      "cd_block": true,
-      "aouv": true
-    },
-    {
-      "file": "06J906026BE_4064.sgo",
-      "pn": "06J906026AFB",
-      "variant": "MED17.5",
-      "size": 1540096,
-      "cd_block": true,
-      "aouv": true
-    },
-    {
-      "file": "06J906026BK_3246.sgo",
-      "pn": "06J906026B",
-      "variant": "MED17.5",
-      "size": 1540096,
-      "cd_block": true,
-      "aouv": true
-    },
-    {
-      "file": "06J906026BM_3946.sgo",
-      "pn": "06J906026D",
-      "variant": "MED17.5",
-      "size": 1540096,
-      "cd_block": true,
-      "aouv": true
-    },
-    {
-      "file": "06J906026BP_3510.sgo",
-      "pn": "06J906026D",
-      "variant": "MED17.5",
-      "size": 1540096,
-      "cd_block": true,
-      "aouv": true
-    },
-    {
-      "file": "06J906026CA_7218.sgo",
-      "pn": "06J906026B",
-      "variant": "MED17.5",
-      "size": 1540096,
-      "cd_block": true,
-      "aouv": true
-    },
-    {
-      "file": "06J906026CD_4583.sgo",
-      "pn": "06J906026D",
-      "variant": "MED17.5",
-      "size": 1540096,
-      "cd_block": true,
-      "aouv": true
-    },
-    {
-      "file": "06J906026CF_4305.sgo",
-      "pn": "06J906026D",
-      "variant": "MED17.5",
-      "size": 1540096,
-      "cd_block": true,
-      "aouv": true
-    },
-    {
-      "file": "06J906026CH_3184.sgo",
-      "pn": "06J906026D",
-      "variant": "MED17.5",
-      "size": 1540096,
-      "cd_block": true,
-      "aouv": true
-    },
-    {
-      "file": "06J906026CJ_4307.sgo",
-      "pn": "06J906026D",
-      "variant": "MED17.5",
-      "size": 1540096,
-      "cd_block": true,
-      "aouv": true
-    },
-    {
-      "file": "06J906026CM_7220.sgo",
-      "pn": "06J906026B",
-      "variant": "MED17.5",
-      "size": 1540096,
-      "cd_block": true,
-      "aouv": true
-    },
-    {
-      "file": "06J906026CT_6996.sgo",
-      "pn": "06J906026AFB",
-      "variant": "MED17.5",
-      "size": 1540096,
-      "cd_block": true,
-      "aouv": true
-    },
-    {
-      "file": "06J906026DN_6989.sgo",
-      "pn": "06J906026DA",
-      "variant": "MED17.5",
-      "size": 1540096,
-      "cd_block": true,
-      "aouv": true
-    },
-    {
-      "file": "06J906026DP_6988.sgo",
-      "pn": "06J906026DA",
-      "variant": "MED17.5",
-      "size": 1540096,
-      "cd_block": true,
-      "aouv": true
-    },
-    {
-      "file": "06J906026DQ_6995.sgo",
-      "pn": "06J906026DA",
-      "variant": "MED17.5",
-      "size": 1540096,
-      "cd_block": true,
-      "aouv": true
-    },
-    {
-      "file": "06J906026D__3945.sgo",
-      "pn": "06J906026D",
-      "variant": "MED17.5",
-      "size": 1540096,
-      "cd_block": true,
-      "aouv": true
-    },
-    {
-      "file": "06J906026EH_8502.sgo",
-      "pn": "06J906026DA",
-      "variant": "MED17.5",
-      "size": 1540096,
-      "cd_block": true,
-      "aouv": true
-    },
-    {
-      "file": "06J906026ER_5770.sgo",
-      "pn": "06J906026ER",
-      "variant": "MED17.5",
-      "size": 1540096,
-      "cd_block": true,
-      "aouv": true
-    },
-    {
-      "file": "06J906026FF_6998.sgo",
-      "pn": "06J906026D",
-      "variant": "MED17.5",
-      "size": 1540096,
-      "cd_block": true,
-      "aouv": true
-    },
-    {
-      "file": "06J906026FM_7679.sgo",
-      "pn": "06J906026FM",
-      "variant": "MED17.5",
-      "size": 1540096,
-      "cd_block": true,
-      "aouv": true
-    },
-    {
-      "file": "06J906026F__8216.sgo",
-      "pn": "06J906026AFB",
-      "variant": "MED17.5",
-      "size": 1540096,
-      "cd_block": true,
-      "aouv": true
-    },
-    {
-      "file": "06J906026G__4297.sgo",
-      "pn": "06J906026AFB",
-      "variant": "MED17.5",
-      "size": 1540096,
-      "cd_block": true,
-      "aouv": true
-    },
-    {
-      "file": "06J906026H__4298.sgo",
-      "pn": "06J906026AFB",
-      "variant": "MED17.5",
-      "size": 1540096,
-      "cd_block": true,
-      "aouv": true
-    },
-    {
-      "file": "06J906026T__4302.sgo",
-      "pn": "06J906026D",
-      "variant": "MED17.5",
-      "size": 1540096,
-      "cd_block": true,
-      "aouv": true
-    },
-    {
-      "file": "06J906026___6974.sgo",
-      "pn": "06J906026B",
-      "variant": "MED17.5",
-      "size": 1540096,
-      "cd_block": true,
-      "aouv": true
-    },
-    {
-      "file": "06J906027AB_7506.sgo",
-      "pn": "06J906027AB",
-      "variant": "MED17.5.2",
-      "size": 2097152,
-      "cd_block": true,
-      "aouv": true
-    },
-    {
-      "file": "06J906027AE_2909.sgo",
-      "pn": "06J906027AE",
-      "variant": "MED17.5.2",
-      "size": 2097152,
-      "cd_block": true,
-      "aouv": true
-    },
-    {
-      "file": "06J906027AJ_2577.sgo",
-      "pn": "06J906027AJ",
-      "variant": "MED17.5.2",
-      "size": 2097152,
-      "cd_block": true,
-      "aouv": true
-    },
-    {
-      "file": "06J906027AM_8329.sgo",
-      "pn": "06J906027AM",
-      "variant": "MED17.5.2",
-      "size": 2097152,
-      "cd_block": true,
-      "aouv": true
-    },
-    {
-      "file": "06J906027BE_9971.sgo",
-      "pn": "06J906027BE",
-      "variant": "MED17.5.2",
-      "size": 2097152,
-      "cd_block": true,
-      "aouv": true
-    },
-    {
-      "file": "06J906027BF_2054.sgo",
-      "pn": "06J906027BF",
-      "variant": "MED17.5.2",
-      "size": 2097152,
-      "cd_block": true,
-      "aouv": true
-    },
-    {
-      "file": "06J906027BP_8368.sgo",
-      "pn": "06J906027BP",
-      "variant": "MED17.5.2",
-      "size": 2097152,
-      "cd_block": true,
-      "aouv": true
-    },
-    {
-      "file": "06J906027B__8317.sgo",
-      "pn": "06J906027B",
-      "variant": "MED17.5.2",
-      "size": 2097152,
-      "cd_block": true,
-      "aouv": true
-    },
-    {
-      "file": "06J906027CD_2905.sgo",
-      "pn": "06J906027CD",
-      "variant": "MED17.5.2",
-      "size": 2097152,
-      "cd_block": true,
-      "aouv": true
-    },
-    {
-      "file": "06J906027CK_0894.sgo",
-      "pn": "06J906027CK",
-      "variant": "MED17.5.2",
-      "size": 2097152,
-      "cd_block": true,
-      "aouv": true
-    },
-    {
-      "file": "06J906027CQ_1185.sgo",
-      "pn": "06J906027CQ",
-      "variant": "MED17.5.2",
-      "size": 2097152,
-      "cd_block": true,
-      "aouv": true
-    },
-    {
-      "file": "06J906027DE_5359.sgo",
-      "pn": "06J906027DE",
-      "variant": "MED17.5.2",
-      "size": 2097152,
-      "cd_block": true,
-      "aouv": true
-    },
-    {
-      "file": "06J906027D__9494.sgo",
-      "pn": "06J906027D",
-      "variant": "MED17.5.2",
-      "size": 2097152,
-      "cd_block": true,
-      "aouv": true
-    },
-    {
-      "file": "06J906027FB_Z412.sgo",
-      "pn": "06J906027FB",
-      "variant": "MED17.5.2",
-      "size": 2097152,
-      "cd_block": true,
-      "aouv": true
-    },
-    {
-      "file": "06J906027FC_Z412.sgo",
-      "pn": "06J906027FC",
-      "variant": "MED17.5.2",
-      "size": 2097152,
-      "cd_block": true,
-      "aouv": true
-    },
-    {
-      "file": "06J906027FF_3953.sgo",
-      "pn": "06J906027FF",
-      "variant": "MED17.5.2",
-      "size": 2097152,
-      "cd_block": true,
-      "aouv": true
-    },
-    {
-      "file": "06J906027FJ_4352.sgo",
-      "pn": "06J906027FJ",
-      "variant": "MED17.5.2",
-      "size": 2097152,
-      "cd_block": true,
-      "aouv": true
-    },
-    {
-      "file": "06J906027FM_4954.sgo",
-      "pn": "06J906027FM",
-      "variant": "MED17.5.2",
-      "size": 2097152,
-      "cd_block": true,
-      "aouv": true
-    },
-    {
-      "file": "06J906027GA_5371.sgo",
-      "pn": "06J906027GA",
-      "variant": "MED17.5.2",
-      "size": 2097152,
-      "cd_block": true,
-      "aouv": true
-    },
-    {
-      "file": "06J906027GM_5694.sgo",
-      "pn": "06J906027GM",
-      "variant": "MED17.5.2",
-      "size": 2097152,
-      "cd_block": true,
-      "aouv": true
-    },
-    {
-      "file": "06J906027GN_5695.sgo",
-      "pn": "06J906027GN",
-      "variant": "MED17.5.2",
-      "size": 2097152,
-      "cd_block": true,
-      "aouv": true
-    },
-    {
-      "file": "06J906027GT_7770.sgo",
-      "pn": "06J906027GT",
-      "variant": "MED17.5.2",
-      "size": 2097152,
-      "cd_block": true,
-      "aouv": true
-    },
-    {
-      "file": "06J906027HD_7871.sgo",
-      "pn": "06J906027HD",
-      "variant": "MED17.5.2",
-      "size": 2097152,
-      "cd_block": true,
-      "aouv": true
-    },
-    {
-      "file": "06J906027H__9004.sgo",
-      "pn": "06J906027H",
-      "variant": "MED17.5.2",
-      "size": 2097152,
-      "cd_block": true,
-      "aouv": true
-    },
-    {
-      "file": "06J906027JP_1335.sgo",
-      "pn": "06J906027JP",
-      "variant": "MED17.5.2",
-      "size": 2097152,
-      "cd_block": true,
-      "aouv": true
-    },
-    {
-      "file": "06J906027L__8318.sgo",
-      "pn": "06J906027L",
-      "variant": "MED17.5.2",
-      "size": 2097152,
-      "cd_block": true,
-      "aouv": true
-    },
-    {
-      "file": "06J906027Q__9972.sgo",
-      "pn": "06J906027Q",
-      "variant": "MED17.5.2",
-      "size": 2097152,
-      "cd_block": true,
-      "aouv": true
-    },
-    {
-      "file": "06J906027R__9972.sgo",
-      "pn": "06J906027R",
-      "variant": "MED17.5.2",
-      "size": 2097152,
-      "cd_block": true,
-      "aouv": true
-    },
-    {
-      "file": "06J906027___9007.sgo",
-      "pn": "06J907309B",
-      "variant": "MED17.5.2",
-      "size": 2097152,
-      "cd_block": true,
-      "aouv": true
-    },
-    {
-      "file": "06J997026E__4381.sgo",
-      "pn": "06J906026DA",
-      "variant": "MED17.5",
-      "size": 1540096,
-      "cd_block": true,
-      "aouv": true
-    },
-    {
-      "file": "06J997026N__1696.sgo",
-      "pn": "06J906026D",
-      "variant": "MED17.5",
-      "size": 1540096,
-      "cd_block": true,
-      "aouv": true
-    },
-    {
-      "file": "06J997026R__1699.sgo",
-      "pn": "06J906026D",
-      "variant": "MED17.5",
-      "size": 1540096,
-      "cd_block": true,
-      "aouv": true
-    },
-    {
-      "file": "06J997027A__5379.sgo",
-      "pn": "06J907309A",
-      "variant": "MED17.5.2",
-      "size": 2097152,
-      "cd_block": true,
-      "aouv": true
-    },
-    {
-      "file": "06J997027D__5382.sgo",
-      "pn": "06J907309A",
-      "variant": "MED17.5.2",
-      "size": 2097152,
-      "cd_block": true,
-      "aouv": true
-    },
-    {
-      "file": "06J997027F__7706.sgo",
-      "pn": "06J907309B",
-      "variant": "MED17.5.2",
-      "size": 2097152,
-      "cd_block": true,
-      "aouv": true
-    },
-    {
-      "file": "06J997027___5376.sgo",
-      "pn": "06J907309A",
-      "variant": "MED17.5.2",
-      "size": 2097152,
-      "cd_block": true,
-      "aouv": true
-    },
-    {
-      "file": "06J997028J__1495.sgo",
-      "pn": "06J907309B",
-      "variant": "MED17.5.2",
-      "size": 2097152,
-      "cd_block": true,
-      "aouv": true
-    },
-    {
-      "file": "06J997028P__1500.sgo",
-      "pn": "06J907309B",
-      "variant": "MED17.5.2",
-      "size": 2097152,
-      "cd_block": true,
-      "aouv": true
-    },
-    {
-      "file": "06J997028S__1503.sgo",
-      "pn": "06J907309B",
-      "variant": "MED17.5.2",
-      "size": 2097152,
-      "cd_block": true,
-      "aouv": true
-    },
-    {
-      "file": "06J997029B__1507.sgo",
-      "pn": "06J907309A",
-      "variant": "MED17.5.2",
-      "size": 2097152,
-      "cd_block": true,
-      "aouv": true
-    },
-    {
-      "file": "06J997029E__1510.sgo",
-      "pn": "06J907309B",
-      "variant": "MED17.5.2",
-      "size": 2097152,
-      "cd_block": true,
-      "aouv": true
-    },
-    {
-      "file": "06J997029H__1513.sgo",
-      "pn": "06J907309B",
-      "variant": "MED17.5.2",
-      "size": 2097152,
-      "cd_block": true,
-      "aouv": true
-    },
-    {
-      "file": "06J997029L__1516.sgo",
-      "pn": "06J907309B",
-      "variant": "MED17.5.2",
-      "size": 2097152,
-      "cd_block": true,
-      "aouv": true
-    },
-    {
-      "file": "06J997029P__1519.sgo",
-      "pn": "06J907309A",
-      "variant": "MED17.5.2",
-      "size": 2097152,
-      "cd_block": true,
-      "aouv": true
-    },
-    {
-      "file": "06J997030N__1690.sgo",
-      "pn": "06J906026D",
-      "variant": "MED17.5",
-      "size": 1540096,
-      "cd_block": true,
-      "aouv": true
-    },
-    {
-      "file": "06J997030R__1693.sgo",
-      "pn": "06J907309B",
-      "variant": "MED17.5.2",
-      "size": 2097152,
-      "cd_block": true,
-      "aouv": true
-    },
-    {
-      "file": "06J997031A__9406.sgo",
-      "pn": "06J907309A",
-      "variant": "MED17.5.2",
-      "size": 2097152,
-      "cd_block": true,
-      "aouv": true
-    },
-    {
-      "file": "Pflash_ori.bin",
-      "pn": "06E906023A",
-      "variant": "MED17.1",
-      "size": 4194304,
-      "cd_block": true,
-      "aouv": true
-    },
-    {
-      "file": "TC1797_1037517998-20230316-141419.bin",
-      "pn": "03H906023A",
-      "variant": "MED17.1",
-      "size": 4194304,
-      "cd_block": true,
-      "aouv": true
-    },
-    {
-      "file": "Originalflash.bin",
-      "pn": "03H906023A",
-      "variant": "MED17.1",
-      "size": 4194304,
-      "cd_block": true,
-      "aouv": true
-    },
-    {
-      "file": "07K906055AA_1500.sgo",
-      "pn": "07K906055AAB",
-      "variant": "ME17.5.6",
-      "size": 1540096,
-      "cd_block": true,
-      "aouv": true
-    },
-    {
-      "file": "07K906055AB_1011.sgo",
-      "pn": "07K906055ABB",
-      "variant": "ME17.5.6",
-      "size": 1540096,
-      "cd_block": true,
-      "aouv": true
-    },
-    {
-      "file": "07K906055AC_1112.sgo",
-      "pn": "07K906055ABB",
-      "variant": "ME17.5.6",
-      "size": 1540096,
-      "cd_block": true,
-      "aouv": true
-    },
-    {
-      "file": "07K906055AF_9971.sgo",
-      "pn": "07K906055M",
-      "variant": "ME17.5.6",
-      "size": 1540096,
-      "cd_block": true,
-      "aouv": true
-    },
-    {
-      "file": "07K906055AG_9971.sgo",
-      "pn": "07K906055M",
-      "variant": "ME17.5.6",
-      "size": 1540096,
-      "cd_block": true,
-      "aouv": true
-    },
-    {
-      "file": "07K906055AH_9971.sgo",
-      "pn": "07K906055M",
-      "variant": "ME17.5.6",
-      "size": 1540096,
-      "cd_block": true,
-      "aouv": true
-    },
-    {
-      "file": "07K906055AJ_9971.sgo",
-      "pn": "07K906055M",
-      "variant": "ME17.5.6",
-      "size": 1540096,
-      "cd_block": true,
-      "aouv": true
-    },
-    {
-      "file": "07K906055AK_5857.sgo",
-      "pn": "07K906055AK",
-      "variant": "ME17.5.6",
-      "size": 2097152,
-      "cd_block": true,
-      "aouv": true
-    },
-    {
-      "file": "07K906055AL_5856.sgo",
-      "pn": "07K906055AL",
-      "variant": "ME17.5.6",
-      "size": 2097152,
-      "cd_block": true,
-      "aouv": true
-    },
-    {
-      "file": "07K906055AP_1302.sgo",
-      "pn": "07K906055AP",
-      "variant": "ME17.5.6",
-      "size": 2097152,
-      "cd_block": true,
-      "aouv": true
-    },
-    {
-      "file": "07K906055AQ_1303.sgo",
-      "pn": "07K906055AQ",
-      "variant": "ME17.5.6",
-      "size": 2097152,
-      "cd_block": true,
-      "aouv": true
-    },
-    {
-      "file": "07K906055A__8234.sgo",
-      "pn": "07K906055A",
-      "variant": "ME17.5.6",
-      "size": 2097152,
-      "cd_block": true,
-      "aouv": true
-    },
-    {
-      "file": "07K906055BC_8238.sgo",
-      "pn": "07K906055BC",
-      "variant": "ME17.5.6",
-      "size": 2097152,
-      "cd_block": true,
-      "aouv": true
-    },
-    {
-      "file": "07K906055BE_8241.sgo",
-      "pn": "07K906055BE",
-      "variant": "ME17.5.6",
-      "size": 2097152,
-      "cd_block": true,
-      "aouv": true
-    },
-    {
-      "file": "07K906055BJ_1101.sgo",
-      "pn": "07K906055BJ",
-      "variant": "ME17.5.6",
-      "size": 2097152,
-      "cd_block": true,
-      "aouv": true
-    },
-    {
-      "file": "07K906055BR_1303.sgo",
-      "pn": "07K906055BR",
-      "variant": "ME17.5.6",
-      "size": 2097152,
-      "cd_block": true,
-      "aouv": true
-    },
-    {
-      "file": "07K906055BS_1303.sgo",
-      "pn": "07K906055BS",
-      "variant": "ME17.5.6",
-      "size": 2097152,
-      "cd_block": true,
-      "aouv": true
-    },
-    {
-      "file": "07K906055BT_1502.sgo",
-      "pn": "07K906055BT",
-      "variant": "ME17.5.6",
-      "size": 2097152,
-      "cd_block": true,
-      "aouv": true
-    },
-    {
-      "file": "07K906055CB_1303.sgo",
-      "pn": "07K906055CB",
-      "variant": "ME17.5.6",
-      "size": 2097152,
-      "cd_block": true,
-      "aouv": true
-    },
-    {
-      "file": "07K906055CH_5863.sgo",
-      "pn": "07K906055CH",
-      "variant": "ME17.5.6",
-      "size": 2097152,
-      "cd_block": true,
-      "aouv": true
-    },
-    {
-      "file": "07K906055CJ_6448.sgo",
-      "pn": "07K906055CJ",
-      "variant": "ME17.5.6",
-      "size": 2097152,
-      "cd_block": true,
-      "aouv": true
-    },
-    {
-      "file": "07K906055CK_5861.sgo",
-      "pn": "07K906055CK",
-      "variant": "ME17.5.6",
-      "size": 2097152,
-      "cd_block": true,
-      "aouv": true
-    },
-    {
-      "file": "07K906055CL_5860.sgo",
-      "pn": "07K906055CL",
-      "variant": "ME17.5.6",
-      "size": 2097152,
-      "cd_block": true,
-      "aouv": true
-    },
-    {
-      "file": "07K906055CM_1501.sgo",
-      "pn": "07K906055CM",
-      "variant": "ME17.5.6",
-      "size": 2097152,
-      "cd_block": true,
-      "aouv": true
-    },
-    {
-      "file": "07K906055CN_5873.sgo",
-      "pn": "07K906055CN",
-      "variant": "ME17.5.6",
-      "size": 2097152,
-      "cd_block": true,
-      "aouv": true
-    },
-    {
-      "file": "07K906055CP_5872.sgo",
-      "pn": "07K906055CP",
-      "variant": "ME17.5.6",
-      "size": 2097152,
-      "cd_block": true,
-      "aouv": true
-    },
-    {
-      "file": "07K906055CQ_5854.sgo",
-      "pn": "07K906055CQ",
-      "variant": "ME17.5.6",
-      "size": 2097152,
-      "cd_block": true,
-      "aouv": true
-    },
-    {
-      "file": "07K906055CR_5852.sgo",
-      "pn": "07K906055CR",
-      "variant": "ME17.5.6",
-      "size": 2097152,
-      "cd_block": true,
-      "aouv": true
-    },
-    {
-      "file": "07K906055CS_5853.sgo",
-      "pn": "07K906055CS",
-      "variant": "ME17.5.6",
-      "size": 2097152,
-      "cd_block": true,
-      "aouv": true
-    },
-    {
-      "file": "07K906055CT_5692.sgo",
-      "pn": "07K906055CT",
-      "variant": "ME17.5.6",
-      "size": 2097152,
-      "cd_block": true,
-      "aouv": true
-    },
-    {
-      "file": "07K906055DA_5691.sgo",
-      "pn": "07K906055DA",
-      "variant": "ME17.5.6",
-      "size": 2097152,
-      "cd_block": true,
-      "aouv": true
-    },
-    {
-      "file": "07K906055DL_1402.sgo",
-      "pn": "07K906055DL",
-      "variant": "ME17.5.6",
-      "size": 2097152,
-      "cd_block": true,
-      "aouv": true
-    },
-    {
-      "file": "07K906055DP_1200.sgo",
-      "pn": "07K906055DP",
-      "variant": "ME17.5.6",
-      "size": 2097152,
-      "cd_block": true,
-      "aouv": true
-    },
-    {
-      "file": "07K906055D__5859.sgo",
-      "pn": "07K906055D",
-      "variant": "ME17.5.6",
-      "size": 2097152,
-      "cd_block": true,
-      "aouv": true
-    },
-    {
-      "file": "07K906055EC_5308.sgo",
-      "pn": "07K906055EC",
-      "variant": "ME17.5.6",
-      "size": 2097152,
-      "cd_block": true,
-      "aouv": true
-    },
-    {
-      "file": "07K906055E__5858.sgo",
-      "pn": "07K906055E",
-      "variant": "ME17.5.6",
-      "size": 2097152,
-      "cd_block": true,
-      "aouv": true
-    },
-    {
-      "file": "07K906055G__8236.sgo",
-      "pn": "07K906055G",
-      "variant": "ME17.5.6",
-      "size": 2097152,
-      "cd_block": true,
-      "aouv": true
-    },
-    {
-      "file": "07K906055H__1004.sgo",
-      "pn": "07K906055H",
-      "variant": "ME17.5.6",
-      "size": 2097152,
-      "cd_block": true,
-      "aouv": true
-    },
-    {
-      "file": "07K906055K__1304.sgo",
-      "pn": "07K906055K",
-      "variant": "ME17.5.6",
-      "size": 2097152,
-      "cd_block": true,
-      "aouv": true
-    },
-    {
-      "file": "07K906055L__1303.sgo",
-      "pn": "07K906055L",
-      "variant": "ME17.5.6",
-      "size": 2097152,
-      "cd_block": true,
-      "aouv": true
-    },
-    {
-      "file": "07K906055M__9971.sgo",
-      "pn": "07K906055M",
-      "variant": "ME17.5.6",
-      "size": 1540096,
-      "cd_block": true,
-      "aouv": true
-    },
-    {
-      "file": "07K906055M__Z105.sgo",
-      "pn": "07K906055M",
-      "variant": "ME17.5.6",
-      "size": 1540096,
-      "cd_block": true,
-      "aouv": true
-    },
-    {
-      "file": "07K906055N__9971.sgo",
-      "pn": "07K906055M",
-      "variant": "ME17.5.6",
-      "size": 1540096,
-      "cd_block": true,
-      "aouv": true
-    },
-    {
-      "file": "07K906055P__Z105.sgo",
-      "pn": "07K906055M",
-      "variant": "ME17.5.6",
-      "size": 1540096,
-      "cd_block": true,
-      "aouv": true
-    },
-    {
-      "file": "07K906055Q__9971.sgo",
-      "pn": "07K906055M",
-      "variant": "ME17.5.6",
-      "size": 1540096,
-      "cd_block": true,
-      "aouv": true
+  "families": {
+    "06J": {
+      "description": "EA888 2.0T TSI",
+      "files": 227,
+      "format": "SGO",
+      "variants": [
+        "MED17.5",
+        "MED17.5.2",
+        "MED17.1"
+      ],
+      "processors": [
+        "TC1766",
+        "TC1797"
+      ],
+      "cd_block_pct": 100,
+      "aouv_pct": 100,
+      "speed_pct": 100,
+      "emissions_pct": 100,
+      "sub_families": {
+        "06J906026": {
+          "count": 82,
+          "variant": "MED17.5",
+          "size": "1.5MB"
+        },
+        "06J906027": {
+          "count": 87,
+          "variant": "MED17.5.2",
+          "size": "2MB"
+        },
+        "06J906021": {
+          "count": 3,
+          "variant": "MED17.1",
+          "size": "2MB"
+        },
+        "06J997026": {
+          "count": 11,
+          "variant": "MED17.5",
+          "size": "1.5MB",
+          "notes": "reman"
+        },
+        "06J997027": {
+          "count": 10,
+          "variant": "MED17.5.2",
+          "size": "2MB",
+          "notes": "reman"
+        },
+        "06J997028": {
+          "count": 10,
+          "variant": "MED17.5.2",
+          "size": "2MB",
+          "notes": "reman"
+        },
+        "06J997029": {
+          "count": 16,
+          "variant": "MED17.5.2",
+          "size": "2MB",
+          "notes": "reman"
+        },
+        "06J997030": {
+          "count": 6,
+          "variant": "MED17.5.2",
+          "size": "2MB",
+          "notes": "reman"
+        },
+        "06J997031": {
+          "count": 2,
+          "variant": "MED17.5.2",
+          "size": "2MB",
+          "notes": "reman"
+        }
+      }
+    },
+    "07K": {
+      "description": "2.5L 5-cylinder NA (CBTA/CBUA)",
+      "files": 45,
+      "format": "SGO",
+      "variants": [
+        "ME17.5.6"
+      ],
+      "processors": [
+        "TC1766"
+      ],
+      "cd_block_pct": 100,
+      "aouv_pct": 100,
+      "speed_pct": 100,
+      "emissions_pct": 100
+    },
+    "06E": {
+      "description": "3.0T TFSI Supercharged (CGWA/CGWB/CTUA)",
+      "files": 18,
+      "format": "FRF+Bench",
+      "variants": [
+        "MED17.1"
+      ],
+      "processors": [
+        "TC1797"
+      ],
+      "cd_block_pct": 100,
+      "aouv_pct": 100,
+      "speed_pct": 100,
+      "emissions_pct": 100,
+      "notes": "17 FRFs decompress via BCB LZSS + 1 bench dump"
+    },
+    "03H": {
+      "description": "Porsche Cayenne / VW Touareg V6",
+      "files": 104,
+      "format": "SGO+FRF+Bench",
+      "variants": [
+        "MED17.1",
+        "MED9.1"
+      ],
+      "processors": [
+        "TC1797",
+        "MPC5xx"
+      ],
+      "cd_block_pct": 93,
+      "aouv_pct": 4,
+      "speed_pct": 100,
+      "sub_families": {
+        "03H906023": {
+          "count": 32,
+          "variant": "MED17.1",
+          "notes": "28 FRF + 4 bench"
+        },
+        "03H906032": {
+          "count": 54,
+          "variant": "MED9.1",
+          "notes": "SGO, not TriCore"
+        },
+        "03H997033": {
+          "count": 9,
+          "variant": "MED9.1",
+          "notes": "reman"
+        },
+        "03H997034": {
+          "count": 9,
+          "variant": "MED9.1",
+          "notes": "reman"
+        }
+      }
+    },
+    "07P": {
+      "description": "4.2L V8 FSI (Audi S4/S5/A8/Q7)",
+      "files": 18,
+      "format": "FRF",
+      "variants": [
+        "MED17.1"
+      ],
+      "processors": [
+        "TC1797"
+      ],
+      "cd_block_pct": 100,
+      "notes": "NEW \u2014 confirmed via BCB decompress from 2020 Audi flashdaten"
+    },
+    "03L": {
+      "description": "2.0 TDI Diesel (Audi A4/A5/A6/Q5)",
+      "files": "300+",
+      "format": "FRF",
+      "variants": [
+        "EDC17C46",
+        "EDC17CP04"
+      ],
+      "processors": [
+        "TC1766",
+        "TC1797"
+      ],
+      "cd_block_pct": 100,
+      "notes": "NEW \u2014 EDC17 diesel, BCB decompress confirmed. DPF/EGR/AdBlue delete candidate"
+    },
+    "4G0": {
+      "description": "Audi A6/A7 C7 3.0 TDI",
+      "files": 20,
+      "format": "FRF",
+      "variants": [
+        "EDC17CP44"
+      ],
+      "processors": [
+        "TC1797"
+      ],
+      "cd_block_pct": 100,
+      "notes": "NEW \u2014 BCB decompress confirmed from flashdaten"
+    },
+    "8J0": {
+      "description": "Audi TT (8J) 2.0T TFSI",
+      "files": 8,
+      "format": "SGO",
+      "variants": [
+        "MED17.5"
+      ],
+      "processors": [
+        "TC1766"
+      ],
+      "cd_block_pct": 100,
+      "aouv_pct": 100,
+      "emissions_pct": 100
+    },
+    "1K0": {
+      "description": "Golf V / Jetta 2.0T",
+      "files": 2,
+      "format": "SGO",
+      "variants": [
+        "MED17.5",
+        "MED9.1"
+      ],
+      "processors": [
+        "TC1766"
+      ],
+      "cd_block_pct": 100,
+      "aouv_pct": 50,
+      "notes": "MED9.1 variant has no AOUV (older oil pump)"
     }
-  ],
-  "07k_total": 45,
-  "07k_cd_pct": 100,
-  "07k_aouv_pct": 100,
-  "07k_variant": "ME17.5.6",
-  "note": "79 06J/06E/03H + 45 07K = 169 total profiled. 100% universal."
+  },
+  "blocked_families": {
+    "04E": {
+      "description": "1.4 TFSI EA211",
+      "encrypt": "0xA1",
+      "status": "unknown encryption"
+    },
+    "04L": {
+      "description": "2.0 TDI EA288",
+      "encrypt": "0xA1",
+      "status": "unknown encryption"
+    },
+    "05L": {
+      "description": "3.0 TDI V6",
+      "encrypt": "0x2A",
+      "status": "unknown encryption"
+    },
+    "03H906026": {
+      "description": "3.6 FSI V6 (MED9)",
+      "encrypt": "0xAA",
+      "status": "unknown AES key"
+    }
+  },
+  "simos_families": {
+    "8S0906259": {
+      "description": "TTRS 2.5T",
+      "variant": "Simos18.1",
+      "tool": "Simos-Suite"
+    },
+    "8V0906259": {
+      "description": "A3/S3",
+      "variant": "Simos18",
+      "tool": "Simos-Suite"
+    },
+    "8W0906259": {
+      "description": "A4/A5 B9",
+      "variant": "Simos18",
+      "tool": "Simos-Suite"
+    },
+    "4K0906259": {
+      "description": "A6 C8",
+      "variant": "Simos18",
+      "tool": "Simos-Suite"
+    },
+    "4M0906259": {
+      "description": "Q7",
+      "variant": "Simos18",
+      "tool": "Simos-Suite"
+    },
+    "80A906259": {
+      "description": "Q5",
+      "variant": "Simos18",
+      "tool": "Simos-Suite"
+    }
+  }
 }

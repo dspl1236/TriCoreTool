@@ -162,6 +162,63 @@ class ProfileDB:
             except Exception:
                 pass
 
+    def scan_frf_directory(self, directory: str, max_files: int = 0):
+        """Scan FRF files, decompressing BCB Type1 blocks into binaries."""
+        import binascii
+        import xml.etree.ElementTree as ET
+
+        from tricoretool.frf_extract import (
+            _bcb_decompress,
+            extract_odx_from_frf,
+        )
+
+        files = sorted(Path(directory).glob("*.frf"))
+        if max_files:
+            files = files[:max_files]
+
+        for f in files:
+            try:
+                frf_data = f.read_bytes()
+                odx = extract_odx_from_frf(frf_data)
+                root = ET.fromstring(odx)
+
+                binary = bytearray(b'\xFF' * 4194304)
+                placed = False
+
+                for fd in root.findall(".//FLASHDATA"):
+                    dt = fd.findall("./DATA")[0].text or ""
+                    if len(dt) < 100:
+                        continue
+                    raw = binascii.unhexlify(dt)
+                    header = raw.decode('latin-1', errors='replace')
+                    if '[START_ADDRESS]' not in header:
+                        continue
+                    start = int(
+                        header.split('[START_ADDRESS]\n')[1].split('\n')[0], 16
+                    )
+                    end = int(
+                        header.split('[END_ADDRESS]\n')[1].split('\n')[0], 16
+                    )
+                    expected = end - start + 1
+                    end_marker = f'{end:08X}\n'.encode()
+                    mpos = raw.find(end_marker)
+                    if mpos < 0:
+                        continue
+                    bcb = raw[mpos + len(end_marker):]
+                    dec = _bcb_decompress(bcb, expected)
+                    fo = start - 0x80000000
+                    if 0 <= fo < len(binary):
+                        ep = min(fo + len(dec), len(binary))
+                        binary[fo:ep] = dec[:ep - fo]
+                        placed = True
+
+                if placed:
+                    self.add(profile_binary(
+                        bytes(binary), filename=f.name,
+                    ))
+            except Exception:
+                pass
+
     def summary(self) -> str:
         n = len(self.profiles)
         if n == 0:
