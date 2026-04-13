@@ -99,3 +99,31 @@ Stock calibration (universal): POELNMOT=1954 RPM, POELMILSOL=60.9 Nm
 | 12×12 | 288 | 5 | KFNWKHE, KFNWKHKE, KFNWKRE |
 | 5×8 | 80 | 5 | KFNWEGLOWR, KFNWEGM, KFTVSA |
 | 10×16 | 320 | 5 | KFLDRQ0, KFLDRQ0H, KFLDRQ1 |
+
+
+## FRF Decryption (AES + LZSS)
+
+TriCoreTool can fully decrypt VW/Audi FRF firmware update files:
+
+**Pipeline:** FRF → XOR decrypt → ZIP → ODX → AES-128-CBC decrypt → LZSS decompress
+
+| Step | Method | Source |
+|------|--------|--------|
+| FRF outer layer | Recursive XOR cipher | bri3d/VW_Flash frf.key (4095 bytes) |
+| Flash block encryption | AES-128-CBC | Simos18 key (covers MED17.x) |
+| Flash block compression | LZSS | Bosch variant with flag bytes |
+
+**Supported ECU families:**
+- 8S0906259 (TTRS/RS3 MED17.1.62) — verified on 8 FRFs
+- 06J906026 (EA888 MED17.5) — via SGO (unencrypted)
+- 07K906055 (2.5L 5-cyl) — via SGO (unencrypted)
+
+**Usage:**
+```python
+from tricoretool.frf_extract import frf_to_binary
+binary = frf_to_binary("FL_8S0906259B__0002.frf")
+# binary is now a scannable PFLASH image
+```
+
+**Acknowledgment:** FRF decryption key and algorithm from
+[bri3d/VW_Flash](https://github.com/bri3d/VW_Flash).

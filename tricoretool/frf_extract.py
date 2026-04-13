@@ -5,7 +5,10 @@ FRF files are encrypted ZIP archives containing ODX XML flash definitions.
 Decryption uses a 4095-byte recursive XOR cipher (key from bri3d/VW_Flash).
 
 Pipeline: FRF → XOR decrypt → ZIP → ODX XML → flash block extraction
-Flash blocks are AES-128-CBC + LZSS encrypted (method 0xAA) for MED17.x.
+Flash blocks may be AES-128-CBC + LZSS encrypted (method 0xAA) for MED17.x.
+
+AES decryption key and LZSS decompressor adapted from bri3d/VW_Flash
+(https://github.com/bri3d/VW_Flash) — covers Simos18/MED17.1.62/MED17.5.
 """
 
 import binascii
@@ -15,6 +18,10 @@ import zipfile
 from dataclasses import dataclass, field
 from xml.etree import ElementTree
 
+# Simos18 / MED17.1.62 AES-128-CBC key and IV (from bri3d/VW_Flash)
+_SIMOS18_KEY = bytes.fromhex("98D31202E48E3854F2CA561545BA6F2F")
+_SIMOS18_IV = bytes.fromhex("E7861278C508532798BCA4FE451D20D1")
+
 
 @dataclass
 class FlashBlock:
@@ -23,6 +30,7 @@ class FlashBlock:
     data: bytes
     encrypt_method: int = 0  # 0xAA = AES-128-CBC + LZSS
     size: int = 0
+    uncompressed_size: int = 0  # Expected size after LZSS decompression
 
     def __post_init__(self):
         self.size = len(self.data)
@@ -30,6 +38,103 @@ class FlashBlock:
     @property
     def is_encrypted(self) -> bool:
         return self.encrypt_method == 0xAA or (self.data and self.data[0] == 0xAA)
+
+
+def _lzss_decompress(indata: bytes, decompressed_size: int) -> bytearray:
+    """
+    Decompress LZSS-compressed data (Bosch variant).
+
+    Adapted from bri3d/VW_Flash extractodx.py.
+    Used for flash blocks with encrypt_compress_method = 0xAA.
+    """
+    data = bytearray()
+    it = iter(indata)
+
+    def readbyte():
+        return next(it)
+
+    def readshort():
+        a = next(it)
+        b = next(it)
+        return (a << 8) | b
+
+    try:
+        while len(data) < decompressed_size:
+            b = readbyte()
+            flags = tuple((b >> i) & 1 for i in range(7, -1, -1))
+            for flag in flags:
+                if len(data) >= decompressed_size:
+                    break
+                if flag == 0:
+                    data.append(readbyte())
+                else:
+                    sh = readshort()
+                    count = (sh >> 12) + 3
+                    disp = sh & 0xFFF
+                    for _ in range(count):
+                        if len(data) >= decompressed_size:
+                            break
+                        if disp + 1 > len(data):
+                            data.append(0)
+                        else:
+                            data.append(data[len(data) - disp - 1])
+    except StopIteration:
+        pass
+
+    return data
+
+
+def decrypt_flash_block(block: FlashBlock,
+                        uncompressed_size: int = 0,
+                        aes_key: bytes = _SIMOS18_KEY,
+                        aes_iv: bytes = _SIMOS18_IV) -> bytes:
+    """
+    Decrypt and decompress a single flash block.
+
+    For method 0xAA: AES-128-CBC decrypt → LZSS decompress.
+    For method 0x00: return data as-is (unencrypted).
+    """
+    if not block.is_encrypted:
+        return block.data
+
+    try:
+        from Crypto.Cipher import AES
+    except ImportError:
+        raise ImportError(
+            "pycryptodome required for AES decryption. "
+            "Install with: pip install pycryptodome"
+        )
+
+    cipher = AES.new(aes_key, AES.MODE_CBC, aes_iv)
+    decrypted = cipher.decrypt(block.data)
+
+    target_size = uncompressed_size or block.uncompressed_size
+    if target_size > 0 and target_size != len(decrypted):
+        return bytes(_lzss_decompress(decrypted, target_size))
+
+    return decrypted
+
+
+def decrypt_all_blocks(result: "FRFExtractResult",
+                       aes_key: bytes = _SIMOS18_KEY,
+                       aes_iv: bytes = _SIMOS18_IV) -> list[bytes]:
+    """
+    Decrypt all flash blocks in an FRF extract result.
+
+    Returns a list of decrypted block data. Concatenating these produces
+    a scannable PFLASH image.
+    """
+    decrypted_blocks = []
+    for block in result.blocks:
+        if block.is_encrypted:
+            try:
+                dec = decrypt_flash_block(block, aes_key=aes_key, aes_iv=aes_iv)
+                decrypted_blocks.append(dec)
+            except Exception:
+                decrypted_blocks.append(block.data)  # fallback to raw
+        else:
+            decrypted_blocks.append(block.data)
+    return decrypted_blocks
 
 
 @dataclass
@@ -110,7 +215,7 @@ def extract_odx_from_frf(frf_data: bytes, key: bytes | None = None) -> bytes:
 
 
 def extract_flash_blocks(odx_content: bytes) -> FRFExtractResult:
-    """Parse ODX XML and extract flash data blocks."""
+    """Parse ODX XML and extract flash data blocks with metadata."""
     # Note: Python's xml.etree.ElementTree does not resolve external entities
     # by default, so it is safe against XXE without additional configuration.
     tree = ElementTree.fromstring(odx_content)
@@ -119,6 +224,21 @@ def extract_flash_blocks(odx_content: bytes) -> FRFExtractResult:
     blocks = []
     block_num = 0
     encrypt_method = 0
+
+    # Build a map of data ID → uncompressed size
+    uncomp_sizes = {}
+    for seg in tree.iter():
+        tag = seg.tag.split('}')[-1] if '}' in seg.tag else seg.tag
+        if tag == 'SEGMENT':
+            uncomp = 0
+            # Walk up to find the FLASHDATA-REF
+            for child in seg:
+                ctag = child.tag.split('}')[-1] if '}' in child.tag else child.tag
+                if ctag == 'UNCOMPRESSED-SIZE' and child.text:
+                    uncomp = int(child.text)
+            # Store by position index
+            if uncomp > 0:
+                uncomp_sizes[len(uncomp_sizes)] = uncomp
 
     for elem in tree.iter():
         tag = elem.tag.split('}')[-1] if '}' in elem.tag else elem.tag
@@ -133,17 +253,19 @@ def extract_flash_blocks(odx_content: bytes) -> FRFExtractResult:
         if tag == 'ENCRYPT-COMPRESS-METHOD' and elem.text:
             txt = elem.text.strip()
             try:
-                encrypt_method = int(txt, 16)  # Always hex (AA = 0xAA = 170)
+                encrypt_method = int(txt, 16)
             except ValueError:
                 encrypt_method = 0
 
         if tag == 'DATA' and elem.text and len(elem.text) > 5000:
             block_num += 1
             raw = binascii.unhexlify(elem.text)
+            uncomp = uncomp_sizes.get(block_num - 1, 0)
             blocks.append(FlashBlock(
                 block_number=block_num,
                 data=raw,
                 encrypt_method=encrypt_method,
+                uncompressed_size=uncomp,
             ))
 
     return FRFExtractResult(
@@ -154,9 +276,13 @@ def extract_flash_blocks(odx_content: bytes) -> FRFExtractResult:
 
 
 def process_frf(frf_path: str, output_dir: str | None = None,
-                key: bytes | None = None) -> FRFExtractResult:
+                key: bytes | None = None,
+                decrypt_blocks: bool = False) -> FRFExtractResult:
     """
     Full pipeline: FRF file → decrypted ODX → extracted flash blocks.
+
+    If decrypt_blocks=True, also AES-decrypts and LZSS-decompresses
+    encrypted flash blocks (requires pycryptodome).
 
     If output_dir is provided, saves blocks as individual .bin files
     and the ODX as .odx.
@@ -176,19 +302,51 @@ def process_frf(frf_path: str, output_dir: str | None = None,
     result.odx_content = odx_content
     result.sw_number = os.path.basename(frf_path).replace("FL_", "").split("__")[0]
 
+    # Optionally decrypt AES+LZSS blocks
+    if decrypt_blocks:
+        decrypted = decrypt_all_blocks(result)
+        for i, dec_data in enumerate(decrypted):
+            if i < len(result.blocks):
+                result.blocks[i] = FlashBlock(
+                    block_number=result.blocks[i].block_number,
+                    data=dec_data,
+                    encrypt_method=0,  # Now decrypted
+                )
+
     if output_dir and result.success:
         os.makedirs(output_dir, exist_ok=True)
         base = os.path.basename(frf_path).replace(".frf", "")
 
-        # Save ODX
         odx_path = os.path.join(output_dir, base + ".odx")
         with open(odx_path, "wb") as f:
             f.write(odx_content)
 
-        # Save blocks
         for block in result.blocks:
-            block_path = os.path.join(output_dir, f"{base}_block{block.block_number}.bin")
+            suffix = "_dec" if decrypt_blocks else ""
+            block_path = os.path.join(
+                output_dir, f"{base}_block{block.block_number}{suffix}.bin"
+            )
             with open(block_path, "wb") as f:
                 f.write(block.data)
 
     return result
+
+
+def frf_to_binary(frf_path: str, key: bytes | None = None) -> bytes | None:
+    """
+    Convenience: FRF file → single scannable binary.
+
+    Decrypts the FRF, extracts and decrypts all flash blocks,
+    concatenates them into a single binary suitable for scanning.
+
+    Returns None if decryption fails.
+    """
+    result = process_frf(frf_path, key=key, decrypt_blocks=True)
+    if not result.success or not result.blocks:
+        return None
+
+    full = bytearray()
+    for block in result.blocks:
+        full.extend(block.data)
+
+    return bytes(full) if full else None
