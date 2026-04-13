@@ -351,3 +351,56 @@ The encrypt-compress-method field (0x11) in the ODX means:
 - But the XOR is applied during FRF→ODX extraction (already done)
 - So the ODX DATA fields contain clear BCB/LZSS containers
 - No AES keys needed — BCB Type1 is NOT encrypted
+
+## BCB Type1 = LZSS (confirmed by d3irb, nefariousmotorsports.com)
+
+### Source
+d3irb on nefariousmotorsports.com, topic 6583 (FRF and SGO - Differences):
+> "BCB Type1" is basically "LZSS" compression. I adapted an LZSS library
+> from elsewhere and the code is much cleaner than what has been posted
+> in this thread. My script contains the LZSS decompression routine which
+> should work for your other ECUs.
+
+Reference implementation adapted from: https://github.com/magical/nlzss
+
+### Algorithm
+```
+Flags byte: 8 bits, MSB first
+  0 = literal byte (copy next byte)
+  1 = back-reference (read 2 bytes as big-endian uint16)
+      count = sh >> 10       (6 bits, 0-63)
+      displacement = sh & 0x3FF  (10 bits, 0-1023)
+      copy `count` bytes from `output[-displacement]`
+      disp=0 signals end of stream
+```
+
+### FRF Block Structure (06E MED17.1)
+Each flash block in the ODX contains:
+```
+[SOURCE]
+<filename>
+[CHECKSUM]
+<hex checksum>
+[FORMAT]
+BCB Type1 (C) R. Bosch GmbH 2000 K3/EMW3-Ws
+[START_ADDRESS]
+<hex pflash start>
+[END_ADDRESS]
+<hex pflash end>
+<LZSS compressed binary data>
+```
+
+No encryption — the FRF XOR + ZIP layer is already handled by frf_extract.py.
+The only processing needed after ODX extraction is LZSS decompression.
+
+### Tested Results
+- 06E FD_05 (CAL block): 214,658 → 507,904 bytes ✓ (speed 257 km/h found)
+- 06E FD_02 (ASW block): decompresses but truncated — needs bit field tuning
+- Same LZSS algorithm used by Simos18 (different AES key wrapping)
+
+### Key Insight (d3irb)
+"ODX is simply an XML file which contains the payload for ODIS to send
+to the ECU. Each ECU has its own system for decrypting, decompressing,
+and flashing, which differs from ECU to ECU. While some things are shared
+(like this compression type), other things (like the AES keys for Simos18)
+are different from ECU to ECU."
