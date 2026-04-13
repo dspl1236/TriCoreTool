@@ -317,21 +317,34 @@ class PatchEngine:
         Transparently handles:
           - Raw BIN/MPC dumps (direct load)
           - VW FlashDaten SGO containers (auto-detects and extracts)
+          - VW FRF firmware files (auto-decrypts AES+LZSS)
         """
         with open(path, "rb") as f:
             raw = f.read()
 
-        # Auto-detect SGO containers and extract PFLASH
-        from .sgo_unpack import is_sgo_file, unpack_sgo
-        if is_sgo_file(raw):
-            result = unpack_sgo(raw)
-            if result.success:
-                raw = result.binary
-                self._sgo_result = result
+        # Auto-detect FRF files and decrypt
+        if path.lower().endswith('.frf'):
+            from .frf_extract import frf_to_binary
+            binary = frf_to_binary(path)
+            if binary:
+                raw = binary
+                self._frf_path = path
             else:
                 raise ValueError(
-                    f"SGO extraction failed: {result.error}"
+                    "FRF decryption failed — check key or file format"
                 )
+        else:
+            # Auto-detect SGO containers and extract PFLASH
+            from .sgo_unpack import is_sgo_file, unpack_sgo
+            if is_sgo_file(raw):
+                result = unpack_sgo(raw)
+                if result.success:
+                    raw = result.binary
+                    self._sgo_result = result
+                else:
+                    raise ValueError(
+                        f"SGO extraction failed: {result.error}"
+                    )
 
         self.original = raw
         self.data = bytearray(raw)

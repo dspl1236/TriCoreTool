@@ -417,6 +417,7 @@ class IdentifyTab(QWidget):
 
         subtitle = QLabel(
             "Drop a MED17/ME17/EDC17 PFLASH binary (.bin, .MPC, .Original)\n"
+            "or a VW FlashDaten file (.sgo, .frf) to begin."
             "TriCoreTool identifies the variant, scans for maps, and matches profiles."
         )
         subtitle.setObjectName("subtitle")
@@ -471,7 +472,11 @@ class IdentifyTab(QWidget):
     def _on_load(self):
         path, _ = QFileDialog.getOpenFileName(
             self, "Open ECU Binary",
-            "", "All Files (*);;Binary Files (*.bin *.MPC *.Original)"
+            "", "All Supported (*.bin *.MPC *.Original *.sgo *.frf);;"
+                "Binary Files (*.bin *.MPC *.Original);;"
+                "SGO Files (*.sgo);;"
+                "FRF Files (*.frf);;"
+                "All Files (*)"
         )
         if not path:
             return
