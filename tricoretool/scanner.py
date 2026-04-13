@@ -1328,6 +1328,12 @@ def scan_binary(data: bytes) -> ScanResults:
     """
     results = ScanResults()
 
+    # Detect blank/empty flash images (all 0xFF or all 0x00)
+    if len(data) >= 0x10000:
+        sample = data[:0x10000]
+        if all(b == 0xFF for b in sample) or all(b == 0x00 for b in sample):
+            return results  # Empty flash image — nothing to scan
+
     # Detect if this is a diesel binary (cal area at 0x1A0000+)
     # Diesel EDC17 has Bosch blocks starting at 0x180000+
     is_diesel = len(data) >= 0x1C0000 and any(
