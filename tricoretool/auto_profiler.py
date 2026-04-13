@@ -86,6 +86,22 @@ def profile_binary(data: bytes, filename: str = "") -> ECUProfile:
     except Exception:
         pass
 
+    # Fallback: extract PN from filename (FRF filenames contain the PN)
+    if not p.vag_pn and filename:
+        import re
+        fn = filename.replace("FL_", "")
+        m = re.match(r'([0-9A-Z]{3,4}\d{6}[A-Z]{0,3})', fn)
+        if m:
+            p.vag_pn = m.group(1)
+
+    # Fallback: derive variant from PN if binary scan didn't find it
+    if not p.variant and p.vag_pn:
+        from tricoretool.variants import detect_variant_by_pn
+        v = detect_variant_by_pn(p.vag_pn)
+        if v:
+            p.variant = v.name
+            p.processor = v.processor.value
+
     # CD block (signature — very fast)
     cd = _find_cd_block(data)
     if cd is not None:

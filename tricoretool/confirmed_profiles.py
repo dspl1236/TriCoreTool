@@ -460,6 +460,75 @@ FIRMWARE_PROFILES: dict[str, FirmwareProfile] = {
             "Same block layout as 06E. 2011+2013 bench dumps validated."
         ),
     ),
+    "03L906018": FirmwareProfile(
+        vag_pn="03L906018",
+        bosch_hw="",
+        sw_version="03L906018",
+        ecu_variant="EDC17C46",
+        processor="TC1793",
+        flash_size=4194304,
+        description="Audi 2.0 TDI Diesel (A4/A5/A6/Q5)",
+        maps=[],
+        patches={},
+        notes=(
+            "EDC17C46 diesel, BCB Type1 FRF confirmed. "
+            "CD block: ✓ (emissions_full 23/23). "
+            "No AOUV (diesel — no variable oil pump). "
+            "300+ FRFs in Audi flashdaten. "
+            "Covers 03L906018/019/022/023 sub-families. "
+            "DPF/EGR/AdBlue delete candidate."
+        ),
+    ),
+    "07P906023": FirmwareProfile(
+        vag_pn="07P906023",
+        bosch_hw="",
+        sw_version="07P906023",
+        ecu_variant="MED17.1",
+        processor="TC1797",
+        flash_size=4194304,
+        description="Audi/VW 4.2L V8 FSI (S4/S5/A8/Q7/Touareg)",
+        maps=[],
+        patches={},
+        notes=(
+            "MED17.1 TC1797 4MB. BCB Type1 FRF confirmed. "
+            "CD block: ✓ (emissions_full 23/23). "
+            "18 FRFs in Audi flashdaten. "
+            "Covers 07P906023 + 07P906027."
+        ),
+    ),
+    "4G0906014": FirmwareProfile(
+        vag_pn="4G0906014",
+        bosch_hw="",
+        sw_version="4G0906014",
+        ecu_variant="EDC17CP44",
+        processor="TC1797",
+        flash_size=4194304,
+        description="Audi A6/A7 C7 3.0 TDI V6",
+        maps=[],
+        patches={},
+        notes=(
+            "EDC17CP44 TC1797 4MB. BCB Type1 FRF confirmed. "
+            "CD block: ✓ (emissions_full 23/23). "
+            "Speed limiter: 200 km/h found. "
+            "20 FRFs in Audi flashdaten. "
+            "DPF/EGR/AdBlue delete candidate."
+        ),
+    ),
+}
+
+
+_FAMILY_ALIASES: dict[str, str] = {
+    # 03L TDI sub-families all share the same ECU platform
+    "03L906019": "03L906018",
+    "03L906022": "03L906018",
+    "03L906023": "03L906018",
+    "03L906027": "03L906018",
+    # 07P V8 sub-families
+    "07P906027": "07P906023",
+    # 03H Cayenne sub-families (MED17.1 only)
+    "03H997023": "03H906023",
+    # 4G0 A6/A7 TDI
+    "4H0906014": "4G0906014",
 }
 
 
@@ -469,8 +538,8 @@ def get_profile(vag_pn: str) -> FirmwareProfile | None:
 
     Tries exact match first, then progressively shorter prefixes to handle
     hardware revision suffixes (e.g. 06J906026AFB → 06J906026AF).
-    VAG PNs often have trailing letters for HW revisions that don't
-    change the firmware calibration.
+    Falls back to family aliases for sub-families that share a platform
+    (e.g. 03L906022 → 03L906018).
     """
     pn = vag_pn.replace(" ", "").upper()
     # Exact match first
@@ -481,6 +550,10 @@ def get_profile(vag_pn: str) -> FirmwareProfile | None:
         prefix = pn[:-trim] if len(pn) > trim else ""
         if prefix in FIRMWARE_PROFILES:
             return FIRMWARE_PROFILES[prefix]
+    # Try family aliases (e.g. 03L906022BE → 03L906022 → 03L906018)
+    base9 = pn[:9] if len(pn) >= 9 else pn
+    if base9 in _FAMILY_ALIASES:
+        return FIRMWARE_PROFILES.get(_FAMILY_ALIASES[base9])
     return None
 
 

@@ -1,224 +1,151 @@
 {
-  "version": "0.6.5",
-  "last_updated": "2026-04-13T18:25:30.877275",
-  "total_files": 407,
+  "version": "0.6.6",
+  "total_files_profiled": 404,
   "families": {
-    "06J906026": {
-      "engine": "EA888 2.0T TSI",
-      "ecu_variants": [
-        "MED17.5",
-        "MED17.5.2",
-        "MED17.1"
-      ],
-      "processor": "TC1766/TC1797",
-      "files": 227,
-      "format": "SGO",
-      "cd_block_pct": 100,
-      "aouv_pct": 100,
-      "speed_pct": 100,
-      "emissions_verified": true,
-      "status": "FULL"
+    "gasoline_tricore": {
+      "06J906026": {
+        "engine": "EA888 2.0T TSI",
+        "ecu": "MED17.5",
+        "files": 82,
+        "cd": "100%",
+        "aouv": "100%"
+      },
+      "06J906027": {
+        "engine": "EA888 2.0T TSI",
+        "ecu": "MED17.5.2",
+        "files": 87,
+        "cd": "100%",
+        "aouv": "100%"
+      },
+      "06J906021": {
+        "engine": "EA888 2.0T TSI",
+        "ecu": "MED17.1",
+        "files": 3,
+        "cd": "100%",
+        "aouv": "100%"
+      },
+      "06J997xxx": {
+        "engine": "EA888 2.0T reman",
+        "ecu": "MED17.5/5.2",
+        "files": 55,
+        "cd": "100%",
+        "aouv": "100%"
+      },
+      "07K906055": {
+        "engine": "2.5L 5-cyl NA",
+        "ecu": "ME17.5.6",
+        "files": 45,
+        "cd": "100%",
+        "aouv": "100%"
+      },
+      "06E906023": {
+        "engine": "3.0T TFSI SC",
+        "ecu": "MED17.1",
+        "files": 18,
+        "cd": "100%",
+        "aouv": "bench"
+      },
+      "03H906023": {
+        "engine": "Cayenne V6 MED17",
+        "ecu": "MED17.1",
+        "files": 32,
+        "cd": "75%",
+        "aouv": "bench"
+      },
+      "8J0907115": {
+        "engine": "Audi TT 2.0T",
+        "ecu": "MED17.5",
+        "files": 8,
+        "cd": "100%",
+        "aouv": "100%"
+      },
+      "1K0907115": {
+        "engine": "Golf V 2.0T",
+        "ecu": "MED17.5",
+        "files": 2,
+        "cd": "100%",
+        "aouv": "50%"
+      },
+      "07P906023": {
+        "engine": "4.2L V8 FSI",
+        "ecu": "MED17.1",
+        "files": 18,
+        "cd": "100%",
+        "aouv": "tbd"
+      }
     },
-    "07K906055": {
-      "engine": "2.5L 5-cyl NA (CBTA/CBUA)",
-      "ecu_variants": [
-        "ME17.5.6"
-      ],
-      "processor": "TC1766",
-      "files": 45,
-      "format": "SGO",
-      "cd_block_pct": 100,
-      "aouv_pct": 100,
-      "speed_pct": 100,
-      "emissions_verified": true,
-      "status": "FULL"
+    "diesel_tricore": {
+      "03L906018": {
+        "engine": "2.0 TDI CR",
+        "ecu": "EDC17C46",
+        "files": "100+",
+        "cd": "100%",
+        "aouv": "tbd"
+      },
+      "4G0906014": {
+        "engine": "A6/A7 3.0 TDI",
+        "ecu": "EDC17CP44",
+        "files": 20,
+        "cd": "100%",
+        "aouv": "tbd"
+      }
     },
-    "06E906023": {
-      "engine": "3.0T TFSI Supercharged (CGWA/CGWB/CTUA)",
-      "ecu_variants": [
-        "MED17.1"
-      ],
-      "processor": "TC1797",
-      "files": 18,
-      "format": "FRF+Bench",
-      "cd_block_pct": 100,
-      "aouv_pct": 100,
-      "speed_pct": 100,
-      "emissions_verified": true,
-      "frf_compression": "BCB Type1 LZSS",
-      "status": "FULL"
+    "gasoline_med9_not_tricore": {
+      "03H906032": {
+        "engine": "Cayenne V6 MED9",
+        "ecu": "MED9.1",
+        "files": 72,
+        "cd": "100%",
+        "aouv": "no"
+      },
+      "03H906026": {
+        "engine": "Cayenne V6 MED9",
+        "ecu": "MED9.1",
+        "files": 84,
+        "cd": "blocked",
+        "aouv": "no"
+      }
     },
-    "03H906023": {
-      "engine": "Porsche Cayenne 3.6 V6 (MED17.1)",
-      "ecu_variants": [
-        "MED17.1"
-      ],
-      "processor": "TC1797",
-      "files": 32,
-      "format": "FRF+Bench",
-      "cd_block_pct": 75,
-      "aouv_pct": 0,
-      "speed_pct": 100,
-      "emissions_verified": false,
-      "frf_compression": "BCB Type1 LZSS",
-      "status": "FULL",
-      "notes": "28 FRF (BCB decompressed) + 4 bench dumps"
+    "simos_not_tricoretool": {
+      "8S0906259": {
+        "engine": "TTRS 2.5T",
+        "ecu": "Simos18.1",
+        "files": 8,
+        "tool": "Simos-Suite"
+      },
+      "8V0906259": {
+        "engine": "A3/S3 2.0T",
+        "ecu": "Simos18",
+        "files": 12,
+        "tool": "Simos-Suite"
+      },
+      "8W0906259": {
+        "engine": "A4/A5 2.0T",
+        "ecu": "Simos18",
+        "files": 12,
+        "tool": "Simos-Suite"
+      }
     },
-    "03H906032": {
-      "engine": "Porsche Cayenne 3.6 V6 (MED9.1)",
-      "ecu_variants": [
-        "MED9.1"
-      ],
-      "processor": "MPC5xx",
-      "files": 72,
-      "format": "SGO",
-      "cd_block_pct": 100,
-      "aouv_pct": 0,
-      "speed_pct": 0,
-      "emissions_verified": false,
-      "status": "PARTIAL",
-      "notes": "MED9.1 not TriCore \u2014 CD block found, no AOUV"
-    },
-    "8J0907115": {
-      "engine": "Audi TT 2.0T (CCTA/BPY)",
-      "ecu_variants": [
-        "MED17.5"
-      ],
-      "processor": "TC1766",
-      "files": 8,
-      "format": "SGO",
-      "cd_block_pct": 100,
-      "aouv_pct": 100,
-      "speed_pct": 100,
-      "emissions_verified": true,
-      "status": "FULL"
-    },
-    "1K0907115": {
-      "engine": "Golf V/Jetta 2.0T (BPY/CCTA)",
-      "ecu_variants": [
-        "MED17.5",
-        "MED9.1"
-      ],
-      "processor": "TC1766",
-      "files": 2,
-      "format": "SGO",
-      "cd_block_pct": 100,
-      "aouv_pct": 50,
-      "speed_pct": 100,
-      "emissions_verified": true,
-      "status": "FULL",
-      "notes": "MED9.1 variant has no AOUV"
-    },
-    "03L906018": {
-      "engine": "Audi 2.0 TDI CR (CAGA/CGLB/CJCA)",
-      "ecu_variants": [
-        "EDC17C46",
-        "EDC17CP04"
-      ],
-      "processor": "TC1767",
-      "files": 1,
-      "format": "FRF",
-      "cd_block_pct": 100,
-      "aouv_pct": 0,
-      "speed_pct": 0,
-      "emissions_verified": false,
-      "frf_compression": "BCB Type1 LZSS",
-      "status": "NEW",
-      "notes": "First EDC17 diesel! ~150 FRFs available in flashdaten"
-    },
-    "07P906023": {
-      "engine": "Audi 4.2 V8 FSI (BAR/CGNA)",
-      "ecu_variants": [
-        "MED17.1"
-      ],
-      "processor": "TC1797",
-      "files": 1,
-      "format": "FRF",
-      "cd_block_pct": 100,
-      "aouv_pct": 0,
-      "speed_pct": 100,
-      "emissions_verified": false,
-      "frf_compression": "BCB Type1 LZSS",
-      "status": "NEW",
-      "notes": "Speed 134 km/h (Touareg). ~18 FRFs in flashdaten"
-    },
-    "4G0906014": {
-      "engine": "Audi A6/A7 C7 3.0 TDI (CDUC/CRTD)",
-      "ecu_variants": [
-        "EDC17CP44"
-      ],
-      "processor": "TC1797",
-      "files": 1,
-      "format": "FRF",
-      "cd_block_pct": 100,
-      "aouv_pct": 0,
-      "speed_pct": 100,
-      "emissions_verified": false,
-      "frf_compression": "BCB Type1 LZSS",
-      "status": "NEW",
-      "notes": "Speed 260 km/h. ~20 FRFs in flashdaten"
+    "encrypted_not_decoded": {
+      "04E906016": {
+        "engine": "EA211 1.4T",
+        "ecu": "MED17.5.25",
+        "encrypt": "0xA1",
+        "status": "blocked"
+      },
+      "04L906021": {
+        "engine": "EA288 2.0 TDI",
+        "ecu": "EDC17C74",
+        "encrypt": "0xA1",
+        "status": "blocked"
+      },
+      "05L906027": {
+        "engine": "3.0 V6 TDI",
+        "ecu": "EDC17CP44",
+        "encrypt": "0x2A",
+        "status": "blocked"
+      }
     }
   },
-  "blocked_families": {
-    "04E906023": {
-      "engine": "Audi 1.4 TFSI EA211",
-      "encrypt_method": "0xA1",
-      "files_available": "~65 FRFs in flashdaten",
-      "status": "BLOCKED",
-      "reason": "Unknown encrypt method 0xA1"
-    },
-    "04L906021": {
-      "engine": "Audi 2.0 TDI EA288",
-      "encrypt_method": "0xA1",
-      "files_available": "~175 FRFs in flashdaten",
-      "status": "BLOCKED",
-      "reason": "Unknown encrypt method 0xA1"
-    },
-    "05L906027": {
-      "engine": "Audi 3.0 TDI V6 EA897",
-      "encrypt_method": "0x2A",
-      "files_available": "~40 FRFs in flashdaten",
-      "status": "BLOCKED",
-      "reason": "Unknown encrypt method 0x2A"
-    },
-    "03H906026": {
-      "engine": "Porsche Cayenne 3.6 FSI (MED9/Simos)",
-      "encrypt_method": "0xAA",
-      "files_available": "84 FRFs",
-      "status": "BLOCKED",
-      "reason": "AES encrypted, unknown key (not Simos8/12/18)"
-    }
-  },
-  "simos_families": {
-    "8S0906259": {
-      "engine": "TTRS 2.5T EA855",
-      "ecu": "Simos18.1",
-      "tool": "Simos-Suite"
-    },
-    "8V0906259": {
-      "engine": "A3/S3 EA888",
-      "ecu": "Simos18",
-      "tool": "Simos-Suite"
-    },
-    "8W0906259": {
-      "engine": "A4/A5 B9 EA888",
-      "ecu": "Simos18",
-      "tool": "Simos-Suite"
-    },
-    "4K0906259": {
-      "engine": "A6 C8",
-      "ecu": "Simos18",
-      "tool": "Simos-Suite"
-    },
-    "4M0906259": {
-      "engine": "Q7",
-      "ecu": "Simos18",
-      "tool": "Simos-Suite"
-    },
-    "80A906259": {
-      "engine": "Q5 B9",
-      "ecu": "Simos18",
-      "tool": "Simos-Suite"
-    }
-  }
+  "pn_families_registered": 50
 }

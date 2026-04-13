@@ -464,3 +464,72 @@ def detect_variant_by_string(data: bytes) -> ECUVariant | None:
 def get_variant(name: str) -> ECUVariant | None:
     """Look up a variant by name (case-insensitive)."""
     return VARIANTS.get(name) or VARIANTS.get(name.upper())
+
+
+# =========================================================================
+# VAG Part Number → ECU Variant mapping
+# =========================================================================
+# BCB-decompressed FRF binaries lack ASCII variant strings, so we use
+# the part number (from filename or ODX metadata) to identify the variant.
+
+PN_TO_VARIANT: dict[str, str] = {
+    # MED17.5 — EA888 2.0T TSI (TC1766, 1.5MB)
+    "06J906026": "MED17.5",
+    "06J906027": "MED17.5.2",
+    "06J906021": "MED17.1",
+    "06J997026": "MED17.5",
+    "06J997027": "MED17.5.2",
+    "06J997028": "MED17.5.2",
+    "06J997029": "MED17.5.2",
+    "06J997030": "MED17.5.2",
+    "06J997031": "MED17.5.2",
+    # ME17.5.6 — 2.5L 5-cyl NA (TC1766, 1.5MB)
+    "07K906055": "ME17.5.6",
+    # MED17.1 — 3.0T SC (TC1797, 4MB)
+    "06E906023": "MED17.1",
+    # MED17.1 — Cayenne V6 (TC1797, 4MB)
+    "03H906023": "MED17.1",
+    # MED17.1 — 4.2 V8 FSI (TC1797, 4MB)
+    "07P906023": "MED17.1",
+    "07P906027": "MED17.1",
+    # MED17.5 — Golf V / Jetta (TC1766, 1.5MB)
+    "1K0907115": "MED17.5",
+    # MED17.5 — Audi TT 8J (TC1766, 1.5MB)
+    "8J0907115": "MED17.5",
+    # EDC17 — 2.0 TDI Diesel
+    "03L906018": "EDC17C46",
+    "03L906019": "EDC17C46",
+    "03L906022": "EDC17C46",
+    "03L906023": "EDC17C46",
+    "03L906027": "EDC17C46",
+    # EDC17 — A6/A7/A8 3.0 TDI
+    "4G0906014": "EDC17CP44",
+    "4H0906014": "EDC17CP44",
+    # EDC17 — 2.0 TDI EA288 (MQB)
+    "04L906016": "EDC17C74",
+    "04L906021": "EDC17C74",
+    "04L906026": "EDC17C74",
+    "04L906027": "EDC17C74",
+    "04L906056": "EDC17C74",
+    # MED17 — 1.4 TFSI EA211
+    "04E906016": "MED17.5.25",
+    "04E906023": "MED17.5.25",
+    "04E906027": "MED17.5.25",
+    # MED9.1 — older Cayenne/Touareg (NOT TriCore)
+    "03H906032": "MED9.1",
+    "03H906026": "MED9.1",
+    "03H997033": "MED9.1",
+    "03H997034": "MED9.1",
+}
+
+
+def detect_variant_by_pn(vag_pn: str) -> ECUVariant | None:
+    """Look up ECU variant from a VAG part number prefix."""
+    pn = vag_pn.replace(" ", "").upper()
+    # Try exact 9-char prefix first, then 7-char
+    for length in (9, 7):
+        prefix = pn[:length]
+        variant_name = PN_TO_VARIANT.get(prefix)
+        if variant_name:
+            return VARIANTS.get(variant_name)
+    return None
