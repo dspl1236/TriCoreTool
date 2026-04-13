@@ -1472,3 +1472,104 @@ def print_scan_results(results: ScanResults) -> str:
 
     lines.append("=" * 60)
     return "\n".join(lines)
+
+
+# =============================================================================
+# MED17 Block Header Parsing (from fanyi3315/bosch-med17-block-reader)
+# =============================================================================
+
+@dataclass
+class MED17Block:
+    """A MED17/ME17 flash block header."""
+    offset: int             # File offset
+    block_id: int           # Block identifier (0x40=ASW#0, 0x60=CAL, etc.)
+    name: str               # Human-readable name
+    size: int               # Block size in bytes
+    next_sector: int        # PFLASH address of next block (linked list)
+    block_end: int          # PFLASH address of block end
+    identifier: str         # Software part number string
+
+
+# MED17 block identifier names
+_BLOCK_NAMES = {
+    0x10: "Startup",
+    0x20: "Tuning Protection",
+    0x30: "Customer Block",
+    0x40: "ASW #0",
+    0x50: "ASW #1",
+    0x60: "Dataset (CAL)",
+    0x90: "Customer Tuning Protection",
+    0xA0: "ASW #2",
+    0xC0: "Absolute Constants",
+}
+
+
+def find_med17_blocks(data: bytes) -> list[MED17Block]:
+    """
+    Parse MED17/ME17 flash block headers from a binary dump.
+
+    Block header structure (from fanyi3315/bosch-med17-block-reader):
+      +0x00: blockIdentifier (uint32)
+      +0x04: size (uint32)
+      +0x08: nextSector (uint32) — PFLASH address of next block
+      +0x0C: blockEnd (uint32) — PFLASH address of block end
+      +0x10: table1Pointer (uint32)
+      +0x14: table2Pointer (uint32)
+      +0x18: table1Size (uint8)
+      +0x19: table2Size (uint8)
+      +0x1A: identifier (18 bytes) — software part number
+      +0x2C: numberOfChecksumStructures (uint32)
+
+    Scans at 4KB sector boundaries for valid block headers.
+    """
+    blocks = []
+    for offset in range(0, min(len(data), 0x200000), 0x1000):
+        if offset + 48 > len(data):
+            break
+
+        block_id = struct.unpack_from("<I", data, offset)[0]
+        if block_id not in _BLOCK_NAMES:
+            continue
+
+        size = struct.unpack_from("<I", data, offset + 4)[0]
+        if size == 0 or size > 0x400000:
+            continue
+
+        next_sector = struct.unpack_from("<I", data, offset + 8)[0]
+        if next_sector != 0 and not (0x80000000 <= next_sector <= 0x90000000):
+            continue
+
+        block_end = struct.unpack_from("<I", data, offset + 12)[0]
+        if not (0x80000000 <= block_end <= 0x90000000):
+            continue
+
+        ident_bytes = data[offset + 26:offset + 44]
+        ident = ''.join(chr(b) if 32 <= b < 127 else '' for b in ident_bytes).strip()
+
+        blocks.append(MED17Block(
+            offset=offset,
+            block_id=block_id,
+            name=_BLOCK_NAMES[block_id],
+            size=size,
+            next_sector=next_sector,
+            block_end=block_end,
+            identifier=ident,
+        ))
+
+    return blocks
+
+
+def find_cal_range(data: bytes) -> tuple[int, int]:
+    """
+    Find the calibration dataset range using MED17 block headers.
+
+    Returns (cal_start, cal_end) from the Dataset block (0x60).
+    Falls back to _cal_range() heuristic if no block header found.
+    """
+    blocks = find_med17_blocks(data)
+    for b in blocks:
+        if b.block_id == 0x60:  # Dataset (CAL)
+            return (b.offset, b.offset + b.size)
+
+    # Fallback to heuristic
+    return _cal_range(data)
