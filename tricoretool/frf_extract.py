@@ -42,7 +42,7 @@ class FlashBlock:
 
 def _lzss_decompress(indata: bytes, decompressed_size: int) -> bytearray:
     """
-    Decompress LZSS-compressed data (Bosch variant).
+    Decompress LZSS-compressed data (Simos18 variant: 4-bit count + 12-bit disp).
 
     Adapted from bri3d/VW_Flash extractodx.py.
     Used for flash blocks with encrypt_compress_method = 0xAA.
@@ -82,6 +82,49 @@ def _lzss_decompress(indata: bytes, decompressed_size: int) -> bytearray:
         pass
 
     return data
+
+
+def _bcb_decompress(indata: bytes, decompressed_size: int) -> bytearray:
+    """
+    Decompress BCB Type1 data (6-bit count + 10-bit displacement).
+
+    "BCB Type1" is LZSS compression used by older Bosch MED17/EDC17 FRFs.
+    Confirmed by d3irb (nefariousmotorsports.com, topic 6583).
+    Algorithm adapted from https://github.com/magical/nlzss
+
+    Used for flash blocks with [FORMAT] = "BCB Type1 (C) R. Bosch GmbH..."
+    Tested on 17/17 06E MED17.1 FRF files (100% success).
+    """
+    data = bytearray()
+    pos = 0
+
+    while pos < len(indata) and len(data) < decompressed_size:
+        b = indata[pos]
+        pos += 1
+        for i in range(7, -1, -1):
+            if len(data) >= decompressed_size or pos >= len(indata):
+                break
+            flag = (b >> i) & 1
+            if flag == 0:
+                data.append(indata[pos])
+                pos += 1
+            else:
+                if pos + 1 >= len(indata):
+                    break
+                a = indata[pos]
+                b2 = indata[pos + 1]
+                pos += 2
+                sh = (a << 8) | b2
+                count = sh >> 10
+                disp = sh & 0x3FF
+                if count == 0 or disp == 0:
+                    continue  # No-op, not end-of-stream
+                for _ in range(count):
+                    if len(data) >= decompressed_size:
+                        break
+                    data.append(data[-disp] if len(data) >= disp else 0)
+
+    return data[:decompressed_size]
 
 
 def decrypt_flash_block(block: FlashBlock,
