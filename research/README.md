@@ -154,3 +154,24 @@ All formats auto-detected on load — just drag-drop any file.
 
 TTRS FRFs are AES encrypted but fully decryptable with Simos18 key.
 EA855 (2.5T) uses different map scaling/structure than EA888 (2.0T).
+
+## TTRS 8S0906259 — Simos18.1 Block Layout
+
+Confirmed from bri3d/VW_Flash `simos18.py`:
+
+| Block | Name | PFLASH Base | Binfile Offset | Size | Content |
+|-------|------|------------|----------------|------|---------|
+| 1 | CBOOT | 0x8001C000 | 0x01C000 | 0x23E00 (143 KB) | Calibration bootloader |
+| 2 | ASW1 | 0x80040000 | 0x040000 | 0xFFC00 (1023 KB) | Application software 1 |
+| 3 | ASW2 | 0x80140000 | 0x140000 | 0xBFC00 (767 KB) | Application software 2 |
+| 4 | ASW3 | 0x80880000 | 0x280000 | 0x7FC00 (511 KB) | Application software 3 |
+| 5 | CAL | 0xA0800000 | 0x200000 | 0x7FC00 (511 KB) | Calibration data |
+
+**AES key:** Simos18.1 — `98D31202E48E3854F2CA561545BA6F2F` (confirmed, not 18.10)
+
+**CAL block analysis:**
+- 654,336 bytes, 96% non-zero
+- Value distribution: 40.8% values >30000 — does NOT look like typical MED17 calibration tables
+- No AOUV fingerprint [14482, 609, 69, 130] found (EA855 uses different oil pressure values)
+- No 12×16 ignition map signature found
+- Needs Ghidra disassembly of ASW blocks to understand CAL data referencing
