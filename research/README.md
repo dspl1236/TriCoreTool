@@ -275,3 +275,21 @@ Preset results on bench dump:
 **AOUV universal calibration now confirmed across 5 engine families:**
 06J (EA888 2.0T), 07K (2.5L 5-cyl), 8J0 (TT), 1K0 (Golf V), **06E (3.0T SC)**
 All use identical values: POELNMOT=1954 RPM, POELMILSOL=609 (60.9 Nm)
+
+### Porsche Cayenne MED17.1 (03H906023) — 6th Engine Family
+
+Four bench dumps analyzed (2011 + 2013 Cayenne V6, original + donor each):
+
+| Dump | Part Number | Speed Limit | AOUV |
+|------|------------|-------------|------|
+| 2013 V6 Original | 03H906023A | 180 km/h | ✓ 1954/609 |
+| 2013 V6 Donor | 03H906023AG | 206 km/h | ✓ 1954/609 |
+| 2011 Original | 03H906023A | 180 km/h | ✓ 1954/609 |
+| 2011 Donor | 03H906023A | — | ✓ 1954/609 |
+
+All TC1797, MED17.1 variant. Same block layout as 06E (no Dataset 0x60 block).
+Oil pressure preset: **2/2 applied** on all dumps.
+
+**AOUV universal calibration now confirmed across 6 engine families:**
+06J (EA888 2.0T), 07K (2.5L 5-cyl), 8J0 (TT), 1K0 (Golf V),
+06E (Audi 3.0T SC), **03H (Porsche Cayenne V6)**
