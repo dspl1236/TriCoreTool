@@ -1,0 +1,653 @@
+{
+  "total": 79,
+  "sampled_from": 230,
+  "cd_pct": 100,
+  "aouv_pct": 100,
+  "variants": {
+    "MED17.1": 4,
+    "MED17.5": 32,
+    "MED17.5.2": 43
+  },
+  "base_pns": [
+    "03H906023",
+    "06E906023",
+    "06J906021",
+    "06J906026",
+    "06J906027",
+    "06J907309"
+  ],
+  "profiles": [
+    {
+      "file": "06J906021B__6991.sgo",
+      "pn": "06J906021B",
+      "variant": "MED17.1",
+      "size": 2097152,
+      "cd_block": true,
+      "aouv": true
+    },
+    {
+      "file": "06J906026AA_4303.sgo",
+      "pn": "06J906026D",
+      "variant": "MED17.5",
+      "size": 1540096,
+      "cd_block": true,
+      "aouv": true
+    },
+    {
+      "file": "06J906026AC_2938.sgo",
+      "pn": "06J906026B",
+      "variant": "MED17.5",
+      "size": 1540096,
+      "cd_block": true,
+      "aouv": true
+    },
+    {
+      "file": "06J906026AF_4060.sgo",
+      "pn": "06J906026AFB",
+      "variant": "MED17.5",
+      "size": 1540096,
+      "cd_block": true,
+      "aouv": true
+    },
+    {
+      "file": "06J906026AR_5271.sgo",
+      "pn": "06J906026D",
+      "variant": "MED17.5",
+      "size": 1540096,
+      "cd_block": true,
+      "aouv": true
+    },
+    {
+      "file": "06J906026BE_4064.sgo",
+      "pn": "06J906026AFB",
+      "variant": "MED17.5",
+      "size": 1540096,
+      "cd_block": true,
+      "aouv": true
+    },
+    {
+      "file": "06J906026BK_3246.sgo",
+      "pn": "06J906026B",
+      "variant": "MED17.5",
+      "size": 1540096,
+      "cd_block": true,
+      "aouv": true
+    },
+    {
+      "file": "06J906026BM_3946.sgo",
+      "pn": "06J906026D",
+      "variant": "MED17.5",
+      "size": 1540096,
+      "cd_block": true,
+      "aouv": true
+    },
+    {
+      "file": "06J906026BP_3510.sgo",
+      "pn": "06J906026D",
+      "variant": "MED17.5",
+      "size": 1540096,
+      "cd_block": true,
+      "aouv": true
+    },
+    {
+      "file": "06J906026CA_7218.sgo",
+      "pn": "06J906026B",
+      "variant": "MED17.5",
+      "size": 1540096,
+      "cd_block": true,
+      "aouv": true
+    },
+    {
+      "file": "06J906026CD_4583.sgo",
+      "pn": "06J906026D",
+      "variant": "MED17.5",
+      "size": 1540096,
+      "cd_block": true,
+      "aouv": true
+    },
+    {
+      "file": "06J906026CF_4305.sgo",
+      "pn": "06J906026D",
+      "variant": "MED17.5",
+      "size": 1540096,
+      "cd_block": true,
+      "aouv": true
+    },
+    {
+      "file": "06J906026CH_3184.sgo",
+      "pn": "06J906026D",
+      "variant": "MED17.5",
+      "size": 1540096,
+      "cd_block": true,
+      "aouv": true
+    },
+    {
+      "file": "06J906026CJ_4307.sgo",
+      "pn": "06J906026D",
+      "variant": "MED17.5",
+      "size": 1540096,
+      "cd_block": true,
+      "aouv": true
+    },
+    {
+      "file": "06J906026CM_7220.sgo",
+      "pn": "06J906026B",
+      "variant": "MED17.5",
+      "size": 1540096,
+      "cd_block": true,
+      "aouv": true
+    },
+    {
+      "file": "06J906026CT_6996.sgo",
+      "pn": "06J906026AFB",
+      "variant": "MED17.5",
+      "size": 1540096,
+      "cd_block": true,
+      "aouv": true
+    },
+    {
+      "file": "06J906026DN_6989.sgo",
+      "pn": "06J906026DA",
+      "variant": "MED17.5",
+      "size": 1540096,
+      "cd_block": true,
+      "aouv": true
+    },
+    {
+      "file": "06J906026DP_6988.sgo",
+      "pn": "06J906026DA",
+      "variant": "MED17.5",
+      "size": 1540096,
+      "cd_block": true,
+      "aouv": true
+    },
+    {
+      "file": "06J906026DQ_6995.sgo",
+      "pn": "06J906026DA",
+      "variant": "MED17.5",
+      "size": 1540096,
+      "cd_block": true,
+      "aouv": true
+    },
+    {
+      "file": "06J906026D__3945.sgo",
+      "pn": "06J906026D",
+      "variant": "MED17.5",
+      "size": 1540096,
+      "cd_block": true,
+      "aouv": true
+    },
+    {
+      "file": "06J906026EH_8502.sgo",
+      "pn": "06J906026DA",
+      "variant": "MED17.5",
+      "size": 1540096,
+      "cd_block": true,
+      "aouv": true
+    },
+    {
+      "file": "06J906026ER_5770.sgo",
+      "pn": "06J906026ER",
+      "variant": "MED17.5",
+      "size": 1540096,
+      "cd_block": true,
+      "aouv": true
+    },
+    {
+      "file": "06J906026FF_6998.sgo",
+      "pn": "06J906026D",
+      "variant": "MED17.5",
+      "size": 1540096,
+      "cd_block": true,
+      "aouv": true
+    },
+    {
+      "file": "06J906026FM_7679.sgo",
+      "pn": "06J906026FM",
+      "variant": "MED17.5",
+      "size": 1540096,
+      "cd_block": true,
+      "aouv": true
+    },
+    {
+      "file": "06J906026F__8216.sgo",
+      "pn": "06J906026AFB",
+      "variant": "MED17.5",
+      "size": 1540096,
+      "cd_block": true,
+      "aouv": true
+    },
+    {
+      "file": "06J906026G__4297.sgo",
+      "pn": "06J906026AFB",
+      "variant": "MED17.5",
+      "size": 1540096,
+      "cd_block": true,
+      "aouv": true
+    },
+    {
+      "file": "06J906026H__4298.sgo",
+      "pn": "06J906026AFB",
+      "variant": "MED17.5",
+      "size": 1540096,
+      "cd_block": true,
+      "aouv": true
+    },
+    {
+      "file": "06J906026T__4302.sgo",
+      "pn": "06J906026D",
+      "variant": "MED17.5",
+      "size": 1540096,
+      "cd_block": true,
+      "aouv": true
+    },
+    {
+      "file": "06J906026___6974.sgo",
+      "pn": "06J906026B",
+      "variant": "MED17.5",
+      "size": 1540096,
+      "cd_block": true,
+      "aouv": true
+    },
+    {
+      "file": "06J906027AB_7506.sgo",
+      "pn": "06J906027AB",
+      "variant": "MED17.5.2",
+      "size": 2097152,
+      "cd_block": true,
+      "aouv": true
+    },
+    {
+      "file": "06J906027AE_2909.sgo",
+      "pn": "06J906027AE",
+      "variant": "MED17.5.2",
+      "size": 2097152,
+      "cd_block": true,
+      "aouv": true
+    },
+    {
+      "file": "06J906027AJ_2577.sgo",
+      "pn": "06J906027AJ",
+      "variant": "MED17.5.2",
+      "size": 2097152,
+      "cd_block": true,
+      "aouv": true
+    },
+    {
+      "file": "06J906027AM_8329.sgo",
+      "pn": "06J906027AM",
+      "variant": "MED17.5.2",
+      "size": 2097152,
+      "cd_block": true,
+      "aouv": true
+    },
+    {
+      "file": "06J906027BE_9971.sgo",
+      "pn": "06J906027BE",
+      "variant": "MED17.5.2",
+      "size": 2097152,
+      "cd_block": true,
+      "aouv": true
+    },
+    {
+      "file": "06J906027BF_2054.sgo",
+      "pn": "06J906027BF",
+      "variant": "MED17.5.2",
+      "size": 2097152,
+      "cd_block": true,
+      "aouv": true
+    },
+    {
+      "file": "06J906027BP_8368.sgo",
+      "pn": "06J906027BP",
+      "variant": "MED17.5.2",
+      "size": 2097152,
+      "cd_block": true,
+      "aouv": true
+    },
+    {
+      "file": "06J906027B__8317.sgo",
+      "pn": "06J906027B",
+      "variant": "MED17.5.2",
+      "size": 2097152,
+      "cd_block": true,
+      "aouv": true
+    },
+    {
+      "file": "06J906027CD_2905.sgo",
+      "pn": "06J906027CD",
+      "variant": "MED17.5.2",
+      "size": 2097152,
+      "cd_block": true,
+      "aouv": true
+    },
+    {
+      "file": "06J906027CK_0894.sgo",
+      "pn": "06J906027CK",
+      "variant": "MED17.5.2",
+      "size": 2097152,
+      "cd_block": true,
+      "aouv": true
+    },
+    {
+      "file": "06J906027CQ_1185.sgo",
+      "pn": "06J906027CQ",
+      "variant": "MED17.5.2",
+      "size": 2097152,
+      "cd_block": true,
+      "aouv": true
+    },
+    {
+      "file": "06J906027DE_5359.sgo",
+      "pn": "06J906027DE",
+      "variant": "MED17.5.2",
+      "size": 2097152,
+      "cd_block": true,
+      "aouv": true
+    },
+    {
+      "file": "06J906027D__9494.sgo",
+      "pn": "06J906027D",
+      "variant": "MED17.5.2",
+      "size": 2097152,
+      "cd_block": true,
+      "aouv": true
+    },
+    {
+      "file": "06J906027FB_Z412.sgo",
+      "pn": "06J906027FB",
+      "variant": "MED17.5.2",
+      "size": 2097152,
+      "cd_block": true,
+      "aouv": true
+    },
+    {
+      "file": "06J906027FC_Z412.sgo",
+      "pn": "06J906027FC",
+      "variant": "MED17.5.2",
+      "size": 2097152,
+      "cd_block": true,
+      "aouv": true
+    },
+    {
+      "file": "06J906027FF_3953.sgo",
+      "pn": "06J906027FF",
+      "variant": "MED17.5.2",
+      "size": 2097152,
+      "cd_block": true,
+      "aouv": true
+    },
+    {
+      "file": "06J906027FJ_4352.sgo",
+      "pn": "06J906027FJ",
+      "variant": "MED17.5.2",
+      "size": 2097152,
+      "cd_block": true,
+      "aouv": true
+    },
+    {
+      "file": "06J906027FM_4954.sgo",
+      "pn": "06J906027FM",
+      "variant": "MED17.5.2",
+      "size": 2097152,
+      "cd_block": true,
+      "aouv": true
+    },
+    {
+      "file": "06J906027GA_5371.sgo",
+      "pn": "06J906027GA",
+      "variant": "MED17.5.2",
+      "size": 2097152,
+      "cd_block": true,
+      "aouv": true
+    },
+    {
+      "file": "06J906027GM_5694.sgo",
+      "pn": "06J906027GM",
+      "variant": "MED17.5.2",
+      "size": 2097152,
+      "cd_block": true,
+      "aouv": true
+    },
+    {
+      "file": "06J906027GN_5695.sgo",
+      "pn": "06J906027GN",
+      "variant": "MED17.5.2",
+      "size": 2097152,
+      "cd_block": true,
+      "aouv": true
+    },
+    {
+      "file": "06J906027GT_7770.sgo",
+      "pn": "06J906027GT",
+      "variant": "MED17.5.2",
+      "size": 2097152,
+      "cd_block": true,
+      "aouv": true
+    },
+    {
+      "file": "06J906027HD_7871.sgo",
+      "pn": "06J906027HD",
+      "variant": "MED17.5.2",
+      "size": 2097152,
+      "cd_block": true,
+      "aouv": true
+    },
+    {
+      "file": "06J906027H__9004.sgo",
+      "pn": "06J906027H",
+      "variant": "MED17.5.2",
+      "size": 2097152,
+      "cd_block": true,
+      "aouv": true
+    },
+    {
+      "file": "06J906027JP_1335.sgo",
+      "pn": "06J906027JP",
+      "variant": "MED17.5.2",
+      "size": 2097152,
+      "cd_block": true,
+      "aouv": true
+    },
+    {
+      "file": "06J906027L__8318.sgo",
+      "pn": "06J906027L",
+      "variant": "MED17.5.2",
+      "size": 2097152,
+      "cd_block": true,
+      "aouv": true
+    },
+    {
+      "file": "06J906027Q__9972.sgo",
+      "pn": "06J906027Q",
+      "variant": "MED17.5.2",
+      "size": 2097152,
+      "cd_block": true,
+      "aouv": true
+    },
+    {
+      "file": "06J906027R__9972.sgo",
+      "pn": "06J906027R",
+      "variant": "MED17.5.2",
+      "size": 2097152,
+      "cd_block": true,
+      "aouv": true
+    },
+    {
+      "file": "06J906027___9007.sgo",
+      "pn": "06J907309B",
+      "variant": "MED17.5.2",
+      "size": 2097152,
+      "cd_block": true,
+      "aouv": true
+    },
+    {
+      "file": "06J997026E__4381.sgo",
+      "pn": "06J906026DA",
+      "variant": "MED17.5",
+      "size": 1540096,
+      "cd_block": true,
+      "aouv": true
+    },
+    {
+      "file": "06J997026N__1696.sgo",
+      "pn": "06J906026D",
+      "variant": "MED17.5",
+      "size": 1540096,
+      "cd_block": true,
+      "aouv": true
+    },
+    {
+      "file": "06J997026R__1699.sgo",
+      "pn": "06J906026D",
+      "variant": "MED17.5",
+      "size": 1540096,
+      "cd_block": true,
+      "aouv": true
+    },
+    {
+      "file": "06J997027A__5379.sgo",
+      "pn": "06J907309A",
+      "variant": "MED17.5.2",
+      "size": 2097152,
+      "cd_block": true,
+      "aouv": true
+    },
+    {
+      "file": "06J997027D__5382.sgo",
+      "pn": "06J907309A",
+      "variant": "MED17.5.2",
+      "size": 2097152,
+      "cd_block": true,
+      "aouv": true
+    },
+    {
+      "file": "06J997027F__7706.sgo",
+      "pn": "06J907309B",
+      "variant": "MED17.5.2",
+      "size": 2097152,
+      "cd_block": true,
+      "aouv": true
+    },
+    {
+      "file": "06J997027___5376.sgo",
+      "pn": "06J907309A",
+      "variant": "MED17.5.2",
+      "size": 2097152,
+      "cd_block": true,
+      "aouv": true
+    },
+    {
+      "file": "06J997028J__1495.sgo",
+      "pn": "06J907309B",
+      "variant": "MED17.5.2",
+      "size": 2097152,
+      "cd_block": true,
+      "aouv": true
+    },
+    {
+      "file": "06J997028P__1500.sgo",
+      "pn": "06J907309B",
+      "variant": "MED17.5.2",
+      "size": 2097152,
+      "cd_block": true,
+      "aouv": true
+    },
+    {
+      "file": "06J997028S__1503.sgo",
+      "pn": "06J907309B",
+      "variant": "MED17.5.2",
+      "size": 2097152,
+      "cd_block": true,
+      "aouv": true
+    },
+    {
+      "file": "06J997029B__1507.sgo",
+      "pn": "06J907309A",
+      "variant": "MED17.5.2",
+      "size": 2097152,
+      "cd_block": true,
+      "aouv": true
+    },
+    {
+      "file": "06J997029E__1510.sgo",
+      "pn": "06J907309B",
+      "variant": "MED17.5.2",
+      "size": 2097152,
+      "cd_block": true,
+      "aouv": true
+    },
+    {
+      "file": "06J997029H__1513.sgo",
+      "pn": "06J907309B",
+      "variant": "MED17.5.2",
+      "size": 2097152,
+      "cd_block": true,
+      "aouv": true
+    },
+    {
+      "file": "06J997029L__1516.sgo",
+      "pn": "06J907309B",
+      "variant": "MED17.5.2",
+      "size": 2097152,
+      "cd_block": true,
+      "aouv": true
+    },
+    {
+      "file": "06J997029P__1519.sgo",
+      "pn": "06J907309A",
+      "variant": "MED17.5.2",
+      "size": 2097152,
+      "cd_block": true,
+      "aouv": true
+    },
+    {
+      "file": "06J997030N__1690.sgo",
+      "pn": "06J906026D",
+      "variant": "MED17.5",
+      "size": 1540096,
+      "cd_block": true,
+      "aouv": true
+    },
+    {
+      "file": "06J997030R__1693.sgo",
+      "pn": "06J907309B",
+      "variant": "MED17.5.2",
+      "size": 2097152,
+      "cd_block": true,
+      "aouv": true
+    },
+    {
+      "file": "06J997031A__9406.sgo",
+      "pn": "06J907309A",
+      "variant": "MED17.5.2",
+      "size": 2097152,
+      "cd_block": true,
+      "aouv": true
+    },
+    {
+      "file": "Pflash_ori.bin",
+      "pn": "06E906023A",
+      "variant": "MED17.1",
+      "size": 4194304,
+      "cd_block": true,
+      "aouv": true
+    },
+    {
+      "file": "TC1797_1037517998-20230316-141419.bin",
+      "pn": "03H906023A",
+      "variant": "MED17.1",
+      "size": 4194304,
+      "cd_block": true,
+      "aouv": true
+    },
+    {
+      "file": "Originalflash.bin",
+      "pn": "03H906023A",
+      "variant": "MED17.1",
+      "size": 4194304,
+      "cd_block": true,
+      "aouv": true
+    }
+  ]
+}
