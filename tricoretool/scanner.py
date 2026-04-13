@@ -813,6 +813,8 @@ class ScanResults:
     switch_clusters: list[MapCandidate] = field(default_factory=list)
     dtc_blocks: list[DTCBlockInfo] = field(default_factory=list)
     all_candidates: list[MapCandidate] = field(default_factory=list)
+    flash_blocks: list = field(default_factory=list)  # list[MED17Block]
+    cal_range: tuple[int, int] = (0x40000, 0x80000)
 
 
 def find_boost_targets(data: bytes) -> list[MapCandidate]:
@@ -1357,6 +1359,10 @@ def scan_binary(data: bytes) -> ScanResults:
         data[off:off+4] == b'\x80\x00\x00\x00'      # Variant dataset ID
         for off in (0x180000, 0x1A0000) if off + 4 <= len(data)
     )
+
+    # Step 0: Find MED17 block headers and calibration range
+    results.flash_blocks = find_med17_blocks(data)
+    results.cal_range = find_cal_range(data)
 
     # Step 1: Find global registers
     results.global_registers = find_global_registers(data)

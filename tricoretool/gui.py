@@ -572,10 +572,20 @@ class IdentifyTab(QWidget):
         if results:
             speed_n = len(results.speed_limiters)
             torque_n = sum(1 for c in results.torque_limiters if c.confidence == "high")
+            ign_n = len(results.ignition_maps)
+            vvt_n = len([v for v in results.vvt_maps if v.confidence == "high"])
+            aouv_n = len(results.aouv_blocks)
             dtc_n = sum(b.length for b in results.dtc_blocks)
+            boost_n = len(results.boost_targets)
+            lambda_n = len(results.lambda_tables)
             sec_rows = [
                 ("Speed limiters", f"{speed_n} found"),
-                ("Torque maps", f"{torque_n} found"),
+                ("Torque maps", f"{torque_n} high-confidence"),
+                ("Ignition maps", f"{ign_n} found"),
+                ("VVT maps", f"{vvt_n} high-confidence"),
+                ("Boost targets", f"{boost_n} found"),
+                ("Lambda tables", f"{lambda_n} found"),
+                ("AOUV blocks", f"{aouv_n} found"),
                 ("DTC switches", f"{dtc_n} found"),
             ]
         else:
@@ -584,6 +594,22 @@ class IdentifyTab(QWidget):
         for k, v in sec_rows:
             color = COLORS["green"] if "✓" in v else None
             self.sec_layout.addWidget(InfoRow(k, v, color))
+
+        # MED17 block layout
+        from tricoretool.scanner import find_med17_blocks
+        blocks = find_med17_blocks(bytes(self.engine.data))
+        if blocks:
+            sep = QLabel("Flash Block Layout")
+            sep.setObjectName("subtitle")
+            sep.setStyleSheet(f"color: {COLORS['blue']}; margin-top: 8px;")
+            self.sec_layout.addWidget(sep)
+            for b in blocks:
+                cal_tag = " ★" if b.block_id == 0x60 else ""
+                row_text = (
+                    f"0x{b.offset:06X}  {b.name}{cal_tag}  "
+                    f"0x{b.size:X} bytes  [{b.identifier}]"
+                )
+                self.sec_layout.addWidget(InfoRow("Block", row_text))
 
 
 # =============================================================================
