@@ -175,3 +175,33 @@ Confirmed from bri3d/VW_Flash `simos18.py`:
 - No AOUV fingerprint [14482, 609, 69, 130] found (EA855 uses different oil pressure values)
 - No 12×16 ignition map signature found
 - Needs Ghidra disassembly of ASW blocks to understand CAL data referencing
+
+## Related Open-Source Projects (April 2026 survey)
+
+### Directly useful for TriCoreTool / Simos-Suite
+
+| Repo | What it has | Status |
+|------|-------------|--------|
+| [bri3d/VW_Flash](https://github.com/bri3d/VW_Flash) | FRF decryption, AES keys, LZSS, SA2, block layouts for Simos12/18/18.10, DQ250/381 | **Integrated** — FRF decrypt + Simos18 keys in both tools |
+| [ConnorHowell/medc17-checksum-tool](https://github.com/ConnorHowell/medc17-checksum-tool) | CRC32/ADD32/ADD16 checksum correction for MED17/EDC17 | **Integrated** — used by TriCoreTool checksum module |
+| [fanyi3315/bosch-med17-block-reader](https://github.com/fanyi3315/bosch-med17-block-reader) | MED17 block header structure (identifiers, sizes, linked-list, checksum pointers) | **Integrated** — `find_med17_blocks()` in scanner.py |
+| [fanyi3315/tricore-emulator](https://github.com/fanyi3315/tricore-emulator) | TriCore instruction emulator (~30 opcodes) | Reference only — limited coverage |
+| [KalebKE/ME7Tuner](https://github.com/KalebKE/ME7Tuner) | MED17 RS3/TTRS 2.5T calibration tools, dual injection, XDF support | Reference — EA855 map definitions |
+
+### Worth investigating
+
+| Repo | What it has | Notes |
+|------|-------------|-------|
+| [tewslo/mcp-tricore-tool](https://lobehub.com/mcp/tewslo-mcp-tricore-tool) | MCP server for TriCore disassembly — ECU detection, A2L support, full TC1.6 instruction set | Could be an MCP connector for our tools — Python-based |
+| [bri3d/qemu (tricore-simos18 branch)](https://github.com/bri3d/qemu/tree/tricore-simos18) | QEMU TriCore emulation with Simos18 machine definition | Full emulation path — debug with GDB |
+| [Gigallith/gdb-tricore](https://github.com/Gigallith/gdb-tricore) | GDB with TriCore target support | Pairs with QEMU for debugging |
+| [markusheitz/ghidra_tc1797](https://github.com/markusheitz/ghidra_tc1797) | TC1797 processor spec for Ghidra | Needed for Ghidra disassembly sessions |
+| [TriDis/ditricore](https://github.com/TriDis/ditricore) | TriCore disassembler using Capstone fork | Alternative to Ghidra for batch disasm |
+| [Blackfrosch/VAGEDCSuite](https://github.com/Blackfrosch/VAGEDCSuite) | .NET map editor for VAG EDC15P/EDC16P | Reference for map editing UI patterns |
+
+### Key community knowledge sources
+
+- [nefariousmotorsports.com/forum](http://nefariousmotorsports.com/forum/) — MED17 disassembly discussions (prj, d3irb, jcsbanks)
+- [reverseengineer.net MED17 guide](https://reverseengineer.net/bosch-med17-edc17-ecu-reverse-engineering/) — comprehensive TriCore RE guide
+- [rusefi/Vault-Of-Bosch](https://github.com/rusefi/rusefi/wiki/Vault-Of-Bosch) — MED17-2.0TSI.pdf reference doc
+- [bri3d's QEMU+GDB gist](https://gist.github.com/bri3d/5429c0b25346a0830c01042e77d6914c) — TriCore QEMU setup guide
