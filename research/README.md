@@ -293,3 +293,61 @@ Oil pressure preset: **2/2 applied** on all dumps.
 **AOUV universal calibration now confirmed across 6 engine families:**
 06J (EA888 2.0T), 07K (2.5L 5-cyl), 8J0 (TT), 1K0 (Golf V),
 06E (Audi 3.0T SC), **03H (Porsche Cayenne V6)**
+
+## BCB Type1 = LZSS (confirmed April 2026)
+
+### Source
+d3irb on nefariousmotorsports.com (topic 6583, "FRF and SGO - Differences?"):
+> "BCB Type1" is basically "LZSS" compression. I adapted an LZSS library
+> from elsewhere and the code is much cleaner than what has been posted
+> in this thread. My script contains the LZSS decompression routine which
+> should work for your other ECUs.
+
+Reference implementation: https://github.com/magical/nlzss
+
+### BCB Container Format
+```
+[SOURCE]\n
+<source_filename>\n
+[CHECKSUM]\n
+<hex_checksum>\n
+[FORMAT]\n
+BCB Type1 (C) R. Bosch GmbH 2000 K3/EMW3-Ws\n
+[START_ADDRESS]\n
+<8-char hex PFLASH start>\n
+[END_ADDRESS]\n
+<8-char hex PFLASH end>\n
+<LZSS compressed binary data>
+```
+
+### LZSS Encoding (BCB variant)
+- Flag byte: 8 bits, MSB first
+  - 0 = literal byte (copy next byte to output)
+  - 1 = back-reference (read 2-byte big-endian short)
+    - Upper 6 bits = count
+    - Lower 10 bits = displacement (distance back in output buffer)
+- When displacement = 0, end of block
+
+### 06E FRF Block Layout (all BCB compressed)
+| Block | PFLASH Range | Compressed | Uncompressed |
+|-------|-------------|-----------|--------------|
+| FD_01 | 0x80004000-0x8000FEFF | 40KB | 48KB (CBOOT) |
+| FD_02 | 0x80020000-0x8037FFFF | 2.1MB | 3.4MB (ASW) |
+| FD_03 | 0x80000000-0x80003FFF | 434B | 16KB (boot header) |
+| FD_04 | 0x803FC000-0x803FFEFF | 434B | 16KB (end marker) |
+| FD_05 | 0x80380000-0x803FBFFF | 210KB | 496KB (CAL) ★ |
+
+### Decompression Status
+- FD_05 (CAL): ✓ decompresses to correct 507,904 bytes
+  - Speed limiter 257 km/h found at output offset 0x00D1A8
+- FD_01-04: Decompress but output size is truncated
+  - The count/displacement bit field encoding may vary between
+    small blocks and large blocks
+  - Needs further investigation of the exact BCB variant
+
+### Key Insight
+The encrypt-compress-method field (0x11) in the ODX means:
+- 0x11 = XOR counter encryption + LZSS compression
+- But the XOR is applied during FRF→ODX extraction (already done)
+- So the ODX DATA fields contain clear BCB/LZSS containers
+- No AES keys needed — BCB Type1 is NOT encrypted
