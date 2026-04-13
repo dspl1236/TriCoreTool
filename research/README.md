@@ -205,3 +205,40 @@ Confirmed from bri3d/VW_Flash `simos18.py`:
 - [reverseengineer.net MED17 guide](https://reverseengineer.net/bosch-med17-edc17-ecu-reverse-engineering/) — comprehensive TriCore RE guide
 - [rusefi/Vault-Of-Bosch](https://github.com/rusefi/rusefi/wiki/Vault-Of-Bosch) — MED17-2.0TSI.pdf reference doc
 - [bri3d's QEMU+GDB gist](https://gist.github.com/bri3d/5429c0b25346a0830c01042e77d6914c) — TriCore QEMU setup guide
+
+## 06E906023 — MED17.1.6 3.0T Supercharged (April 2026)
+
+### FRF Archive
+17 FRF files for 06E906023 (3.0T SC, CGWA/CGWB/CGWC/CTUA):
+- Part numbers: 06E906023AA through 06E906023S
+- All 17 files decrypt successfully (FRF XOR → ZIP → ODX)
+- **No AES encryption** — blocks are cleartext in the ODX
+
+### Block Layout (BCB compressed)
+
+| Block | PFLASH Range | Compressed | Content |
+|-------|-------------|-----------|---------|
+| FD_01 | 0x80004000-0x8000FEFF | 40KB | CBOOT area |
+| FD_02 | 0x80020000-0x8037FFFF | 2.1MB | ASW (main firmware, 3.4MB uncompressed) |
+| FD_03 | 0x80000000-0x80003FFF | 434B | Boot header |
+| FD_04 | 0x803FC000-0x803FFEFF | 434B | End marker |
+| FD_05 | 0x80380000-0x803FBFFF | 210KB | **Calibration (496KB uncompressed)** |
+
+### Key Finding: BCB Type1 Compression
+All blocks use "BCB Type1 (C) R. Bosch GmbH 2000 K3/EMW3-Ws" compression.
+This is NOT the same as LZSS (used by Simos18) or XOR counter (used by Simos8).
+
+BCB Type1 is a proprietary Bosch dictionary-based compression format.
+The legacy Simos decompressor (bri3d/VW_Flash `lib/legacysimos.py`) does NOT work.
+
+**Status: BLOCKED — need BCB Type1 decompressor**
+
+The CAL data at 0x80380000-0x803FBFFF would contain ignition, boost, torque,
+lambda, and VVT maps once decompressed. This is a different PFLASH layout from
+MED17.5 — cal lives at 0x80380000 instead of 0xA0040000 (no separate data flash).
+
+### Simos8.5 Connection
+The 06E906023 ECU is closely related to the Simos8.5 (4G0907551D) in your C7 A6.
+Both are Continental (not Siemens) TriCore ECUs for VAG 3.0T platforms.
+Block layout confirmed from VW_Flash: CBOOT=0x80020000, ASW=0x80080000, CAL=0xA0040000.
+The 06E variant uses different addresses (CAL at 0x80380000) and BCB compression.
