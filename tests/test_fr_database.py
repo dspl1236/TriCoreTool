@@ -1,9 +1,17 @@
 """Tests for fr_database module — Bosch Funktionsrahmen parameter database."""
-import pytest
 from tricoretool.fr_database import (
-    CORE_MAPS, CORE_CURVES, CORE_CODEWORDS, CORE_DIAGNOSTICS, AOUV_PARAMS,
-    CONFIRMED_DIMENSIONS, _ALL_PARAMS, FRParam, ParamType, TuningCategory,
-    identify_map_candidate, describe_param, get_params_by_category,
+    _ALL_PARAMS,
+    AOUV_PARAMS,
+    CONFIRMED_DIMENSIONS,
+    CORE_CODEWORDS,
+    CORE_CURVES,
+    CORE_DIAGNOSTICS,
+    CORE_MAPS,
+    ParamType,
+    TuningCategory,
+    describe_param,
+    get_params_by_category,
+    identify_map_candidate,
 )
 
 

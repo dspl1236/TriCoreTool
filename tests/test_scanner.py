@@ -250,8 +250,9 @@ class TestVVTScanner:
 
     def test_finds_vvt_in_synthetic(self):
         """A 12×12 block with cam-like values should be detected."""
-        from tricoretool.scanner import find_vvt_maps
         import random
+
+        from tricoretool.scanner import find_vvt_maps
 
         # Fill with non-zero noise so only our map region matches
         data = bytearray(0x80000)
@@ -325,9 +326,9 @@ class TestRailPressureScanner:
 
         results = find_rail_pressure_maps(bytes(data))
         # Random values won't be monotonically increasing
-        hit = any(c.offset == offset for c in results)
         # This might or might not match depending on random seed,
         # so we just verify the scanner runs without error
+        assert isinstance(results, list)
         assert isinstance(results, list)
 
 

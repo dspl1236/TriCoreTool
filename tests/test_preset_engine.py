@@ -1,10 +1,13 @@
 """Tests for preset_engine — applies standalone presets to real binaries."""
 import struct
+
 import pytest
-from tricoretool.standalone_presets import PRESETS
+
 from tricoretool.preset_engine import (
-    apply_preset, format_apply_result, PatchResult, PresetApplyResult,
+    apply_preset,
+    format_apply_result,
 )
+from tricoretool.standalone_presets import PRESETS
 
 
 @pytest.fixture

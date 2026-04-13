@@ -1,8 +1,11 @@
 """Tests for standalone_presets module."""
-import pytest
 from tricoretool.standalone_presets import (
-    PRESETS, get_preset, get_presets_by_category, list_presets,
-    validate_preset, PresetAction, StandalonePreset,
+    PRESETS,
+    PresetAction,
+    get_preset,
+    get_presets_by_category,
+    list_presets,
+    validate_preset,
 )
 
 

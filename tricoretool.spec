@@ -28,6 +28,8 @@ a = Analysis(
         'tricoretool.xdf_parser',
         'tricoretool.immo_patches',
         'tricoretool.swap_patches',
+        'tricoretool.standalone_presets',
+        'tricoretool.preset_engine',
     ],
     hookspath=[],
     hooksconfig={},
