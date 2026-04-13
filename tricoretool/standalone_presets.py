@@ -347,6 +347,197 @@ _register(StandalonePreset(
 
 
 # =============================================================================
+# Emissions delete presets (DAMOS-based)
+# =============================================================================
+
+_register(StandalonePreset(
+    key="emissions_decat",
+    name="Catalyst Delete (Decat)",
+    description=(
+        "Disable catalyst efficiency monitoring. For decat exhaust, "
+        "headers, test pipes. Prevents P0420/P0430 catalyst codes."
+    ),
+    category="emissions",
+    warning="Illegal for road use. Motorsport / off-road only.",
+    params=[
+        PresetParam("CDKAT", PresetAction.DISABLE_CD,
+                    notes="Catalyst monitoring — main"),
+        PresetParam("CDKATF", PresetAction.DISABLE_CD,
+                    notes="Catalyst efficiency — fine"),
+        PresetParam("CDKATSP", PresetAction.DISABLE_CD,
+                    notes="Catalyst space velocity"),
+        PresetParam("CDMKATS", PresetAction.DISABLE_CD,
+                    notes="Catalyst monitoring system"),
+    ],
+))
+
+_register(StandalonePreset(
+    key="emissions_o2",
+    name="O2 Sensor Delete",
+    description=(
+        "Disable all lambda/O2 sensor diagnostic monitoring. "
+        "For deleted secondary O2 sensors, wideband conversions, "
+        "or removed catalytic converters."
+    ),
+    category="emissions",
+    warning="Illegal for road use. Motorsport / off-road only.",
+    params=[
+        PresetParam("CDLSF", PresetAction.DISABLE_CD,
+                    notes="Lambda sensor — front"),
+        PresetParam("CDLSH", PresetAction.DISABLE_CD,
+                    notes="Lambda sensor — heating"),
+        PresetParam("CDLSV", PresetAction.DISABLE_CD,
+                    notes="Lambda sensor — upstream"),
+        PresetParam("CDLSVE", PresetAction.DISABLE_CD,
+                    notes="Lambda sensor — voltage error"),
+        PresetParam("CDLSVST", PresetAction.DISABLE_CD,
+                    notes="Lambda sensor — status"),
+        PresetParam("CDLSVV", PresetAction.DISABLE_CD,
+                    notes="Lambda sensor — voltage variance"),
+        PresetParam("CDHSF", PresetAction.DISABLE_CD,
+                    notes="Heated sensor — front"),
+        PresetParam("CDHSFE", PresetAction.DISABLE_CD,
+                    notes="Heated sensor — front error"),
+        PresetParam("CDHSH", PresetAction.DISABLE_CD,
+                    notes="Heated sensor — heating"),
+        PresetParam("CDHSHE", PresetAction.DISABLE_CD,
+                    notes="Heated sensor — heating error"),
+        PresetParam("CDHSV", PresetAction.DISABLE_CD,
+                    notes="Heated sensor — voltage"),
+        PresetParam("CDHSVSA", PresetAction.DISABLE_CD,
+                    notes="Heated sensor — voltage SA"),
+        PresetParam("CDHELSU", PresetAction.DISABLE_CD,
+                    notes="Heater element — LSU"),
+        PresetParam("CDHRLSU", PresetAction.DISABLE_CD,
+                    notes="Heater relay — LSU"),
+        PresetParam("CDHRLSUE", PresetAction.DISABLE_CD,
+                    notes="Heater relay — LSU error"),
+        PresetParam("CDICLSU", PresetAction.DISABLE_CD,
+                    notes="Internal calibration — LSU"),
+        PresetParam("CDNOLSU", PresetAction.DISABLE_CD,
+                    notes="Nominal — LSU"),
+        PresetParam("CDPLLSU", PresetAction.DISABLE_CD,
+                    notes="Plausibility — LSU"),
+        PresetParam("CDRHLSH", PresetAction.DISABLE_CD,
+                    notes="Relay heater — LSH"),
+        PresetParam("CDSALSU", PresetAction.DISABLE_CD,
+                    notes="Signal adaptation — LSU"),
+        PresetParam("CDULSU", PresetAction.DISABLE_CD,
+                    notes="Universal — LSU"),
+        PresetParam("CDDYLSF", PresetAction.DISABLE_CD,
+                    notes="Dynamic — LSF"),
+        PresetParam("CDDYLSH", PresetAction.DISABLE_CD,
+                    notes="Dynamic — LSH"),
+        PresetParam("CDDYLSU", PresetAction.DISABLE_CD,
+                    notes="Dynamic — LSU"),
+    ],
+))
+
+_register(StandalonePreset(
+    key="emissions_egr",
+    name="EGR Delete",
+    description=(
+        "Disable EGR valve monitoring and adaptation. "
+        "For deleted or blocked EGR systems."
+    ),
+    category="emissions",
+    warning="Illegal for road use. Motorsport / off-road only.",
+    params=[
+        PresetParam("CDAGR", PresetAction.DISABLE_CD,
+                    notes="EGR — main diagnostic"),
+        PresetParam("CDAGRE", PresetAction.DISABLE_CD,
+                    notes="EGR — electric valve"),
+        PresetParam("CDAGRL", PresetAction.DISABLE_CD,
+                    notes="EGR — leak detection"),
+        PresetParam("CDAGRS", PresetAction.DISABLE_CD,
+                    notes="EGR — stuck valve"),
+        PresetParam("CDAGRV", PresetAction.DISABLE_CD,
+                    notes="EGR — valve position"),
+        PresetParam("CWAGR", PresetAction.DISABLE_CW,
+                    notes="EGR — enable codeword"),
+        PresetParam("CWAGREO", PresetAction.DISABLE_CW,
+                    notes="EGR — electric enable"),
+    ],
+))
+
+_register(StandalonePreset(
+    key="emissions_evap",
+    name="EVAP Delete",
+    description=(
+        "Disable evaporative emissions / tank leak monitoring. "
+        "For deleted charcoal canister or non-stock fuel system."
+    ),
+    category="emissions",
+    warning="Illegal for road use. Motorsport / off-road only.",
+    params=[
+        PresetParam("CDTANKL", PresetAction.DISABLE_CD,
+                    notes="Tank leak detection"),
+    ],
+))
+
+_register(StandalonePreset(
+    key="emissions_full",
+    name="Full Emissions Delete",
+    description=(
+        "Disable ALL emissions monitoring: catalyst, O2/lambda, EGR, "
+        "EVAP. For race builds, engine swaps, standalone conversions. "
+        "Suppresses all emissions-related CEL codes."
+    ),
+    category="emissions",
+    warning="Illegal for road use. Motorsport / off-road only.",
+    params=[
+        # Catalyst
+        PresetParam("CDKAT", PresetAction.DISABLE_CD, notes="Catalyst"),
+        PresetParam("CDKATF", PresetAction.DISABLE_CD, notes="Cat efficiency"),
+        PresetParam("CDKATSP", PresetAction.DISABLE_CD, notes="Cat space velocity"),
+        PresetParam("CDMKATS", PresetAction.DISABLE_CD, notes="Cat monitor system"),
+        # O2 sensors
+        PresetParam("CDLSF", PresetAction.DISABLE_CD, notes="Lambda front"),
+        PresetParam("CDLSH", PresetAction.DISABLE_CD, notes="Lambda heating"),
+        PresetParam("CDLSV", PresetAction.DISABLE_CD, notes="Lambda upstream"),
+        PresetParam("CDLSVE", PresetAction.DISABLE_CD, notes="Lambda voltage"),
+        PresetParam("CDLSVST", PresetAction.DISABLE_CD, notes="Lambda status"),
+        PresetParam("CDLSVV", PresetAction.DISABLE_CD, notes="Lambda variance"),
+        PresetParam("CDHSF", PresetAction.DISABLE_CD, notes="Heated sensor front"),
+        PresetParam("CDHSH", PresetAction.DISABLE_CD, notes="Heated sensor heat"),
+        PresetParam("CDHSV", PresetAction.DISABLE_CD, notes="Heated sensor voltage"),
+        PresetParam("CDHELSU", PresetAction.DISABLE_CD, notes="Heater element"),
+        PresetParam("CDHRLSU", PresetAction.DISABLE_CD, notes="Heater relay"),
+        PresetParam("CDICLSU", PresetAction.DISABLE_CD, notes="Internal cal LSU"),
+        PresetParam("CDNOLSU", PresetAction.DISABLE_CD, notes="Nominal LSU"),
+        PresetParam("CDULSU", PresetAction.DISABLE_CD, notes="Universal LSU"),
+        # EGR
+        PresetParam("CDAGR", PresetAction.DISABLE_CD, notes="EGR main"),
+        PresetParam("CDAGRE", PresetAction.DISABLE_CD, notes="EGR electric"),
+        PresetParam("CDAGRV", PresetAction.DISABLE_CD, notes="EGR valve"),
+        PresetParam("CWAGR", PresetAction.DISABLE_CW, notes="EGR codeword"),
+        # EVAP
+        PresetParam("CDTANKL", PresetAction.DISABLE_CD, notes="Tank leak"),
+    ],
+))
+
+_register(StandalonePreset(
+    key="boost_plausibility",
+    name="Boost Plausibility Disable",
+    description=(
+        "Disable boost pressure plausibility checking. Required for "
+        "big turbo builds where actual boost exceeds the ECU's expected "
+        "range. Without this, ECU cuts power on overboost."
+    ),
+    category="boost",
+    warning="Only for builds with verified fuel system support for higher boost.",
+    params=[
+        PresetParam("CWPSLDE", PresetAction.DISABLE_CW,
+                    notes="Boost plausibility enable — main switch"),
+        PresetParam("CWPSLDPE", PresetAction.DISABLE_CW,
+                    notes="Boost plausibility enable — extended"),
+        PresetParam("CWPSLBKE", PresetAction.DISABLE_CW,
+                    notes="Boost plausibility — boost control enable"),
+    ],
+))
+
+
+# =============================================================================
 # Lookup functions
 # =============================================================================
 
