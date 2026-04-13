@@ -1,12 +1,13 @@
 {
-  "total": 79,
+  "total": 124,
   "sampled_from": 230,
   "cd_pct": 100,
   "aouv_pct": 100,
   "variants": {
     "MED17.1": 4,
     "MED17.5": 32,
-    "MED17.5.2": 43
+    "MED17.5.2": 43,
+    "ME17.5.6": 45
   },
   "base_pns": [
     "03H906023",
@@ -14,7 +15,8 @@
     "06J906021",
     "06J906026",
     "06J906027",
-    "06J907309"
+    "06J907309",
+    "07K906055"
   ],
   "profiles": [
     {
@@ -646,6 +648,366 @@
       "pn": "03H906023A",
       "variant": "MED17.1",
       "size": 4194304,
+      "cd_block": true,
+      "aouv": true
+    },
+    {
+      "file": "07K906055AA_1500.sgo",
+      "pn": "07K906055AAB",
+      "variant": "ME17.5.6",
+      "size": 1540096,
+      "cd_block": true,
+      "aouv": true
+    },
+    {
+      "file": "07K906055AB_1011.sgo",
+      "pn": "07K906055ABB",
+      "variant": "ME17.5.6",
+      "size": 1540096,
+      "cd_block": true,
+      "aouv": true
+    },
+    {
+      "file": "07K906055AC_1112.sgo",
+      "pn": "07K906055ABB",
+      "variant": "ME17.5.6",
+      "size": 1540096,
+      "cd_block": true,
+      "aouv": true
+    },
+    {
+      "file": "07K906055AF_9971.sgo",
+      "pn": "07K906055M",
+      "variant": "ME17.5.6",
+      "size": 1540096,
+      "cd_block": true,
+      "aouv": true
+    },
+    {
+      "file": "07K906055AG_9971.sgo",
+      "pn": "07K906055M",
+      "variant": "ME17.5.6",
+      "size": 1540096,
+      "cd_block": true,
+      "aouv": true
+    },
+    {
+      "file": "07K906055AH_9971.sgo",
+      "pn": "07K906055M",
+      "variant": "ME17.5.6",
+      "size": 1540096,
+      "cd_block": true,
+      "aouv": true
+    },
+    {
+      "file": "07K906055AJ_9971.sgo",
+      "pn": "07K906055M",
+      "variant": "ME17.5.6",
+      "size": 1540096,
+      "cd_block": true,
+      "aouv": true
+    },
+    {
+      "file": "07K906055AK_5857.sgo",
+      "pn": "07K906055AK",
+      "variant": "ME17.5.6",
+      "size": 2097152,
+      "cd_block": true,
+      "aouv": true
+    },
+    {
+      "file": "07K906055AL_5856.sgo",
+      "pn": "07K906055AL",
+      "variant": "ME17.5.6",
+      "size": 2097152,
+      "cd_block": true,
+      "aouv": true
+    },
+    {
+      "file": "07K906055AP_1302.sgo",
+      "pn": "07K906055AP",
+      "variant": "ME17.5.6",
+      "size": 2097152,
+      "cd_block": true,
+      "aouv": true
+    },
+    {
+      "file": "07K906055AQ_1303.sgo",
+      "pn": "07K906055AQ",
+      "variant": "ME17.5.6",
+      "size": 2097152,
+      "cd_block": true,
+      "aouv": true
+    },
+    {
+      "file": "07K906055A__8234.sgo",
+      "pn": "07K906055A",
+      "variant": "ME17.5.6",
+      "size": 2097152,
+      "cd_block": true,
+      "aouv": true
+    },
+    {
+      "file": "07K906055BC_8238.sgo",
+      "pn": "07K906055BC",
+      "variant": "ME17.5.6",
+      "size": 2097152,
+      "cd_block": true,
+      "aouv": true
+    },
+    {
+      "file": "07K906055BE_8241.sgo",
+      "pn": "07K906055BE",
+      "variant": "ME17.5.6",
+      "size": 2097152,
+      "cd_block": true,
+      "aouv": true
+    },
+    {
+      "file": "07K906055BJ_1101.sgo",
+      "pn": "07K906055BJ",
+      "variant": "ME17.5.6",
+      "size": 2097152,
+      "cd_block": true,
+      "aouv": true
+    },
+    {
+      "file": "07K906055BR_1303.sgo",
+      "pn": "07K906055BR",
+      "variant": "ME17.5.6",
+      "size": 2097152,
+      "cd_block": true,
+      "aouv": true
+    },
+    {
+      "file": "07K906055BS_1303.sgo",
+      "pn": "07K906055BS",
+      "variant": "ME17.5.6",
+      "size": 2097152,
+      "cd_block": true,
+      "aouv": true
+    },
+    {
+      "file": "07K906055BT_1502.sgo",
+      "pn": "07K906055BT",
+      "variant": "ME17.5.6",
+      "size": 2097152,
+      "cd_block": true,
+      "aouv": true
+    },
+    {
+      "file": "07K906055CB_1303.sgo",
+      "pn": "07K906055CB",
+      "variant": "ME17.5.6",
+      "size": 2097152,
+      "cd_block": true,
+      "aouv": true
+    },
+    {
+      "file": "07K906055CH_5863.sgo",
+      "pn": "07K906055CH",
+      "variant": "ME17.5.6",
+      "size": 2097152,
+      "cd_block": true,
+      "aouv": true
+    },
+    {
+      "file": "07K906055CJ_6448.sgo",
+      "pn": "07K906055CJ",
+      "variant": "ME17.5.6",
+      "size": 2097152,
+      "cd_block": true,
+      "aouv": true
+    },
+    {
+      "file": "07K906055CK_5861.sgo",
+      "pn": "07K906055CK",
+      "variant": "ME17.5.6",
+      "size": 2097152,
+      "cd_block": true,
+      "aouv": true
+    },
+    {
+      "file": "07K906055CL_5860.sgo",
+      "pn": "07K906055CL",
+      "variant": "ME17.5.6",
+      "size": 2097152,
+      "cd_block": true,
+      "aouv": true
+    },
+    {
+      "file": "07K906055CM_1501.sgo",
+      "pn": "07K906055CM",
+      "variant": "ME17.5.6",
+      "size": 2097152,
+      "cd_block": true,
+      "aouv": true
+    },
+    {
+      "file": "07K906055CN_5873.sgo",
+      "pn": "07K906055CN",
+      "variant": "ME17.5.6",
+      "size": 2097152,
+      "cd_block": true,
+      "aouv": true
+    },
+    {
+      "file": "07K906055CP_5872.sgo",
+      "pn": "07K906055CP",
+      "variant": "ME17.5.6",
+      "size": 2097152,
+      "cd_block": true,
+      "aouv": true
+    },
+    {
+      "file": "07K906055CQ_5854.sgo",
+      "pn": "07K906055CQ",
+      "variant": "ME17.5.6",
+      "size": 2097152,
+      "cd_block": true,
+      "aouv": true
+    },
+    {
+      "file": "07K906055CR_5852.sgo",
+      "pn": "07K906055CR",
+      "variant": "ME17.5.6",
+      "size": 2097152,
+      "cd_block": true,
+      "aouv": true
+    },
+    {
+      "file": "07K906055CS_5853.sgo",
+      "pn": "07K906055CS",
+      "variant": "ME17.5.6",
+      "size": 2097152,
+      "cd_block": true,
+      "aouv": true
+    },
+    {
+      "file": "07K906055CT_5692.sgo",
+      "pn": "07K906055CT",
+      "variant": "ME17.5.6",
+      "size": 2097152,
+      "cd_block": true,
+      "aouv": true
+    },
+    {
+      "file": "07K906055DA_5691.sgo",
+      "pn": "07K906055DA",
+      "variant": "ME17.5.6",
+      "size": 2097152,
+      "cd_block": true,
+      "aouv": true
+    },
+    {
+      "file": "07K906055DL_1402.sgo",
+      "pn": "07K906055DL",
+      "variant": "ME17.5.6",
+      "size": 2097152,
+      "cd_block": true,
+      "aouv": true
+    },
+    {
+      "file": "07K906055DP_1200.sgo",
+      "pn": "07K906055DP",
+      "variant": "ME17.5.6",
+      "size": 2097152,
+      "cd_block": true,
+      "aouv": true
+    },
+    {
+      "file": "07K906055D__5859.sgo",
+      "pn": "07K906055D",
+      "variant": "ME17.5.6",
+      "size": 2097152,
+      "cd_block": true,
+      "aouv": true
+    },
+    {
+      "file": "07K906055EC_5308.sgo",
+      "pn": "07K906055EC",
+      "variant": "ME17.5.6",
+      "size": 2097152,
+      "cd_block": true,
+      "aouv": true
+    },
+    {
+      "file": "07K906055E__5858.sgo",
+      "pn": "07K906055E",
+      "variant": "ME17.5.6",
+      "size": 2097152,
+      "cd_block": true,
+      "aouv": true
+    },
+    {
+      "file": "07K906055G__8236.sgo",
+      "pn": "07K906055G",
+      "variant": "ME17.5.6",
+      "size": 2097152,
+      "cd_block": true,
+      "aouv": true
+    },
+    {
+      "file": "07K906055H__1004.sgo",
+      "pn": "07K906055H",
+      "variant": "ME17.5.6",
+      "size": 2097152,
+      "cd_block": true,
+      "aouv": true
+    },
+    {
+      "file": "07K906055K__1304.sgo",
+      "pn": "07K906055K",
+      "variant": "ME17.5.6",
+      "size": 2097152,
+      "cd_block": true,
+      "aouv": true
+    },
+    {
+      "file": "07K906055L__1303.sgo",
+      "pn": "07K906055L",
+      "variant": "ME17.5.6",
+      "size": 2097152,
+      "cd_block": true,
+      "aouv": true
+    },
+    {
+      "file": "07K906055M__9971.sgo",
+      "pn": "07K906055M",
+      "variant": "ME17.5.6",
+      "size": 1540096,
+      "cd_block": true,
+      "aouv": true
+    },
+    {
+      "file": "07K906055M__Z105.sgo",
+      "pn": "07K906055M",
+      "variant": "ME17.5.6",
+      "size": 1540096,
+      "cd_block": true,
+      "aouv": true
+    },
+    {
+      "file": "07K906055N__9971.sgo",
+      "pn": "07K906055M",
+      "variant": "ME17.5.6",
+      "size": 1540096,
+      "cd_block": true,
+      "aouv": true
+    },
+    {
+      "file": "07K906055P__Z105.sgo",
+      "pn": "07K906055M",
+      "variant": "ME17.5.6",
+      "size": 1540096,
+      "cd_block": true,
+      "aouv": true
+    },
+    {
+      "file": "07K906055Q__9971.sgo",
+      "pn": "07K906055M",
+      "variant": "ME17.5.6",
+      "size": 1540096,
       "cd_block": true,
       "aouv": true
     }
