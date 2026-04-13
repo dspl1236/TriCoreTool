@@ -379,20 +379,74 @@ def frf_to_binary(frf_path: str, key: bytes | None = None) -> bytes | None:
     """
     Convenience: FRF file → single scannable binary.
 
-    Decrypts the FRF, extracts and decrypts all flash blocks,
-    concatenates them into a single binary suitable for scanning.
+    Handles all supported block formats:
+      0x01 / 0x11: raw / BCB [SOURCE]-header blocks (existing pipeline)
+      0x2A: BCB no-header blocks (MED17 MQB — 06K, 05E, 05L etc.)
+      0xAA: AES+LZSS (Simos platform)
 
-    Returns None if decryption fails.
+    Returns decompressed/decrypted binary suitable for scanning, or None.
     """
     result = process_frf(frf_path, key=key, decrypt_blocks=True)
     if not result.success or not result.blocks:
         return None
+
+    # If blocks are BCB-formatted (magic 0x53), decompress them properly
+    main_block = max(result.blocks, key=lambda b: len(b.data))
+    if main_block.encrypt_method == 0x2A or (
+        main_block.data and main_block.data[0] == 0x53
+    ):
+        return _decompress_bcb_frf(frf_path)
 
     full = bytearray()
     for block in result.blocks:
         full.extend(block.data)
 
     return bytes(full) if full else None
+
+
+def _decompress_bcb_frf(frf_path: str) -> bytes | None:
+    """
+    Decompress all BCB-magic blocks from an FRF file into a single binary.
+
+    Used for method 0x2A (MED17 MQB, e.g. 06K EA888 gen3) where BCB data
+    starts at byte 0 with no [SOURCE] text header.  Blocks are identified
+    by the BCB magic byte 0x53; blocks without it are skipped.
+
+    Returns concatenated decompressed blocks, or None on failure.
+    """
+    import xml.etree.ElementTree as ET
+
+    try:
+        frf_data = open(frf_path, 'rb').read()
+        odx = extract_odx_from_frf(frf_data)
+        root = ET.fromstring(odx)
+
+        # Build FLASHDATA-ID → uncompressed size from DATABLOCK/SEGMENT
+        fd_sizes: dict[str, int] = {}
+        for db in root.findall(".//DATABLOCK"):
+            ref_el = db.find(".//FLASHDATA-REF")
+            seg_el = db.find(".//SEGMENT")
+            if ref_el is not None and seg_el is not None:
+                ref_id = ref_el.get("ID-REF", "")
+                unc = seg_el.findtext("UNCOMPRESSED-SIZE") or "0"
+                fd_sizes[ref_id] = int(unc)
+
+        chunks: list[bytes] = []
+        for fd in root.findall(".//FLASHDATA"):
+            fd_id = fd.get("ID", "")
+            dt = fd.findtext("DATA") or ""
+            if len(dt) < 100:
+                continue  # ERASE block
+            raw = binascii.unhexlify(dt)
+            if raw[0] != 0x53:
+                continue  # Not a BCB block — skip (may be AES-encrypted)
+            unc_size = fd_sizes.get(fd_id, len(raw) * 4)
+            dec = _bcb_decompress(raw, unc_size)
+            chunks.append(bytes(dec))
+
+        return b''.join(chunks) if chunks else None
+    except Exception:
+        return None
 
 
 def frf_to_pflash(frf_path: str) -> bytes | None:
@@ -402,11 +456,11 @@ def frf_to_pflash(frf_path: str) -> bytes | None:
     Handles all known block formats:
       0x01: Raw uncompressed blocks (largest block = PFLASH)
       0x11: BCB Type1 LZSS compressed (parse [SOURCE] header, decompress)
+      0x2A: BCB Type1 LZSS, no header (MED17 MQB — 06K EA888 gen3 etc.)
       0xAA: AES-128-CBC + LZSS (Simos platform — requires correct key)
 
     Returns a 4MB or 2MB binary ready for scanning, or None on failure.
     """
-    import binascii
     import xml.etree.ElementTree as ET
 
     result = process_frf(frf_path)
@@ -462,8 +516,17 @@ def frf_to_pflash(frf_path: str) -> bytes | None:
         except Exception:
             return None
 
+    # Method 0x2A: BCB Type1 LZSS, no [SOURCE] header (MED17 MQB — 06K EA888 gen3)
+    # Block data starts directly with BCB magic 0x53.
+    # Also fires as content-sniff fallback for any unknown method with BCB magic.
+    if method == 0x2A or (main_block.data and main_block.data[0] == 0x53):
+        binary = _decompress_bcb_frf(frf_path)
+        if binary:
+            return binary
+
     # Method 0xAA: AES encrypted — try known keys
     if method == 0xAA:
+
         try:
             decrypted = decrypt_all_blocks(result)
             if decrypted:

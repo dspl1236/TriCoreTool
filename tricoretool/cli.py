@@ -623,11 +623,58 @@ def cmd_swap(args):
     print("  tricoretool swap --apply PROFILE file.bin  # Apply swap patches")
 
 
+def _frf_decompress_blocks(frf_path: str) -> list:
+    """
+    Decompress all BCB blocks from an FRF.  Returns [(block_name, data), ...].
+    Blocks that cannot be decompressed (AES-encrypted, unknown method) are skipped.
+    """
+    import binascii
+    import xml.etree.ElementTree as ET
+
+    from tricoretool.frf_extract import (
+        _bcb_decompress,
+        extract_odx_from_frf,
+    )
+
+    frf_data = open(frf_path, "rb").read()
+    try:
+        odx = extract_odx_from_frf(frf_data)
+    except Exception:
+        return []
+
+    root = ET.fromstring(odx)
+
+    fd_sizes: dict[str, int] = {}
+    for db in root.findall(".//DATABLOCK"):
+        ref = db.find(".//FLASHDATA-REF")
+        seg = db.find(".//SEGMENT")
+        if ref is not None and seg is not None:
+            fd_sizes[ref.get("ID-REF", "")] = int(
+                seg.findtext("UNCOMPRESSED-SIZE") or 0
+            )
+
+    blocks = []
+    for fd in root.findall(".//FLASHDATA"):
+        fd_id = fd.get("ID", "")
+        dt = fd.findtext("DATA") or ""
+        if len(dt) < 100:
+            continue
+        raw = binascii.unhexlify(dt)
+        if raw[0] != 0x53:
+            continue  # AES-encrypted or unknown — skip
+        unc = fd_sizes.get(fd_id, 0)
+        dec = bytes(_bcb_decompress(raw, unc))
+        block_name = fd_id.split(".")[-1]
+        blocks.append((block_name, dec))
+
+    return blocks
+
+
 def cmd_frf(args):
     """Decrypt FRF files and extract flash blocks."""
     import glob
 
-    from tricoretool.frf_extract import frf_to_binary, process_frf
+    from tricoretool.frf_extract import process_frf
 
     files = []
     for path in args.files:
@@ -642,46 +689,51 @@ def cmd_frf(args):
         return
 
     out_dir = args.output or "frf_output"
-    do_scan = getattr(args, 'scan', False)
+    do_scan = getattr(args, "scan", False)
 
     for frf_path in files:
         name = os.path.basename(frf_path)
 
-        # Full decrypt pipeline
-        binary = frf_to_binary(frf_path)
-        if binary:
-            print(f"  ✓ {name}: {len(binary):,} bytes decrypted")
+        # Decompress BCB blocks (method 0x11 / 0x2A)
+        blocks = _frf_decompress_blocks(frf_path)
 
-            # Save decrypted binary
+        if blocks:
+            total = sum(len(d) for _, d in blocks)
+            print(f"  ✓ {name}: {len(blocks)} blocks, {total:,} bytes decompressed")
+
+            # Save largest block as .bin (primary flash image)
             os.makedirs(out_dir, exist_ok=True)
+            largest_name, largest_data = max(blocks, key=lambda x: len(x[1]))
             bin_name = name.replace(".frf", ".bin").replace("FL_", "")
             out_path = os.path.join(out_dir, bin_name)
             with open(out_path, "wb") as f:
-                f.write(binary)
-            print(f"    Saved: {out_path}")
+                f.write(largest_data)
+            print(f"    Saved: {out_path} (largest block: {largest_name})")
 
-            # Scan if requested
+            # Block-aware scan
             if do_scan:
-                from tricoretool.scanner import scan_binary
-                results = scan_binary(binary)
-                vvt_hi = len([v for v in results.vvt_maps
-                              if v.confidence == "high"])
+                from tricoretool.scanner import scan_frf_blocks
+                results = scan_frf_blocks(blocks)
                 print(f"    Speed: {len(results.speed_limiters)}, "
-                      f"Ign: {len(results.ignition_maps)}, "
-                      f"VVT: {vvt_hi}, "
+                      f"Rev: {len(results.rev_limiters)}, "
                       f"AOUV: {len(results.aouv_blocks)}, "
                       f"DTC: {len(results.dtc_blocks)}")
+                for s in results.speed_limiters:
+                    print(f"      → {s.description}")
+                for r in results.rev_limiters:
+                    print(f"      → {r.description}")
         else:
-            # Fallback to block-level extraction without AES decrypt
-            result = process_frf(frf_path, output_dir=out_dir)
+            # Fallback: show block metadata without decompression
+            result = process_frf(frf_path)
             if result.success:
-                n_enc = sum(1 for b in result.blocks if b.is_encrypted)
-                total_kb = sum(b.size for b in result.blocks) // 1024
-                hw = result.hw_number or "?"
-                print(f"  ○ {name}: HW={hw}, {len(result.blocks)} blocks "
-                      f"({total_kb}KB), {n_enc} still encrypted")
+                methods = set(f"0x{b.encrypt_method:02X}"
+                              for b in result.blocks if b.encrypt_method)
+                total_kb = sum(len(b.data) for b in result.blocks) // 1024
+                print(f"  ○ {name}: {len(result.blocks)} blocks "
+                      f"({total_kb}KB raw), methods={sorted(methods) or ['none']}"
+                      f" — AES key unknown")
             else:
-                print(f"  ✗ {name}: {result.error}")
+                print(f"  ✗ {name}: {result.error or 'extraction failed'}")
 
     print(f"\nOutput: {out_dir}/")
 

@@ -179,7 +179,9 @@ class MapCandidate:
     value_range: tuple = (0, 0)  # (min_val, max_val) found
 
 
-def find_speed_limiter(data: bytes) -> list[MapCandidate]:
+def find_speed_limiter(data: bytes,
+                       search_start: int | None = None,
+                       search_end: int | None = None) -> list[MapCandidate]:
     """
     Find speed limiter candidates by structural fingerprint.
 
@@ -192,10 +194,16 @@ def find_speed_limiter(data: bytes) -> list[MapCandidate]:
     Known false positives (from 1798-file cross-analysis):
     - Same (addr, value) appearing in 5+ different SW versions = structural constant
     - Values like 214.8, 156.4, 248.7, 169.0 at fixed addresses are code, not cal
+
+    Args:
+        data: Binary to scan.
+        search_start: Override start offset (None = auto 0x40000 for SGO).
+        search_end:   Override end offset (None = auto).
     """
     candidates = []
 
     # Known false-positive addresses (from mass-scanning 37 MED17 files)
+    # Only applied when using default SGO range (not FRF block mode)
     FALSE_POS_ADDRS = {
         0x067740, 0x0678D0, 0x067B14, 0x067B54, 0x0683A0,
         0x05E760, 0x05B618, 0x05B61A, 0x05C0F8, 0x057966,
@@ -210,11 +218,18 @@ def find_speed_limiter(data: bytes) -> list[MapCandidate]:
     # Gasoline MED17: cal at 0x40000-0x80000 (1504KB) or 0x40000-0xC0000 (2048KB)
     # Diesel EDC17:   cal at 0x1A0000-0x1FFFFF (2048KB)
     # We search both ranges to handle gasoline and diesel with one pass
-    search_start = 0x40000
-    search_end = min(len(data) - 20, max(0x80000, len(data) - 0x10000))
+    # Override: when called from scan_frf_blocks(), search_start=0 to scan from
+    # block start (FRF blocks are not address-mapped to 0x80000000).
+    if search_start is None:
+        search_start = 0x40000
+        apply_addr_filter = True
+    else:
+        apply_addr_filter = False  # FRF block mode — no fixed-addr false-pos filter
+    if search_end is None:
+        search_end = min(len(data) - 20, max(0x80000, len(data) - 0x10000))
 
     for i in range(search_start, search_end, 2):
-        if i in FALSE_POS_ADDRS:
+        if apply_addr_filter and i in FALSE_POS_ADDRS:
             continue
 
         val = struct.unpack_from("<H", data, i)[0]
@@ -313,7 +328,7 @@ def find_speed_limiter(data: bytes) -> list[MapCandidate]:
     # Pattern B: doubled value (Golf6 GTI style)
     # [small, VMAX, VMAX, small(100-200), 0, 0]
     for i in range(search_start, search_end, 2):
-        if i in FALSE_POS_ADDRS:
+        if apply_addr_filter and i in FALSE_POS_ADDRS:
             continue
         val = struct.unpack_from("<H", data, i)[0]
         if not (15000 <= val <= 26000):
@@ -351,11 +366,43 @@ def find_speed_limiter(data: bytes) -> list[MapCandidate]:
             value_range=(val, val),
         ))
 
+    # FRF block mode: permissive single-value scan (search_start=0 signals FRF context)
+    # The strict pre/post SGO patterns don't match EA888 gen3 FRF calibration layout.
+    # Use lower confidence; deduplicate against existing hits.
+    if not apply_addr_filter:  # only in FRF block mode
+        existing_offsets = {c.offset for c in candidates}
+        for i in range(search_start, search_end, 2):
+            if i in existing_offsets:
+                continue
+            val = struct.unpack_from("<H", data, i)[0]
+            if not (15000 <= val <= 26000) or val in FALSE_POS_VALS:
+                continue
+            # Require 8+ zero bytes immediately before (isolation check)
+            pre = data[max(0, i - 10):i]
+            if pre.count(b'\x00') < 8:
+                continue
+            # Skip if same value already found at a nearby offset (duplicates)
+            if any(abs(c.offset - i) < 32 and c.value_range[0] == val
+                   for c in candidates):
+                continue
+            kmh = val / 100.0
+            candidates.append(MapCandidate(
+                "VMAX_SPEED_LIMITER",
+                offset=i,
+                size_bytes=2,
+                confidence="low",
+                description=f"Speed limiter candidate: {kmh:.1f} km/h (FRF zero-isolated)",
+                encoding="uint16 LE, km/h × 100",
+                value_range=(val, val),
+            ))
+
     return candidates
 
 
 
-def find_rev_limiter(data: bytes) -> list[MapCandidate]:
+def find_rev_limiter(data: bytes,
+                     search_start: int | None = None,
+                     search_end: int | None = None) -> list[MapCandidate]:
     """
     Find rev limiter candidates by context fingerprint.
 
@@ -369,13 +416,24 @@ def find_rev_limiter(data: bytes) -> list[MapCandidate]:
       
     Rev limiter is stored as uint16 LE = RPM direct (e.g., 6400 = 6400 RPM).
     The doubled value (same RPM appears at offset and offset+2) is the primary indicator.
+
+    Args:
+        data: Binary to scan.
+        search_start: Override start offset (None = auto 0x40000 for SGO).
+        search_end:   Override end offset (None = auto).
     """
     candidates = []
     
-    cal_start = 0x40000
-    cal_end = min(len(data), 0x0A0000)
-    if len(data) > 0x180000:
-        cal_end = min(len(data), 0x200000)
+    if search_start is None:
+        cal_start = 0x40000
+    else:
+        cal_start = search_start
+    if search_end is None:
+        cal_end = min(len(data), 0x0A0000)
+        if len(data) > 0x180000:
+            cal_end = min(len(data), 0x200000)
+    else:
+        cal_end = search_end
     
     for i in range(cal_start, cal_end - 12, 2):
         val = struct.unpack_from("<H", data, i)[0]
@@ -1579,3 +1637,101 @@ def find_cal_range(data: bytes) -> tuple[int, int]:
 
     # Fallback to heuristic
     return _cal_range(data)
+
+
+def scan_frf_blocks(blocks: list) -> "ScanResults":
+    """
+    Scan decompressed FRF flash blocks for calibration parameters.
+
+    Unlike scan_binary(), searches each block from offset 0 (FRF blocks are
+    not mapped to 0x80000000, so the SGO range restriction would miss values
+    in the first ~256KB of each block).
+
+    Speed limiter results are post-filtered to one best hit per distinct
+    km/h value.  Known market-standard values (192/250/256/260 km/h) are
+    promoted from low → medium confidence.  Final list capped at 10.
+
+    Args:
+        blocks: list of (block_name: str, data: bytes) tuples.
+    """
+    _MARKET_VALS = {
+        19200,  # 192 km/h  US/ROW
+        20000,  # 200 km/h
+        21000,  # 210 km/h
+        24000,  # 240 km/h
+        25000,  # 250 km/h  DE voluntary limit
+        25600,  # 256 km/h  EA888 gen3 DE standard
+        26000,  # 260 km/h
+    }
+    _CONF_RANK = {"high": 2, "medium": 1, "low": 0}
+
+    merged = ScanResults()
+    all_speed: list[MapCandidate] = []
+
+    for _idx, (block_name, data) in enumerate(blocks):
+        if not data:
+            continue
+        if len(data) >= 0x1000 and (
+            all(b == 0xFF for b in data[:0x1000]) or
+            all(b == 0x00 for b in data[:0x1000])
+        ):
+            continue  # blank block
+
+        # Speed limiters — full block, search_start=0
+        spd = find_speed_limiter(data, search_start=0, search_end=len(data) - 20)
+        for c in spd:
+            if c.value_range[0] in _MARKET_VALS and c.confidence == "low":
+                c.confidence = "medium"
+            c.description = f"[{block_name}+0x{c.offset:06X}] {c.description}"
+        all_speed.extend(spd)
+
+        # Rev limiters — full block
+        rev = find_rev_limiter(data, search_start=0, search_end=len(data) - 20)
+        for c in rev:
+            c.description = f"[{block_name}+0x{c.offset:06X}] {c.description}"
+        merged.rev_limiters.extend(rev)
+
+        # DTC blocks — DTCBlockInfo objects, no .description attribute
+        merged.dtc_blocks.extend(
+            find_dtc_blocks(data, cal_start=0, cal_end=len(data))
+        )
+
+        # AOUV fingerprint search (no range restriction for FRF mode)
+        try:
+            fp = struct.pack("<HHHH", 14482, 609, 69, 130)
+            pos = 0
+            while pos < len(data) - 32:
+                pos = data.find(fp, pos)
+                if pos == -1:
+                    break
+                merged.aouv_blocks.append(MapCandidate(
+                    "AOUV_OIL_PRESSURE",
+                    offset=pos,
+                    size_bytes=28,
+                    confidence="high",
+                    description=(
+                        f"[{block_name}+0x{pos:06X}] AOUV oil pressure block"
+                    ),
+                    encoding="uint16 LE array",
+                    value_range=(0, 65535),
+                ))
+                pos += 2
+        except Exception:
+            pass
+
+    # Post-filter: one best hit per distinct km/h value
+    seen: dict[int, MapCandidate] = {}
+    for c in all_speed:
+        v = c.value_range[0]
+        if v not in seen or (
+            _CONF_RANK.get(c.confidence, 0) > _CONF_RANK.get(seen[v].confidence, 0)
+        ):
+            seen[v] = c
+
+    def _sort_key(c: MapCandidate) -> tuple:
+        v = c.value_range[0]
+        return (0 if v in _MARKET_VALS else 1, -v)
+
+    merged.speed_limiters = sorted(seen.values(), key=_sort_key)[:10]
+    return merged
+
