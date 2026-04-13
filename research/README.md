@@ -6,11 +6,11 @@ Extracted from two Bosch factory calibration documents (21,060 pages total):
 
 ## fr_database.py — Named Parameter Database
 
-**526 named parameters** with full metadata:
+**530 named parameters** with full metadata:
 
 | Type | Count | Description |
 |------|-------|-------------|
-| KF (2D maps) | 284 | Ignition, torque, boost, VVT, rail pressure, lambda, fuel |
+| KF (2D maps) | 286 | Ignition, torque, boost, VVT, rail pressure, lambda, fuel |
 | KL (1D curves) | 103 | Temperature, altitude, knock, wastegate corrections |
 | CW (codewords) | 75 | MAF model, boost PID, torque config, VVT, throttle |
 | CD (diagnostics) | 57 | Catalyst, O2, EGR, SAI, EVAP, boost, VVT, fuel DTCs |
@@ -127,3 +127,30 @@ binary = frf_to_binary("FL_8S0906259B__0002.frf")
 
 **Acknowledgment:** FRF decryption key and algorithm from
 [bri3d/VW_Flash](https://github.com/bri3d/VW_Flash).
+
+
+## File Format Support
+
+| Format | Extension | Encryption | Status |
+|--------|-----------|------------|--------|
+| Raw PFLASH dump | .bin, .MPC | None | ✓ Direct load |
+| VW FlashDaten SGO | .sgo | None | ✓ Auto-unpack |
+| VW FRF firmware | .frf | XOR + AES-128-CBC + LZSS | ✓ Auto-decrypt |
+
+All formats auto-detected on load — just drag-drop any file.
+
+
+## Scanner Coverage by Engine Family
+
+| Family | Part Numbers | Speed | Ign | VVT | AOUV | Boost | DTC |
+|--------|-------------|-------|-----|-----|------|-------|-----|
+| EA888 2.0T (MED17.5) | 06J906026* | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| 2.5L 5-cyl (MED17.1) | 07K906055* | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Audi TT (ME17.5) | 8J0907115* | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Golf V (MED17.1) | 1K0907115* | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| TTRS/RS3 (MED17.1.62) | 8S0906259* | ✓ | ○ | ○ | ○ | ○ | ✓ |
+
+✓ = working, ○ = needs EA855-specific tuning (different map structure)
+
+TTRS FRFs are AES encrypted but fully decryptable with Simos18 key.
+EA855 (2.5T) uses different map scaling/structure than EA888 (2.0T).

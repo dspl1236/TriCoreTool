@@ -5,7 +5,7 @@ a = Analysis(
     ['tricoretool/__main__.py'],
     pathex=['.'],
     binaries=[],
-    datas=[],
+    datas=[('data/frf.key', 'data')],
     hiddenimports=[
         'tricoretool.gui',
         'tricoretool.patch_engine',
