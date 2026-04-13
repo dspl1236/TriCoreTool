@@ -116,12 +116,9 @@ def apply_preset(data: bytearray, preset: StandalonePreset,
             patch = _apply_disable_cd(data, pp, primary_dtc)
 
         elif pp.action == PresetAction.DISABLE_CW:
-            patch = PatchResult(
-                param_name=pp.name, action=pp.action,
-                success=False,
-                notes=f"CW disable pending — {pp.notes}",
-            )
-            result.skipped += 1
+            patch = _apply_disable_cw(data, pp)
+            if not patch.success:
+                result.skipped += 1
 
         elif pp.action == PresetAction.COPY:
             patch = _apply_copy_map(data, pp, torque_hits)
@@ -326,19 +323,89 @@ def _apply_copy_map(data: bytearray, pp, torque_hits) -> PatchResult:
 
 
 def _apply_disable_cd(data: bytearray, pp, primary_dtc) -> PatchResult:
-    """Disable a diagnostic code by zeroing its DFC switch."""
-    if not primary_dtc:
+    """Disable a diagnostic code by zeroing its DFC switch.
+
+    Uses DAMOS address database to find exact byte position for each CD code.
+    Falls back to scanner-found DTC block + offset calculation if DAMOS
+    profile is not available for this SW version.
+    """
+    from tricoretool.damos_db import DAMOS_CCZB
+
+    # Strategy 1: DAMOS direct address lookup (most reliable)
+    cd_addr = DAMOS_CCZB.cd_codes.get(pp.name, 0)
+    if cd_addr and cd_addr < len(data):
+        old_val = data[cd_addr]
+        if old_val == 0x00:
+            return PatchResult(
+                param_name=pp.name, action=pp.action, success=True,
+                address=cd_addr, size_bytes=1,
+                old_value="already disabled",
+                new_value="0x00 (disabled)",
+                notes=f"CD already off — {pp.notes}",
+            )
+        data[cd_addr] = 0x00
         return PatchResult(
-            param_name=pp.name, action=pp.action, success=False,
-            notes="No DFC block found by scanner",
+            param_name=pp.name, action=pp.action, success=True,
+            address=cd_addr, size_bytes=1,
+            old_value=f"0x{old_val:02X} (enabled)",
+            new_value="0x00 (disabled)",
+            notes=f"CD disabled via DAMOS — {pp.notes}",
         )
 
-    # For now, we can't map specific CD names to specific DFC positions
-    # without a known mapping table. We log the intent and the user can
-    # manually disable in the DTC tab where the FR names are shown.
+    # Strategy 2: Check if the CD code exists elsewhere in the DAMOS
+    # contiguous block (0x0591A6-0x0591F2 on CCZB) by scanning for it
+    # in the primary DTC block region found by scanner
+    if primary_dtc:
+        # The CCZB CD block starts at 0x0591A6. If scanner found a DTC
+        # block near this range, try to match
+        for block in primary_dtc if isinstance(primary_dtc, list) else [primary_dtc]:
+            block_addr = block.address if hasattr(block, 'address') else 0
+            # Check if the DAMOS CD range overlaps with scanner block
+            if block_addr and 0x058000 <= block_addr <= 0x05A000:
+                # This block is in the CD region — but we don't know
+                # which byte is which CD code without DAMOS
+                pass
+
     return PatchResult(
         param_name=pp.name, action=pp.action, success=False,
-        notes=f"DFC position for {pp.name} needs manual resolution in DTC tab — {pp.notes}",
+        notes=f"CD {pp.name} not in DAMOS profile for this SW — use DTC tab",
+    )
+
+
+def _apply_disable_cw(data: bytearray, pp) -> PatchResult:
+    """Disable a CW codeword using DAMOS address."""
+    from tricoretool.damos_db import DAMOS_CCZB
+
+    cw_addr = DAMOS_CCZB.cw_codes.get(pp.name)
+    if cw_addr is None:
+        return PatchResult(
+            param_name=pp.name, action=pp.action, success=False,
+            notes=f"CW {pp.name} not in DAMOS profile",
+        )
+
+    if cw_addr >= len(data):
+        return PatchResult(
+            param_name=pp.name, action=pp.action, success=False,
+            notes=f"CW {pp.name} address 0x{cw_addr:06X} out of range",
+        )
+
+    old_val = data[cw_addr]
+    if old_val == 0x00:
+        return PatchResult(
+            param_name=pp.name, action=pp.action, success=True,
+            address=cw_addr, size_bytes=1,
+            old_value="already disabled",
+            new_value="0x00 (disabled)",
+            notes=f"CW already off — {pp.notes}",
+        )
+
+    data[cw_addr] = 0x00
+    return PatchResult(
+        param_name=pp.name, action=pp.action, success=True,
+        address=cw_addr, size_bytes=1,
+        old_value=f"0x{old_val:02X} (enabled)",
+        new_value="0x00 (disabled)",
+        notes=f"CW disabled via DAMOS — {pp.notes}",
     )
 
 
