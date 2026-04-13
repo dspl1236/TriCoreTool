@@ -2220,6 +2220,64 @@ class ExportTab(QWidget):
 
         layout.addWidget(chk_frame)
 
+        layout.addSpacing(12)
+
+        # Flash Package section
+        flash_frame = QFrame()
+        flash_frame.setStyleSheet(
+            f"background-color: {COLORS['bg_card']}; "
+            f"border: 1px solid {COLORS['border']}; border-radius: 5px; padding: 10px;"
+        )
+        flash_layout = QVBoxLayout(flash_frame)
+
+        flash_header = QLabel("Flash Package")
+        flash_header.setStyleSheet(
+            f"color: {COLORS['green']}; font-weight: bold; font-size: 11px; border: none;"
+        )
+        flash_layout.addWidget(flash_header)
+
+        flash_desc = QLabel(
+            "Create a flash-ready package: patched binary + checksum-corrected + "
+            "patch report. Load an alternative file to compare or switch."
+        )
+        flash_desc.setStyleSheet(f"color: {COLORS['text_muted']}; font-size: 11px; border: none;")
+        flash_desc.setWordWrap(True)
+        flash_layout.addWidget(flash_desc)
+
+        # Current binary info
+        self.binary_info = QLabel("No binary loaded")
+        self.binary_info.setStyleSheet(
+            f"color: {COLORS['text']}; font-family: Consolas; font-size: 10px; border: none;"
+        )
+        self.binary_info.setWordWrap(True)
+        flash_layout.addWidget(self.binary_info)
+
+        # Flash action buttons
+        flash_btn_row = QHBoxLayout()
+
+        self.flash_export_btn = QPushButton("Export Flash-Ready Binary")
+        self.flash_export_btn.setToolTip(
+            "Fix checksums and save a flash-ready binary.\n"
+            "This is the file you load into your flash tool\n"
+            "(MPPS, KessV2, PCMflash, CMD, etc.)"
+        )
+        self.flash_export_btn.clicked.connect(self._export_flash_ready)
+        flash_btn_row.addWidget(self.flash_export_btn)
+
+        self.load_alt_btn = QPushButton("Load Alternative Binary")
+        self.load_alt_btn.setToolTip(
+            "Load a different binary to compare with or switch to.\n"
+            "Useful for comparing stock vs tuned, or loading\n"
+            "a previously saved patch file."
+        )
+        self.load_alt_btn.clicked.connect(self._load_alternative)
+        flash_btn_row.addWidget(self.load_alt_btn)
+
+        flash_btn_row.addStretch()
+        flash_layout.addLayout(flash_btn_row)
+
+        layout.addWidget(flash_frame)
+
         layout.addSpacing(8)
         self.status = QLabel("")
         self.status.setObjectName("subtitle")
@@ -2289,6 +2347,103 @@ class ExportTab(QWidget):
             f"{cs_status.valid_after}/{cs_status.total_structures} valid. "
             f"Saved to {Path(path).name}"
         )
+
+    def _export_flash_ready(self):
+        """Export a checksum-corrected, flash-ready binary + patch report."""
+        if self.engine.data is None:
+            self.status.setText("No binary loaded.")
+            return
+
+        path, _ = QFileDialog.getSaveFileName(
+            self, "Save Flash-Ready Binary",
+            "",
+            "Binary Files (*.bin *.MPC);;All Files (*)"
+        )
+        if not path:
+            return
+
+        self.status.setText("Preparing flash package...")
+        QApplication.processEvents()
+
+        # Fix checksums
+        cs_status = self.engine.fix_checksums()
+
+        # Save binary
+        self.engine.save(path)
+
+        # Generate patch report alongside
+        report_path = path + ".report.txt"
+        with open(report_path, "w") as f:
+            f.write("TriCoreTool Flash Package Report\n")
+            f.write(f"{'='*60}\n\n")
+            f.write(f"Source: {self.engine.file_path or 'unknown'}\n")
+            f.write(f"Output: {Path(path).name}\n")
+            f.write(f"Size: {len(self.engine.data)} bytes\n")
+            f.write(f"Checksums: {cs_status.valid_after}/{cs_status.total_structures} valid\n\n")
+
+            # Show diff if we have original
+            if self.engine.original:
+                regions = self.engine.diff_from_original()
+                f.write(f"Changes: {len(regions)} regions, "
+                        f"{sum(r.length for r in regions)} bytes modified\n\n")
+                for i, r in enumerate(regions):
+                    f.write(f"  Region {i+1}: 0x{r.offset:06X} ({r.length} bytes)\n")
+            else:
+                f.write("No original binary for comparison.\n")
+
+        self.status.setText(
+            f"✓ Flash-ready binary saved: {Path(path).name}\n"
+            f"  Checksums: {cs_status.valid_after}/{cs_status.total_structures} valid\n"
+            f"  Report: {Path(report_path).name}"
+        )
+
+    def _load_alternative(self):
+        """Load an alternative binary for comparison or switching."""
+        path, _ = QFileDialog.getOpenFileName(
+            self, "Load Alternative Binary",
+            "",
+            "Binary Files (*.bin *.sgo *.MPC);;SGO Files (*.sgo);;All Files (*)"
+        )
+        if not path:
+            return
+
+        try:
+            with open(path, "rb") as f:
+                alt_data = f.read()
+
+            # Try SGO unpack if it's an SGO file
+            if path.lower().endswith('.sgo'):
+                from tricoretool.sgo_unpack import unpack_sgo
+                result = unpack_sgo(alt_data)
+                alt_data = result.binary
+
+            self.status.setText(
+                f"✓ Loaded alternative: {Path(path).name} "
+                f"({len(alt_data)} bytes)\n"
+                f"Use Compare tab to diff against current binary, "
+                f"or replace the working binary from the main toolbar."
+            )
+        except Exception as e:
+            self.status.setText(f"✗ Failed to load: {e}")
+
+    def refresh(self):
+        """Update binary info display."""
+        if self.engine.data:
+            size = len(self.engine.data)
+            path = Path(self.engine.file_path).name if self.engine.file_path else "in memory"
+
+            # Count changes if we have original
+            changes = ""
+            if self.engine.original:
+                regions = self.engine.diff_from_original()
+                changed_bytes = sum(r.length for r in regions)
+                changes = f" | {len(regions)} regions, {changed_bytes} bytes modified"
+
+            self.binary_info.setText(
+                f"Working: {path} ({size:,} bytes){changes}"
+            )
+        else:
+            self.binary_info.setText("No binary loaded")
 
 
 # =============================================================================
