@@ -1,151 +1,171 @@
 {
-  "version": "0.6.6",
-  "total_files_profiled": 404,
+  "version": "0.6.5",
+  "last_updated": "2026-04-13",
+  "total_engine_families": 10,
+  "total_confirmed_profiles": 10,
   "families": {
-    "gasoline_tricore": {
-      "06J906026": {
-        "engine": "EA888 2.0T TSI",
-        "ecu": "MED17.5",
-        "files": 82,
-        "cd": "100%",
-        "aouv": "100%"
-      },
-      "06J906027": {
-        "engine": "EA888 2.0T TSI",
-        "ecu": "MED17.5.2",
-        "files": 87,
-        "cd": "100%",
-        "aouv": "100%"
-      },
-      "06J906021": {
-        "engine": "EA888 2.0T TSI",
-        "ecu": "MED17.1",
-        "files": 3,
-        "cd": "100%",
-        "aouv": "100%"
-      },
-      "06J997xxx": {
-        "engine": "EA888 2.0T reman",
-        "ecu": "MED17.5/5.2",
-        "files": 55,
-        "cd": "100%",
-        "aouv": "100%"
-      },
-      "07K906055": {
-        "engine": "2.5L 5-cyl NA",
-        "ecu": "ME17.5.6",
-        "files": 45,
-        "cd": "100%",
-        "aouv": "100%"
-      },
-      "06E906023": {
-        "engine": "3.0T TFSI SC",
-        "ecu": "MED17.1",
-        "files": 18,
-        "cd": "100%",
-        "aouv": "bench"
-      },
-      "03H906023": {
-        "engine": "Cayenne V6 MED17",
-        "ecu": "MED17.1",
-        "files": 32,
-        "cd": "75%",
-        "aouv": "bench"
-      },
-      "8J0907115": {
-        "engine": "Audi TT 2.0T",
-        "ecu": "MED17.5",
-        "files": 8,
-        "cd": "100%",
-        "aouv": "100%"
-      },
-      "1K0907115": {
-        "engine": "Golf V 2.0T",
-        "ecu": "MED17.5",
-        "files": 2,
-        "cd": "100%",
-        "aouv": "50%"
-      },
-      "07P906023": {
-        "engine": "4.2L V8 FSI",
-        "ecu": "MED17.1",
-        "files": 18,
-        "cd": "100%",
-        "aouv": "tbd"
-      }
+    "06J": {
+      "engine": "EA888 2.0T TSI",
+      "files": 227,
+      "format": "SGO",
+      "variants": [
+        "MED17.5",
+        "MED17.5.2",
+        "MED17.1"
+      ],
+      "cd": 100,
+      "aouv": 100,
+      "emissions": 100
     },
-    "diesel_tricore": {
-      "03L906018": {
-        "engine": "2.0 TDI CR",
-        "ecu": "EDC17C46",
-        "files": "100+",
-        "cd": "100%",
-        "aouv": "tbd"
-      },
-      "4G0906014": {
-        "engine": "A6/A7 3.0 TDI",
-        "ecu": "EDC17CP44",
-        "files": 20,
-        "cd": "100%",
-        "aouv": "tbd"
-      }
+    "07K": {
+      "engine": "2.5L 5-cyl NA",
+      "files": 45,
+      "format": "SGO",
+      "variants": [
+        "ME17.5.6"
+      ],
+      "cd": 100,
+      "aouv": 100,
+      "emissions": 100
     },
-    "gasoline_med9_not_tricore": {
-      "03H906032": {
-        "engine": "Cayenne V6 MED9",
-        "ecu": "MED9.1",
-        "files": 72,
-        "cd": "100%",
-        "aouv": "no"
-      },
-      "03H906026": {
-        "engine": "Cayenne V6 MED9",
-        "ecu": "MED9.1",
-        "files": 84,
-        "cd": "blocked",
-        "aouv": "no"
-      }
+    "06E": {
+      "engine": "3.0T TFSI SC",
+      "files": 18,
+      "format": "FRF+Bench",
+      "variants": [
+        "MED17.1"
+      ],
+      "cd": 100,
+      "emissions": 100
     },
-    "simos_not_tricoretool": {
-      "8S0906259": {
-        "engine": "TTRS 2.5T",
-        "ecu": "Simos18.1",
-        "files": 8,
-        "tool": "Simos-Suite"
-      },
-      "8V0906259": {
-        "engine": "A3/S3 2.0T",
-        "ecu": "Simos18",
-        "files": 12,
-        "tool": "Simos-Suite"
-      },
-      "8W0906259": {
-        "engine": "A4/A5 2.0T",
-        "ecu": "Simos18",
-        "files": 12,
-        "tool": "Simos-Suite"
-      }
+    "03H": {
+      "engine": "Cayenne/Touareg V6",
+      "files": 104,
+      "format": "SGO+FRF+Bench",
+      "variants": [
+        "MED17.1",
+        "MED9.1"
+      ],
+      "cd": 93
     },
-    "encrypted_not_decoded": {
-      "04E906016": {
-        "engine": "EA211 1.4T",
-        "ecu": "MED17.5.25",
-        "encrypt": "0xA1",
-        "status": "blocked"
-      },
-      "04L906021": {
-        "engine": "EA288 2.0 TDI",
-        "ecu": "EDC17C74",
-        "encrypt": "0xA1",
-        "status": "blocked"
-      },
-      "05L906027": {
-        "engine": "3.0 V6 TDI",
-        "ecu": "EDC17CP44",
-        "encrypt": "0x2A",
-        "status": "blocked"
-      }
+    "07P": {
+      "engine": "4.2 V8 FSI",
+      "files": 18,
+      "format": "FRF",
+      "variants": [
+        "MED17.1"
+      ],
+      "cd": 100,
+      "emissions": 100
+    },
+    "03L": {
+      "engine": "2.0 TDI Diesel",
+      "files": "300+",
+      "format": "FRF",
+      "variants": [
+        "EDC17C46"
+      ],
+      "cd": 100,
+      "emissions": 100
+    },
+    "4G0": {
+      "engine": "A6/A7 3.0 TDI",
+      "files": 20,
+      "format": "FRF",
+      "variants": [
+        "EDC17CP44"
+      ],
+      "cd": 100,
+      "emissions": 100
+    },
+    "4H0": {
+      "engine": "A8 3.0/4.0 TDI",
+      "files": 20,
+      "format": "FRF",
+      "variants": [
+        "EDC17CP44"
+      ],
+      "cd": 100,
+      "emissions": 100
+    },
+    "8J0": {
+      "engine": "Audi TT 2.0T",
+      "files": 8,
+      "format": "SGO",
+      "variants": [
+        "MED17.5"
+      ],
+      "cd": 100,
+      "aouv": 100,
+      "emissions": 100
+    },
+    "1K0": {
+      "engine": "Golf V 2.0T",
+      "files": 2,
+      "format": "SGO",
+      "variants": [
+        "MED17.5",
+        "MED9.1"
+      ],
+      "cd": 100
     }
   },
-  "pn_families_registered": 50
+  "tested_frfs": [
+    {
+      "file": "FL_03L906018AB_9041.frf",
+      "pn": "03L906018AB",
+      "variant": "EDC17C46",
+      "cd": true,
+      "emissions": "23/23"
+    },
+    {
+      "file": "FL_03L906019AL_5488.frf",
+      "pn": "03L906019AL",
+      "variant": "EDC17C46",
+      "cd": true,
+      "emissions": "23/23"
+    },
+    {
+      "file": "FL_03L906022MK_9977.frf",
+      "pn": "03L906022MK",
+      "variant": "EDC17C46",
+      "cd": true,
+      "emissions": "23/23"
+    },
+    {
+      "file": "FL_07P906023D__2156.frf",
+      "pn": "07P906023D",
+      "variant": "MED17.1",
+      "cd": true,
+      "emissions": "23/23"
+    },
+    {
+      "file": "FL_07P906023M__5358.frf",
+      "pn": "07P906023M",
+      "variant": "MED17.1",
+      "cd": true,
+      "emissions": "23/23"
+    },
+    {
+      "file": "FL_4G0906014A__0006.frf",
+      "pn": "4G0906014A",
+      "variant": "EDC17CP44",
+      "cd": true,
+      "emissions": "23/23"
+    },
+    {
+      "file": "FL_4G0906014E__0004.frf",
+      "pn": "4G0906014E",
+      "variant": "EDC17CP44",
+      "cd": true,
+      "emissions": "23/23"
+    },
+    {
+      "file": "FL_4H0906014G__0006.frf",
+      "pn": "4H0906014G",
+      "variant": "EDC17CP44",
+      "cd": true,
+      "emissions": "23/23"
+    }
+  ]
 }

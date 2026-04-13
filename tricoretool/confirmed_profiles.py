@@ -514,6 +514,55 @@ FIRMWARE_PROFILES: dict[str, FirmwareProfile] = {
             "DPF/EGR/AdBlue delete candidate."
         ),
     ),
+    "4H0906014": FirmwareProfile(
+        vag_pn="4H0906014",
+        bosch_hw="",
+        sw_version="4H0906014",
+        ecu_variant="EDC17CP44",
+        processor="TC1797",
+        flash_size=4194304,
+        description="Audi A8 D4 3.0/4.0 TDI V6/V8",
+        maps=[],
+        patches={},
+        notes=(
+            "EDC17CP44 TC1797 4MB. BCB Type1 FRF confirmed. "
+            "CD block: ✓ (emissions_full 23/23). "
+            "Same platform as 4G0 (A6/A7 C7). "
+            "20 FRFs in Audi flashdaten."
+        ),
+    ),
+    "03L906019": FirmwareProfile(
+        vag_pn="03L906019",
+        bosch_hw="",
+        sw_version="03L906019",
+        ecu_variant="EDC17C46",
+        processor="TC1793",
+        flash_size=4194304,
+        description="Audi 2.0 TDI Diesel (A4/A5/Q5 alternate)",
+        maps=[],
+        patches={},
+        notes=(
+            "EDC17C46 diesel. BCB Type1 confirmed. "
+            "CD block: ✓ (emissions_full 23/23). "
+            "Same ECU platform as 03L906018."
+        ),
+    ),
+    "03L906022": FirmwareProfile(
+        vag_pn="03L906022",
+        bosch_hw="",
+        sw_version="03L906022",
+        ecu_variant="EDC17C46",
+        processor="TC1793",
+        flash_size=4194304,
+        description="Audi 2.0 TDI Diesel (A4/A5/Q5 B8)",
+        maps=[],
+        patches={},
+        notes=(
+            "EDC17C46 diesel. BCB Type1 confirmed. "
+            "CD block: ✓ (emissions_full 23/23). "
+            "Same ECU platform as 03L906018."
+        ),
+    ),
 }
 
 

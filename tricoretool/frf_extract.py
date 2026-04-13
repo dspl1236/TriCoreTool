@@ -393,3 +393,83 @@ def frf_to_binary(frf_path: str, key: bytes | None = None) -> bytes | None:
         full.extend(block.data)
 
     return bytes(full) if full else None
+
+
+def frf_to_pflash(frf_path: str) -> bytes | None:
+    """
+    Universal FRF → PFLASH binary converter.
+
+    Handles all known block formats:
+      0x01: Raw uncompressed blocks (largest block = PFLASH)
+      0x11: BCB Type1 LZSS compressed (parse [SOURCE] header, decompress)
+      0xAA: AES-128-CBC + LZSS (Simos platform — requires correct key)
+
+    Returns a 4MB or 2MB binary ready for scanning, or None on failure.
+    """
+    import binascii
+    import xml.etree.ElementTree as ET
+
+    result = process_frf(frf_path)
+    if not result.success or not result.blocks:
+        return None
+
+    # Detect format from encrypt method of largest block
+    main_block = max(result.blocks, key=lambda b: len(b.data))
+    method = main_block.encrypt_method
+
+    # Method 0x01: Raw binary blocks — return largest as PFLASH
+    if method == 0x01:
+        return bytes(main_block.data)
+
+    # Method 0x11: BCB Type1 LZSS — decompress via ODX parsing
+    if method == 0x11:
+        try:
+            frf_data = open(frf_path, 'rb').read()
+            odx = extract_odx_from_frf(frf_data)
+            root = ET.fromstring(odx)
+
+            binary = bytearray(b'\xFF' * 4194304)
+            placed = False
+
+            for fd in root.findall(".//FLASHDATA"):
+                dt = fd.findall("./DATA")[0].text or ""
+                if len(dt) < 100:
+                    continue
+                raw = binascii.unhexlify(dt)
+                hdr = raw.decode('latin-1', errors='replace')
+                if '[START_ADDRESS]' not in hdr:
+                    continue
+                start = int(
+                    hdr.split('[START_ADDRESS]\n')[1].split('\n')[0], 16,
+                )
+                end = int(
+                    hdr.split('[END_ADDRESS]\n')[1].split('\n')[0], 16,
+                )
+                expected = end - start + 1
+                end_marker = f'{end:08X}\n'.encode()
+                mpos = raw.find(end_marker)
+                if mpos < 0:
+                    continue
+                bcb = raw[mpos + len(end_marker):]
+                dec = _bcb_decompress(bcb, expected)
+                fo = start - 0x80000000
+                if 0 <= fo < len(binary):
+                    ep = min(fo + len(dec), len(binary))
+                    binary[fo:ep] = dec[:ep - fo]
+                    placed = True
+
+            return bytes(binary) if placed else None
+        except Exception:
+            return None
+
+    # Method 0xAA: AES encrypted — try known keys
+    if method == 0xAA:
+        try:
+            decrypted = decrypt_all_blocks(result)
+            if decrypted:
+                largest = max(decrypted, key=len)
+                return bytes(largest)
+        except Exception:
+            pass
+
+    return None
