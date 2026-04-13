@@ -23,6 +23,25 @@ Key TriCore encoding facts:
 import struct
 from dataclasses import dataclass, field
 
+
+def _cal_range(data: bytes, start: int = 0x40000) -> tuple[int, int]:
+    """
+    Calculate calibration area search range based on binary size.
+
+    For standard 1.5MB MED17.5 SGO dumps: 0x40000 - 0x80000
+    For 2MB binaries (8J0): 0x40000 - 0xC0000
+    For 3MB TTRS FRF decrypted images: 0x40000 - 0x280000
+
+    Returns (cal_start, cal_end).
+    """
+    size = len(data)
+    if size > 0x200000:       # >2MB — extended TTRS / FRF concat
+        return (start, min(size, 0x280000))
+    elif size > 0x180000:     # >1.5MB — 2MB flash
+        return (start, min(size, 0x180000))
+    else:                     # Standard 1.5MB
+        return (start, min(size, 0x80000))
+
 # =============================================================================
 # TriCore instruction decoding (minimal subset)
 # =============================================================================
@@ -1016,8 +1035,7 @@ def find_ignition_maps(data: bytes) -> list[MapCandidate]:
     import struct as _struct
 
     candidates = []
-    cal_start = 0x40000
-    cal_end = min(len(data), 0x80000)
+    cal_start, cal_end = _cal_range(data)
     block_bytes = 384  # 12×16 × 2
 
     # Scan at word-aligned offsets
@@ -1134,8 +1152,7 @@ def find_vvt_maps(data: bytes) -> list[MapCandidate]:
     - Both row and column spread > 100 (2D variation required)
     """
     candidates = []
-    cal_start = 0x40000
-    cal_end = min(len(data), 0x80000)
+    cal_start, cal_end = _cal_range(data)
     block_bytes = 288  # 12×12 × 2
     n_vals = 144
 
@@ -1236,8 +1253,7 @@ def find_rail_pressure_maps(data: bytes) -> list[MapCandidate]:
     - Mean value in mid-range (600-1800)
     """
     candidates = []
-    cal_start = 0x40000
-    cal_end = min(len(data), 0x80000)
+    cal_start, cal_end = _cal_range(data)
     block_bytes = 256  # 8×16 × 2
     n_vals = 128
 

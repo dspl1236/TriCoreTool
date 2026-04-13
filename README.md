@@ -5,7 +5,15 @@
 [![CI](https://github.com/dspl1236/TriCoreTool/actions/workflows/ci.yml/badge.svg)](https://github.com/dspl1236/TriCoreTool/actions)
 [![Download](https://img.shields.io/badge/Download-Windows%20EXE-blue)](https://github.com/dspl1236/TriCoreTool/releases/latest)
 
-Open-source toolkit for reverse engineering, patching, and checksum correction of Bosch TriCore-based engine control units. Handles raw BIN/MPC dumps and VW FlashDaten SGO containers natively. Built around real binary analysis of 168 TriCore firmware versions across 6 ECU variants.
+Open-source toolkit for reverse engineering, patching, and standalone ECU conversion of Bosch TriCore-based engine control units. Handles raw BIN/MPC dumps, VW FlashDaten SGO containers, and **encrypted FRF dealer flash files** (AES-128-CBC + LZSS decryption). Built around 530 named Bosch Funktionsrahmen parameters and real binary analysis across 4 engine families.
+
+## Supported Platforms
+
+| Format | Status | Engine Families |
+|--------|--------|----------------|
+| Raw .bin / .MPC (bench dump) | ✓ Full | Any MED17/ME17 TriCore |
+| SGO (FlashDaten archive) | ✓ Full | 06J (EA888 2.0T), 07K (2.5L 5-cyl), 8J0 (TT), 1K0 (Golf) |
+| FRF (encrypted dealer flash) | ✓ Full | 8S0 (TTRS/RS3 MED17.1.62) — AES+LZSS decrypted |
 
 ## Download
 
@@ -15,7 +23,7 @@ Open-source toolkit for reverse engineering, patching, and checksum correction o
 ```bash
 git clone https://github.com/dspl1236/TriCoreTool.git
 cd TriCoreTool
-pip install PyQt5
+pip install PyQt5 pycryptodome
 python -m tricoretool           # GUI
 python -m tricoretool --help    # CLI
 ```
@@ -36,24 +44,59 @@ python -m tricoretool --help    # CLI
 | 8 | Boost Target | `patch BOOST_2800` | Scale boost request map (KF_LDRSOLL) |
 | 9 | Checksum Fix | `checksum --fix` | Repair CRC32 + RSA checksums for OBD flash |
 
-### Scans (6 — read-only detection)
+### Standalone ECU Presets (8 — factory-to-standalone conversion)
+
+| # | Preset | What It Does |
+|---|--------|-------------|
+| 1 | VVT Disable | Zero 17 cam maps + disable CW/CD — for fixed cam gears |
+| 2 | Torque Unlimit | Raise KFMIOP/MIRL + safety copy sync — for power builds |
+| 3 | Boost Unlimit | Raise boost request + 4 limit maps — for big turbo |
+| 4 | Emissions Race | Disable 27 diagnostic codes — for decat race builds |
+| 5 | Speed Remove | Set limiter to 655 km/h — effectively unlimited |
+| 6 | Oil Pressure High | Force AOUV high pressure — for turbo bearing protection |
+| 7 | Lambda WOT | Configure WOT enrichment target — fuel safety |
+| 8 | Knock Sensitivity | Adjust KFKE0-3 thresholds — for E85/race fuel |
+
+### Scans (13 — read-only detection)
 
 | # | Scan | Command | Detection Rate |
 |---|------|---------|----------------|
-| 10 | Speed limiter | `scan` | 98/104 (94%) — 3 context fingerprints |
-| 11 | Rev limiter | `scan` | 104/104 (100%) — 2 context patterns |
-| 12 | Torque request | `scan` | 104/104 (100%) — quality-filtered |
-| 13 | Boost targets | `scan` | 98/104 (94%) |
-| 14 | DTC blocks | `dtc --show-switches` | 104/104 (100%) |
-| 15 | ECU identify | `identify` | Auto-detect variant + VAG/Bosch PNs |
+| 10 | Speed limiter | `scan` | 100% across 06J/07K/8J0/1K0 |
+| 11 | Rev limiter | `scan` | 100% — doubled value fingerprint |
+| 12 | Torque request | `scan` | 100% — stride-16 WOT column |
+| 13 | Boost targets | `scan` | 100% — 5×8 mbar maps |
+| 14 | Ignition maps | `scan` | 100% — 12×16=384B KFZW/KFZWOP |
+| 15 | VVT maps | `scan` | 100% — 12×12=288B KFNW family |
+| 16 | Lambda tables | `scan` | 100% — enrichment maps |
+| 17 | AOUV oil pressure | `scan` | 100% — universal fingerprint |
+| 18 | DTC blocks | `scan` | 100% — DFC switch arrays |
+| 19 | Rail pressure | `scan` | Experimental — 0% on EA888 |
+| 20 | ECU identify | `identify` | Auto-detect variant + VAG/Bosch PNs |
+| 21 | FRF decrypt | `frf-extract` | Full AES-128-CBC + LZSS pipeline |
+| 22 | SGO extract | `sgo-extract` | FlashDaten archive extraction |
 
-### Tools (3)
+### Bosch Funktionsrahmen Database (530 parameters)
 
-| # | Tool | Command | Description |
-|---|------|---------|-------------|
-| 12 | SGO extract | `sgo-extract` | Decrypt VW FlashDaten SGO containers (104/104) |
-| 13 | FRF extract | `frf-extract` | Decrypt VW dealer FRF flash containers (38/38) |
-| 14 | Swap profiles | `swap --list` | Guided engine swap recipes |
+The FR database is TriCoreTool's core knowledge — 530 named Bosch parameters extracted from 21,000 pages of MED17/ME17 engineering documentation:
+
+| Category | Count | Examples |
+|----------|-------|---------|
+| KF (2D maps) | 286 | KFZWOP (ignition), KFLDRAPP (boost), KFMIOP (torque) |
+| KL (1D curves) | 103 | KLSOL (lambda), KLPSKR (rail pressure) |
+| CW (codewords) | 75 | CWPSLDE (boost plausibility), CWNWEVDA (VVT enable) |
+| CD (diagnostics) | 57 | CDKAT (catalyst), CDAGR (EGR), CDSAI (secondary air) |
+| FW (scalars) | 9 | POELNMOT (oil pressure RPM threshold) |
+| **Confirmed dimensions** | **197** | Exact rows×cols from Bosch Stützstellen |
+
+### FRF Decryption
+
+TriCoreTool fully decrypts VW/Audi dealer FRF firmware files:
+
+```
+FRF → XOR(frf.key) → ZIP → ODX(XML) → AES-128-CBC → LZSS → binary
+```
+
+Covers Simos18 / MED17.1.62 / MED17.5 ECUs. Key and algorithm from [bri3d/VW_Flash](https://github.com/bri3d/VW_Flash).
 
 ## Quick Start
 
