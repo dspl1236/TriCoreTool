@@ -538,6 +538,161 @@ _register(StandalonePreset(
 
 
 # =============================================================================
+# EDC17 Diesel (TDI) presets — DPF / SCR / AdBlue delete
+# Target families: 03L (EA189 EDC17C46/C54), 04L (EA288 EDC17C64)
+# =============================================================================
+
+_register(StandalonePreset(
+    key="tdi_dpf_delete",
+    name="TDI DPF Delete (EDC17)",
+    description=(
+        "Disable Diesel Particulate Filter monitoring, regeneration requests "
+        "and differential-pressure diagnostics. For physically removed or "
+        "bypassed DPF systems. Suppresses P242F, P2002, P2003, P2453, "
+        "P2458, P2459 and related limp-mode triggers."
+    ),
+    category="emissions",
+    warning="Illegal for road use. Off-road / motorsport / stationary only. "
+            "EDC17 families: 03L (EA189), 04L (EA288).",
+    params=[
+        # Master switches
+        PresetParam("CWRZF", PresetAction.DISABLE_CW,
+                    notes="DPF system master — disables all regen scheduling"),
+        PresetParam("CWRZFRE", PresetAction.DISABLE_CW,
+                    notes="DPF regen enable — stops post-injection for regen"),
+        PresetParam("CWRZFDS", PresetAction.DISABLE_CW,
+                    notes="Diff-pressure sensor monitoring enable"),
+        # Diagnostics
+        PresetParam("CDRZF", PresetAction.DISABLE_CD,
+                    notes="DPF diagnostic master — P242F / P2002 / P2003"),
+        PresetParam("CDRZFD", PresetAction.DISABLE_CD,
+                    notes="Diff-pressure sensor diag — P2453 / P2454"),
+        PresetParam("CDRZFRE", PresetAction.DISABLE_CD,
+                    notes="Regen diagnostic — P2458 / P2459"),
+        PresetParam("CDRZFTS", PresetAction.DISABLE_CD,
+                    notes="DPF temp sensor diag — remove if sensors unplugged"),
+    ],
+))
+
+_register(StandalonePreset(
+    key="tdi_adblue_delete",
+    name="TDI AdBlue / SCR Delete (EDC17)",
+    description=(
+        "Disable SCR (Selective Catalytic Reduction) system, AdBlue dosing "
+        "control and NOx sensor monitoring. For physically removed SCR "
+        "catalyst and AdBlue systems. Suppresses P20EE, P20E8, P2201, "
+        "P2200, P11A3, P204F and torque-reduction counter-measures."
+    ),
+    category="emissions",
+    warning="Illegal for road use. Off-road / motorsport / stationary only. "
+            "Primarily targets EA288 (04L EDC17C64) which has full SCR. "
+            "EA189 (03L EDC17C46) has LNT only — use tdi_nox_cat_delete instead.",
+    params=[
+        # SCR system master
+        PresetParam("CWSCR", PresetAction.DISABLE_CW,
+                    notes="SCR system master — disables urea injection control"),
+        PresetParam("CWSCRDS", PresetAction.DISABLE_CW,
+                    notes="SCR dosing enable"),
+        PresetParam("CWSCRNOX", PresetAction.DISABLE_CW,
+                    notes="SCR NOx sensor enable"),
+        # Diagnostics
+        PresetParam("CDSCR", PresetAction.DISABLE_CD,
+                    notes="SCR diagnostic master — P20EE / P20E8"),
+        PresetParam("CDSCRDS", PresetAction.DISABLE_CD,
+                    notes="Dosing system diag — injector / pump faults"),
+        PresetParam("CDSCRNOX", PresetAction.DISABLE_CD,
+                    notes="Downstream NOx sensor — P2201"),
+        PresetParam("CDSCRNS", PresetAction.DISABLE_CD,
+                    notes="AdBlue tank level sensor — P204F"),
+        PresetParam("CDSCRTQ", PresetAction.DISABLE_CD,
+                    notes="Urea quality diag — P11A3"),
+        # Standalone NOx sensor (present on both LNT and SCR systems)
+        PresetParam("CDNOX", PresetAction.DISABLE_CD,
+                    notes="Upstream NOx sensor diag — P2200"),
+        PresetParam("CDNOXH", PresetAction.DISABLE_CD,
+                    notes="NOx sensor heater diag"),
+    ],
+))
+
+_register(StandalonePreset(
+    key="tdi_emissions_full",
+    name="Full TDI Emissions Delete (EDC17)",
+    description=(
+        "Complete diesel emissions delete: EGR (high + low pressure) + "
+        "DPF + SCR/AdBlue + NOx sensors. For race / off-road / dyno builds "
+        "with fully stripped emissions hardware. Equivalent to combining "
+        "emissions_egr + tdi_dpf_delete + tdi_adblue_delete."
+    ),
+    category="emissions",
+    warning="Illegal for road use. Off-road / motorsport / stationary only. "
+            "EDC17 families: 03L (EA189), 04L (EA288).",
+    requires=["tdi_dpf_delete", "tdi_adblue_delete"],
+    params=[
+        # EGR — high pressure (shared names with MED17 gasoline)
+        PresetParam("CDAGR", PresetAction.DISABLE_CD,
+                    notes="EGR main diagnostic"),
+        PresetParam("CDAGRE", PresetAction.DISABLE_CD,
+                    notes="EGR electric valve"),
+        PresetParam("CDAGRL", PresetAction.DISABLE_CD,
+                    notes="EGR leak detection"),
+        PresetParam("CDAGRS", PresetAction.DISABLE_CD,
+                    notes="EGR stuck valve"),
+        PresetParam("CDAGRV", PresetAction.DISABLE_CD,
+                    notes="EGR valve position"),
+        PresetParam("CWAGR", PresetAction.DISABLE_CW,
+                    notes="EGR enable codeword"),
+        PresetParam("CWAGREO", PresetAction.DISABLE_CW,
+                    notes="EGR electric enable"),
+        # EGR — low pressure (EA288 only)
+        PresetParam("CWAGRLP", PresetAction.DISABLE_CW,
+                    notes="LP-EGR enable (EA288 twin-EGR)"),
+        PresetParam("CDAGRLP", PresetAction.DISABLE_CD,
+                    notes="LP-EGR diagnostic (EA288)"),
+        PresetParam("CWAGRD", PresetAction.DISABLE_CW,
+                    notes="EGR diesel variant codeword"),
+        PresetParam("CDAGRD", PresetAction.DISABLE_CD,
+                    notes="EGR diesel diagnostic path"),
+        # DPF
+        PresetParam("CWRZF", PresetAction.DISABLE_CW,
+                    notes="DPF system master"),
+        PresetParam("CWRZFRE", PresetAction.DISABLE_CW,
+                    notes="DPF regen enable"),
+        PresetParam("CWRZFDS", PresetAction.DISABLE_CW,
+                    notes="DPF diff-pressure monitoring"),
+        PresetParam("CDRZF", PresetAction.DISABLE_CD,
+                    notes="DPF diagnostic master"),
+        PresetParam("CDRZFD", PresetAction.DISABLE_CD,
+                    notes="DPF pressure sensor diag"),
+        PresetParam("CDRZFRE", PresetAction.DISABLE_CD,
+                    notes="DPF regen diagnostic"),
+        PresetParam("CDRZFTS", PresetAction.DISABLE_CD,
+                    notes="DPF temp sensor diag"),
+        # SCR / AdBlue
+        PresetParam("CWSCR", PresetAction.DISABLE_CW,
+                    notes="SCR master"),
+        PresetParam("CWSCRDS", PresetAction.DISABLE_CW,
+                    notes="SCR dosing"),
+        PresetParam("CWSCRNOX", PresetAction.DISABLE_CW,
+                    notes="SCR NOx sensor"),
+        PresetParam("CDSCR", PresetAction.DISABLE_CD,
+                    notes="SCR diagnostic master"),
+        PresetParam("CDSCRDS", PresetAction.DISABLE_CD,
+                    notes="SCR dosing diag"),
+        PresetParam("CDSCRNOX", PresetAction.DISABLE_CD,
+                    notes="SCR NOx sensor diag"),
+        PresetParam("CDSCRNS", PresetAction.DISABLE_CD,
+                    notes="AdBlue level sensor"),
+        PresetParam("CDSCRTQ", PresetAction.DISABLE_CD,
+                    notes="Urea quality diag"),
+        PresetParam("CDNOX", PresetAction.DISABLE_CD,
+                    notes="Upstream NOx sensor"),
+        PresetParam("CDNOXH", PresetAction.DISABLE_CD,
+                    notes="NOx sensor heater"),
+    ],
+))
+
+
+# =============================================================================
 # Lookup functions
 # =============================================================================
 

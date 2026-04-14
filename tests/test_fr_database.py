@@ -25,7 +25,9 @@ class TestFRDatabaseIntegrity:
             f"Duplicate names: {[n for n in names if names.count(n) > 1]}"
 
     def test_all_params_in_lookup(self):
-        all_lists = CORE_MAPS + CORE_CURVES + CORE_CODEWORDS + CORE_DIAGNOSTICS + AOUV_PARAMS
+        from tricoretool.fr_database import DIESEL_CODEWORDS, DIESEL_DIAGNOSTICS
+        all_lists = (CORE_MAPS + CORE_CURVES + CORE_CODEWORDS + CORE_DIAGNOSTICS
+                     + AOUV_PARAMS + DIESEL_CODEWORDS + DIESEL_DIAGNOSTICS)
         assert len(_ALL_PARAMS) == len(all_lists)
         for p in all_lists:
             assert p.name in _ALL_PARAMS

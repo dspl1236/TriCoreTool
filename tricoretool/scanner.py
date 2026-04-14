@@ -800,16 +800,19 @@ def find_dtc_blocks(data: bytes, cal_start: int = 0x40000,
             while i < cal_end and data[i] in (0, 1):
                 i += 1
             length = i - start
-            if length >= 50:
+            if length >= 40:
                 chunk = data[start:start + length]
                 ones = sum(1 for b in chunk if b == 1)
-                blocks.append(DTCBlockInfo(
-                    address=start,
-                    length=length,
-                    enabled_count=ones,
-                    disabled_count=length - ones,
-                    switches=bytes(chunk),
-                ))
+                # Exclude blank flash (all-zero or trivially sparse) —
+                # a real DFC block has ≥5% enabled switches on stock firmware.
+                if ones >= max(5, int(length * 0.05)):
+                    blocks.append(DTCBlockInfo(
+                        address=start,
+                        length=length,
+                        enabled_count=ones,
+                        disabled_count=length - ones,
+                        switches=bytes(chunk),
+                    ))
         else:
             i += 1
 

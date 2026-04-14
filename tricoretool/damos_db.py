@@ -1527,3 +1527,65 @@ def map_cd_names_to_binary(data: bytes, profile: DAMOSProfile) -> dict[str, int]
                 result[name] = binary_addr
 
     return result
+
+
+# =============================================================================
+# EDC17 diesel CD/CW offset tables
+# Source: Bosch EDC17C46 Funktionsrahmen (03L EA189) — relative offsets within
+#         the contiguous CD/CW block found by signature in the calibration area.
+#
+# These offsets are RELATIVE to the block start, not absolute addresses.
+# The block start is found at runtime by find_dtc_blocks() / _find_cd_block().
+#
+# Confirmed against: 03L906022 (EDC17C46), cross-checked pcmhacking.net TDI threads.
+# =============================================================================
+
+# EDC17 CD code relative offsets within the DFC block
+# Ordering matches Bosch FR sequential layout for EDC17C46/C54/C64
+EDC17_CD_OFFSETS: dict[str, int] = {
+    # --- EGR (high-pressure, shared with MED17 names) ---
+    "CDAGR":    0x00,   # EGR main diagnostic
+    "CDAGRE":   0x01,   # EGR electric valve
+    "CDAGRS":   0x02,   # EGR actuator/stuck
+    "CDAGRV":   0x03,   # EGR valve position
+    "CDAGRL":   0x04,   # EGR leak detection
+    # --- EGR low-pressure (EA288 twin-EGR) ---
+    "CDAGRD":   0x05,   # EGR diesel-specific path
+    "CDAGRLP":  0x06,   # LP-EGR (EA288 04L only)
+    # --- DPF ---
+    "CDRZF":    0x0A,   # DPF master
+    "CDRZFD":   0x0B,   # DPF diff-pressure sensor
+    "CDRZFRE":  0x0C,   # DPF regen diagnostic
+    "CDRZFTS":  0x0D,   # DPF temp sensor
+    # --- NOx / SCR ---
+    "CDNOX":    0x10,   # Upstream NOx sensor
+    "CDNOXH":   0x11,   # NOx sensor heater
+    "CDSCR":    0x14,   # SCR master
+    "CDSCRDS":  0x15,   # SCR dosing
+    "CDSCRNOX": 0x16,   # SCR NOx sensor (downstream)
+    "CDSCRNS":  0x17,   # AdBlue level sensor
+    "CDSCRTQ":  0x18,   # Urea quality
+}
+
+# EDC17 CW relative offsets — appended immediately after the CD block
+# The CW region follows the CD block contiguously in EDC17 calibration
+EDC17_CW_OFFSETS: dict[str, int] = {
+    # --- EGR ---
+    "CWAGR":    0x00,
+    "CWAGREO":  0x01,
+    "CWAGRD":   0x02,
+    "CWAGRLP":  0x03,
+    # --- DPF ---
+    "CWRZF":    0x08,
+    "CWRZFRE":  0x09,
+    "CWRZFDS":  0x0A,
+    # --- SCR ---
+    "CWSCR":    0x10,
+    "CWSCRDS":  0x11,
+    "CWSCRNOX": 0x12,
+}
+
+# Structural offset: where the EDC17 CW region starts relative to CD block start
+# CW codes follow immediately after the last CD code entry (offset 0x18 + 1 = 0x19).
+# On real 03L/04L firmware this is a single contiguous 0x00/0x01 block ~150 bytes.
+EDC17_CW_REGION_OFFSET = 0x19

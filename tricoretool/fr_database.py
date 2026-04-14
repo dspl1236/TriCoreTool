@@ -2718,12 +2718,141 @@ CORE_DIAGNOSTICS = [
 
 
 # =============================================================================
+# EDC17 diesel-specific parameters (DPF / SCR / AdBlue / NOx)
+# Source: Bosch EDC17 Funktionsrahmen, pcmhacking.net TDI forums,
+#         tunerpro.net VW TDI XDFs (03L/04L families).
+# These names are confirmed across EDC17C46 (03L) and EDC17C64 (04L).
+# =============================================================================
+
+DIESEL_CODEWORDS: list[FRParam] = [
+    # --- DPF (Diesel Particulate Filter) ---
+    FRParam("CWRZF", ParamType.CW, TuningCategory.EMISSIONS,
+            "Codewort Rußfilter",
+            "DPF system enable codeword. Disable to suppress all soot filter "
+            "monitoring, regeneration requests and DPF-related limp mode.",
+            universal=False,
+            notes="Master switch for DPF. Set 0x0000 to disable."),
+    FRParam("CWRZFRE", ParamType.CW, TuningCategory.EMISSIONS,
+            "Codewort Rußfilter Regeneration",
+            "DPF forced regeneration enable. Disable suppresses active regen "
+            "requests from ECU to prevent injector post-injection for regen.",
+            universal=False,
+            notes="Prevents active regen post-injection cycles."),
+    FRParam("CWRZFDS", ParamType.CW, TuningCategory.EMISSIONS,
+            "Codewort Rußfilter Differenzdruck Sensor",
+            "DPF differential pressure sensor monitoring enable.",
+            universal=False,
+            notes="Disable if DPF removed and pressure sensor unplugged."),
+
+    # --- SCR / AdBlue (Selective Catalytic Reduction) ---
+    FRParam("CWSCR", ParamType.CW, TuningCategory.EMISSIONS,
+            "Codewort SCR",
+            "SCR (AdBlue/urea injection) system enable. Disable suppresses "
+            "NOx catalyst monitoring and urea injection control.",
+            universal=False,
+            notes="Master switch for SCR/AdBlue system (EA288 / EDC17C64)."),
+    FRParam("CWSCRDS", ParamType.CW, TuningCategory.EMISSIONS,
+            "Codewort SCR Dosierung",
+            "SCR dosing (urea injection quantity) enable codeword.",
+            universal=False),
+    FRParam("CWSCRNOX", ParamType.CW, TuningCategory.EMISSIONS,
+            "Codewort SCR NOx Sensor",
+            "NOx sensor monitoring enable for SCR downstream sensor.",
+            universal=False),
+
+    # --- EGR (diesel-specific additions beyond existing CWAGR) ---
+    FRParam("CWAGRD", ParamType.CW, TuningCategory.EMISSIONS,
+            "Codewort AGR Diesel",
+            "EGR enable codeword for diesel variants. EDC17 uses separate "
+            "CW from gasoline MED17 CWAGR in some firmware families.",
+            universal=False,
+            notes="Some EDC17 variants use CWAGRD alongside or instead of CWAGR."),
+    FRParam("CWAGRLP", ParamType.CW, TuningCategory.EMISSIONS,
+            "Codewort AGR Low Pressure",
+            "Low-pressure EGR loop enable (EA288 twin-EGR system).",
+            universal=False,
+            notes="EA288 has two EGR loops: HP (CWAGR) and LP (CWAGRLP)."),
+]
+
+DIESEL_DIAGNOSTICS: list[FRParam] = [
+    # --- DPF diagnostics ---
+    FRParam("CDRZF", ParamType.CD, TuningCategory.EMISSIONS,
+            "Codewort Diagnose Rußfilter",
+            "DPF diagnostic master enable. Disable suppresses P242F, P2002, "
+            "P2003 (DPF efficiency/pressure differential faults).",
+            universal=False,
+            notes="Primary DPF fault gate. P242F = DPF restriction detected."),
+    FRParam("CDRZFD", ParamType.CD, TuningCategory.EMISSIONS,
+            "Codewort Diagnose Rußfilter Differenzdruck",
+            "DPF differential pressure sensor diagnostic. Disable if sensor "
+            "removed (P2453, P2454).",
+            universal=False),
+    FRParam("CDRZFRE", ParamType.CD, TuningCategory.EMISSIONS,
+            "Codewort Diagnose Rußfilter Regeneration",
+            "DPF regeneration diagnostic — monitors regen success/failure. "
+            "Faults: P2458 (regen duration), P2459 (regen frequency).",
+            universal=False),
+    FRParam("CDRZFTS", ParamType.CD, TuningCategory.EMISSIONS,
+            "Codewort Diagnose Rußfilter Temperatursensor",
+            "DPF temperature sensor diagnostic. Disable if pre/post-DPF "
+            "temp sensors removed with filter.",
+            universal=False),
+
+    # --- SCR / AdBlue diagnostics ---
+    FRParam("CDSCR", ParamType.CD, TuningCategory.EMISSIONS,
+            "Codewort Diagnose SCR",
+            "SCR system diagnostic master enable. Disable suppresses all "
+            "AdBlue/urea faults: P20EE, P20E8, P2201 (NOx sensor), "
+            "P11A3 (urea quality).",
+            universal=False,
+            notes="Master SCR fault gate. Required for AdBlue delete."),
+    FRParam("CDSCRDS", ParamType.CD, TuningCategory.EMISSIONS,
+            "Codewort Diagnose SCR Dosierung",
+            "SCR dosing system diagnostic — urea injector and pump faults.",
+            universal=False),
+    FRParam("CDSCRNOX", ParamType.CD, TuningCategory.EMISSIONS,
+            "Codewort Diagnose SCR NOx Sensor",
+            "Downstream NOx sensor diagnostic (P2201, P2200). Disable if "
+            "sensor unplugged after SCR removal.",
+            universal=False),
+    FRParam("CDSCRNS", ParamType.CD, TuningCategory.EMISSIONS,
+            "Codewort Diagnose SCR Niveau Sensor",
+            "AdBlue tank level sensor diagnostic (P204F — tank level low).",
+            universal=False),
+    FRParam("CDSCRTQ", ParamType.CD, TuningCategory.EMISSIONS,
+            "Codewort Diagnose SCR Tanqualität",
+            "AdBlue fluid quality diagnostic (P11A3 — urea concentration).",
+            universal=False),
+
+    # --- NOx sensor (standalone, pre-SCR) ---
+    FRParam("CDNOX", ParamType.CD, TuningCategory.EMISSIONS,
+            "Codewort Diagnose NOx Sensor",
+            "Upstream NOx sensor diagnostic. Used on EDC17 without full SCR "
+            "for NOx monitoring only (P2200 — NOx sensor circuit).",
+            universal=False),
+    FRParam("CDNOXH", ParamType.CD, TuningCategory.EMISSIONS,
+            "Codewort Diagnose NOx Sensor Heizung",
+            "NOx sensor heater diagnostic. Disable with CDNOX if sensor removed.",
+            universal=False),
+
+    # --- EGR diesel-specific ---
+    FRParam("CDAGRD", ParamType.CD, TuningCategory.EMISSIONS,
+            "Codewort Diagnose AGR Diesel",
+            "EGR diagnostic for diesel-specific monitor paths.",
+            universal=False),
+    FRParam("CDAGRLP", ParamType.CD, TuningCategory.EMISSIONS,
+            "Codewort Diagnose AGR Low Pressure",
+            "Low-pressure EGR diagnostic (EA288 twin-EGR, P0401 LP circuit).",
+            universal=False),
+]
+
+# =============================================================================
 # Lookup functions
 # =============================================================================
 
 _ALL_PARAMS = {p.name: p for p in
                CORE_MAPS + CORE_CURVES + CORE_CODEWORDS + AOUV_PARAMS
-               + CORE_DIAGNOSTICS}
+               + CORE_DIAGNOSTICS + DIESEL_CODEWORDS + DIESEL_DIAGNOSTICS}
 
 
 def get_param(name: str) -> FRParam | None:

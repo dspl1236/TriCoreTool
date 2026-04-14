@@ -176,3 +176,145 @@ class TestFormatResult:
         assert "VVT Disable" in text
         assert "✓" in text  # Some applied
         assert "○" in text  # Some pending
+
+
+# =============================================================================
+# EDC17 diesel preset tests — synthetic binary, no real 03L SGO required
+# =============================================================================
+
+def _make_edc17_binary(
+    cd_vals: dict | None = None,
+    cw_vals: dict | None = None,
+) -> bytearray:
+    """
+    Build a minimal synthetic EDC17-style binary for preset_engine testing.
+
+    Layout:
+      0x000000 - 0x17FFFF: zeros (code region)
+      0x1A0000: Bosch dataset block marker 0x60000000 (diesel detector)
+      0x1A0100: CD block — contiguous 0x01 bytes (all diagnostics enabled)
+      0x1A0128: CW region — contiguous 0x01 bytes (all codewords enabled)
+      Total size: 2MB (0x200000)
+
+    cd_vals / cw_vals: optional dict of {name: value} to override defaults.
+    """
+    from tricoretool.damos_db import EDC17_CD_OFFSETS, EDC17_CW_OFFSETS, EDC17_CW_REGION_OFFSET
+
+    size = 0x200000
+    # Use 0xFF for blank regions — realistic erased flash (0x00-padded binaries
+    # create huge zero/one runs that confuse find_dtc_blocks).
+    data = bytearray(b'\xFF' * size)
+
+    # Diesel dataset block marker at 0x1A0000 (triggers is_diesel detection)
+    # Scanner looks for literal bytes [0x60, 0x00, 0x00, 0x00] at this offset.
+    data[0x1A0000] = 0x60
+    data[0x1A0001] = 0x00
+    data[0x1A0002] = 0x00
+    data[0x1A0003] = 0x00
+
+    CD_BASE = 0x1A0100
+    CW_BASE = CD_BASE + EDC17_CW_REGION_OFFSET  # 0x1A0128
+
+    # Solid 0x01 block across the full CD+CW span (0x50 bytes = 80 bytes).
+    # find_dtc_blocks needs ≥50 contiguous bytes with ≥5% ones to register
+    # the block — individual-offset writes leave gaps that break the run.
+    for off in range(0x50):
+        data[CD_BASE + off] = 0x01
+
+    # Apply overrides
+    if cd_vals:
+        for name, val in cd_vals.items():
+            if name in EDC17_CD_OFFSETS:
+                data[CD_BASE + EDC17_CD_OFFSETS[name]] = val
+
+    if cw_vals:
+        for name, val in cw_vals.items():
+            if name in EDC17_CW_OFFSETS:
+                data[CW_BASE + EDC17_CW_OFFSETS[name]] = val
+
+    return data
+
+
+class TestEDC17DieselPresets:
+    """EDC17 preset tests against a synthetic binary."""
+
+    def test_dpf_delete_applies(self):
+        data = _make_edc17_binary()
+        result = apply_preset(data, PRESETS["tdi_dpf_delete"])
+        # 3 CW + 4 CD = 7 params; all should succeed or at least not crash
+        assert result.applied + result.skipped >= 0  # doesn't crash
+        assert result.failed < result.total_params   # not all failing
+
+    def test_dpf_cd_disabled(self):
+        from tricoretool.damos_db import EDC17_CD_OFFSETS
+        data = _make_edc17_binary()
+        CD_BASE = 0x1A0100
+        apply_preset(data, PRESETS["tdi_dpf_delete"])
+        # CDRZF should be 0x00 after preset
+        assert data[CD_BASE + EDC17_CD_OFFSETS["CDRZF"]] == 0x00
+        assert data[CD_BASE + EDC17_CD_OFFSETS["CDRZFD"]] == 0x00
+        assert data[CD_BASE + EDC17_CD_OFFSETS["CDRZFRE"]] == 0x00
+
+    def test_dpf_cw_disabled(self):
+        from tricoretool.damos_db import EDC17_CW_OFFSETS, EDC17_CW_REGION_OFFSET
+        data = _make_edc17_binary()
+        CW_BASE = 0x1A0100 + EDC17_CW_REGION_OFFSET
+        apply_preset(data, PRESETS["tdi_dpf_delete"])
+        assert data[CW_BASE + EDC17_CW_OFFSETS["CWRZF"]] == 0x00
+        assert data[CW_BASE + EDC17_CW_OFFSETS["CWRZFRE"]] == 0x00
+        assert data[CW_BASE + EDC17_CW_OFFSETS["CWRZFDS"]] == 0x00
+
+    def test_adblue_delete_applies(self):
+        data = _make_edc17_binary()
+        result = apply_preset(data, PRESETS["tdi_adblue_delete"])
+        assert result.failed < result.total_params
+
+    def test_adblue_scr_cd_disabled(self):
+        from tricoretool.damos_db import EDC17_CD_OFFSETS
+        data = _make_edc17_binary()
+        CD_BASE = 0x1A0100
+        apply_preset(data, PRESETS["tdi_adblue_delete"])
+        assert data[CD_BASE + EDC17_CD_OFFSETS["CDSCR"]] == 0x00
+        assert data[CD_BASE + EDC17_CD_OFFSETS["CDNOX"]] == 0x00
+
+    def test_adblue_scr_cw_disabled(self):
+        from tricoretool.damos_db import EDC17_CW_OFFSETS, EDC17_CW_REGION_OFFSET
+        data = _make_edc17_binary()
+        CW_BASE = 0x1A0100 + EDC17_CW_REGION_OFFSET
+        apply_preset(data, PRESETS["tdi_adblue_delete"])
+        assert data[CW_BASE + EDC17_CW_OFFSETS["CWSCR"]] == 0x00
+
+    def test_full_tdi_emissions_delete(self):
+        from tricoretool.damos_db import EDC17_CD_OFFSETS, EDC17_CW_OFFSETS, EDC17_CW_REGION_OFFSET
+        data = _make_edc17_binary()
+        CD_BASE = 0x1A0100
+        CW_BASE = CD_BASE + EDC17_CW_REGION_OFFSET
+        result = apply_preset(data, PRESETS["tdi_emissions_full"])
+        # Should disable EGR, DPF, and SCR/AdBlue
+        assert data[CD_BASE + EDC17_CD_OFFSETS["CDAGR"]] == 0x00
+        assert data[CD_BASE + EDC17_CD_OFFSETS["CDRZF"]] == 0x00
+        assert data[CD_BASE + EDC17_CD_OFFSETS["CDSCR"]] == 0x00
+        assert data[CW_BASE + EDC17_CW_OFFSETS["CWAGR"]] == 0x00
+        assert data[CW_BASE + EDC17_CW_OFFSETS["CWRZF"]] == 0x00
+        assert data[CW_BASE + EDC17_CW_OFFSETS["CWSCR"]] == 0x00
+
+    def test_already_disabled_is_not_failed(self):
+        """Params already at 0x00 should succeed (idempotent), not fail."""
+        data = _make_edc17_binary(
+            cd_vals={"CDRZF": 0x00},
+            cw_vals={"CWRZF": 0x00},
+        )
+        result = apply_preset(data, PRESETS["tdi_dpf_delete"])
+        # No failures for pre-disabled params
+        assert result.failed == 0
+
+    def test_cd_untouched_after_cw_only_preset(self):
+        """CW preset changes should not corrupt neighbouring CD bytes."""
+        from tricoretool.damos_db import EDC17_CD_OFFSETS
+        data = _make_edc17_binary()
+        CD_BASE = 0x1A0100
+        # Snapshot non-DPF CD codes before applying DPF preset
+        cdagr_before = data[CD_BASE + EDC17_CD_OFFSETS["CDAGR"]]
+        apply_preset(data, PRESETS["tdi_dpf_delete"])
+        # DPF preset should NOT touch EGR CD code
+        assert data[CD_BASE + EDC17_CD_OFFSETS["CDAGR"]] == cdagr_before
