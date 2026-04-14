@@ -425,8 +425,61 @@ PROFILE_07K906055M = FirmwareProfile(
 # Profile registry
 # =============================================================================
 
+# =============================================================================
+# 06J906026xx — CB.02.03.00 family (EA888 Gen1/1.5 CCTA/CCZA, 200HP)
+# =============================================================================
+# 21 variants confirmed from 2024 VW flashdaten (SGML v2, key BiWbBuD101)
+# VMAX and rev addresses vary by suffix — scanner find_speed_limiter() with
+# confidence='confirmed' returns the correct address for each variant.
+# CD block: dynamic via DAMOS_CCZB map_cd_names_to_binary() — 77 params found.
+# CDHSH=0x00 in ALL 21 variants (downstream O2 heater diag disabled at OEM).
+# CDKAT=0x01 in AB/BT/CA/CB/CM/CS/CT/DA/DN/DP/FF (EU OBD active).
+# CDKAT=0x00 in EF/EG/EH/EL/EQ/FK/FM/FT/GA/GD (non-OBD market variants).
+# Speed/rev confirmed addresses (scanner output, confidence=confirmed):
+#   AB/FF: VMAX@0x6139A 210km/h, rev@0x40E42 7196RPM
+#   BT/CA/CB: VMAX@0x60E52 210km/h, rev@0x40D0E 7196RPM
+#   CM: VMAX@0x62B42 210km/h, rev@0x40D5C 7196RPM
+#   CS: VMAX@0x624D6 210km/h, rev@0x40D5C 7196RPM
+#   CT: VMAX@0x6318A 201km/h, rev@0x40E8A 7196RPM
+#   DA: VMAX@0x64A94 201km/h, rev@0x49744 5988RPM
+#   DN/DP: VMAX@0x64A94, rev@0x54082 6682RPM
+#   EF/EG/FT/GA/GD: VMAX@0x65364, rev@0x498F2 5734RPM
+#   EH/EL/EQ/FM: VMAX@0x64CEC, rev@0x497EA/0x49550 5734/6400RPM
+#   FK: VMAX@0x64E84, rev@0x49C32 5734RPM
+
+_06J_CB0203_MAPS = [
+    # VMAX addresses vary per suffix — no single fixed address.
+    # See scanner.find_speed_limiter(binary, confidence='confirmed') for each file.
+]
+
+_06J_CB0203_PATCHES: dict = {}
+
+PROFILE_06J_CB0203 = FirmwareProfile(
+    vag_pn="06J906026",
+    bosch_hw="0261S04054",
+    sw_version="CB.02.03.00",
+    ecu_variant="MED17.5",
+    processor="TC1766",
+    flash_size=1540096,
+    description="EA888 Gen1/1.5 CCTA/CCZA 200HP — CB.02.03.00 family. "
+                "21 variants confirmed from 2024 VW flashdaten. "
+                "BCB key: BiWbBuD101. DAMOS CCZB profile maps 77 CD params dynamically.",
+    maps=_06J_CB0203_MAPS,
+    patches=_06J_CB0203_PATCHES,
+    notes=(
+        "CB.02.03.00: predecessor to CB.02.04.03 (06J906026AF). "
+        "VMAX/rev addresses shift by up to 0x23AE bytes between suffixes — "
+        "use scanner find_speed_limiter(conf='confirmed') per file. "
+        "CDHSH=0x00 across all 21 variants (OEM-disabled downstream O2 heater diag). "
+        "CDKAT=0x01 (EU OBD): AB/BT/CA/CB/CM/CS/CT/DA/DN/DP/FF. "
+        "CDKAT=0x00 (non-OBD): EF/EG/EH/EL/EQ/FK/FM/FT/GA/GD. "
+        "All variants: 1504KB PFLASH (TC1766), CB.02.03.00 Bosch SW string."
+    ),
+)
+
 FIRMWARE_PROFILES: dict[str, FirmwareProfile] = {
     "06J906026AF": PROFILE_06J906026AF,
+    "06J906026_CB0203": PROFILE_06J_CB0203,
     "07K906055M": PROFILE_07K906055M,
     "06E906023A": FirmwareProfile(
         vag_pn="06E906023A",
