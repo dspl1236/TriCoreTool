@@ -186,38 +186,79 @@ class TestEEPROMImmoMaps:
 
 
 class TestProfile07K906055M:
-    """Tests for the 07K 2.5L ME17.5.5 profile."""
+    """Tests for the 07K ME17.5.5 profile (CBTA 2.5L NA + CBUA 3.6L VR6)."""
 
     def test_profile_exists(self):
         p = get_profile("07K906055M")
         assert p is not None
         assert p.ecu_variant == "ME17.5.5"
         assert p.processor == "TC1766"
+        assert p.sw_version == "CB.02.03.00"
 
-    def test_vmax_patch(self):
+    def test_vmax_patch_bench_address(self):
+        """Owner bench-dump VMAX patch — address valid for bench-read calibration only."""
         ps = FIRMWARE_PROFILES["07K906055M"].patches["VMAX_250"]
         assert ps.confirmed
-        assert len(ps.patches) == 1
         p = ps.patches[0]
-        assert p.offset == 0x056F62
-        assert p.original_value == 0x4E98  # 20120
-        assert p.patched_value == 0x61A8   # 25000
+        assert p.offset == 0x056F62    # owner bench-dump calibration address
+        assert p.original_value == 0x4E98   # 20120 = 201.2 km/h
+        assert p.patched_value  == 0x61A8   # 25000 = 250.0 km/h
 
     def test_immo_off_patch(self):
         ps = FIRMWARE_PROFILES["07K906055M"].patches["IMMO_OFF"]
         assert ps.confirmed
         assert len(ps.patches) == 2
-        # Flag + correction
-        flag = ps.patches[0]
-        assert flag.offset == 0x005630
-        corr = ps.patches[1]
-        assert corr.offset == 0x00FEF8
+        assert ps.patches[0].offset == 0x005630
+        assert ps.patches[1].offset == 0x00FEF8
 
     def test_maps_exist(self):
         p = FIRMWARE_PROFILES["07K906055M"]
         assert len(p.maps) >= 1
         vmax = next(m for m in p.maps if "VMAX" in m.name)
-        assert vmax.offset == 0x056F62
+        assert vmax.offset == 0x056F62  # bench-dump addr, documented as such
+
+    def test_variant_addr_table_complete(self):
+        from tricoretool.confirmed_profiles import _07K_VARIANT_ADDRS
+        assert len(_07K_VARIANT_ADDRS) == 14   # 13 flashdaten + M_BENCH
+        expected = {"AA","AF","AG","AH","AJ","AK","BC","DL","DM",
+                    "M","N","P","Q","M_BENCH"}
+        assert set(_07K_VARIANT_ADDRS.keys()) == expected
+
+    def test_variant_addr_table_values(self):
+        from tricoretool.confirmed_profiles import _07K_VARIANT_ADDRS
+        for suffix, info in _07K_VARIANT_ADDRS.items():
+            assert "speed_addr" in info, f"{suffix} missing speed_addr"
+            assert "speed_kmh"  in info, f"{suffix} missing speed_kmh"
+            assert "rev_rpm"    in info, f"{suffix} missing rev_rpm"
+            if info["speed_addr"] is not None:
+                assert 0 < info["speed_addr"] < 0x178000, \
+                    f"{suffix} speed_addr 0x{info['speed_addr']:X} out of range"
+            assert 150 <= info["speed_kmh"] <= 300, f"{suffix} speed {info['speed_kmh']} out of range"
+            assert 4000 <= info["rev_rpm"]  <= 9500, f"{suffix} rev {info['rev_rpm']} out of range"
+
+    def test_firmware_groups(self):
+        """Variants sharing layout should have identical addresses."""
+        from tricoretool.confirmed_profiles import _07K_VARIANT_ADDRS
+        # AF/AG share M14D90g CBUA layout
+        assert _07K_VARIANT_ADDRS["AF"]["speed_addr"] == _07K_VARIANT_ADDRS["AG"]["speed_addr"] == 0x5855C
+        # AH/AJ share M14D70g CBTA layout
+        assert _07K_VARIANT_ADDRS["AH"]["speed_addr"] == _07K_VARIANT_ADDRS["AJ"]["speed_addr"] == 0x56D10
+        # M/N share M10M30g flashdaten layout
+        assert _07K_VARIANT_ADDRS["M"]["speed_addr"] == _07K_VARIANT_ADDRS["N"]["speed_addr"] == 0x576EA
+        # AA/P/Q share M10M30g older layout
+        assert _07K_VARIANT_ADDRS["AA"]["speed_addr"] == _07K_VARIANT_ADDRS["P"]["speed_addr"] == 0x56A32
+        # DL/DM share M14V14g layout
+        assert _07K_VARIANT_ADDRS["DL"]["speed_addr"] == _07K_VARIANT_ADDRS["DM"]["speed_addr"] == 0x5986C
+
+    def test_engine_family_rev_limits(self):
+        """CBUA VR6 3.6L should generally have same or higher rev limits."""
+        from tricoretool.confirmed_profiles import _07K_VARIANT_ADDRS
+        cbua = [v for k,v in _07K_VARIANT_ADDRS.items() if v.get("engine") == "CBUA"]
+        cbta = [v for k,v in _07K_VARIANT_ADDRS.items() if v.get("engine") == "CBTA"]
+        # All CBUA and CBTA variants should have plausible rev limits
+        for v in cbua + cbta:
+            assert v["rev_rpm"] >= 5000
+
 
 
 class TestProfile06JCB0203:

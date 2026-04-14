@@ -410,7 +410,7 @@ class TestPackage:
     def test_version_exists(self):
         import tricoretool
         assert hasattr(tricoretool, '__version__')
-        assert tricoretool.__version__ == "0.7.2"
+        assert tricoretool.__version__ == "0.7.3"
 
     def test_version_matches_pyproject(self):
         """Ensure __version__ stays in sync with pyproject.toml."""

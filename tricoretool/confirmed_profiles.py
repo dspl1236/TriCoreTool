@@ -332,30 +332,66 @@ EEPROM_IMMO_MAPS = {
 
 
 # =============================================================================
-# 07K906055M — ME17.5.5, CBTA 2.5L 5-cyl NA, TC1766
+# 07K906055 — ME17.5.5, CBTA 2.5L 5-cyl NA + CBUA 3.6L VR6, TC1766
 # =============================================================================
-# Source: KTag bench read of owner vehicle
+# Source: KTag bench read of owner vehicle (07K906055M CBTA Passat 2013)
 # Verification: IMMO OFF diff (07k.MPC vs 07k_immo_off_CS_ok.bin)
-# Scanner: speed limiter candidate at 0x056F62 (201.2 km/h)
+#
+# IMPORTANT: VMAX address varies by suffix variant within same CB.02.03.00 SW.
+# Owner bench dump (07K906055M CBTA): VMAX @ 0x056F62 (201.2 km/h confirmed).
+# Flashdaten M__/N__ (9971 calibration): VMAX @ 0x0576EA (scanner confirmed).
+# These are different calibration versions for the same PN — always use scanner.
+#
+# 13-variant corpus confirmed from 2024 VW flashdaten (SGML v2, key BiWbBuD101):
+# Engine families: CBTA (2.5L 5-cyl NA), CBUA (3.6L VR6 FSI)
+# Calibration families: M10M30g (CBTA Passat/Jetta NMS), M14D70g (CBTA Jetta),
+#   M14D90g (CBUA Golf R/Passat R36), M14P10g, M14V14g, M14X10g
 # =============================================================================
 
+# Confirmed per-variant VMAX and REV addresses for 07K906055 CB.02.03.00 family
+# Source: 2024 VW flashdaten corpus, scanner confidence=confirmed, all binary-verified
+# cdkat: 1=EU OBD active, 0=not checked (NA NA market engines differ from EU)
+_07K_VARIANT_ADDRS: dict[str, dict] = {
+    # suffix: {speed_addr, speed_kmh, rev_addr, rev_rpm, engine}
+    "AA": dict(speed_addr=0x56A32, speed_kmh=201, rev_addr=0x40B12, rev_rpm=7196, engine="CBTA", cal="M10M30g"),
+    "AF": dict(speed_addr=0x5855C, speed_kmh=250, rev_addr=0x40BC0, rev_rpm=7196, engine="CBUA", cal="M14D90g"),
+    "AG": dict(speed_addr=0x5855C, speed_kmh=250, rev_addr=0x40BC0, rev_rpm=7196, engine="CBUA", cal="M14D90g"),
+    "AH": dict(speed_addr=0x56D10, speed_kmh=250, rev_addr=0x40B70, rev_rpm=7196, engine="CBTA", cal="M14D70g"),
+    "AJ": dict(speed_addr=0x56D10, speed_kmh=250, rev_addr=0x40B70, rev_rpm=7196, engine="CBTA", cal="M14D70g"),
+    "AK": dict(speed_addr=0x5D0AC, speed_kmh=250, rev_addr=0x49AFE, rev_rpm=6400, engine="CBUA", cal="M14X10g"),
+    "BC": dict(speed_addr=0x59F9C, speed_kmh=250, rev_addr=0x40722, rev_rpm=8995, engine="CBTA", cal="M14P10g"),
+    "DL": dict(speed_addr=0x5986C, speed_kmh=250, rev_addr=0x46BC6, rev_rpm=5911, engine="?",    cal="M14V14g"),
+    "DM": dict(speed_addr=0x5986C, speed_kmh=250, rev_addr=0x40718, rev_rpm=8995, engine="?",    cal="M14V14g"),
+    "M":  dict(speed_addr=0x576EA, speed_kmh=201, rev_addr=0x40B12, rev_rpm=7196, engine="CBUA", cal="M10M30g"),  # flashdaten
+    "N":  dict(speed_addr=0x576EA, speed_kmh=201, rev_addr=0x40B12, rev_rpm=7196, engine="CBUA", cal="M10M30g"),
+    "P":  dict(speed_addr=0x56A32, speed_kmh=201, rev_addr=0x40B12, rev_rpm=7196, engine="CBTA", cal="M10M30g"),
+    "Q":  dict(speed_addr=0x56A32, speed_kmh=201, rev_addr=0x40B12, rev_rpm=7196, engine="CBTA", cal="M10M30g"),
+    # Owner bench-dump (not in flashdaten corpus, different calibration from M__9971):
+    "M_BENCH": dict(speed_addr=0x56F62, speed_kmh=201, rev_addr=None, rev_rpm=7196, engine="CBTA", cal="M10M30g"),
+}
+
 _07K906055M_MAPS = [
+    # VMAX address is calibration-version-specific — see _07K_VARIANT_ADDRS.
+    # Owner bench dump (07K906055M CBTA, KTag read): VMAX @ 0x056F62
     MapAddress(
-        "VMAX_SPEED_LIMITER",
+        "VMAX_SPEED_LIMITER_BENCH",
         offset=0x056F62,
         size_bytes=2,
         element_size=2, rows=1, cols=1,
         encoding="uint16 LE, value = km/h × 100",
         unit="km/h × 100",
-        notes="Scanner candidate: 201.2 km/h matches German stock limit. "
-              "High confidence but NOT diff-validated (no tuned file available).",
+        notes="Owner bench-read calibration (07K906055M CBTA Passat 2013, KTag). "
+              "201.2 km/h stock confirmed. NOT valid for flashdaten M__9971 (different cal). "
+              "For flashdaten M__/N__: use 0x0576EA. Use scanner find_speed_limiter() per file.",
     ),
 ]
 
 _07K906055M_PATCHES = {
     "VMAX_250": PatchSet(
         name="Speed Limiter → 250 km/h",
-        description="Raise speed limiter from stock 201 km/h to 250 km/h.",
+        description="Raise speed limiter from stock 201 km/h to 250 km/h. "
+                    "Address 0x056F62 is for owner bench-dump calibration only — "
+                    "use scanner for flashdaten variants.",
         variant="ME17.5.5",
         sw_version="07K906055M",
         patches=[
@@ -366,8 +402,8 @@ _07K906055M_PATCHES = {
                 size=2,
                 original_value=0x4E98,  # 20120 = 201.2 km/h
                 patched_value=0x61A8,   # 25000 = 250.0 km/h
-                description="Speed limiter raised to 250 km/h",
-                confirmed=True,  # Scanner-confirmed address, stock value validated
+                description="Speed limiter raised to 250 km/h (owner bench-dump cal)",
+                confirmed=True,
             ),
         ],
         confirmed=True,
@@ -407,17 +443,28 @@ _07K906055M_PATCHES = {
 PROFILE_07K906055M = FirmwareProfile(
     vag_pn="07K906055M",
     bosch_hw="",
-    sw_version="",
+    sw_version="CB.02.03.00",
     ecu_variant="ME17.5.5",
     processor="TC1766",
     flash_size=1540096,
     description="2013 VW Passat 2.5L 5-cyl CBTA — naturally aspirated. "
-                "Owner vehicle. KTag bench read.",
+                "Owner vehicle (KTag bench read) + 13-variant flashdaten corpus. "
+                "Also covers CBUA 3.6L VR6 FSI variants (AF/AG/AK, Golf R/Passat R36).",
     maps=_07K906055M_MAPS,
     patches=_07K906055M_PATCHES,
-    notes="Naturally aspirated — no boost/wastegate maps. "
-          "Torque limiter structure differs from turbo MED17.5 (no 17-pt stride-16 pattern found). "
-          "IMMO OFF requires BOTH PFLASH patch AND EEPROM modification.",
+    notes=(
+        "Naturally aspirated 2.5L (CBTA) — no boost/wastegate maps. "
+        "Also includes 3.6L VR6 FSI (CBUA): AF/AG (M14D90g), AK (M14X10g), higher rev limits. "
+        "VMAX address varies by suffix — use scanner find_speed_limiter(conf='confirmed'). "
+        "Owner bench dump (M CBTA): VMAX @ 0x056F62 (different cal from flashdaten M__9971). "
+        "Flashdaten M__/N__ (M10M30g): VMAX @ 0x0576EA. "
+        "Flashdaten AA/P/Q (M10M30g): VMAX @ 0x056A32. "
+        "Rev limits: 5911 RPM (DL market), 6400 RPM (AK CBUA), "
+        "7196 RPM (CBTA base + CBUA early), 8995 RPM (BC/DM). "
+        "All 13 flashdaten variants confirmed BCB key BiWbBuD101, CB.02.03.00. "
+        "IMMO OFF requires BOTH PFLASH patch AND EEPROM modification. "
+        "Torque limiter structure differs from turbo MED17.5 (no 17-pt stride-16 pattern). "
+    ),
 )
 
 
@@ -502,7 +549,13 @@ PROFILE_06J_CB0203 = FirmwareProfile(
         "CDHSH=0x00 across all 21 variants (OEM-disabled downstream O2 heater diag). "
         "CDKAT=0x01 (EU OBD): AB/BT/CA/CB/CM/CS/CT/DA/DN/DP/FF. "
         "CDKAT=0x00 (non-OBD): EF/EG/EH/EL/EQ/FK/FM/FT/GA/GD. "
-        "All variants: 1504KB PFLASH (TC1766), CB.02.03.00 Bosch SW string."
+        "All variants: 1504KB PFLASH (TC1766), CB.02.03.00 Bosch SW string. "
+        "VMAXNB table structure (confirmed by binary read): "
+        "[..., 25000(250km/h alt), VMAX_EU, VMAX_EU, 6, 6, 3000, 5000, 8000, 10000, 15000, 20000, 0, 500, ...]. "
+        "Scanner hits VMAX_EU (second occurrence of EU speed limit value). "
+        "CT/4300 has simpler pre-context [0,0,0,0] before VMAX_EU (no alt-market entries). "
+        "DA/DN/DP/EF+ have [30000(300), 25000(250), 25000(250), VMAX_EU, VMAX_EU, ...] structure. "
+        "To patch: write target speed × 100 as uint16 LE at scanner-reported address."
     ),
 )
 
@@ -896,7 +949,7 @@ FLASHDATEN_PROFILES = {
 # if the stock value doesn't match at the expected address.
 #
 # Known examples:
-#   07K906055M: 1504KB (Andrew's Passat) — speed limiter 0x056F62
+#   07K906055M: 1504KB bench-dump (owner CBTA) VMAX@0x056F62; flashdaten M__/N__@0x0576EA
 #   07K906055Q: 2048KB (Rabbit CBTA)     — speed limiter 0x0569D2  (shift: -1424)
 #   Context bytes are IDENTICAL — same cal data, different flash layout.
 #
@@ -910,7 +963,7 @@ FLASHDATEN_PROFILES = {
 # if the stock value doesn't match at the expected address.
 #
 # Known examples:
-#   07K906055M: 1504KB (Andrew's Passat) — speed limiter 0x056F62
+#   07K906055M: 1504KB bench-dump (owner CBTA) VMAX@0x056F62; flashdaten M__/N__@0x0576EA
 #   07K906055Q: 2048KB (Rabbit CBTA)     — speed limiter 0x0569D2  (shift: -1424)
 #   Context bytes are IDENTICAL — same cal data, different flash layout.
 #
