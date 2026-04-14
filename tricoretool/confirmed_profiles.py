@@ -450,7 +450,36 @@ PROFILE_07K906055M = FirmwareProfile(
 _06J_CB0203_MAPS = [
     # VMAX addresses vary per suffix — no single fixed address.
     # See scanner.find_speed_limiter(binary, confidence='confirmed') for each file.
+    # Per-variant confirmed addresses in _06J_CB0203_VARIANT_ADDRS below.
 ]
+
+# Confirmed per-variant VMAX and REV addresses for CB.02.03.00 family
+# Source: 2024 VW flashdaten, scanner confidence=confirmed, binary-read verified
+_06J_CB0203_VARIANT_ADDRS: dict[str, dict] = {
+    # suffix: {speed_addr, speed_kmh, rev_addr, rev_rpm, cdkat}
+    # cdkat=1 → EU OBD (catalyst monitor active); cdkat=0 → non-OBD market
+    "AB": dict(speed_addr=0x6139A, speed_kmh=210, rev_addr=0x40E42, rev_rpm=7196, cdkat=1),
+    "BT": dict(speed_addr=0x60E52, speed_kmh=210, rev_addr=0x40D0E, rev_rpm=7196, cdkat=1),
+    "CA": dict(speed_addr=0x60E52, speed_kmh=210, rev_addr=0x40D0E, rev_rpm=7196, cdkat=1),
+    "CB": dict(speed_addr=0x60E52, speed_kmh=210, rev_addr=0x40D0E, rev_rpm=7196, cdkat=1),
+    "CM": dict(speed_addr=0x62B42, speed_kmh=210, rev_addr=0x40D5C, rev_rpm=7196, cdkat=1),
+    "CS": dict(speed_addr=0x624D6, speed_kmh=210, rev_addr=0x40D5C, rev_rpm=7196, cdkat=1),
+    "CT": dict(speed_addr=0x6318A, speed_kmh=201, rev_addr=0x40E8A, rev_rpm=7196, cdkat=1),  # same VMAX as CB.02.04.03 AF
+    "DA": dict(speed_addr=0x64A94, speed_kmh=201, rev_addr=0x49744, rev_rpm=5988, cdkat=1),
+    "DN": dict(speed_addr=0x64A94, speed_kmh=190, rev_addr=0x54082, rev_rpm=6682, cdkat=1),
+    "DP": dict(speed_addr=0x64A94, speed_kmh=201, rev_addr=0x54082, rev_rpm=6682, cdkat=1),
+    "EF": dict(speed_addr=0x65364, speed_kmh=190, rev_addr=0x498F2, rev_rpm=5734, cdkat=0),
+    "EG": dict(speed_addr=0x65364, speed_kmh=200, rev_addr=0x498F2, rev_rpm=5734, cdkat=0),
+    "EH": dict(speed_addr=0x64CEC, speed_kmh=200, rev_addr=0x497EA, rev_rpm=5734, cdkat=0),
+    "EL": dict(speed_addr=0x64CEC, speed_kmh=210, rev_addr=0x497EA, rev_rpm=5734, cdkat=0),
+    "EQ": dict(speed_addr=0x64CEC, speed_kmh=210, rev_addr=0x49550, rev_rpm=6400, cdkat=0),
+    "FF": dict(speed_addr=0x6139A, speed_kmh=210, rev_addr=0x40E42, rev_rpm=7196, cdkat=1),  # shares layout with AB
+    "FK": dict(speed_addr=0x64E84, speed_kmh=210, rev_addr=0x49C32, rev_rpm=5734, cdkat=0),
+    "FM": dict(speed_addr=0x64CEC, speed_kmh=210, rev_addr=0x497EA, rev_rpm=5734, cdkat=0),  # CCZA engine
+    "FT": dict(speed_addr=0x65364, speed_kmh=190, rev_addr=0x498F2, rev_rpm=5734, cdkat=0),
+    "GA": dict(speed_addr=0x65364, speed_kmh=200, rev_addr=0x498F2, rev_rpm=5734, cdkat=0),
+    "GD": dict(speed_addr=0x65364, speed_kmh=190, rev_addr=0x498F2, rev_rpm=5734, cdkat=0),
+}
 
 _06J_CB0203_PATCHES: dict = {}
 

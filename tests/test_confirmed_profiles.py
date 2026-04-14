@@ -218,3 +218,75 @@ class TestProfile07K906055M:
         assert len(p.maps) >= 1
         vmax = next(m for m in p.maps if "VMAX" in m.name)
         assert vmax.offset == 0x056F62
+
+
+class TestProfile06JCB0203:
+    """Tests for the CB.02.03.00 family profile (21-variant corpus)."""
+
+    def test_profile_exists(self):
+        from tricoretool.confirmed_profiles import FIRMWARE_PROFILES
+        p = FIRMWARE_PROFILES["06J906026_CB0203"]
+        assert p is not None
+        assert p.vag_pn == "06J906026"
+        assert p.sw_version == "CB.02.03.00"
+        assert p.ecu_variant == "MED17.5"
+        assert p.processor == "TC1766"
+        assert p.flash_size == 1540096
+
+    def test_variant_addr_table_complete(self):
+        from tricoretool.confirmed_profiles import _06J_CB0203_VARIANT_ADDRS
+        assert len(_06J_CB0203_VARIANT_ADDRS) == 21
+        # All suffixes documented
+        expected = {"AB","BT","CA","CB","CM","CS","CT","DA","DN","DP",
+                    "EF","EG","EH","EL","EQ","FF","FK","FM","FT","GA","GD"}
+        assert set(_06J_CB0203_VARIANT_ADDRS.keys()) == expected
+
+    def test_variant_addr_table_values(self):
+        from tricoretool.confirmed_profiles import _06J_CB0203_VARIANT_ADDRS
+        for suffix, info in _06J_CB0203_VARIANT_ADDRS.items():
+            # All entries have required fields
+            assert "speed_addr" in info, f"{suffix} missing speed_addr"
+            assert "rev_addr"   in info, f"{suffix} missing rev_addr"
+            assert "speed_kmh"  in info, f"{suffix} missing speed_kmh"
+            assert "rev_rpm"    in info, f"{suffix} missing rev_rpm"
+            assert "cdkat"      in info, f"{suffix} missing cdkat"
+            # Addresses are in PFLASH range (1504KB = 0x178000)
+            assert 0 < info["speed_addr"] < 0x178000, \
+                f"{suffix} speed_addr 0x{info['speed_addr']:X} out of range"
+            assert 0 < info["rev_addr"] < 0x178000, \
+                f"{suffix} rev_addr 0x{info['rev_addr']:X} out of range"
+            # Values in plausible ranges
+            assert 150 <= info["speed_kmh"] <= 300, f"{suffix} speed_kmh out of range"
+            assert 4000 <= info["rev_rpm"] <= 9500, f"{suffix} rev_rpm out of range"
+            assert info["cdkat"] in (0, 1), f"{suffix} cdkat not 0 or 1"
+
+    def test_eu_vs_nonobd_split(self):
+        from tricoretool.confirmed_profiles import _06J_CB0203_VARIANT_ADDRS
+        eu     = {s for s, v in _06J_CB0203_VARIANT_ADDRS.items() if v["cdkat"] == 1}
+        nonobd = {s for s, v in _06J_CB0203_VARIANT_ADDRS.items() if v["cdkat"] == 0}
+        # Known EU OBD variants
+        assert "AB" in eu and "DA" in eu and "CT" in eu
+        # Known non-OBD variants
+        assert "EF" in nonobd and "GD" in nonobd and "FM" in nonobd
+        # CDHSH=0 for all (confirmed OEM-disabled across full corpus)
+        assert len(eu) == 11 and len(nonobd) == 10
+
+    def test_cdhsh_always_zero_note(self):
+        """Verify that notes document the CDHSH=0 OEM finding."""
+        from tricoretool.confirmed_profiles import FIRMWARE_PROFILES
+        p = FIRMWARE_PROFILES["06J906026_CB0203"]
+        assert "CDHSH=0x00" in p.notes or "CDHSH" in p.notes
+
+    def test_firmware_group_sharing(self):
+        """Variants sharing a layout should have identical addresses."""
+        from tricoretool.confirmed_profiles import _06J_CB0203_VARIANT_ADDRS
+        # BT/CA/CB confirmed to share VMAX@0x60E52 and REV@0x40D0E
+        bt = _06J_CB0203_VARIANT_ADDRS["BT"]
+        ca = _06J_CB0203_VARIANT_ADDRS["CA"]
+        cb = _06J_CB0203_VARIANT_ADDRS["CB"]
+        assert bt["speed_addr"] == ca["speed_addr"] == cb["speed_addr"] == 0x60E52
+        assert bt["rev_addr"]   == ca["rev_addr"]   == cb["rev_addr"]   == 0x40D0E
+        # AB/FF share layout
+        ab = _06J_CB0203_VARIANT_ADDRS["AB"]
+        ff = _06J_CB0203_VARIANT_ADDRS["FF"]
+        assert ab["speed_addr"] == ff["speed_addr"] == 0x6139A
