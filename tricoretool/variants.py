@@ -192,7 +192,18 @@ VARIANTS: dict[str, ECUVariant] = {
               "TC1766: 1504KB PFLASH + 32KB EEPROM. "
               "VAG PNs: 06J906026xx series. "
               "Bosch HW: 0261S04xxx / 0261S06xxx. "
-              "EA888 Gen1 — K03 turbo, chain-driven.",
+              "EA888 Gen1 — K03 turbo, chain-driven. "
+              "BCB key: BiWbBuD101 (confirmed across all 21 flashdaten variants). "
+              "All SW versions: CB.02.03.00 (Bosch internal). "
+              "DAMOS profile: MED17.5 CCZB 211HP — 80 CD + 343 CW params. "
+              "CD block: dynamic via map_cd_names_to_binary() — base varies "
+              "0x416CB–0x48FF8 across 21 variants (not fixed per SW revision). "
+              "CDHSH=0x00 in ALL 21 variants (downstream O2 heater diag always disabled). "
+              "CDKAT=0x01 in 10 variants (OBD active); =0x00 in 11 (market/non-OBD). "
+              "Speed limits: 200/204/201/210/250 km/h across market variants. "
+              "Rev limits: 5734/5988/6400/6682/7196 RPM across variants. "
+              "Confirmed PNs (2024 flashdaten): AB/BT/CA/CB/CM/CS/CT/DA/DN/DP/"
+              "EF/EG/EH/EL/EQ/FF/FK/FM/FT/GA/GD (21 total).",
     ),
     "MED17.5.1": ECUVariant(
         "MED17.5.1", Processor.TC1766, FuelType.GASOLINE_DI,
