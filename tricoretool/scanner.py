@@ -791,13 +791,20 @@ def find_dtc_blocks(data: bytes, cal_start: int = 0x40000,
     """
     if cal_end == 0:
         cal_end = min(len(data), 0x80000)
+    else:
+        cal_end = min(cal_end, len(data))   # never read past end of buffer
+
+    # Real DFC/CD blocks are ≤4KB. Cap individual runs here so a huge
+    # zero-padded region doesn't merge with a small calibration block.
+    MAX_BLOCK = 4096
 
     blocks = []
     i = cal_start
     while i < cal_end:
         if data[i] in (0, 1):
             start = i
-            while i < cal_end and data[i] in (0, 1):
+            end = min(cal_end, start + MAX_BLOCK)
+            while i < end and data[i] in (0, 1):
                 i += 1
             length = i - start
             if length >= 40:
