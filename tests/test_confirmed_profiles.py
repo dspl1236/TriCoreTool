@@ -219,9 +219,9 @@ class TestProfile07K906055M:
 
     def test_variant_addr_table_complete(self):
         from tricoretool.confirmed_profiles import _07K_VARIANT_ADDRS
-        assert len(_07K_VARIANT_ADDRS) == 14   # 13 flashdaten + M_BENCH
-        expected = {"AA","AF","AG","AH","AJ","AK","BC","DL","DM",
-                    "M","N","P","Q","M_BENCH"}
+        assert len(_07K_VARIANT_ADDRS) == 18   # 13+4 flashdaten + M_BENCH
+        expected = {"AA","AF","AG","AH","AJ","AK","AP","AQ","BC","BJ","BT",
+                    "DL","DM","M","N","P","Q","M_BENCH"}
         assert set(_07K_VARIANT_ADDRS.keys()) == expected
 
     def test_variant_addr_table_values(self):
