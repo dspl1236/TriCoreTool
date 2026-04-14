@@ -199,6 +199,117 @@
       "encrypt": "0xA1_AES_unknown",
       "status": "AES key unknown \u2014 decryption pending",
       "source": "2024 VW flashdaten Oct"
+    },
+    "03L906018": {
+      "description": "VW/Audi EA189 1.6/2.0 TDI early hardware (EDC16/EDC17 hybrid)",
+      "processor": "TC1766",
+      "ecus": [
+        "EDC17CP14"
+      ],
+      "format": "FRF",
+      "encrypt": "0x11_BCB_SOURCE",
+      "files_audi2024": 165,
+      "cd_block": "multi-byte enable codes \u2014 NOT compatible with tdi_dpf_delete",
+      "notes": "4MB flash (0x80000000-0x803FFFFF). CD block uses 0x01-0x09 multi-byte format instead of simple 0x00/0x01. TDI presets not supported on this hardware variant. Use 03L906022/03L906023 variants instead.",
+      "speed_scan": "not_tested"
+    },
+    "03L906023": {
+      "description": "VW/Audi EA189 2.0 TDI updated hardware (EDC17C46/C54)",
+      "processor": "TC1797",
+      "ecus": [
+        "EDC17C46",
+        "EDC17C54"
+      ],
+      "format": "FRF",
+      "encrypt": "0x11_BCB_SOURCE",
+      "files_audi2024": 85,
+      "cd_block": "standard 0x00/0x01 block \u2014 tdi presets supported",
+      "notes": "Same family as 03L906022, updated ECU hardware."
+    },
+    "03L906019": {
+      "description": "VW/Audi EA189 2.0 TDI CR (EDC17C46)",
+      "processor": "TC1797",
+      "ecus": [
+        "EDC17C46"
+      ],
+      "format": "FRF",
+      "encrypt": "0x11_BCB_SOURCE",
+      "files_audi2024": 76,
+      "notes": "1.6 TDI CR variant, same EDC17C46 platform as 03L906022."
+    },
+    "04L906021": {
+      "description": "Audi EA288 2.0 TDI (EDC17C64) \u2014 Audi-specific PN",
+      "processor": "TC1793",
+      "ecus": [
+        "EDC17C64"
+      ],
+      "format": "FRF",
+      "encrypt": "0xA1_AES",
+      "files_audi2024": 132,
+      "key_status": "unknown \u2014 same encryption as 04L906016",
+      "first16_ciphertext": "same_family_as_04L906016",
+      "notes": "Same AES encryption as VW 04L906016AD (method A1). Audi-specific PN (A6/A7 platform)."
+    },
+    "04L906026": {
+      "description": "Audi/VW EA288 2.0 TDI gen2 (EDC17C64) variant",
+      "processor": "TC1793",
+      "ecus": [
+        "EDC17C64"
+      ],
+      "format": "FRF",
+      "encrypt": "0x11_BCB_SOURCE",
+      "files_audi2024": 94,
+      "notes": "BCB format \u2014 likely decryptable. Same family tree as 04L906016/04L906021."
+    },
+    "05L906027": {
+      "description": "Audi/Porsche EA897 3.0 TDI V6 (EDC17CP54) \u2014 Audi PN",
+      "processor": "TC1797",
+      "ecus": [
+        "EDC17CP54"
+      ],
+      "format": "FRF",
+      "encrypt": "0x2A_AES",
+      "files_audi2024": 107,
+      "key_status": "unknown \u2014 same encryption as VW 05L906022"
+    },
+    "07P906023": {
+      "description": "Audi/VW 4.2 V8 FSI (MED17.1) \u2014 Audi A8/VW Phaeton",
+      "processor": "TC1797",
+      "ecus": [
+        "MED17.1"
+      ],
+      "format": "FRF",
+      "encrypt": "0x11_BCB_SOURCE",
+      "files_audi2024": 19,
+      "cd_block_pct": 100,
+      "speed_scan": "confirmed",
+      "notes": "Same as 07P family in VW set. 4.2 V8 FSI gasoline."
+    },
+    "4G0906014": {
+      "description": "Audi A6/A7 C7 3.0 TDI (EDC17CP44)",
+      "processor": "TC1797",
+      "ecus": [
+        "EDC17CP44"
+      ],
+      "format": "FRF",
+      "encrypt": "0x11_BCB_SOURCE",
+      "files_audi2024": 24,
+      "speed_scan": "confirmed",
+      "confirmed_offsets": {
+        "vmax_200_kmh": "multiple hits ~0x141000-0x142000"
+      },
+      "notes": "Same family as VW 4G0 set. A6 3.0 TDI C7 platform (4G-chassis)."
+    },
+    "8W0906259": {
+      "description": "Audi A4/A5/Q5 B9 2.0 TFSI (Simos18)",
+      "processor": "MPC5xxx",
+      "ecus": [
+        "Simos18"
+      ],
+      "format": "FRF",
+      "encrypt": "0xAA_AES_Simos18",
+      "files_audi2024": 24,
+      "notes": "Simos18 platform \u2014 separate tool (VW_Flash / Simos-Suite). Not TriCore. Decryptable with s18_key."
     }
   },
   "tested_frfs": [
@@ -301,7 +412,7 @@
       "files_vw2024": 147
     }
   },
-  "total": 768,
+  "total": 25,
   "blocked_total": 5,
   "vw2024_flashdaten": {
     "extracted": "D:/ECU FLASH/Flashdaten_Volkswagen_20241002",
@@ -310,5 +421,12 @@
     "frf": 6243,
     "bin": 735,
     "engine_frf_families": 9
+  },
+  "audi2024_flashdaten": {
+    "extracted": "D:/ECU FLASH/Flashdaten_Audi_20241002",
+    "total_files": 10286,
+    "sgo": 2916,
+    "frf": 6762,
+    "bin": 525
   }
 }

@@ -98,9 +98,9 @@ def apply_preset(data: bytearray, preset: StandalonePreset,
     # 0x1A0000 which is outside the default 0x80000 cap.
     dtc_blocks = find_dtc_blocks(binary, cal_end=len(binary))
 
-    # Prefer the DTC block in the EDC17 diesel cal range (>= 0x180000).
-    # Fallback: largest block for MED17 gasoline binaries.
-    _edc17_blocks = [b for b in dtc_blocks if b.address >= 0x180000]
+    # Prefer the DTC block in the EDC17 diesel cal range (>= 0x040000).
+    # 4MB EDC17 variants have cal starting at 0x060000, not 0x1A0000.
+    _edc17_blocks = [b for b in dtc_blocks if b.address >= 0x040000]
     primary_dtc = (
         min(_edc17_blocks, key=lambda b: b.address) if _edc17_blocks
         else max(dtc_blocks, key=lambda b: b.length) if dtc_blocks
@@ -432,8 +432,12 @@ def _find_edc17_cd_block(data: bytes) -> int | None:
 
     Returns the start address of the run, or None if not found.
     """
-    DIESEL_CAL_START = 0x180000
-    DIESEL_CAL_END   = min(len(data), 0x200000)
+    # Search from the start of the calibration area.
+    # 2MB EDC17 (03L906022):  cal at 0x1A0000
+    # 4MB EDC17 (03L906018):  cal at 0x060000
+    # Use 0x040000 as the lower bound to cover both variants.
+    DIESEL_CAL_START = 0x040000
+    DIESEL_CAL_END   = min(len(data), 0x400000)
     MIN_RUN = 20   # minimum consecutive 0x01 bytes to qualify
 
     i = DIESEL_CAL_START
