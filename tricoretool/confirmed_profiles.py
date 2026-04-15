@@ -405,6 +405,7 @@ _07K_VARIANT_ADDRS: dict[str, dict] = {
     "CP": dict(speed_addr=0x5D0AC, speed_kmh=250, rev_addr=0x40786, rev_rpm=7967, engine="CBUA", cal="M14X10g"),
     "CQ": dict(speed_addr=0x5D0AC, speed_kmh=250, rev_addr=0x40786, rev_rpm=7967, engine="CBUA", cal="M14X10g"),
     "CR": dict(speed_addr=0x5D630, speed_kmh=250, rev_addr=0x40786, rev_rpm=7967, engine="CBUA", cal="M14X10g"),
+    "AL": dict(speed_addr=0x5D630, speed_kmh=250, rev_addr=0x40786, rev_rpm=7967, engine="CBUA", cal="M14X10g"),
     "CS": dict(speed_addr=0x5D0AC, speed_kmh=250, rev_addr=0x49AFE, rev_rpm=6400, engine="CBUA", cal="M14X10g"),
     "CT": dict(speed_addr=0x5D158, speed_kmh=250, rev_addr=0x49BDE, rev_rpm=6400, engine="CBUA", cal="M14X10g"),
     "DA": dict(speed_addr=0x5D158, speed_kmh=250, rev_addr=0x40786, rev_rpm=7967, engine="CBUA", cal="M14X10g"),
