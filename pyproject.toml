@@ -15,7 +15,7 @@ dependencies = ["rich"]
 [project.optional-dependencies]
 gui = ["PyQt5"]
 crypto = ["pycryptodome"]
-dev = ["pytest", "pytest-cov", "ruff"]
+dev = ["pytest", "pytest-cov", "ruff==0.15.10"]
 
 [tool.setuptools.packages.find]
 include = ["tricoretool*"]

@@ -289,7 +289,7 @@ class TestEDC17DieselPresets:
         data = _make_edc17_binary()
         CD_BASE = 0x1A0100
         CW_BASE = CD_BASE + EDC17_CW_REGION_OFFSET
-        result = apply_preset(data, PRESETS["tdi_emissions_full"])
+        apply_preset(data, PRESETS["tdi_emissions_full"])
         # Should disable EGR, DPF, and SCR/AdBlue
         assert data[CD_BASE + EDC17_CD_OFFSETS["CDAGR"]] == 0x00
         assert data[CD_BASE + EDC17_CD_OFFSETS["CDRZF"]] == 0x00
