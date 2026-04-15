@@ -219,8 +219,9 @@ class TestProfile07K906055M:
 
     def test_variant_addr_table_complete(self):
         from tricoretool.confirmed_profiles import _07K_VARIANT_ADDRS
-        assert len(_07K_VARIANT_ADDRS) == 18   # 13+4 flashdaten + M_BENCH
+        assert len(_07K_VARIANT_ADDRS) == 24   # 23 flashdaten + M_BENCH
         expected = {"AA","AF","AG","AH","AJ","AK","AP","AQ","BC","BJ","BT",
+                    "CK","CL","CM","DC","DD","DG",
                     "DL","DM","M","N","P","Q","M_BENCH"}
         assert set(_07K_VARIANT_ADDRS.keys()) == expected
 
@@ -249,6 +250,10 @@ class TestProfile07K906055M:
         assert _07K_VARIANT_ADDRS["AA"]["speed_addr"] == _07K_VARIANT_ADDRS["P"]["speed_addr"] == 0x56A32
         # DL/DM share M14V14g layout
         assert _07K_VARIANT_ADDRS["DL"]["speed_addr"] == _07K_VARIANT_ADDRS["DM"]["speed_addr"] == 0x5986C
+        # CK/CL share M14X10g layout
+        assert _07K_VARIANT_ADDRS["CK"]["speed_addr"] == _07K_VARIANT_ADDRS["CL"]["speed_addr"] == 0x5D158
+        # AP and DC share M14X00g layout (0x5A7E8)
+        assert _07K_VARIANT_ADDRS["AP"]["speed_addr"] == _07K_VARIANT_ADDRS["DC"]["speed_addr"] == 0x5A7E8
 
     def test_engine_family_rev_limits(self):
         """CBUA VR6 3.6L should generally have same or higher rev limits."""

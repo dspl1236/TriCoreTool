@@ -375,6 +375,15 @@ _07K_VARIANT_ADDRS: dict[str, dict] = {
     # M14P22g calibration family (BJ/BT) — same alternative VMAXNB table layout
     "BJ": dict(speed_addr=0x5A03C, speed_kmh=250, rev_addr=0x48D9E, rev_rpm=6400, engine="CBTA", cal="M14P22g"),
     "BT": dict(speed_addr=0x5C860, speed_kmh=250, rev_addr=0x49742, rev_rpm=6400, engine="CBUA", cal="M14P22g"),
+    # M14X10g calibration family (CK/CL) — share same VMAX address 0x5D158
+    "CK": dict(speed_addr=0x5D158, speed_kmh=250, rev_addr=0x49BDE, rev_rpm=6400, engine="CBUA", cal="M14X10g"),
+    "CL": dict(speed_addr=0x5D158, speed_kmh=250, rev_addr=0x40786, rev_rpm=7967, engine="CBUA", cal="M14X10g"),
+    # M14W01g calibration family (CM) — new family, alt VMAXNB format
+    "CM": dict(speed_addr=0x5AE24, speed_kmh=250, rev_addr=0x40720, rev_rpm=7967, engine="CBUA", cal="M14W01g"),
+    # M14X00g extended (DC/DD/DG) — all alt format, DC shares 0x5A7E8 with AP
+    "DC": dict(speed_addr=0x5A7E8, speed_kmh=250, rev_addr=0x4910E, rev_rpm=6400, engine="CBTA", cal="M14X00g"),
+    "DD": dict(speed_addr=0x5AD6C, speed_kmh=250, rev_addr=0x4075E, rev_rpm=7196, engine="CBTA", cal="M14X00g"),
+    "DG": dict(speed_addr=0x5A854, speed_kmh=250, rev_addr=0x491AA, rev_rpm=6400, engine="CBTA", cal="M14X00g"),
 }
 
 _07K906055M_MAPS = [
@@ -461,17 +470,18 @@ PROFILE_07K906055M = FirmwareProfile(
     patches=_07K906055M_PATCHES,
     notes=(
         "Naturally aspirated 2.5L (CBTA) — no boost/wastegate maps. "
-        "Also includes 3.6L VR6 FSI (CBUA): AF/AG (M14D90g), AK (M14X10g), AQ/BT (M14X00g/M14P22g). "
+        "Also includes 3.6L VR6 FSI (CBUA): AF/AG/AK/AQ/BT/CK/CL/CM (multiple cal families). "
         "VMAX address varies by suffix — use scanner find_speed_limiter(conf='confirmed'). "
         "Owner bench dump (M CBTA): VMAX @ 0x056F62 (different cal from flashdaten M__9971). "
         "Flashdaten M__/N__ (M10M30g): VMAX @ 0x0576EA. "
         "Flashdaten AA/P/Q (M10M30g): VMAX @ 0x056A32. "
-        "VMAXNB table formats: standard [VMAX,6,6,3000,...] for M10M30g/M14D70g/M14D90g/M14P10g; "
-        "alternative [25000,0,0,1985,1015,...] for M14X00g/M14P22g families (AP/AQ/BJ/BT). "
-        "Scanner correctly identifies VMAX in both table formats. "
-        "Rev limits (17-variant corpus): 5911 (AP/DL market), 6400 (AK CBUA/BJ/BT), "
-        "7196 (AA/AF/AG/AH/AJ/M/N/P/Q base), 7967 (AQ CBUA), 8995 (BC/DM). "
-        "All 17 flashdaten variants: BCB key BiWbBuD101, CB.02.03.00, 1504KB TC1766. "
+        "VMAXNB table formats: std [VMAX,6,6,3000,...] for M10M30g/M14D70g/M14D90g/M14P10g; "
+        "alt [25000,0,0,1985,...] for M14X00g/M14P22g/M14W01g/M14X10g (all newer families). "
+        "Calibration families confirmed: M10M30g, M14D70g, M14D90g, M14P10g, "
+        "M14P22g, M14V14g, M14W01g, M14X00g, M14X10g (9 families, 23 variants). "
+        "Rev limits (23-variant corpus): 5911 (AP/DC/DG/DL market), 6400 (AK/BJ/BT/CK/DC/DG), "
+        "7196 (AA/AF/AG/AH/AJ/DD/M/N/P/Q base), 7967 (AQ/CL/CM CBUA), 8995 (BC/DM). "
+        "All 23 flashdaten variants: BCB key BiWbBuD101, CB.02.03.00, 1504KB TC1766. "
         "IMMO OFF requires BOTH PFLASH patch AND EEPROM modification. "
         "Torque limiter structure differs from turbo MED17.5 (no 17-pt stride-16 pattern). "
     ),
