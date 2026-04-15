@@ -427,6 +427,18 @@ _07K_VARIANT_ADDRS: dict[str, dict] = {
     # M14V14g extensions: K=5911rpm (DL/DQ group), L=8995rpm (DM/DS/DT group)
     "K":  dict(speed_addr=0x5986C, speed_kmh=250, rev_addr=0x46BC6, rev_rpm=5911, engine="?",    cal="M14V14g"),
     "L":  dict(speed_addr=0x5986C, speed_kmh=250, rev_addr=0x40718, rev_rpm=8995, engine="?",    cal="M14V14g"),
+    # M14P20g — new family (A suffix SW 8755), alt format near P22g
+    "A":  dict(speed_addr=0x5A030, speed_kmh=250, rev_addr=0x40722, rev_rpm=8995, engine="CBTA", cal="M14P20g"),
+    # M14P10g CBUA — BE at 0x5C7C0 (G_=0x5C764 CBUA; BC=0x59F9C CBTA — three P10g layouts)
+    "BE": dict(speed_addr=0x5C7C0, speed_kmh=250, rev_addr=0x49742, rev_rpm=6400, engine="CBUA", cal="M14P10g"),
+    # M14V14g — BR=5911rpm (DL/DQ/K group); BS=8995rpm (DM/DS/DT/L group)
+    "BR": dict(speed_addr=0x5986C, speed_kmh=250, rev_addr=0x46BC6, rev_rpm=5911, engine="?",    cal="M14V14g"),
+    "BS": dict(speed_addr=0x5986C, speed_kmh=250, rev_addr=0x40718, rev_rpm=8995, engine="?",    cal="M14V14g"),
+    # M14X00g CBTA — CB shares 0x5AD6C with DD (same layout)
+    "CB": dict(speed_addr=0x5AD6C, speed_kmh=250, rev_addr=0x4075E, rev_rpm=7196, engine="CBTA", cal="M14X00g"),
+    # M14X10g CBUA — D_/E_ share 0x5D0AC with AK/CH/CN/CS/DB/CJ group
+    "D":  dict(speed_addr=0x5D0AC, speed_kmh=250, rev_addr=0x49AFE, rev_rpm=6400, engine="CBUA", cal="M14X10g"),
+    "E":  dict(speed_addr=0x5D0AC, speed_kmh=250, rev_addr=0x40786, rev_rpm=7967, engine="CBUA", cal="M14X10g"),
 }
 
 _07K906055M_MAPS = [
