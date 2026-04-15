@@ -384,7 +384,22 @@ _07K_VARIANT_ADDRS: dict[str, dict] = {
     "DC": dict(speed_addr=0x5A7E8, speed_kmh=250, rev_addr=0x4910E, rev_rpm=6400, engine="CBTA", cal="M14X00g"),
     "DD": dict(speed_addr=0x5AD6C, speed_kmh=250, rev_addr=0x4075E, rev_rpm=7196, engine="CBTA", cal="M14X00g"),
     "DG": dict(speed_addr=0x5A854, speed_kmh=250, rev_addr=0x491AA, rev_rpm=6400, engine="CBTA", cal="M14X00g"),
-    # M14X10g extended variants — CH/CN/CS share 0x5D0AC with AK; CT/DA share 0x5D158 with CK/CL
+    # M14X10g CBUA — DB shares 0x5D0AC with AK/CH/CN/CS group
+    "DB": dict(speed_addr=0x5D0AC, speed_kmh=250, rev_addr=0x49AFE, rev_rpm=6400, engine="CBUA", cal="M14X10g"),
+    # M14X00g CBTA — DE/DJ/DN share 0x5A7E8 with AP/DC; DF/DK same VMAX different rev
+    "DE": dict(speed_addr=0x5A7E8, speed_kmh=250, rev_addr=0x4910E, rev_rpm=6400, engine="CBTA", cal="M14X00g"),
+    "DF": dict(speed_addr=0x5A7E8, speed_kmh=250, rev_addr=0x40756, rev_rpm=7196, engine="CBTA", cal="M14X00g"),
+    "DH": dict(speed_addr=0x5A854, speed_kmh=250, rev_addr=0x40756, rev_rpm=7196, engine="CBTA", cal="M14X00g"),
+    "DJ": dict(speed_addr=0x5A7E8, speed_kmh=250, rev_addr=0x4910E, rev_rpm=6400, engine="CBTA", cal="M14X00g"),
+    "DK": dict(speed_addr=0x5A7E8, speed_kmh=250, rev_addr=0x40756, rev_rpm=7196, engine="CBTA", cal="M14X00g"),
+    # DN shares 0x5A7E8 with AP/DC/DE/DJ (6400rpm market); DP extends CBUA at 0x5D084 (=AQ)
+    "DN": dict(speed_addr=0x5A7E8, speed_kmh=250, rev_addr=0x470F6, rev_rpm=5911, engine="CBTA", cal="M14X00g"),
+    "DP": dict(speed_addr=0x5D084, speed_kmh=250, rev_addr=0x40786, rev_rpm=7967, engine="CBUA", cal="M14X00g"),
+    # M14V14g — DQ shares DL addr (5911rpm); DS/DT share DM addr (8995rpm)
+    "DQ": dict(speed_addr=0x5986C, speed_kmh=250, rev_addr=0x46BC6, rev_rpm=5911, engine="?",    cal="M14V14g"),
+    "DS": dict(speed_addr=0x5986C, speed_kmh=250, rev_addr=0x40718, rev_rpm=8995, engine="?",    cal="M14V14g"),
+    "DT": dict(speed_addr=0x5986C, speed_kmh=250, rev_addr=0x40718, rev_rpm=8995, engine="?",    cal="M14V14g"),
+    # M14X10g extended variants — CH/CN/CS share 0x5D0AC with AK/DB; CT/DA share 0x5D158 with CK/CL
     "CH": dict(speed_addr=0x5D0AC, speed_kmh=250, rev_addr=0x49AFE, rev_rpm=6400, engine="CBUA", cal="M14X10g"),
     "CN": dict(speed_addr=0x5D0AC, speed_kmh=250, rev_addr=0x49AFE, rev_rpm=6400, engine="CBUA", cal="M14X10g"),
     "CP": dict(speed_addr=0x5D0AC, speed_kmh=250, rev_addr=0x40786, rev_rpm=7967, engine="CBUA", cal="M14X10g"),
