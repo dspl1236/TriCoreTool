@@ -384,6 +384,15 @@ _07K_VARIANT_ADDRS: dict[str, dict] = {
     "DC": dict(speed_addr=0x5A7E8, speed_kmh=250, rev_addr=0x4910E, rev_rpm=6400, engine="CBTA", cal="M14X00g"),
     "DD": dict(speed_addr=0x5AD6C, speed_kmh=250, rev_addr=0x4075E, rev_rpm=7196, engine="CBTA", cal="M14X00g"),
     "DG": dict(speed_addr=0x5A854, speed_kmh=250, rev_addr=0x491AA, rev_rpm=6400, engine="CBTA", cal="M14X00g"),
+    # M14X10g extended variants — CH/CN/CS share 0x5D0AC with AK; CT/DA share 0x5D158 with CK/CL
+    "CH": dict(speed_addr=0x5D0AC, speed_kmh=250, rev_addr=0x49AFE, rev_rpm=6400, engine="CBUA", cal="M14X10g"),
+    "CN": dict(speed_addr=0x5D0AC, speed_kmh=250, rev_addr=0x49AFE, rev_rpm=6400, engine="CBUA", cal="M14X10g"),
+    "CP": dict(speed_addr=0x5D0AC, speed_kmh=250, rev_addr=0x40786, rev_rpm=7967, engine="CBUA", cal="M14X10g"),
+    "CQ": dict(speed_addr=0x5D0AC, speed_kmh=250, rev_addr=0x40786, rev_rpm=7967, engine="CBUA", cal="M14X10g"),
+    "CR": dict(speed_addr=0x5D630, speed_kmh=250, rev_addr=0x40786, rev_rpm=7967, engine="CBUA", cal="M14X10g"),
+    "CS": dict(speed_addr=0x5D0AC, speed_kmh=250, rev_addr=0x49AFE, rev_rpm=6400, engine="CBUA", cal="M14X10g"),
+    "CT": dict(speed_addr=0x5D158, speed_kmh=250, rev_addr=0x49BDE, rev_rpm=6400, engine="CBUA", cal="M14X10g"),
+    "DA": dict(speed_addr=0x5D158, speed_kmh=250, rev_addr=0x40786, rev_rpm=7967, engine="CBUA", cal="M14X10g"),
 }
 
 _07K906055M_MAPS = [
@@ -481,7 +490,7 @@ PROFILE_07K906055M = FirmwareProfile(
         "M14P22g, M14V14g, M14W01g, M14X00g, M14X10g (9 families, 23 variants). "
         "Rev limits (23-variant corpus): 5911 (AP/DC/DG/DL market), 6400 (AK/BJ/BT/CK/DC/DG), "
         "7196 (AA/AF/AG/AH/AJ/DD/M/N/P/Q base), 7967 (AQ/CL/CM CBUA), 8995 (BC/DM). "
-        "All 23 flashdaten variants: BCB key BiWbBuD101, CB.02.03.00, 1504KB TC1766. "
+        "All 31 flashdaten variants confirmed: BCB key BiWbBuD101, CB.02.03.00, 1504KB TC1766. "
         "IMMO OFF requires BOTH PFLASH patch AND EEPROM modification. "
         "Torque limiter structure differs from turbo MED17.5 (no 17-pt stride-16 pattern). "
     ),
