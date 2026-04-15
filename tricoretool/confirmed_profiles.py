@@ -612,6 +612,11 @@ _06J_CB0203_VARIANT_ADDRS: dict[str, dict] = {
     "8P0907115BB": dict(speed_addr=0x0677C6, speed_kmh=202, rev_addr=0x04A0A4, rev_rpm=6400, cdkat=1),  # A3 2.0T 1504KB
     "8P0907115BC": dict(speed_addr=0x06B2FA, speed_kmh=202, rev_addr=0x04B9F8, rev_rpm=6400, cdkat=1),  # A3 2.0T 2048KB TC1796
     "8P7907115K":  dict(speed_addr=0x0696AC, speed_kmh=300, rev_addr=0x04C07C, rev_rpm=6400, cdkat=1),  # A3 Sportback uncapped, 1504KB
+    "8P7907115G":  dict(speed_addr=0x05E1A0, speed_kmh=250, rev_addr=0x040D36, rev_rpm=7196, cdkat=1),  # A3 Sportback 250km/h alt-VMAXNB
+    "8P7907115N":  dict(speed_addr=0x0699F0, speed_kmh=300, rev_addr=0x04C080, rev_rpm=6400, cdkat=1),  # A3 Sportback uncapped, 1504KB
+    "8P0907115Q":  dict(speed_addr=0x062E2A, speed_kmh=203, rev_addr=0x040E42, rev_rpm=7196, cdkat=1),  # A3 2.0T 203km/h market cal
+    "8P7907115F":  dict(speed_addr=0x060C1A, speed_kmh=254, rev_addr=0x040E36, rev_rpm=7196, cdkat=1),  # A3 Sportback 2.0T
+    "8P7907115M":  dict(speed_addr=0x0696AC, speed_kmh=300, rev_addr=0x04C07C, rev_rpm=6400, cdkat=1),  # A3 Sportback uncapped (=K layout)
 }
 
 _06J_CB0203_PATCHES: dict = {}
@@ -624,7 +629,7 @@ PROFILE_06J_CB0203 = FirmwareProfile(
     processor="TC1766",
     flash_size=1540096,
     description="EA888 Gen1/1.5 CCTA/CCZA 200HP — CB.02.03.00 family. "
-                "21 VW + 7 Audi variants confirmed from 2024 flashdaten. "
+                "21 VW + 12 Audi variants confirmed from 2024 flashdaten. "
                 "BCB key: BiWbBuD101. DAMOS CCZB profile maps 77 CD params dynamically. "
                 "Note: 8J0907115AJ uses TC1796 (2048KB flash) — addresses shift vs 1504KB TC1766.",
     maps=_06J_CB0203_MAPS,

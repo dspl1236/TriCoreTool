@@ -291,12 +291,14 @@ class TestProfile06JCB0203:
 
     def test_variant_addr_table_complete(self):
         from tricoretool.confirmed_profiles import _06J_CB0203_VARIANT_ADDRS
-        assert len(_06J_CB0203_VARIANT_ADDRS) == 28
-        # All suffixes (21 VW + 7 Audi Brand-A)
+        assert len(_06J_CB0203_VARIANT_ADDRS) == 33
+        # All suffixes (21 VW + 12 Audi Brand-A)
         expected = {"AB","BT","CA","CB","CM","CS","CT","DA","DN","DP",
                     "EF","EG","EH","EL","EQ","FF","FK","FM","FT","GA","GD",
                     "8J0907115AE","8P0907115BA","8J0907115AJ","8J0907115BC",
-                    "8P0907115BB","8P0907115BC","8P7907115K"}
+                    "8P0907115BB","8P0907115BC","8P7907115K",
+                    "8P7907115G","8P7907115N",
+                    "8P0907115Q","8P7907115F","8P7907115M"}
         assert set(_06J_CB0203_VARIANT_ADDRS.keys()) == expected
 
     def test_variant_addr_table_values(self):
@@ -327,8 +329,8 @@ class TestProfile06JCB0203:
         # Known non-OBD variants
         assert "EF" in nonobd and "GD" in nonobd and "FM" in nonobd
         # CDHSH=0 for all (confirmed OEM-disabled across full corpus)
-        # 11 EU OBD VW + 7 Audi (all cdkat=1) = 18; 10 non-OBD VW
-        assert len(eu) == 18 and len(nonobd) == 10
+        # 11 EU OBD VW + 12 Audi (all cdkat=1) = 23; 10 non-OBD VW
+        assert len(eu) == 23 and len(nonobd) == 10
 
     def test_cdhsh_always_zero_note(self):
         """Verify that notes document the CDHSH=0 OEM finding."""
