@@ -73,6 +73,20 @@ _GASOLINE_FAMILIES = [
              notes="FRF encrypt 0xA1 — needs reverse engineering"),
     PNFamily("04E906023", "EA211 1.4 TSI", "1.4T", "MED17.5.25", "gasoline", "TC1766", "unknown"),
     PNFamily("04E906027", "EA211 1.4 TSI", "1.4T", "MED17.5.25", "gasoline", "TC1766", "unknown"),
+    # 06F — EA113 2.0T FSI (direct injection, pre-turbo era, ~2004-2008)
+    # BCB key: CodeRobert. MED17.5 on TC1766, 2MB flash. Audi A3/TT, Golf V 2.0 FSI.
+    PNFamily("06F906056", "EA113 2.0T FSI", "2.0 FSI", "MED17.5", "gasoline", "TC1766", "BCB",
+             notes="Naturally-aspirated 2.0 FSI direct injection. BCB key CodeRobert. "
+                   "Same CodeRobert lineage as 8P0907115/8J0907115/1K0907115 FSI variants."),
+    PNFamily("06F997019", "EA113 2.0T FSI (reman)", "2.0 FSI", "MED17.5", "gasoline", "TC1766", "BCB"),
+    PNFamily("06F997057", "EA113 2.0T FSI (reman)", "2.0 FSI", "MED17.5", "gasoline", "TC1766", "BCB"),
+    # 1K0 / 1K8 — Golf V / Jetta / Variant platform FSI
+    PNFamily("1K0907115", "EA113/EA888 2.0T FSI Golf V", "2.0T", "MED17.5", "gasoline", "TC1766", "BCB",
+             notes="BiWbBuD101 (CB.02.03.00) and CodeRobert variants. "
+                   "6 BiWbBuD101 suf (AB/AH/AP/AQ/AS/AT) share CB.02.03.00 addr layout. "
+                   "14 CodeRobert suf (A/B/D/E/H/J/K/L/M/N/Q/R/S/T) are EA113 FSI lineage."),
+    PNFamily("1K8907115", "EA113 FSI (Polo/Golf V Variant)", "2.0 FSI", "MED17.5", "gasoline", "TC1766", "BCB",
+             notes="BCB key CodeRobert. Cluster I: spd=0x1DE2C6, rev=0x1C5500. 2MB flash."),
     # 03C — EA111 1.4 TSI (older, flashdaten)
     PNFamily("03C906016", "EA111 1.4 TSI", "1.4T", "MED17.5.5", "gasoline", "TC1766", "BCB"),
     PNFamily("03C906027", "EA111 1.4 TSI", "1.4T", "MED17.5.5", "gasoline", "TC1766", "BCB"),

@@ -618,9 +618,92 @@ _06J_CB0203_VARIANT_ADDRS: dict[str, dict] = {
     "8P7907115F":  dict(speed_addr=0x060C1A, speed_kmh=254, rev_addr=0x040E36, rev_rpm=7196, cdkat=1),  # A3 Sportback 2.0T
     "8P7907115M":  dict(speed_addr=0x0696AC, speed_kmh=300, rev_addr=0x04C07C, rev_rpm=6400, cdkat=1),  # A3 Sportback uncapped (=K layout)
     "8P0907115M":  dict(speed_addr=0x06597E, speed_kmh=203, rev_addr=0x041F1A, rev_rpm=7196, cdkat=1),  # A3 2.0T 2048KB TC1796
+    # 1K0907115 BiWbBuD101 variants — Golf V / Jetta 2.0T FSI (same CB.02.03.00 SW lineage)
+    # Part number prefix changed (VW Golf vs Audi), identical address structure.
+    # AS/AT confirmed exact match to 8P0907115BB/BC respectively.
+    "1K0907115AB": dict(speed_addr=0x0615D2, speed_kmh=250, rev_addr=0x0607CE, rev_rpm=5988, cdkat=1),  # Golf V 2.0T 250km/h, 1504KB
+    "1K0907115AH": dict(speed_addr=0x0615D2, speed_kmh=250, rev_addr=0x0607CE, rev_rpm=5988, cdkat=1),  # Golf V 2.0T 250km/h, 1504KB
+    "1K0907115AP": dict(speed_addr=0x0675C2, speed_kmh=201, rev_addr=0x04A0A0, rev_rpm=6400, cdkat=1),  # Golf V 2.0T 201km/h, 1504KB
+    "1K0907115AQ": dict(speed_addr=0x06B052, speed_kmh=201, rev_addr=0x04B9E0, rev_rpm=6400, cdkat=1),  # Golf V 2.0T 201km/h, 2048KB TC1796
+    "1K0907115AS": dict(speed_addr=0x0677C6, speed_kmh=201, rev_addr=0x04A0A4, rev_rpm=6400, cdkat=1),  # Golf V 2.0T (≡ 8P0907115BB addr)
+    "1K0907115AT": dict(speed_addr=0x06B2FA, speed_kmh=201, rev_addr=0x04B9F8, rev_rpm=6400, cdkat=1),  # Golf V 2.0T (≡ 8P0907115BC addr)
 }
 
 _06J_CB0203_PATCHES: dict = {}
+
+# =============================================================================
+# CodeRobert EA113/EA888 FSI — MED17.5, 2048KB TC1766, BCB key: CodeRobert
+# =============================================================================
+# Source: 2024 Audi Brand-A flashdaten, 204-file SGO corpus
+# Coverage: 35 variants across 8J0907115, 8P0907115, 8P7907115, 1K0907115, 1K8907115
+#
+# This is a DISTINCT software lineage from CB.02.03.00 (BiWbBuD101).
+# All binaries are 2048KB (TC1766 w/ full 2MB flash).
+# BCB key: CodeRobert — different from BiWbBuD101 key used by CB.02.03.00 family.
+# Speed values: 165km/h (market governor), 192, 246, 256km/h (uncapped).
+# Rev limit: 7168 RPM (typical), 8192 RPM (detected as possible FW constant).
+# Applies to: EA113 2.0T FSI (naturally aspirated) and early EA888 2.0 TFSI.
+#
+# Address clusters (confirmed by scanner, confidence='confirmed' or 'medium'):
+#   Cluster A: spd=0x1CA866 / rev=0x1C4F98  — 8 variants  (165km/h, 7168rpm)
+#   Cluster B: spd=0x1CAE3E / rev=0x1C51E6  — 5 variants  (165km/h, 7168rpm)
+#   Cluster C: spd=0x1CAE42 / rev=0x1C51E6  — 3 variants  (165km/h, 7168rpm)
+#   Cluster D: spd=0x0B60C8 / rev=0x1C4C50  — 5 variants  (246km/h, 8192rpm)
+#   Cluster E: spd=0x0BACF8/0x0BAD04 / rev=0x1C51E6  — 3 variants (246km/h, 7168rpm)
+#   Cluster F: spd=0x1C9EB2 / rev=0x1C4F72  — 2 variants  (165km/h, 7168rpm)
+#   Cluster G: spd=0x1D292A / rev=0x1C4F98  — 2 variants  (192km/h, 7168rpm)
+#   Cluster H: spd=0x1DDC8E / rev=0x1C54A0  — 2 variants  (256km/h, 7168rpm)
+#   Cluster I: spd=0x1DE2C6 / rev=0x1C5500  — 2 variants  (256km/h, 7168rpm) [1K8]
+# =============================================================================
+_CODEROBERT_EA113_VARIANT_ADDRS: dict[str, dict] = {
+    # ── Cluster A: 8 variants, 165km/h, 7168rpm ───────────────────────────────
+    "1K0907115J":  dict(speed_addr=0x1CA866, speed_kmh=165, rev_addr=0x1C4F98, rev_rpm=7168),
+    "1K0907115K":  dict(speed_addr=0x1CA866, speed_kmh=165, rev_addr=0x1C4F98, rev_rpm=7168),
+    "1K0907115M":  dict(speed_addr=0x1CA866, speed_kmh=165, rev_addr=0x1C4F98, rev_rpm=7168),
+    "1K0907115N":  dict(speed_addr=0x1CA866, speed_kmh=165, rev_addr=0x1C4F98, rev_rpm=7168),
+    "8P0907115G":  dict(speed_addr=0x1CA866, speed_kmh=165, rev_addr=0x1C4F98, rev_rpm=7168),
+    "8P0907115K":  dict(speed_addr=0x1CA866, speed_kmh=165, rev_addr=0x1C4F98, rev_rpm=7168),
+    "8P0907115L":  dict(speed_addr=0x1CA866, speed_kmh=165, rev_addr=0x1C4F98, rev_rpm=7168),
+    "8P0907115N":  dict(speed_addr=0x1CA866, speed_kmh=165, rev_addr=0x1C4F98, rev_rpm=7168),
+    # Cluster A sub-variant (4-byte shift in speed addr only)
+    "1K0907115L":  dict(speed_addr=0x1CA86A, speed_kmh=165, rev_addr=0x1C4F98, rev_rpm=7168),
+    "8P0907115H":  dict(speed_addr=0x1CA86A, speed_kmh=165, rev_addr=0x1C4F98, rev_rpm=7168),
+    "8P0907115S":  dict(speed_addr=0x1CA86A, speed_kmh=165, rev_addr=0x1C4F98, rev_rpm=7168),
+    # ── Cluster B: 5 variants, 165km/h, 7168rpm ───────────────────────────────
+    "1K0907115Q":  dict(speed_addr=0x1CAE3E, speed_kmh=165, rev_addr=0x1C51E6, rev_rpm=7168),
+    "1K0907115R":  dict(speed_addr=0x1CAE3E, speed_kmh=165, rev_addr=0x1C51E6, rev_rpm=7168),
+    "1K0907115T":  dict(speed_addr=0x1CAE3E, speed_kmh=165, rev_addr=0x1C51E6, rev_rpm=7168),
+    "8P0907115AA": dict(speed_addr=0x1CAE3E, speed_kmh=165, rev_addr=0x1C51E6, rev_rpm=7168),
+    "8P0907115T":  dict(speed_addr=0x1CAE3E, speed_kmh=165, rev_addr=0x1C51E6, rev_rpm=7168),
+    # ── Cluster C: 3 variants, 165km/h, 7168rpm ───────────────────────────────
+    "1K0907115H":  dict(speed_addr=0x1CAE42, speed_kmh=165, rev_addr=0x1C51E6, rev_rpm=7168),
+    "1K0907115S":  dict(speed_addr=0x1CAE42, speed_kmh=165, rev_addr=0x1C51E6, rev_rpm=7168),
+    "8P0907115P":  dict(speed_addr=0x1CAE42, speed_kmh=165, rev_addr=0x1C51E6, rev_rpm=7168),
+    # ── Cluster D: 5 variants, 246km/h, ~8192rpm ──────────────────────────────
+    # Note: 8192rpm from scanner likely a FW structure constant — not actual redline.
+    # Rev at 0x1C4C50 may need Ghidra validation; approach with caution when patching.
+    "1K0907115A":  dict(speed_addr=0x0B60C8, speed_kmh=246, rev_addr=0x1C4C50, rev_rpm=7168),
+    "1K0907115D":  dict(speed_addr=0x0B60C8, speed_kmh=246, rev_addr=0x1C4C50, rev_rpm=7168),
+    "1K0907115E":  dict(speed_addr=0x0B60C8, speed_kmh=246, rev_addr=0x1C4C50, rev_rpm=7168),
+    "8P0907115A":  dict(speed_addr=0x0B60C8, speed_kmh=246, rev_addr=0x1C4C50, rev_rpm=7168),
+    "8P0907115D":  dict(speed_addr=0x0B60C8, speed_kmh=246, rev_addr=0x1C4C50, rev_rpm=7168),
+    # ── Cluster E: 3 variants, 246km/h, 7168rpm ───────────────────────────────
+    "8J0907115N":  dict(speed_addr=0x0BACF8, speed_kmh=246, rev_addr=0x1C51E6, rev_rpm=7168),
+    "8J0907115P":  dict(speed_addr=0x0BACF8, speed_kmh=246, rev_addr=0x1C51E6, rev_rpm=7168),
+    "8J0907115B":  dict(speed_addr=0x0BAD04, speed_kmh=246, rev_addr=0x1C51E6, rev_rpm=7168),
+    # ── Cluster F: 2 variants, 165km/h, 7168rpm ───────────────────────────────
+    "1K0907115B":  dict(speed_addr=0x1C9EB2, speed_kmh=165, rev_addr=0x1C4F72, rev_rpm=7168),
+    "8P0907115B":  dict(speed_addr=0x1C9EB2, speed_kmh=165, rev_addr=0x1C4F72, rev_rpm=7168),
+    # ── Cluster G: 2 variants, 192km/h, 7168rpm ───────────────────────────────
+    "8J0907115":   dict(speed_addr=0x1D292A, speed_kmh=192, rev_addr=0x1C4F98, rev_rpm=7168),
+    "8J0907115H":  dict(speed_addr=0x1D292A, speed_kmh=192, rev_addr=0x1C4F98, rev_rpm=7168),
+    # ── Cluster H: 2 variants, 256km/h, 7168rpm ───────────────────────────────
+    "8P0907115AB": dict(speed_addr=0x1DDC8E, speed_kmh=256, rev_addr=0x1C54A0, rev_rpm=7168),
+    "8P0907115AP": dict(speed_addr=0x1DDC8E, speed_kmh=256, rev_addr=0x1C54A0, rev_rpm=7168),
+    # ── Cluster I: 2 variants, 256km/h, 7168rpm — 1K8 platform ───────────────
+    "1K8907115B":  dict(speed_addr=0x1DE2C6, speed_kmh=256, rev_addr=0x1C5500, rev_rpm=7168),
+    "1K8907115F":  dict(speed_addr=0x1DE2C6, speed_kmh=256, rev_addr=0x1C5500, rev_rpm=7168),
+}
 
 PROFILE_06J_CB0203 = FirmwareProfile(
     vag_pn="06J906026",

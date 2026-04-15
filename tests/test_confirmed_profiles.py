@@ -291,7 +291,7 @@ class TestProfile06JCB0203:
 
     def test_variant_addr_table_complete(self):
         from tricoretool.confirmed_profiles import _06J_CB0203_VARIANT_ADDRS
-        assert len(_06J_CB0203_VARIANT_ADDRS) == 34
+        assert len(_06J_CB0203_VARIANT_ADDRS) == 40
         # All suffixes (21 VW + 13 Audi Brand-A)
         expected = {"AB","BT","CA","CB","CM","CS","CT","DA","DN","DP",
                     "EF","EG","EH","EL","EQ","FF","FK","FM","FT","GA","GD",
@@ -299,7 +299,9 @@ class TestProfile06JCB0203:
                     "8P0907115BB","8P0907115BC","8P7907115K",
                     "8P7907115G","8P7907115N",
                     "8P0907115Q","8P7907115F","8P7907115M",
-                    "8P0907115M"}
+                    "8P0907115M",
+                    "1K0907115AB","1K0907115AH","1K0907115AP",
+                    "1K0907115AQ","1K0907115AS","1K0907115AT"}
         assert set(_06J_CB0203_VARIANT_ADDRS.keys()) == expected
 
     def test_variant_addr_table_values(self):
@@ -330,8 +332,8 @@ class TestProfile06JCB0203:
         # Known non-OBD variants
         assert "EF" in nonobd and "GD" in nonobd and "FM" in nonobd
         # CDHSH=0 for all (confirmed OEM-disabled across full corpus)
-        # 11 EU OBD VW + 13 Audi (all cdkat=1) = 24; 10 non-OBD VW
-        assert len(eu) == 24 and len(nonobd) == 10
+        # 11 EU OBD VW + 13 Audi (cdkat=1) + 6 1K0 (cdkat=1) = 30; 10 non-OBD VW
+        assert len(eu) == 30 and len(nonobd) == 10
 
     def test_cdhsh_always_zero_note(self):
         """Verify that notes document the CDHSH=0 OEM finding."""
@@ -352,3 +354,108 @@ class TestProfile06JCB0203:
         ab = _06J_CB0203_VARIANT_ADDRS["AB"]
         ff = _06J_CB0203_VARIANT_ADDRS["FF"]
         assert ab["speed_addr"] == ff["speed_addr"] == 0x6139A
+
+
+class TestCB0203Extended:
+    """Tests for the 1K0907115 BiWbBuD101 extensions to CB.02.03.00 corpus."""
+
+    def test_1k0_variants_present(self):
+        from tricoretool.confirmed_profiles import _06J_CB0203_VARIANT_ADDRS
+        # 6 new 1K0907115 BiWbBuD101 variants added
+        for pn in ["1K0907115AB", "1K0907115AH", "1K0907115AP",
+                   "1K0907115AQ", "1K0907115AS", "1K0907115AT"]:
+            assert pn in _06J_CB0203_VARIANT_ADDRS, f"{pn} missing from CB0203 dict"
+
+    def test_1k0_count(self):
+        from tricoretool.confirmed_profiles import _06J_CB0203_VARIANT_ADDRS
+        # 21 VW + 13 Audi + 6 1K0 = 40 total
+        assert len(_06J_CB0203_VARIANT_ADDRS) == 40
+
+    def test_1k0_as_matches_8p0bb_address(self):
+        """1K0907115AS and 8P0907115BB confirmed identical address layout."""
+        from tricoretool.confirmed_profiles import _06J_CB0203_VARIANT_ADDRS
+        as_ = _06J_CB0203_VARIANT_ADDRS["1K0907115AS"]
+        bb  = _06J_CB0203_VARIANT_ADDRS["8P0907115BB"]
+        assert as_["speed_addr"] == bb["speed_addr"] == 0x0677C6
+        assert as_["rev_addr"]   == bb["rev_addr"]   == 0x04A0A4
+
+    def test_1k0_at_matches_8p0bc_address(self):
+        """1K0907115AT and 8P0907115BC confirmed identical address layout."""
+        from tricoretool.confirmed_profiles import _06J_CB0203_VARIANT_ADDRS
+        at_ = _06J_CB0203_VARIANT_ADDRS["1K0907115AT"]
+        bc  = _06J_CB0203_VARIANT_ADDRS["8P0907115BC"]
+        assert at_["speed_addr"] == bc["speed_addr"] == 0x06B2FA
+        assert at_["rev_addr"]   == bc["rev_addr"]   == 0x04B9F8
+
+    def test_1k0_ab_ah_shared_layout(self):
+        from tricoretool.confirmed_profiles import _06J_CB0203_VARIANT_ADDRS
+        ab = _06J_CB0203_VARIANT_ADDRS["1K0907115AB"]
+        ah = _06J_CB0203_VARIANT_ADDRS["1K0907115AH"]
+        assert ab["speed_addr"] == ah["speed_addr"] == 0x0615D2
+        assert ab["rev_addr"]   == ah["rev_addr"]   == 0x0607CE
+        assert ab["rev_rpm"]    == ah["rev_rpm"]    == 5988
+
+
+class TestCodeRobertEA113:
+    """Tests for the CodeRobert EA113 FSI corpus (8J/8P/1K0/1K8)."""
+
+    def test_corpus_size(self):
+        from tricoretool.confirmed_profiles import _CODEROBERT_EA113_VARIANT_ADDRS
+        assert len(_CODEROBERT_EA113_VARIANT_ADDRS) == 35
+
+    def test_all_entries_have_required_fields(self):
+        from tricoretool.confirmed_profiles import _CODEROBERT_EA113_VARIANT_ADDRS
+        for pn, info in _CODEROBERT_EA113_VARIANT_ADDRS.items():
+            for field in ("speed_addr", "speed_kmh", "rev_addr", "rev_rpm"):
+                assert field in info, f"{pn} missing {field}"
+
+    def test_speed_addr_in_2mb_range(self):
+        from tricoretool.confirmed_profiles import _CODEROBERT_EA113_VARIANT_ADDRS
+        for pn, info in _CODEROBERT_EA113_VARIANT_ADDRS.items():
+            assert 0 < info["speed_addr"] < 0x200000, \
+                f"{pn} speed_addr 0x{info['speed_addr']:X} out of 2MB range"
+
+    def test_rev_addr_in_2mb_range(self):
+        from tricoretool.confirmed_profiles import _CODEROBERT_EA113_VARIANT_ADDRS
+        for pn, info in _CODEROBERT_EA113_VARIANT_ADDRS.items():
+            assert 0 < info["rev_addr"] < 0x200000, \
+                f"{pn} rev_addr 0x{info['rev_addr']:X} out of 2MB range"
+
+    def test_cluster_a_shared_address(self):
+        from tricoretool.confirmed_profiles import _CODEROBERT_EA113_VARIANT_ADDRS
+        cluster_a = ["1K0907115J", "1K0907115K", "1K0907115M", "1K0907115N",
+                     "8P0907115G", "8P0907115K", "8P0907115L", "8P0907115N"]
+        for pn in cluster_a:
+            assert _CODEROBERT_EA113_VARIANT_ADDRS[pn]["speed_addr"] == 0x1CA866
+            assert _CODEROBERT_EA113_VARIANT_ADDRS[pn]["rev_addr"]   == 0x1C4F98
+
+    def test_cluster_b_shared_address(self):
+        from tricoretool.confirmed_profiles import _CODEROBERT_EA113_VARIANT_ADDRS
+        cluster_b = ["1K0907115Q", "1K0907115R", "1K0907115T", "8P0907115AA", "8P0907115T"]
+        for pn in cluster_b:
+            assert _CODEROBERT_EA113_VARIANT_ADDRS[pn]["speed_addr"] == 0x1CAE3E
+            assert _CODEROBERT_EA113_VARIANT_ADDRS[pn]["rev_addr"]   == 0x1C51E6
+
+    def test_1k8_cluster_i(self):
+        from tricoretool.confirmed_profiles import _CODEROBERT_EA113_VARIANT_ADDRS
+        for pn in ["1K8907115B", "1K8907115F"]:
+            d = _CODEROBERT_EA113_VARIANT_ADDRS[pn]
+            assert d["speed_addr"] == 0x1DE2C6
+            assert d["rev_addr"]   == 0x1C5500
+            assert d["speed_kmh"]  == 256
+
+    def test_pn_families_new_entries(self):
+        from tricoretool.pn_families import PN_FAMILIES, lookup_pn_family
+        # New entries added
+        assert "06F906056" in PN_FAMILIES
+        assert "1K0907115" in PN_FAMILIES
+        assert "1K8907115" in PN_FAMILIES
+        # 06F906056 is TriCore (TC1766)
+        f = lookup_pn_family("06F906056")
+        assert f is not None
+        assert f.processor == "TC1766"
+        assert f.frf_format == "BCB"
+        # 1K0907115 is gasoline TriCore
+        g = lookup_pn_family("1K0907115AB")
+        assert g is not None
+        assert g.fuel == "gasoline"
