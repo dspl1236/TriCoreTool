@@ -602,6 +602,13 @@ _06J_CB0203_VARIANT_ADDRS: dict[str, dict] = {
     "FT": dict(speed_addr=0x65364, speed_kmh=190, rev_addr=0x498F2, rev_rpm=5734, cdkat=0),
     "GA": dict(speed_addr=0x65364, speed_kmh=200, rev_addr=0x498F2, rev_rpm=5734, cdkat=0),
     "GD": dict(speed_addr=0x65364, speed_kmh=190, rev_addr=0x498F2, rev_rpm=5734, cdkat=0),
+    # Audi Brand-A variants — same CB.02.03.00 platform, BCB key BiWbBuD101, 1504KB TC1766
+    # 77 DAMOS CCZB params confirmed. VMAXNB std format [VMAX,6,6,3000,...]. cdkat=1 (EU OBD).
+    "8J0907115AE": dict(speed_addr=0x0638CA, speed_kmh=202, rev_addr=0x049A44, rev_rpm=5988, cdkat=1),  # TT 2.0T CCTA 200HP
+    "8P0907115BA": dict(speed_addr=0x06619C, speed_kmh=253, rev_addr=0x04B6EC, rev_rpm=6400, cdkat=1),  # A3 2.0T BWA/CCTA 200HP
+    # Note: AJ is TC1796 (2MB flash) — address space shifts vs 1504KB TC1766 variants
+    "8J0907115AJ": dict(speed_addr=0x06EDE2, speed_kmh=254, rev_addr=0x04EA00, rev_rpm=6400, cdkat=1),  # TT 2.0T CCTA, 2048KB TC1796
+    "8J0907115BC": dict(speed_addr=0x069A58, speed_kmh=300, rev_addr=0x04C07C, rev_rpm=6400, cdkat=1),  # TT 2.0T uncapped (300km/h), 1504KB
 }
 
 _06J_CB0203_PATCHES: dict = {}
@@ -614,8 +621,9 @@ PROFILE_06J_CB0203 = FirmwareProfile(
     processor="TC1766",
     flash_size=1540096,
     description="EA888 Gen1/1.5 CCTA/CCZA 200HP — CB.02.03.00 family. "
-                "21 variants confirmed from 2024 VW flashdaten. "
-                "BCB key: BiWbBuD101. DAMOS CCZB profile maps 77 CD params dynamically.",
+                "21 VW + 4 Audi variants confirmed from 2024 flashdaten. "
+                "BCB key: BiWbBuD101. DAMOS CCZB profile maps 77 CD params dynamically. "
+                "Note: 8J0907115AJ uses TC1796 (2048KB flash) — addresses shift vs 1504KB TC1766.",
     maps=_06J_CB0203_MAPS,
     patches=_06J_CB0203_PATCHES,
     notes=(
