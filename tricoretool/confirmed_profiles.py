@@ -408,6 +408,25 @@ _07K_VARIANT_ADDRS: dict[str, dict] = {
     "CS": dict(speed_addr=0x5D0AC, speed_kmh=250, rev_addr=0x49AFE, rev_rpm=6400, engine="CBUA", cal="M14X10g"),
     "CT": dict(speed_addr=0x5D158, speed_kmh=250, rev_addr=0x49BDE, rev_rpm=6400, engine="CBUA", cal="M14X10g"),
     "DA": dict(speed_addr=0x5D158, speed_kmh=250, rev_addr=0x40786, rev_rpm=7967, engine="CBUA", cal="M14X10g"),
+    # M14X10g — CJ shares 0x5D0AC with AK/CH/CN/CS/DB group
+    "CJ": dict(speed_addr=0x5D0AC, speed_kmh=250, rev_addr=0x40786, rev_rpm=7967, engine="CBUA", cal="M14X10g"),
+    # M14V17g — new family near M14V14g; EC=5911rpm, ED=8995rpm
+    "EC": dict(speed_addr=0x598E0, speed_kmh=250, rev_addr=0x46C2C, rev_rpm=5911, engine="?",    cal="M14V17g"),
+    "ED": dict(speed_addr=0x598E0, speed_kmh=250, rev_addr=0x40756, rev_rpm=8995, engine="?",    cal="M14V17g"),
+    # M20A10gg — latest variant (EK SW 6508), newest cal family in corpus
+    "EK": dict(speed_addr=0x5C930, speed_kmh=250, rev_addr=0x40756, rev_rpm=7967, engine="CBUA", cal="M20A10gg"),
+    # M10M40g — early SW 1011/1112 (AB/AC): std format 201 km/h at 0x55672 (≠ M10M30g)
+    "AB": dict(speed_addr=0x55672, speed_kmh=201, rev_addr=0x40B12, rev_rpm=7196, engine="?",    cal="M10M40g"),
+    "AC": dict(speed_addr=0x55672, speed_kmh=201, rev_addr=0x40B12, rev_rpm=7196, engine="?",    cal="M10M40g"),
+    # M14P10g CBUA (G): alt format 0x5C764 (BC=M14P10g CBTA at 0x59F9C — different layout)
+    "G":  dict(speed_addr=0x5C764, speed_kmh=250, rev_addr=0x49662, rev_rpm=6400, engine="CBUA", cal="M14P10g"),
+    # M14O00g — new family (H)
+    "H":  dict(speed_addr=0x59EE8, speed_kmh=250, rev_addr=0x48D0E, rev_rpm=6400, engine="?",    cal="M14O00g"),
+    # M14P40g — new family (J), adjacent to BJ M14P22g
+    "J":  dict(speed_addr=0x5A034, speed_kmh=250, rev_addr=0x40722, rev_rpm=8995, engine="?",    cal="M14P40g"),
+    # M14V14g extensions: K=5911rpm (DL/DQ group), L=8995rpm (DM/DS/DT group)
+    "K":  dict(speed_addr=0x5986C, speed_kmh=250, rev_addr=0x46BC6, rev_rpm=5911, engine="?",    cal="M14V14g"),
+    "L":  dict(speed_addr=0x5986C, speed_kmh=250, rev_addr=0x40718, rev_rpm=8995, engine="?",    cal="M14V14g"),
 }
 
 _07K906055M_MAPS = [
@@ -505,7 +524,7 @@ PROFILE_07K906055M = FirmwareProfile(
         "M14P22g, M14V14g, M14W01g, M14X00g, M14X10g (9 families, 23 variants). "
         "Rev limits (23-variant corpus): 5911 (AP/DC/DG/DL market), 6400 (AK/BJ/BT/CK/DC/DG), "
         "7196 (AA/AF/AG/AH/AJ/DD/M/N/P/Q base), 7967 (AQ/CL/CM CBUA), 8995 (BC/DM). "
-        "All 31 flashdaten variants confirmed: BCB key BiWbBuD101, CB.02.03.00, 1504KB TC1766. "
+        "All 53 flashdaten variants confirmed (54 with bench dump): BCB key BiWbBuD101, CB.02.03.00, 1504KB TC1766. "
         "IMMO OFF requires BOTH PFLASH patch AND EEPROM modification. "
         "Torque limiter structure differs from turbo MED17.5 (no 17-pt stride-16 pattern). "
     ),
