@@ -124,22 +124,36 @@ _GASOLINE_FAMILIES = [
 # =========================================================================
 
 _DIESEL_FAMILIES = [
-    # 03L — 2.0 TDI (NEW — BCB confirmed working)
-    PNFamily("03L906018", "EA189 2.0 TDI CR", "2.0 TDI", "EDC17C46", "diesel", "TC1793", "BCB"),
+    # 03L — 2.0 TDI (BCB blocks inside ODX container — frf_to_pflash extracts 4MB binary)
+    PNFamily("03L906018", "EA189 2.0 TDI CR", "2.0 TDI", "EDC17C46", "diesel", "TC1793", "BCB",
+             notes="FRF=AES ZIP→ODX with BCB-compressed blocks. frf_to_pflash OK → 4MB. "
+                   "03L906018AB_9041 confirmed extractable."),
     PNFamily("03L906019", "EA189 2.0 TDI CR", "2.0 TDI", "EDC17C46", "diesel", "TC1793", "BCB"),
     PNFamily("03L906022", "EA189 2.0 TDI CR", "2.0 TDI", "EDC17CP14", "diesel", "TC1796", "BCB"),
     PNFamily("03L906023", "EA189 2.0 TDI CR", "2.0 TDI", "EDC17CP20", "diesel", "TC1797", "BCB"),
     PNFamily("03L906027", "EA189 2.0 TDI CR", "2.0 TDI", "EDC17C46", "diesel", "TC1793", "BCB"),
-    # 04L — EA288 2.0 TDI (flashdaten, encrypt 0xA1 — not yet decoded)
-    PNFamily("04L906016", "EA288 2.0 TDI", "2.0 TDI", "EDC17C74", "diesel", "TC1793", "unknown",
-             notes="FRF encrypt 0xA1"),
-    PNFamily("04L906021", "EA288 2.0 TDI", "2.0 TDI", "EDC17C74", "diesel", "TC1793", "unknown"),
-    PNFamily("04L906026", "EA288 2.0 TDI", "2.0 TDI", "EDC17C74", "diesel", "TC1793", "unknown"),
-    PNFamily("04L906027", "EA288 2.0 TDI", "2.0 TDI", "EDC17C74", "diesel", "TC1793", "unknown"),
-    PNFamily("04L906056", "EA288 2.0 TDI (exhaust)", "2.0 TDI", "EDC17C74", "diesel", "TC1793", "unknown"),
-    # 05L — 3.0 V6 TDI (flashdaten, encrypt 0x2A — not yet decoded)
-    PNFamily("05L906027", "EA897 3.0 V6 TDI", "3.0 TDI", "EDC17CP44", "diesel", "TC1797", "unknown",
-             notes="FRF encrypt 0x2A"),
+    # 04L — EA288 2.0 TDI (AES-XOR encrypted blocks — frf_to_pflash returns None)
+    PNFamily("04L906016", "EA288 2.0 TDI", "2.0 TDI", "EDC17C74", "diesel", "TC1793", "AES_XOR",
+             notes="FRF block encryption 0xA1 (AES-XOR). frf_to_pflash returns None. "
+                   "04L906016A_9252 and 04L906016AD_1939 confirmed not extractable."),
+    PNFamily("04L906021", "EA288 2.0 TDI", "2.0 TDI", "EDC17C74", "diesel", "TC1793", "AES_XOR",
+             notes="04L906021AD_8135 confirmed not extractable."),
+    PNFamily("04L906026", "EA288 2.0 TDI", "2.0 TDI", "EDC17C74", "diesel", "TC1793", "AES_XOR",
+             notes="04L906026AA_3927 confirmed not extractable."),
+    PNFamily("04L906027", "EA288 2.0 TDI", "2.0 TDI", "EDC17C74", "diesel", "TC1793", "AES_XOR"),
+    PNFamily("04L906056", "EA288 2.0 TDI (exhaust)", "2.0 TDI", "EDC17C74", "diesel", "TC1793", "AES_XOR"),
+    # 05L — EA897 3.0 V6 TDI
+    PNFamily("05L906022", "EA897 3.0 V6 TDI", "3.0 TDI", "EDC17CP44", "diesel", "TC1797", "BCB",
+             notes="05L906022A_0827 and 05L906022AB_0977 confirmed. Same BCB family as 05L906027."),
+    PNFamily("05L906027", "EA897 3.0 V6 TDI", "3.0 TDI", "EDC17CP44", "diesel", "TC1797", "BCB",
+             notes="FRF uses BCB-compressed blocks. 05L906027AA_1111 confirmed BCB family."),
+    # 04E — EA211 1.4 TSI (AES-XOR encrypted — frf_to_pflash returns None)
+    PNFamily("04E906014", "EA211 1.4 TSI (Audi variant)", "1.4T", "MED17.5.25", "gasoline", "TC1766", "AES_XOR",
+             notes="04E906014AB_1211 confirmed ODX container. Block encryption unknown."),
+    PNFamily("04E906016", "EA211 1.4 TSI", "1.4T", "MED17.5.25", "gasoline", "TC1766", "AES_XOR",
+             notes="04E906016A_9021 confirmed ODX. Previously 'unknown'."),
+    PNFamily("04E906023", "EA211 1.4 TSI", "1.4T", "MED17.5.25", "gasoline", "TC1766", "AES_XOR"),
+    PNFamily("04E906027", "EA211 1.4 TSI", "1.4T", "MED17.5.25", "gasoline", "TC1766", "AES_XOR"),
     # 4G0 — Audi A6/A7 C7 TDI (NEW — BCB confirmed working)
     PNFamily("4G0906014", "Audi C7 A6/A7 3.0 TDI", "3.0 TDI", "EDC17CP44", "diesel", "TC1797", "BCB"),
     PNFamily("4G0906560", "Audi C7 A6/A7 hybrid", "3.0 TDI", "EDC17CP44", "diesel", "TC1797", "BCB"),
