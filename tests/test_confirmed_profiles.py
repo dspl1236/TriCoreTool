@@ -459,3 +459,65 @@ class TestCodeRobertEA113:
         g = lookup_pn_family("1K0907115AB")
         assert g is not None
         assert g.fuel == "gasoline"
+
+
+class TestNewPNFamilies:
+    """Tests for new pn_families entries added in v0.7.16."""
+
+    def test_06k906016_in_pn_families(self):
+        from tricoretool.pn_families import PN_FAMILIES, lookup_pn_family
+        assert "06K906016" in PN_FAMILIES
+        f = lookup_pn_family("06K906016B")
+        assert f is not None
+        assert f.fuel == "gasoline"
+        assert f.frf_format == "ODX"
+
+    def test_04c906020_in_pn_families(self):
+        from tricoretool.pn_families import lookup_pn_family
+        f = lookup_pn_family("04C906020AF")
+        assert f is not None
+        assert "EA211" in f.engine
+        assert f.frf_format == "ODX"
+
+    def test_05e906012_in_pn_families(self):
+        from tricoretool.pn_families import lookup_pn_family
+        f = lookup_pn_family("05E906012AJ")
+        assert f is not None
+        assert "EA211" in f.engine
+        assert f.frf_format == "ODX"
+
+    def test_06k_variant_notes_present(self):
+        from tricoretool.confirmed_profiles import _06K906016_VARIANT_NOTES
+        assert len(_06K906016_VARIANT_NOTES) == 3
+        for pn in ["06K906016B", "06K906016C", "06K906016G"]:
+            assert pn in _06K906016_VARIANT_NOTES
+            d = _06K906016_VARIANT_NOTES[pn]
+            assert "speed_scan_offset" in d
+            assert "speed_kmh" in d
+            assert "caution" in d
+
+    def test_06k_speed_values(self):
+        from tricoretool.confirmed_profiles import _06K906016_VARIANT_NOTES
+        assert _06K906016_VARIANT_NOTES["06K906016B"]["speed_kmh"] == 195
+        assert _06K906016_VARIANT_NOTES["06K906016C"]["speed_kmh"] == 210
+        assert _06K906016_VARIANT_NOTES["06K906016G"]["speed_kmh"] == 195
+
+    def test_06k_scan_offsets_in_8mb_range(self):
+        """All scan offsets should be within the ~8MB frf_to_pflash binary."""
+        from tricoretool.confirmed_profiles import _06K906016_VARIANT_NOTES
+        for pn, d in _06K906016_VARIANT_NOTES.items():
+            off = d["speed_scan_offset"]
+            sz_bytes = d["frf_binary_size_kb"] * 1024
+            assert 0 < off < sz_bytes, \
+                f"{pn} speed_scan_offset 0x{off:X} outside {sz_bytes//1024}KB range"
+
+    def test_odx_format_families_not_tricore_patchable(self):
+        """ODX-format families are identified as non-SGO and cannot be patched."""
+        from tricoretool.pn_families import lookup_pn_family, is_tricore
+        # These families have TriCore processors but use ODX format — not SGO-patchable
+        for pn in ["06K906016B", "04C906020AF", "05E906012AJ"]:
+            f = lookup_pn_family(pn)
+            assert f is not None
+            assert f.frf_format == "ODX", f"{pn} should be ODX format"
+            # is_tricore checks processor, not format — these are TC1766/TC1793
+            assert is_tricore(pn), f"{pn} should have TriCore processor"

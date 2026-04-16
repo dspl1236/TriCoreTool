@@ -68,11 +68,34 @@ _GASOLINE_FAMILIES = [
     # 07P — Audi 4.2 V8 FSI (NEW from flashdaten)
     PNFamily("07P906023", "4.2L V8 FSI", "4.2 V8", "MED17.1", "gasoline", "TC1797", "BCB"),
     PNFamily("07P906027", "4.2L V8 FSI", "4.2 V8", "MED17.1", "gasoline", "TC1797", "BCB"),
+    # 06K — EA888 Gen3 2.0 TSI (MQB platform, ~2012–present)
+    # FRF format: AES-encrypted ZIP → ODX XML multi-block delivery.
+    # Flash is programmed block-by-block via UDS — no single PFLASH image.
+    # frf_to_pflash() concatenates raw compressed blocks; scanner finds no calibration data.
+    # Platform: TC1793 (higher-end Gen3) or TC1766, ~8MB flash total.
+    # Engine codes: CZDA (Golf 7 GTI), CHZB (Golf 7 R), CJXB (Passat), CZEA (A3/TT)
+    PNFamily("06K906016", "EA888 Gen3 2.0 TSI", "2.0T", "MED17.5.2", "gasoline", "TC1793", "ODX",
+             notes="MQB platform Gen3. FRF=AES ZIP→ODX. Multi-block flash, no PFLASH image. "
+                   "Confirmed B=9610/195km/h, C=9609/210km/h, G=2439/195km/h from FRF scan. "
+                   "Speed scanner finds hits but binary structure differs from BCB SGO."),
+    PNFamily("06K906056", "EA888 Gen3 2.0 TSI (variant)", "2.0T", "MED17.5.2", "gasoline", "TC1793", "ODX"),
     # 04E — EA211 1.4 TSI (flashdaten, encrypt 0xA1 — not yet decoded)
     PNFamily("04E906016", "EA211 1.4 TSI", "1.4T", "MED17.5.25", "gasoline", "TC1766", "unknown",
              notes="FRF encrypt 0xA1 — needs reverse engineering"),
     PNFamily("04E906023", "EA211 1.4 TSI", "1.4T", "MED17.5.25", "gasoline", "TC1766", "unknown"),
     PNFamily("04E906027", "EA211 1.4 TSI", "1.4T", "MED17.5.25", "gasoline", "TC1766", "unknown"),
+    # 04C — EA211 1.0/1.2 TSI 3-cylinder (Polo, Up, Fabia gen2)
+    # Engine codes: DADA (1.0 TSI), CHZC, CZCA. ODX-only, AES encrypted FRF.
+    PNFamily("04C906020", "EA211 1.0 TSI 3-cyl", "1.0T", "MED17.5.25", "gasoline", "TC1766", "ODX",
+             notes="3-cylinder EA211. FRF=AES ZIP→ODX (confirmed). Engine DADA. "
+                   "04C906020AF_3005 confirmed as EA211. Not BCB-decodable."),
+    PNFamily("04C906027", "EA211 1.0/1.2 TSI 3-cyl (variant)", "1.0T", "MED17.5.25", "gasoline", "TC1766", "ODX"),
+    # 05E — EA211 Evo 1.5 TSI ACT (Golf 8, Octavia IV, ~2019+)
+    # Engine codes: DADA (1.5 TSI ACT). ODX-only, AES encrypted FRF.
+    PNFamily("05E906012", "EA211 Evo 1.5 TSI ACT", "1.5T", "MED17.5.25", "gasoline", "TC1793", "ODX",
+             notes="EA211 Evo 1.5 ACT with cylinder deactivation. FRF=AES ZIP→ODX (confirmed). "
+                   "Engine DADA. 05E906012AJ_1418 confirmed as EA211 Evo. 6MB ODX."),
+    PNFamily("05E906013", "EA211 Evo 1.5 TSI ACT (variant)", "1.5T", "MED17.5.25", "gasoline", "TC1793", "ODX"),
     # 06F — EA113 2.0T FSI (direct injection, pre-turbo era, ~2004-2008)
     # BCB key: CodeRobert. MED17.5 on TC1766, 2MB flash. Audi A3/TT, Golf V 2.0 FSI.
     PNFamily("06F906056", "EA113 2.0T FSI", "2.0 FSI", "MED17.5", "gasoline", "TC1766", "BCB",

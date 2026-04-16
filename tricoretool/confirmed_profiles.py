@@ -1143,3 +1143,48 @@ FLASHDATEN_PROFILES = {
 #   07K906055Q: 2048KB (Rabbit CBTA)     — speed limiter 0x0569D2  (shift: -1424)
 #   Context bytes are IDENTICAL — same cal data, different flash layout.
 #
+
+# =============================================================================
+# 06K906016 — EA888 Gen3 2.0 TSI (MQB, TC1793, ODX multi-block)
+# =============================================================================
+# Source: 3 FRF files from 2024 VW flashdaten + frf_to_pflash() scanner
+# NOTE: The 06K FRF is an AES-encrypted ZIP containing ODX XML describing
+# multi-block flash delivery. frf_to_pflash() concatenates BCB-decoded blocks
+# into a ~7.8MB raw image; scanner finds speed candidates in this image.
+# However, the blocks are independently addressed and the concatenated image
+# is NOT a standard PFLASH layout — these addresses are informational only.
+# Addresses here are offsets into the frf_to_pflash() concatenated output,
+# NOT PFLASH load addresses. Do NOT use for direct memory patching without
+# understanding the multi-block ODX flash map.
+#
+# Confirmed variants:
+#   B (SW 9610): speed 0x6EC3FA  195km/h  (confidence: high)
+#   C (SW 9609): speed 0x3693A2  210km/h  (confidence: high)
+#   G (SW 2439): speed 0x36902C  195km/h  (confidence: medium)
+# =============================================================================
+_06K906016_VARIANT_NOTES: dict[str, dict] = {
+    "06K906016B": {
+        "sw_version":  "9610",
+        "speed_scan_offset": 0x6EC3FA,
+        "speed_kmh":   195,
+        "frf_binary_size_kb": 7851,
+        "confidence":  "scanner/high — frf_to_pflash concat image, not PFLASH map",
+        "caution":     "Multi-block ODX — offset is in concat image, not ECU load address",
+    },
+    "06K906016C": {
+        "sw_version":  "9609",
+        "speed_scan_offset": 0x3693A2,
+        "speed_kmh":   210,
+        "frf_binary_size_kb": 7852,
+        "confidence":  "scanner/high",
+        "caution":     "Multi-block ODX — offset is in concat image, not ECU load address",
+    },
+    "06K906016G": {
+        "sw_version":  "2439",
+        "speed_scan_offset": 0x36902C,
+        "speed_kmh":   195,
+        "frf_binary_size_kb": 7852,
+        "confidence":  "scanner/medium",
+        "caution":     "Multi-block ODX — offset is in concat image, not ECU load address",
+    },
+}
