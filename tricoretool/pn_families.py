@@ -142,11 +142,15 @@ _DIESEL_FAMILIES = [
              notes="04L906026AA_3927 confirmed not extractable."),
     PNFamily("04L906027", "EA288 2.0 TDI", "2.0 TDI", "EDC17C74", "diesel", "TC1793", "AES_XOR"),
     PNFamily("04L906056", "EA288 2.0 TDI (exhaust)", "2.0 TDI", "EDC17C74", "diesel", "TC1793", "AES_XOR"),
-    # 05L — EA897 3.0 V6 TDI
-    PNFamily("05L906022", "EA897 3.0 V6 TDI", "3.0 TDI", "EDC17CP44", "diesel", "TC1797", "BCB",
-             notes="05L906022A_0827 and 05L906022AB_0977 confirmed. Same BCB family as 05L906027."),
-    PNFamily("05L906027", "EA897 3.0 V6 TDI", "3.0 TDI", "EDC17CP44", "diesel", "TC1797", "BCB",
-             notes="FRF uses BCB-compressed blocks. 05L906027AA_1111 confirmed BCB family."),
+    # 05L — EA897 3.0 V6 TDI (AES ZIP→ODX, not BCB)
+    # Confirmed: FRF decrypt→ZIP→ODX for AB_0977 and AA_1111.
+    # frf_to_pflash() returns None — NOT BCB. Previous notes were incorrect.
+    PNFamily("05L906022", "EA897 3.0 V6 TDI", "3.0 TDI", "EDC17CP44", "diesel", "TC1797", "ODX",
+             notes="FRF=AES ZIP→ODX confirmed (A_0827, AB_0977). EA288+EA897 keywords in ODX. "
+                   "TC1797 processor. frf_to_pflash()=None. Block-by-block UDS delivery."),
+    PNFamily("05L906027", "EA897 3.0 V6 TDI", "3.0 TDI", "EDC17CP44", "diesel", "TC1797", "ODX",
+             notes="FRF=AES ZIP→ODX confirmed (AA_1111). 6.3MB ODX XML. "
+                   "Corrected from BCB — frf_to_pflash() returns None for this family."),
     # 04E — EA211 1.4 TSI (AES-XOR encrypted — frf_to_pflash returns None)
     PNFamily("04E906014", "EA211 1.4 TSI (Audi variant)", "1.4T", "MED17.5.25", "gasoline", "TC1766", "AES_XOR",
              notes="04E906014AB_1211 confirmed ODX container. Block encryption unknown."),
