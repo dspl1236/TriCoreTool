@@ -513,7 +513,7 @@ class TestNewPNFamilies:
 
     def test_odx_format_families_not_tricore_patchable(self):
         """ODX-format families are identified as non-SGO and cannot be patched."""
-        from tricoretool.pn_families import lookup_pn_family, is_tricore
+        from tricoretool.pn_families import is_tricore, lookup_pn_family
         # These families have TriCore processors but use ODX format — not SGO-patchable
         for pn in ["06K906016B", "04C906020AF", "05E906012AJ"]:
             f = lookup_pn_family(pn)
