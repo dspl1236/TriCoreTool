@@ -10,7 +10,7 @@ Bosch-inspired dark industrial aesthetic. Wired directly to:
 import sys
 from pathlib import Path
 
-from PyQt5.QtCore import Qt, QTimer, pyqtSignal
+from PyQt5.QtCore import QEventLoop, Qt, QThread, QTimer, pyqtSignal
 from PyQt5.QtGui import QColor, QFont
 from PyQt5.QtWidgets import (
     QApplication,
@@ -397,14 +397,48 @@ class SidebarWidget(QWidget):
 # Tab: Identify
 # =============================================================================
 
+class _LoadWorker(QThread):
+    """
+    Load + identify + scan a binary off the GUI thread.
+
+    Works on its own PatchEngine so the shared engine the tabs read is never
+    touched mid-load; the GUI thread adopts the finished engine's state in
+    one step. Also runs the per-tab scans once so they're in the scanner's
+    content cache and the tab refreshes on the GUI thread are cheap.
+    """
+
+    loaded = pyqtSignal(object, str)   # (PatchEngine, auto_report text)
+    failed = pyqtSignal(str)
+
+    def __init__(self, path: str, parent=None):
+        super().__init__(parent)
+        self.path = path
+
+    def run(self):
+        try:
+            engine = PatchEngine()
+            engine.load(self.path)
+            engine.scan()
+            from tricoretool.dtc_patches import classify_dtc_blocks
+            classify_dtc_blocks(bytes(engine.data))   # DTC/Maps/Scanner tabs
+            report = engine.auto_report()
+        except Exception as e:  # reported in the console, not a crash
+            self.failed.emit(str(e) or type(e).__name__)
+            return
+        self.loaded.emit(engine, report)
+
+
 class IdentifyTab(QWidget):
     """Load and identify a binary file."""
 
     file_loaded = pyqtSignal(str)  # Emits file path on load
+    load_finished = pyqtSignal(bool)  # True = loaded, False = failed
 
     def __init__(self, engine: PatchEngine):
         super().__init__()
         self.engine = engine
+        self._worker: _LoadWorker | None = None
+        self._loading_path = ""
 
         layout = QVBoxLayout(self)
         layout.setContentsMargins(20, 20, 20, 20)
@@ -480,43 +514,82 @@ class IdentifyTab(QWidget):
         )
         if not path:
             return
+        self.start_load(path)
 
+    # -- async load -----------------------------------------------------------
+
+    @property
+    def is_loading(self) -> bool:
+        return self._worker is not None
+
+    def start_load(self, path: str) -> bool:
+        """Begin loading `path` in a worker thread. False if a load is running."""
+        if self.is_loading:
+            return False
+        self.load_btn.setEnabled(False)
         self.progress.setVisible(True)
-        self.progress.setValue(0)
+        self.progress.setRange(0, 0)          # busy indicator
         self.console.setVisible(True)
         self.console.clear()
+        self.console.append(f"Loading {Path(path).name} — identifying and scanning...")
 
-        QTimer.singleShot(100, lambda: self._do_load(path))
+        self._loading_path = path
+        self._worker = _LoadWorker(path, self)
+        self._worker.loaded.connect(self._on_worker_loaded)
+        self._worker.failed.connect(self._on_worker_failed)
+        self._worker.start()
+        return True
+
+    def wait_for_load(self, timeout_ms: int = 120_000) -> bool:
+        """Block (processing events) until the current load ends. For close/tests."""
+        if not self.is_loading:
+            return True
+        loop = QEventLoop()
+        self.load_finished.connect(loop.quit)
+        QTimer.singleShot(timeout_ms, loop.quit)
+        if self.is_loading:
+            loop.exec_()
+        self.load_finished.disconnect(loop.quit)
+        return not self.is_loading
+
+    def _end_worker(self):
+        w, self._worker = self._worker, None
+        if w is not None:
+            w.wait()
+            w.deleteLater()
+        self.load_btn.setEnabled(True)
+        self.progress.setRange(0, 100)
+
+    def _on_worker_failed(self, msg: str):
+        self._end_worker()
+        self.console.append(f"ERROR: {msg}")
+        self.progress.setValue(0)
+        self.load_finished.emit(False)
+
+    def _on_worker_loaded(self, loaded: PatchEngine, report: str):
+        self._end_worker()
+        # Adopt the worker's engine state into the shared engine every tab
+        # holds a reference to (clear first so nothing from the previous
+        # file survives, e.g. _sgo_result after loading a plain .bin).
+        self.engine.__dict__.clear()
+        self.engine.__dict__.update(loaded.__dict__)
+        self._show_loaded(self._loading_path, report)
+        self.load_finished.emit(True)
 
     def _do_load(self, path: str):
-        self.console.append(f"Loading {Path(path).name}...")
-        self.progress.setValue(20)
-        QApplication.processEvents()
+        """Synchronous load: start the worker and wait for it."""
+        if self.start_load(path):
+            self.wait_for_load()
 
-        try:
-            info = self.engine.load(path)
-        except Exception as e:
-            self.console.append(f"ERROR: {e}")
-            self.progress.setValue(0)
-            return
-
-        self.progress.setValue(50)
+    def _show_loaded(self, path: str, report: str):
+        info = self.engine.rom_info
         self.console.append(f"Size: {len(self.engine.data):,} bytes")
-        QApplication.processEvents()
-
         variant_str = info.variant.name if info.variant else "Unknown"
         pn = info.vag_part_number or "?"
         self.console.append(f"Variant: {variant_str}")
         self.console.append(f"VAG PN: {pn}")
-        self.progress.setValue(70)
-        QApplication.processEvents()
 
-        self.progress.setValue(90)
-        QApplication.processEvents()
-
-        # Run scanner
-        self.console.append("Running structural scanner...")
-        results = self.engine.scan()
+        results = self.engine.scan_results
         tq = sum(1 for c in results.torque_limiters if c.confidence == "high")
         dtc_count = sum(b.length for b in results.dtc_blocks)
         self.console.append(
@@ -532,9 +605,9 @@ class IdentifyTab(QWidget):
 
         self.progress.setValue(100)
 
-        # Show auto_report
+        # Show auto_report (computed in the worker)
         self.console.append("")
-        self.console.append(self.engine.auto_report())
+        self.console.append(report)
 
         # Update info cards
         self._populate_info(info)
@@ -595,9 +668,12 @@ class IdentifyTab(QWidget):
             color = COLORS["green"] if "✓" in v else None
             self.sec_layout.addWidget(InfoRow(k, v, color))
 
-        # MED17 block layout
-        from tricoretool.scanner import find_med17_blocks
-        blocks = find_med17_blocks(bytes(self.engine.data))
+        # MED17 block layout (scan_binary already found these)
+        if results is not None:
+            blocks = results.flash_blocks
+        else:
+            from tricoretool.scanner import find_med17_blocks
+            blocks = find_med17_blocks(bytes(self.engine.data))
         if blocks:
             sep = QLabel("Flash Block Layout")
             sep.setObjectName("subtitle")
@@ -945,8 +1021,11 @@ class CalibrationTab(QWidget):
         self.data = bytearray(self.engine.data)
         self.file_path = self.engine.file_path
 
-        # Check TriCore
-        info = identify_rom(bytes(self.data))
+        # Check TriCore (reuse the load-time identification if unmodified)
+        if self.engine.rom_info is not None and bytes(self.data) == self.engine.original:
+            info = self.engine.rom_info
+        else:
+            info = identify_rom(bytes(self.data))
         if info.variant and not info.variant.is_tricore:
             self.status_label.setText(
                 f"⚠ {info.variant.name} ({info.variant.processor.value}) — "
@@ -3169,6 +3248,12 @@ class TriCoreToolWindow(QMainWindow):
 
         # Connections
         self.identify_tab.file_loaded.connect(self._on_file_loaded)
+
+    def closeEvent(self, event):
+        # A QThread destroyed while running aborts the process; let an
+        # in-flight load finish (a few seconds at most) before closing.
+        self.identify_tab.wait_for_load()
+        super().closeEvent(event)
 
     def _toggle_mode(self):
         """Switch between Patch Mode and Map Editor."""
