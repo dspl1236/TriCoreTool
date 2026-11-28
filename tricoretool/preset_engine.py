@@ -86,57 +86,68 @@ def apply_preset(data: bytearray, preset: StandalonePreset,
         total_params=len(preset.params),
     )
 
-    # Pre-scan for addresses
+    # Scan for addresses — lazily, and always against the snapshot taken
+    # before any param is applied, so results are identical to scanning
+    # everything up front but a preset only pays for the scans it uses
+    # (e.g. a CD-only emissions preset never runs the ignition/VVT scans).
     binary = bytes(data)
-    speed_hits = find_speed_limiter(binary)
-    aouv_hits = find_aouv_oil_pressure(binary)
-    vvt_hits = [h for h in find_vvt_maps(binary) if h.confidence == "high"]
-    ign_hits = find_ignition_maps(binary)
-    boost_hits = find_boost_targets(binary)
-    torque_hits = find_torque_request_map(binary)
-    # Search the full binary for DTC blocks — EDC17 cal area starts at
-    # 0x1A0000 which is outside the default 0x80000 cap.
-    dtc_blocks = find_dtc_blocks(binary, cal_end=len(binary))
+    _memo: dict = {}
 
-    # Prefer the DTC block in the EDC17 diesel cal range (>= 0x040000).
-    # 4MB EDC17 variants have cal starting at 0x060000, not 0x1A0000.
-    _edc17_blocks = [b for b in dtc_blocks if b.address >= 0x040000]
-    primary_dtc = (
-        min(_edc17_blocks, key=lambda b: b.address) if _edc17_blocks
-        else max(dtc_blocks, key=lambda b: b.length) if dtc_blocks
-        else None
-    )
+    def scan(name):
+        if name not in _memo:
+            _memo[name] = _SCANS[name](binary)
+        return _memo[name]
 
-    # Pre-compute EDC17 CD block start from the unmodified snapshot.
-    # _apply_disable_cd/cw would re-scan on every param call if not cached,
-    # but worse: mutations made by earlier params destroy the 0x01 run that
-    # _find_edc17_cd_block depends on.  Compute once here and pass through.
-    _edc17_cd_start = _find_edc17_cd_block(binary)
+    def _primary_dtc(b):
+        # Search the full binary for DTC blocks — EDC17 cal area starts at
+        # 0x1A0000 which is outside the default 0x80000 cap.
+        dtc_blocks = find_dtc_blocks(b, cal_end=len(b))
+        # Prefer the DTC block in the EDC17 diesel cal range (>= 0x040000).
+        # 4MB EDC17 variants have cal starting at 0x060000, not 0x1A0000.
+        edc17_blocks = [blk for blk in dtc_blocks if blk.address >= 0x040000]
+        return (
+            min(edc17_blocks, key=lambda blk: blk.address) if edc17_blocks
+            else max(dtc_blocks, key=lambda blk: blk.length) if dtc_blocks
+            else None
+        )
+
+    _SCANS = {
+        "speed": find_speed_limiter,
+        "aouv": find_aouv_oil_pressure,
+        "vvt": lambda b: [h for h in find_vvt_maps(b) if h.confidence == "high"],
+        "ign": find_ignition_maps,
+        "boost": find_boost_targets,
+        "torque": find_torque_request_map,
+        "primary_dtc": _primary_dtc,
+        # EDC17 CD block start from the unmodified snapshot: mutations made
+        # by earlier params destroy the 0x01 run it depends on.
+        "edc17_cd": _find_edc17_cd_block,
+    }
 
     for pp in preset.params:
         patch = PatchResult(param_name=pp.name, action=pp.action)
 
         if pp.action == PresetAction.SET_SCALAR:
-            patch = _apply_scalar(data, pp, speed_hits, aouv_hits)
+            patch = _apply_scalar(data, pp, scan("speed"), scan("aouv"))
 
         elif pp.action == PresetAction.ZERO:
-            patch = _apply_zero_map(data, pp, vvt_hits, ign_hits)
+            patch = _apply_zero_map(data, pp, scan("vvt"), scan("ign"))
 
         elif pp.action == PresetAction.RAISE:
-            patch = _apply_raise_map(data, pp, torque_hits, boost_hits,
-                                      ign_hits, raise_factor)
+            patch = _apply_raise_map(data, pp, scan("torque"), scan("boost"),
+                                      scan("ign"), raise_factor)
 
         elif pp.action == PresetAction.DISABLE_CD:
-            patch = _apply_disable_cd(data, pp, primary_dtc, _edc17_cd_start)
+            patch = _apply_disable_cd(data, pp, scan("primary_dtc"), scan("edc17_cd"))
 
         elif pp.action == PresetAction.DISABLE_CW:
-            patch = _apply_disable_cw(data, pp, primary_dtc=primary_dtc,
-                                       edc17_cd_start=_edc17_cd_start)
+            patch = _apply_disable_cw(data, pp, primary_dtc=scan("primary_dtc"),
+                                       edc17_cd_start=scan("edc17_cd"))
             if not patch.success:
                 result.skipped += 1
 
         elif pp.action == PresetAction.COPY:
-            patch = _apply_copy_map(data, pp, torque_hits)
+            patch = _apply_copy_map(data, pp, scan("torque"))
 
         if patch.success:
             result.applied += 1
@@ -440,21 +451,10 @@ def _find_edc17_cd_block(data: bytes) -> int | None:
     DIESEL_CAL_END   = min(len(data), 0x400000)
     MIN_RUN = 20   # minimum consecutive 0x01 bytes to qualify
 
-    i = DIESEL_CAL_START
-    while i < DIESEL_CAL_END - MIN_RUN:
-        if data[i] != 0x01:
-            i += 1
-            continue
-        # Count consecutive 0x01 bytes
-        run_start = i
-        while i < DIESEL_CAL_END and data[i] == 0x01:
-            i += 1
-        run_len = i - run_start
-        if run_len >= MIN_RUN:
-            return run_start
-        # Not long enough — continue scanning
-
-    return None
+    # First start of >= MIN_RUN consecutive 0x01 bytes, with the run start
+    # strictly below DIESEL_CAL_END - MIN_RUN (hence the END-1 bound).
+    pos = bytes(data).find(b"\x01" * MIN_RUN, DIESEL_CAL_START, DIESEL_CAL_END - 1)
+    return pos if pos >= 0 else None
 
 
 def _find_cd_block(data: bytes) -> int | None:
@@ -470,22 +470,23 @@ def _find_cd_block(data: bytes) -> int | None:
     # Fallback: try searching for a shifted version of the signature
     # (some SW versions may have slightly different values but same structure)
     # Look for the structural pattern: CDKAT area with plausible values
-    for search_start in range(0x050000, min(len(data), 0x070000)):
-        # Check for a run of small values (0-255) that looks like CD codes
-        candidate = data[search_start:search_start + 77]
-        if len(candidate) < 77:
-            break
-        nonzero = sum(1 for b in candidate if b > 0)
-        if 40 <= nonzero <= 75:
-            # CDKAT is at offset +0x28, should be a small non-zero value
-            cdkat_val = candidate[0x28]
-            if 0 < cdkat_val < 200:
-                # CDAGR is at offset +0x01
-                cdagr_val = candidate[0x01]
-                if cdagr_val > 0:
-                    return search_start
-
-    return None
+    # Window = 77 bytes; the non-zero count is maintained incrementally
+    # (same windows and tests as recounting each one, O(n) instead of O(77n)).
+    WIN = 77
+    start, stop = 0x050000, min(len(data), 0x070000)
+    if start >= stop or start + WIN > len(data):
+        return None
+    nonzero = sum(1 for b in data[start:start + WIN] if b > 0)
+    s = start
+    while True:
+        # Check for a run of small values (0-255) that looks like CD codes;
+        # CDKAT at +0x28 small non-zero, CDAGR at +0x01 non-zero.
+        if 40 <= nonzero <= 75 and 0 < data[s + 0x28] < 200 and data[s + 0x01] > 0:
+            return s
+        s += 1
+        if s >= stop or s + WIN > len(data):
+            return None
+        nonzero += (data[s + WIN - 1] > 0) - (data[s - 1] > 0)
 
 
 def _apply_disable_cw(data: bytearray, pp,

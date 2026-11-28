@@ -111,40 +111,6 @@ def qapp():
     yield app
 
 
-@pytest.fixture(scope="session", autouse=True)
-def memoized_scanners():
-    """
-    The GUI re-runs the same scanners from several tabs on every load
-    (~15 s per load on a 1.5 MB image). Memoize scanner.find_* on the
-    exact input bytes so each distinct binary is still really scanned once,
-    but the 30-odd loads in this file don't take ten minutes.
-    """
-    import functools
-    import hashlib
-
-    from tricoretool import scanner
-
-    originals = {}
-    for name in dir(scanner):
-        fn = getattr(scanner, name)
-        if not (name.startswith("find_") and callable(fn)):
-            continue
-        cache = {}
-
-        def wrapper(data, *a, _fn=fn, _cache=cache, **k):
-            key = (hashlib.blake2b(bytes(data), digest_size=16).digest(),
-                   a, tuple(sorted(k.items())))
-            if key not in _cache:
-                _cache[key] = _fn(data, *a, **k)
-            return list(_cache[key])
-
-        originals[name] = fn
-        setattr(scanner, name, functools.wraps(fn)(wrapper))
-    yield
-    for name, fn in originals.items():
-        setattr(scanner, name, fn)
-
-
 @pytest.fixture(autouse=True)
 def slot_errors(monkeypatch):
     """Collect exceptions raised inside Qt slots and fail the test on any."""
@@ -440,8 +406,6 @@ class TestTuneTab:
         assert "Done." in log
         assert "Applying 3 presets" in log
 
-    @pytest.mark.skipif(os.environ.get("TRICORETOOL_SLOW_TESTS") != "1",
-                        reason="~75 s: set TRICORETOOL_SLOW_TESTS=1")
     def test_every_standalone_preset_applies(self, window, petrol_path, dialogs, qapp):
         load(window, petrol_path, qapp)
         cal = window.cal_tab
