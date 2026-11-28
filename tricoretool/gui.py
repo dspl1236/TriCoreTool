@@ -1078,10 +1078,14 @@ class CalibrationTab(QWidget):
         self.log.clear()
         applied = 0
 
-        # Re-read data fresh
-        if self.file_path:
-            with open(self.file_path, "rb") as f:
-                self.data = bytearray(f.read())
+        # Setters locate their target by fingerprinting the data they're given,
+        # and a value already moved out of the scanner's range (e.g. VMAX
+        # 280 km/h) won't be found again. So run each setter on a fresh copy
+        # of the stock image, then transplant only the bytes it changed into
+        # the working copy — preserving standalone-preset edits already made
+        # in memory. (Never re-read self.file_path: for .sgo/.frf that's the
+        # container, not the unpacked flash.)
+        stock = self.engine.original
 
         for name, setter, converter in [
             ("speed", set_speed_limiter, float),
@@ -1098,10 +1102,15 @@ class CalibrationTab(QWidget):
                 self.log.append(f"✗ {name}: invalid value '{text}'")
                 continue
 
-            ok, desc, _, _ = setter(self.data, value)
+            scratch = bytearray(stock)
+            ok, desc, _, _ = setter(scratch, value)
             icon = "✓" if ok else "✗"
             self.log.append(f"{icon} {desc}")
             if ok:
+                # min_gap=1: contiguous runs only, so no untouched stock bytes
+                # bridge two changes and clobber a preset edit in between.
+                for r in diff_binaries(stock, scratch, min_gap=1):
+                    self.data[r.offset:r.offset + r.length] = r.modified
                 applied += 1
 
         if applied == 0:
@@ -1242,12 +1251,6 @@ class PatchTab(QWidget):
         for h in find_aouv_oil_pressure(data):
             rows.append(("Oil Pressure", "AOUV",
                          f"0x{h.offset:06X}", h.confidence, h.description[:80]))
-
-        # AOUV oil pressure control
-        for h in find_aouv_oil_pressure(data):
-            rows.append(("Oil Pressure", h.offset, f"{h.size_bytes}B",
-                         "AOUV block", h.confidence,
-                         h.description[:80]))
 
         # DTC blocks
         analysis = classify_dtc_blocks(data)
@@ -1706,10 +1709,11 @@ class DTCTab(QWidget):
         )
 
         try:
-            # Re-read fresh
-            if self.file_path:
-                with open(self.file_path, "rb") as f:
-                    self.data = bytearray(f.read())
+            # Presets are alternatives, so each starts from the stock image.
+            # Use the engine's unpacked original, not self.file_path — for
+            # .sgo/.frf the file on disk is the container, not the flash.
+            if self.engine.original is not None:
+                self.data = bytearray(self.engine.original)
 
             self.analysis = classify_dtc_blocks(bytes(self.data))
 
@@ -1771,10 +1775,9 @@ class DTCTab(QWidget):
         self._populate_table()
 
     def _restore_all(self):
-        """Restore binary from original file."""
-        if self.file_path:
-            with open(self.file_path, "rb") as f:
-                self.data = bytearray(f.read())
+        """Restore all switches to the stock (unpacked) image."""
+        if self.engine.original is not None:
+            self.data = bytearray(self.engine.original)
             from tricoretool.dtc_patches import classify_dtc_blocks
             self.analysis = classify_dtc_blocks(bytes(self.data))
             self._populate_table()
@@ -2985,7 +2988,7 @@ class MapEditorWidget(QWidget):
 
         self._editing = True
         try:
-            cols = int(self.cols_input.text()) if self.cols_input.text().isdigit() else 16
+            cols = self._cols()
             n_elements = size_bytes // elem_sz
             rows = (n_elements + cols - 1) // cols
 
@@ -3025,6 +3028,11 @@ class MapEditorWidget(QWidget):
             lines.append(f"0x{addr:06X}  {hex_part:<48s}  {ascii_part}")
         self.hex_view.setPlainText("\n".join(lines))
 
+    def _cols(self) -> int:
+        """Column count from the toolbar box; non-numeric or 0 falls back to 16."""
+        text = self.cols_input.text()
+        return int(text) if text.isdigit() and int(text) > 0 else 16
+
     def _reformat_grid(self):
         """Re-display grid with new column count."""
         if self._current_map:
@@ -3037,7 +3045,7 @@ class MapEditorWidget(QWidget):
             return
 
         offset, size_bytes, elem_sz = self._current_map
-        cols = int(self.cols_input.text()) if self.cols_input.text().isdigit() else 16
+        cols = self._cols()
         idx = item.row() * cols + item.column()
         addr = offset + idx * elem_sz
 
