@@ -20,8 +20,57 @@ Key TriCore encoding facts:
   - ld/st:  various first bytes (0x19, 0x59, 0x99, 0xB9, 0xF9, etc.)
 """
 
+import copy
+import functools
+import hashlib
 import struct
+from collections import OrderedDict
 from dataclasses import dataclass, field
+
+# =============================================================================
+# Scan cache
+# =============================================================================
+# The GUI runs the same finders from several tabs on every load, and
+# preset_engine re-scans per preset. Results depend only on the input bytes
+# and arguments, so memoize on a content hash. Callers get deep copies:
+# some (scan_frf_blocks) annotate the candidates they receive.
+
+_SCAN_CACHE_SIZE = 4          # distinct binaries kept per finder
+_scan_caches: list[OrderedDict] = []
+
+
+def _scan_cached(fn):
+    cache: OrderedDict = OrderedDict()
+    _scan_caches.append(cache)
+
+    @functools.wraps(fn)
+    def wrapper(data, *args, **kwargs):
+        key = (hashlib.blake2b(data, digest_size=16).digest(), len(data),
+               args, tuple(sorted(kwargs.items())))
+        hit = cache.get(key)
+        if hit is None:
+            hit = fn(data, *args, **kwargs)
+            cache[key] = hit
+            if len(cache) > _SCAN_CACHE_SIZE:
+                cache.popitem(last=False)
+        else:
+            cache.move_to_end(key)
+        return copy.deepcopy(hit)
+
+    wrapper.uncached = fn
+    return wrapper
+
+
+def clear_scan_cache() -> None:
+    """Drop all memoized scanner results."""
+    for c in _scan_caches:
+        c.clear()
+
+
+def _words(data: bytes, start: int, end: int) -> tuple:
+    """data[start:end] as a tuple of uint16 LE (trailing odd byte dropped)."""
+    n = max(0, (end - start) // 2)
+    return struct.unpack_from(f"<{n}H", data, start) if n else ()
 
 
 def _cal_range(data: bytes, start: int = 0x40000) -> tuple[int, int]:
@@ -179,6 +228,7 @@ class MapCandidate:
     value_range: tuple = (0, 0)  # (min_val, max_val) found
 
 
+@_scan_cached
 def find_speed_limiter(data: bytes,
                        search_start: int | None = None,
                        search_end: int | None = None) -> list[MapCandidate]:
@@ -422,6 +472,7 @@ def find_speed_limiter(data: bytes,
 
 
 
+@_scan_cached
 def find_rev_limiter(data: bytes,
                      search_start: int | None = None,
                      search_end: int | None = None) -> list[MapCandidate]:
@@ -536,6 +587,7 @@ def find_rev_limiter(data: bytes,
 
 
 
+@_scan_cached
 def find_torque_request_map(data: bytes) -> list[MapCandidate]:
     """
     Find MDFUE torque request maps — the primary torque limit table
@@ -557,10 +609,12 @@ def find_torque_request_map(data: bytes) -> list[MapCandidate]:
         # Also scan 0x180000+ for MED17.1.62
         cal_end = min(len(data), 0x200000)
     
+    w = _words(data, 0, len(data))   # w[k] = uint16 at byte offset 2k
+
     for stride, wot_col in [(16, 6), (16, 5), (24, 10)]:
         cols = stride // 2
         for offset in range(cal_start, cal_end - stride * 10, 2):
-            wot_val = struct.unpack_from("<H", data, offset + wot_col * 2)[0]
+            wot_val = w[(offset >> 1) + wot_col]
             if not (2000 <= wot_val <= 5500):
                 continue
             
@@ -615,6 +669,7 @@ def find_torque_request_map(data: bytes) -> list[MapCandidate]:
     return candidates
 
 
+@_scan_cached
 def find_torque_limiter_pair(data: bytes) -> list[MapCandidate]:
     """
     Find torque limiter pairs (primary + MoF shadow) by structural fingerprint.
@@ -634,28 +689,20 @@ def find_torque_limiter_pair(data: bytes) -> list[MapCandidate]:
     # Scale search range to file size
     tq_start = 0x30000
     tq_end = min(len(data) - 300, max(0x70000, len(data) - 0x10000))
+    w = _words(data, 0, len(data))   # w[k] = uint16 at byte offset 2k
 
     for i in range(tq_start, tq_end, 2):
         # Dedup: skip if too close to last match
         if i - last_match < 32:
             continue
 
-        # Check if this could be the start of a 16-byte-stride torque array
-        vals = []
-        valid = True
-        for pt in range(17):
-            offset = i + (pt * 16)
-            if offset + 2 > len(data):
-                valid = False
-                break
-            v = struct.unpack_from("<H", data, offset)[0]
-            # Tighter range: 200-600 Nm × 10
-            if not (2000 <= v <= 6000):
-                valid = False
-                break
-            vals.append(v)
-
-        if not valid or len(vals) != 17:
+        # Check if this could be the start of a 16-byte-stride torque array:
+        # 17 points, every one in bounds and in 2000-6000 (200-600 Nm × 10)
+        base = i >> 1
+        if not (2000 <= w[base] <= 6000) or base + 128 >= len(w):
+            continue
+        vals = w[base:base + 129:8]
+        if not all(2000 <= v <= 6000 for v in vals):
             continue
 
         # Require low variance — torque limiters are flat or gently varying
@@ -672,23 +719,25 @@ def find_torque_limiter_pair(data: bytes) -> list[MapCandidate]:
         last_match = i  # Mark for dedup
 
         # Look for a matching copy elsewhere (MoF shadow)
+        # (first even j in [i+0x10000, j_end) whose 17 stride-16 words equal
+        # the primary's; bytes.find jumps between positions holding the
+        # first value instead of testing every offset)
         shadow_offset = None
-        for j in range(i + 0x10000, min(len(data) - 300, i + 0x30000), 2):
-            match = True
-            for pt in range(17):
-                off1 = i + (pt * 16)
-                off2 = j + (pt * 16)
-                if off2 + 2 > len(data):
-                    match = False
-                    break
-                v1 = struct.unpack_from("<H", data, off1)[0]
-                v2 = struct.unpack_from("<H", data, off2)[0]
-                if v1 != v2:
-                    match = False
-                    break
-            if match:
+        first = bytes(data[i:i + 2])
+        j_end = min(len(data) - 300, i + 0x30000)
+        j = i + 0x10000
+        while j < j_end:
+            j = data.find(first, j, j_end + 1)
+            if j < 0:
+                break
+            if j & 1:            # only word-aligned like i
+                j += 1
+                continue
+            jb = j >> 1
+            if jb + 128 < len(w) and w[jb:jb + 129:8] == vals:
                 shadow_offset = j
                 break
+            j += 2
 
         avg_nm = sum(vals) / len(vals) / 10.0
         candidates.append(MapCandidate(
@@ -775,6 +824,7 @@ class DTCBlockInfo:
         return self.enabled_count / self.length if self.length > 0 else 0
 
 
+@_scan_cached
 def find_dtc_blocks(data: bytes, cal_start: int = 0x40000,
                     cal_end: int = 0) -> list[DTCBlockInfo]:
     """
@@ -827,6 +877,7 @@ def find_dtc_blocks(data: bytes, cal_start: int = 0x40000,
     return blocks
 
 
+@_scan_cached
 def find_lambda_tables(data: bytes) -> list[MapCandidate]:
     """
     Find WOT lambda enrichment tables.
@@ -907,6 +958,7 @@ class ScanResults:
     cal_range: tuple[int, int] = (0x40000, 0x80000)
 
 
+@_scan_cached
 def find_boost_targets(data: bytes) -> list[MapCandidate]:
     """
     Find boost request/setpoint maps (KF_LDRSOLL / LDRREQ).
@@ -1013,6 +1065,7 @@ def find_boost_targets(data: bytes) -> list[MapCandidate]:
     return candidates
 
 
+@_scan_cached
 def find_aouv_oil_pressure(data: bytes) -> list[MapCandidate]:
     """
     Find AOUV oil pressure control valve parameters.
@@ -1110,6 +1163,7 @@ def find_aouv_oil_pressure(data: bytes) -> list[MapCandidate]:
     return candidates
 
 
+@_scan_cached
 def find_ignition_maps(data: bytes) -> list[MapCandidate]:
     """
     Find ignition timing maps (KFZW/KFZWOP family).
@@ -1124,23 +1178,23 @@ def find_ignition_maps(data: bytes) -> list[MapCandidate]:
     - Row progression: values generally decrease with increasing load
     - Mean value in mid-range (1000-5500 raw ≈ 7.5-41° at 0.0075 scale)
     """
-    import struct as _struct
-
     candidates = []
     cal_start, cal_end = _cal_range(data)
     block_bytes = 384  # 12×16 × 2
 
+    # Unpack the cal area once; each window is then a C-level slice instead
+    # of 192 struct calls per offset (identical values, ~10× faster).
+    words = _words(data, cal_start, cal_end)
+
     # Scan at word-aligned offsets
     for offset in range(cal_start, cal_end - block_bytes, 2):
+        k = (offset - cal_start) >> 1
         # Quick pre-check: first and last values should be in range
-        first = _struct.unpack_from("<H", data, offset)[0]
-        last = _struct.unpack_from("<H", data, offset + block_bytes - 2)[0]
-        if first > 8000 or last > 8000:
+        if words[k] > 8000 or words[k + 191] > 8000:
             continue
 
         # Read all 192 values
-        vals = [_struct.unpack_from("<H", data, offset + i * 2)[0]
-                for i in range(192)]
+        vals = words[k:k + 192]
 
         min_v = min(vals)
         max_v = max(vals)
@@ -1229,6 +1283,7 @@ def find_ignition_maps(data: bytes) -> list[MapCandidate]:
     return candidates
 
 
+@_scan_cached
 def find_vvt_maps(data: bytes) -> list[MapCandidate]:
     """
     Find VVT / cam timing maps (KFNWKHE/KFNWSE family).
@@ -1247,23 +1302,19 @@ def find_vvt_maps(data: bytes) -> list[MapCandidate]:
     cal_start, cal_end = _cal_range(data)
     block_bytes = 288  # 12×12 × 2
     n_vals = 144
+    words = _words(data, cal_start, cal_end)
 
     for offset in range(cal_start, cal_end - block_bytes, 2):
-        first = struct.unpack_from("<H", data, offset)[0]
-        if first > 5000:
-            continue
-        last = struct.unpack_from("<H", data, offset + block_bytes - 2)[0]
-        if last > 5000:
+        k = (offset - cal_start) >> 1
+        if words[k] > 5000 or words[k + n_vals - 1] > 5000:
             continue
 
-        vals = [struct.unpack_from("<H", data, offset + i * 2)[0]
-                for i in range(n_vals)]
+        vals = words[k:k + n_vals]
 
         # All values must be in range
-        if any(v > 5000 for v in vals):
-            continue
-
         min_v, max_v = min(vals), max(vals)
+        if max_v > 5000:
+            continue
         if max_v - min_v < 200:
             continue
 
@@ -1329,6 +1380,7 @@ def find_vvt_maps(data: bytes) -> list[MapCandidate]:
     return candidates
 
 
+@_scan_cached
 def find_rail_pressure_maps(data: bytes) -> list[MapCandidate]:
     """
     Find rail pressure target maps (KFPRSOL family).
