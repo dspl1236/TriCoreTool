@@ -4,9 +4,9 @@ import struct
 
 import pytest
 
+from tricoretool.bcb import BcbBlock, BcbError, decompress, encode_bcb, parse_bcb, xorff
+from tricoretool.bcb_type1 import decode_payload, encode_payload
 from tricoretool.sgo_unpack import (
-    _strip_bcb_head,
-    _xor_decode,
     is_sgo_file,
     parse_sgo_header,
     unpack_sgo,
@@ -45,23 +45,118 @@ class TestIsSGOFile:
         assert is_sgo_file(fake_pflash) is False
 
 
-class TestXORDecode:
-    def test_identity(self):
+class TestXorFF:
+    def test_roundtrip(self):
         data = bytes(range(256))
-        result = _xor_decode(data, b"\x00")
-        assert result == bytearray(data)
+        assert xorff(xorff(data)) == data
+        assert xorff(b"\x00\xFF") == b"\xFF\x00"
 
-    def test_ff_roundtrip(self):
-        data = b"Hello World"
-        encoded = _xor_decode(data, b"\xFF")
-        decoded = _xor_decode(encoded, b"\xFF")
-        assert decoded == bytearray(data)
 
-    def test_multi_byte_key(self):
-        data = b"\x00\x00\x00\x00"
-        key = b"\xAB\xCD"
-        result = _xor_decode(data, key)
-        assert result == bytearray(b"\xAB\xCD\xAB\xCD")
+# A BCB Type1 block as stored in an SGO, built with the clean-room encoder.
+_HEADER = (b"[SOURCE]\r\nTEST.S19 01.01.2026 00:00:00\r\n[CHECKSUM]\r\n000000\r\n"
+           b"[FORMAT]\r\nBCB Type1 (C) R. Bosch GmbH 2000 K3/EMW3-Ws\r\n"
+           b"[START_ADDRESS]\r\n80004000\r\n[END_ADDRESS]\r\n%X\r\n")
+
+
+def _make_block(data: bytes, mask: bytes = b"BiWbBuD101", start=0x80004000) -> bytes:
+    header = _HEADER.replace(b"80004000", f"{start:X}".encode()) % (start + len(data) - 1)
+    blk = parse_bcb(header, decoded=True)
+    return encode_bcb(blk, data, mask)          # XOR-FF wrapped, checksum corrected
+
+
+class TestBcbType1:
+    def test_missing_magic_raises(self):
+        with pytest.raises(BcbError, match="expected 1a01"):
+            decode_payload(b"\x00\x00\x00\x00\x00")
+
+    def test_empty_raises(self):
+        with pytest.raises(BcbError):
+            decode_payload(b"")
+
+    @pytest.mark.parametrize("mask", [b"BiWbBuD101", b"CodeRobert", b"GEHEIM"])
+    def test_encode_decode_roundtrip(self, mask):
+        data = bytes(range(256)) * 8 + b"\xFF" * 5000 + b"\x00" * 40 + b"tail"
+        res = decode_payload(encode_payload(data, mask))   # mask found automatically
+        assert res.data == data
+        assert res.mask == mask
+        assert res.checksum == sum(data) & 0xFFFFFF
+
+    def test_corrupt_payload_fails_checksum(self):
+        data = bytes(range(200)) * 4
+        payload = bytearray(encode_payload(data, b"GEHEIM"))
+        payload[10] ^= 0x01                      # flip one literal byte
+        with pytest.raises(BcbError):
+            decode_payload(bytes(payload), mask=b"GEHEIM")
+
+    def test_block_header_parsed_and_checksum_corrected(self):
+        data = bytes(range(256)) * 16
+        raw = _make_block(data)
+        blk = parse_bcb(raw)
+        assert blk.is_bcb
+        assert blk.start_address == 0x80004000
+        assert blk.region_size == len(data)
+        assert int(blk.checksum, 16) == sum(data) & 0xFFFFFF
+        assert decompress(blk).data == data
+
+    def test_non_bcb_block(self):
+        blk = parse_bcb(xorff(b"not a bcb container"))
+        assert not blk.is_bcb
+        with pytest.raises(BcbError, match="not a BCB"):
+            decompress(blk)
+        assert isinstance(blk, BcbBlock)
+
+
+def _make_sgo(blocks: list[tuple[int, bytes]]) -> bytes:
+    """A minimal SGML Object File holding the given (address, flash bytes)."""
+    header_len, ident_len = 0x31, 260 + 5 + 4
+    i_ident = header_len
+    pos = i_ident + ident_len
+    body = bytearray()
+    offsets = []
+    for addr, data in blocks:
+        raw = _make_block(data, start=0x80000000 | addr)
+        desc = (addr.to_bytes(3, "big") + b"\x11" + len(data).to_bytes(3, "big")
+                + addr.to_bytes(3, "big") + (addr + len(data) - 1).to_bytes(3, "big")
+                + addr.to_bytes(3, "big") + (addr + len(data) - 1).to_bytes(3, "big")
+                + b"\x00\x00" + struct.pack("<I", len(raw)))
+        offsets.append(pos + len(body))
+        body += desc + raw
+    i_blocks = pos + len(body)
+    index = struct.pack("<I", len(offsets)) + b"".join(struct.pack("<I", o) for o in offsets)
+    ident = bytes(c ^ 0xFF for c in b"TEST.SGO".ljust(260, b"\xFF")) + b"\xCE" * 5 + b"\x00" * 4
+    head = (b"SGML Object File\x00" + struct.pack("<8I", 2, 0, i_ident, 0, 0, 0, 0, i_blocks))
+    return head + ident + bytes(body) + index
+
+
+class TestSyntheticSGO:
+    def test_unpack_two_blocks(self):
+        a = bytes(range(256)) * 64            # 16 KiB
+        b = b"\xA5" * 0x2000 + bytes(range(100))
+        img = _make_sgo([(0x004000, a), (0x020000, b)])
+        r = unpack_sgo(img)
+        assert r.success, r.error
+        assert r.bcb_key == "BiWbBuD101"
+        assert [s.address for s in r.sections] == [0x004000, 0x020000]
+        assert r.binary[0x4000:0x4000 + len(a)] == a
+        assert r.binary[0x20000:0x20000 + len(b)] == b
+        assert r.binary[:0x4000] == b"\xFF" * 0x4000      # gap filled with 0xFF
+        info = parse_sgo_header(img)
+        assert info.num_sections == 2
+        assert info.format.startswith("BCB Type1")
+        assert info.start_address == 0x80004000
+
+    def test_key_override(self):
+        img = _make_sgo([(0x004000, bytes(range(256)) * 16)])
+        assert unpack_sgo(img, key_override="BiWbBuD101").success
+        bad = unpack_sgo(img, key_override="WRONGMASK")
+        assert not bad.success
+
+    def test_corrupt_block_reports_section(self):
+        img = bytearray(_make_sgo([(0x004000, bytes(range(256)) * 16)]))
+        img[-40] ^= 0xFF                       # inside the block payload
+        r = unpack_sgo(bytes(img))
+        assert not r.success
+        assert r.binary == b""
 
 
 @has_sgo_ccta
@@ -160,24 +255,6 @@ class TestUnpackSGO07K:
         from tricoretool.checksum_correction import verify_checksums
         cs = verify_checksums(result_07k.binary)
         assert cs.valid_before == cs.total_structures
-
-
-class TestStripBCBHead:
-    """Test BCB header marker stripping with edge cases."""
-
-    def test_missing_marker_raises_runtime_error(self):
-        """Data without 0x1A01 marker should raise descriptive error."""
-        with pytest.raises(RuntimeError, match="BCB header marker"):
-            _strip_bcb_head(b"\x00\x00\x00\x00\x00")
-
-    def test_empty_data_raises(self):
-        with pytest.raises(RuntimeError, match="BCB header marker"):
-            _strip_bcb_head(b"")
-
-    def test_valid_marker_strips(self):
-        data = b"\x00\x00\x1A\x01\xAB\xCD"
-        result = _strip_bcb_head(data)
-        assert result == b"\xAB\xCD"
 
 
 class TestParseSGOHeaderEdgeCases:

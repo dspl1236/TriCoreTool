@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased
+
+### Licensing: clean-room SGO unpacker, MIT LICENSE
+- `sgo_unpack` rebuilt on MIT components: LamboTool's clean-room BCB Type1
+  decoder/encoder (`tricoretool/bcb_type1.py`, `tricoretool/bcb.py`) and the SGO
+  container parser (`tricoretool/sgo_container.py`; MIT lineage MESevenTool →
+  lsdlsd88). The prj/unpacksgo (AGPL-3.0) port added in v0.3.0 is gone; versions
+  up to v0.8.0 keep that file under AGPL-3.0 (see `THIRD_PARTY_NOTICES.md`).
+- Same public API. On a 6,653-file FlashDaten sample (every part-number prefix):
+  all 362 SGOs the old unpacker extracted are byte-identical (image, sections,
+  header, key); 11 more 03L/8E0/09L files now extract; the 2,113 files the old
+  code crashed on now return a clean failure instead. ~300× faster.
+- Added `LICENSE` (MIT) and `THIRD_PARTY_NOTICES.md`.
+
 ## v0.3.0 (2026-04-09)
 
 ### New: SGO Container Support
