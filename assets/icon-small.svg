@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <title>TriCoreTool</title>
+  <!-- Simplified mark for 16-48 px (favicon / .ico small frames). -->
+  <g fill="#2899d4">
+    <rect x="18" y="3"  width="5" height="9" rx="1"/>
+    <rect x="29.5" y="3" width="5" height="9" rx="1"/>
+    <rect x="41" y="3"  width="5" height="9" rx="1"/>
+    <rect x="18" y="52" width="5" height="9" rx="1"/>
+    <rect x="29.5" y="52" width="5" height="9" rx="1"/>
+    <rect x="41" y="52" width="5" height="9" rx="1"/>
+    <rect x="3"  y="18" width="9" height="5" rx="1"/>
+    <rect x="3"  y="29.5" width="9" height="5" rx="1"/>
+    <rect x="3"  y="41" width="9" height="5" rx="1"/>
+    <rect x="52" y="18" width="9" height="5" rx="1"/>
+    <rect x="52" y="29.5" width="9" height="5" rx="1"/>
+    <rect x="52" y="41" width="9" height="5" rx="1"/>
+  </g>
+  <rect x="9.5" y="9.5" width="45" height="45" rx="7" fill="#111820"
+        stroke="#2899d4" stroke-width="3"/>
+  <path d="M32 21 L21 39 L43 39 Z" fill="none" stroke="#2899d4" stroke-width="3.5"
+        stroke-linejoin="round"/>
+  <rect x="26.5" y="15.5" width="11" height="11" rx="2" fill="#007bc0"/>
+  <rect x="15.5" y="33.5" width="11" height="11" rx="2" fill="#007bc0"/>
+  <rect x="37.5" y="33.5" width="11" height="11" rx="2" fill="#e20015"/>
+</svg>

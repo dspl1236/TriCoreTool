@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 160" width="620" height="160">
+  <title>TriCoreTool</title>
+  <g transform="translate(8 8) scale(0.5625)">
+  <!-- Chip with three linked cores; the red core is the one you patch. -->
+  <defs>
+    <linearGradient id="tct-body-dark" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1a2532"/>
+      <stop offset="1" stop-color="#0d131b"/>
+    </linearGradient>
+  </defs>
+
+  <!-- package pins: 4 per side -->
+  <g fill="#2899d4">
+    <rect x="76"  y="16"  width="12" height="30" rx="3"/>
+    <rect x="106" y="16"  width="12" height="30" rx="3"/>
+    <rect x="138" y="16"  width="12" height="30" rx="3"/>
+    <rect x="168" y="16"  width="12" height="30" rx="3"/>
+    <rect x="76"  y="210" width="12" height="30" rx="3"/>
+    <rect x="106" y="210" width="12" height="30" rx="3"/>
+    <rect x="138" y="210" width="12" height="30" rx="3"/>
+    <rect x="168" y="210" width="12" height="30" rx="3"/>
+    <rect x="16"  y="76"  width="30" height="12" rx="3"/>
+    <rect x="16"  y="106" width="30" height="12" rx="3"/>
+    <rect x="16"  y="138" width="30" height="12" rx="3"/>
+    <rect x="16"  y="168" width="30" height="12" rx="3"/>
+    <rect x="210" y="76"  width="30" height="12" rx="3"/>
+    <rect x="210" y="106" width="30" height="12" rx="3"/>
+    <rect x="210" y="138" width="30" height="12" rx="3"/>
+    <rect x="210" y="168" width="30" height="12" rx="3"/>
+  </g>
+
+  <!-- package body + pin-1 mark -->
+  <rect x="38" y="38" width="180" height="180" rx="26" fill="url(#tct-body-dark)"
+        stroke="#2899d4" stroke-width="7"/>
+  <circle cx="62" cy="62" r="6" fill="#2899d4" opacity="0.5"/>
+
+  <!-- traces between the cores -->
+  <path d="M128 86 L84 156 L172 156 Z" fill="none" stroke="#2899d4" stroke-width="10"
+        stroke-linejoin="round"/>
+
+  <!-- cores -->
+  <g stroke="#0d131b" stroke-width="5">
+    <rect x="104" y="62"  width="48" height="48" rx="10" fill="#007bc0"/>
+    <rect x="60"  y="132" width="48" height="48" rx="10" fill="#007bc0"/>
+    <rect x="148" y="132" width="48" height="48" rx="10" fill="#e20015"/>
+  </g>
+  <g fill="#ffffff" opacity="0.28">
+    <rect x="113" y="71"  width="16" height="7" rx="3.5"/>
+    <rect x="69"  y="141" width="16" height="7" rx="3.5"/>
+    <rect x="157" y="141" width="16" height="7" rx="3.5"/>
+  </g>
+  </g>
+  <text x="170" y="92" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="68" font-weight="700"
+        letter-spacing="-1" fill="#e8edf3">TriCore<tspan font-weight="400" fill="#2899d4">Tool</tspan></text>
+  <text x="173" y="128" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="19" font-weight="600"
+        letter-spacing="3.2" fill="#8b9bb0">MED17 · ME17 · EDC17 ECU TOOLKIT</text>
+</svg>
