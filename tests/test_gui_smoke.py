@@ -349,6 +349,81 @@ class TestLoad:
         assert len(window.engine.data) == 0x200000
         assert diesel_path.name in window.statusBar().currentMessage()
 
+    def test_reload_drops_previous_engine_state(self, window, petrol_path, qapp):
+        load(window, petrol_path, qapp)
+        window.engine._sgo_result = "left over from an earlier .sgo"
+        load(window, petrol_path, qapp)
+        assert not hasattr(window.engine, "_sgo_result")
+        assert window.engine.file_path == str(petrol_path)
+
+
+# =============================================================================
+# Background load
+# =============================================================================
+
+class TestAsyncLoad:
+
+    def test_gui_stays_responsive_during_load(self, window, petrol_path, qapp):
+        """A 20 ms timer must keep firing on the GUI thread throughout a cold
+        load (the scan used to run on the GUI thread and freeze it for 15+ s)."""
+        from PyQt5.QtCore import QTimer
+
+        from tricoretool import scanner
+        scanner.clear_scan_cache()          # make the load do real work
+
+        ticks = []
+        timer = QTimer()
+        timer.timeout.connect(lambda: ticks.append(time.monotonic()))
+        timer.start(20)
+        t0 = time.monotonic()
+        assert window.identify_tab.start_load(str(petrol_path))
+        assert wait_until(qapp, lambda: not window.identify_tab.is_loading, 120)
+        elapsed = time.monotonic() - t0
+        timer.stop()
+
+        assert window.engine.data is not None
+        assert elapsed > 0.3, "load was too fast to tell anything"
+        gaps = [b - a for a, b in zip([t0] + ticks, ticks)]
+        # A synchronous load stalls for ~the whole load. In the background the
+        # only stalls are GIL switching and the tab refresh at the end.
+        # Relative bound so a slow CI runner doesn't flake.
+        worst = max(gaps)
+        assert worst < min(1.0, elapsed / 2), (
+            f"GUI thread stalled {worst:.2f} s during a {elapsed:.2f} s load")
+
+    def test_busy_state_and_double_load_refused(self, window, petrol_path, qapp):
+        tab = window.identify_tab
+        assert tab.start_load(str(petrol_path))
+        assert tab.is_loading
+        assert not tab.load_btn.isEnabled()
+        assert tab.progress.maximum() == 0          # busy indicator
+        assert not tab.start_load(str(petrol_path))  # second load refused
+        assert tab.wait_for_load()
+        assert tab.load_btn.isEnabled()
+        assert tab.progress.value() == 100
+
+    def test_failed_load_restores_ui(self, window, tmp_path, qapp):
+        tab = window.identify_tab
+        results = []
+        tab.load_finished.connect(results.append)
+        assert tab.start_load(str(tmp_path / "missing.bin"))
+        assert tab.wait_for_load()
+        assert results == [False]
+        assert tab.load_btn.isEnabled()
+        assert "ERROR" in tab.console.toPlainText()
+        assert window.engine.data is None
+
+    def test_close_while_loading(self, qapp, petrol_path):
+        from tricoretool import scanner
+        scanner.clear_scan_cache()
+        w = gui.TriCoreToolWindow()
+        w.show()
+        assert w.identify_tab.start_load(str(petrol_path))
+        w.close()                      # must wait for the worker, not abort
+        assert not w.identify_tab.is_loading
+        w.deleteLater()
+        qapp.processEvents()
+
 
 # =============================================================================
 # Tune tab

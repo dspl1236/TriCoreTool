@@ -24,6 +24,7 @@ import copy
 import functools
 import hashlib
 import struct
+import threading
 from collections import OrderedDict
 from dataclasses import dataclass, field
 
@@ -37,6 +38,9 @@ from dataclasses import dataclass, field
 
 _SCAN_CACHE_SIZE = 4          # distinct binaries kept per finder
 _scan_caches: list[OrderedDict] = []
+# The GUI scans in a load worker thread and on the GUI thread; guard the
+# OrderedDicts (the scan itself runs outside the lock).
+_scan_cache_lock = threading.Lock()
 
 
 def _scan_cached(fn):
@@ -47,14 +51,17 @@ def _scan_cached(fn):
     def wrapper(data, *args, **kwargs):
         key = (hashlib.blake2b(data, digest_size=16).digest(), len(data),
                args, tuple(sorted(kwargs.items())))
-        hit = cache.get(key)
+        with _scan_cache_lock:
+            hit = cache.get(key)
+            if hit is not None:
+                cache.move_to_end(key)
         if hit is None:
             hit = fn(data, *args, **kwargs)
-            cache[key] = hit
-            if len(cache) > _SCAN_CACHE_SIZE:
-                cache.popitem(last=False)
-        else:
-            cache.move_to_end(key)
+            with _scan_cache_lock:
+                cache[key] = hit
+                cache.move_to_end(key)
+                while len(cache) > _SCAN_CACHE_SIZE:
+                    cache.popitem(last=False)
         return copy.deepcopy(hit)
 
     wrapper.uncached = fn
@@ -63,8 +70,9 @@ def _scan_cached(fn):
 
 def clear_scan_cache() -> None:
     """Drop all memoized scanner results."""
-    for c in _scan_caches:
-        c.clear()
+    with _scan_cache_lock:
+        for c in _scan_caches:
+            c.clear()
 
 
 def _words(data: bytes, start: int, end: int) -> tuple:
