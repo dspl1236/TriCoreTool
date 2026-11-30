@@ -187,7 +187,12 @@ build_exe.bat
 ## Credits
 
 - [ConnorHowell/medc17-checksum-tool](https://github.com/ConnorHowell/medc17-checksum-tool) — CRC32/RSA checksum correction (MIT)
-- [prj/unpacksgo](https://github.com/prj/unpacksgo) — BCB Type1 decompression reference (AGPL-3.0)
-- [bri3d/VW_Flash](https://github.com/bri3d/VW_Flash) — FRF decryption key
+- LamboTool (same author) — clean-room BCB Type1 decoder/encoder and SGO container parser (MIT); container layout via [MESevenTool](https://github.com/dspl1236/MESevenTool) and [lsdlsd88/TCU-FRF-SGO-UNPACKER](https://github.com/lsdlsd88/TCU-FRF-SGO-UNPACKER) (MIT)
+- [bri3d/VW_Flash](https://github.com/bri3d/VW_Flash) — FRF decryption key, AES key, LZSS reference (BSD-2-Clause)
+- [magical/nlzss](https://github.com/magical/nlzss) — LZSS algorithm (MIT)
 - [NefMoto](http://nefariousmotorsports.com/) — Community research, checksum algorithms
 - [TunerPro XDF community](https://tunerpro.net/downloadBinDefs.htm#VW) — Map definitions
+
+## License
+
+MIT — see [LICENSE](LICENSE). Bundled third-party code and data, and their licences, are listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

@@ -39,3 +39,4 @@ ignore = [
 
 [tool.ruff.lint.per-file-ignores]
 "tests/*" = ["E402"]  # allow late imports in tests
+"tricoretool/bcb_type1.py" = ["UP"]  # vendored verbatim from LamboTool; keep diff-able
