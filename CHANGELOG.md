@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.8.1 (2026-11-30)
 
 ### Licensing: clean-room SGO unpacker, MIT LICENSE
 - `sgo_unpack` rebuilt on MIT components: LamboTool's clean-room BCB Type1
