@@ -1,4 +1,9 @@
-# TriCoreTool
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/logo-dark.svg">
+    <img alt="TriCoreTool" src="assets/logo-light.svg" width="520">
+  </picture>
+</h1>
 
 **Bosch MED17 / ME17 / EDC17 TriCore ECU swiss army knife.**
 
