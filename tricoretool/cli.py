@@ -27,6 +27,28 @@ def _check_overwrite(path: str, force: bool = False) -> bool:
     return True
 
 
+def _load_image(path: str) -> bytes:
+    """The flash image for ``path``: raw .bin/.MPC as-is, .sgo unpacked,
+    .frf decrypted (via PatchEngine.load, like the GUI)."""
+    from tricoretool.patch_engine import PatchEngine
+    engine = PatchEngine()
+    engine.load(path)
+    return bytes(engine.data)
+
+
+def _safe_stdio() -> None:
+    """Don't crash on ✓/⚠/→ when output is redirected to a non-UTF-8 stream
+    (e.g. a Windows pipe or file using cp1252) — that used to abort commands
+    before they saved their output."""
+    for stream in (sys.stdout, sys.stderr):
+        enc = (getattr(stream, "encoding", "") or "").lower().replace("-", "")
+        if enc != "utf8" and hasattr(stream, "reconfigure"):
+            try:
+                stream.reconfigure(errors="replace")
+            except (ValueError, OSError):
+                pass
+
+
 def _check_tricore(data: bytes, warn_only: bool = False) -> bool:
     """Check if file is TriCore. Returns True if OK, prints warning if not."""
     from tricoretool.identify import identify_rom
@@ -49,9 +71,8 @@ def cmd_identify(args):
     engine.load(args.file)
     print(engine.auto_report())
 
-    # Additional TriCore check
-    with open(args.file, "rb") as f:
-        _check_tricore(f.read(), warn_only=True)
+    # Additional TriCore check (on the unpacked image for .sgo/.frf)
+    _check_tricore(bytes(engine.data), warn_only=True)
 
 
 def cmd_scan(args):
@@ -62,8 +83,7 @@ def cmd_scan(args):
     engine = PatchEngine()
     engine.load(args.file)
 
-    with open(args.file, "rb") as f:
-        data = f.read()
+    data = bytes(engine.data)
     if not _check_tricore(data, warn_only=True):
         print("   Scanner results may not be accurate for non-TriCore files.\n")
 
@@ -296,8 +316,7 @@ def cmd_checksum(args):
     """Scan for checksum blocks and optionally correct."""
     from tricoretool.checksum_correction import correct_checksums, verify_checksums
 
-    with open(args.file, "rb") as f:
-        data = f.read()
+    data = _load_image(args.file)
 
     status = verify_checksums(data)
     print(f"Blocks: {status.total_blocks}")
@@ -352,6 +371,8 @@ def cmd_sgo_extract(args):
 
     successes = 0
     failures = 0
+    if args.output:
+        Path(args.output).mkdir(parents=True, exist_ok=True)
 
     for sgo_path in inputs:
         out_dir = args.output if args.output else str(sgo_path.parent)
@@ -454,9 +475,8 @@ def cmd_dtc(args):
         if result.success:
             # Fix checksums
             if args.fix_checksums:
-                from tricoretool.checksum_correction import fix_checksums
-                cs = fix_checksums(engine.data)
-                print(f"\n  Checksums: {cs.fixed_count} corrected")
+                cs = engine.fix_checksums()
+                print(f"\n  Checksums: {cs.valid_after}/{cs.total_structures} valid")
 
             out = args.output or args.file.replace(".bin", "_dtc_off.bin").replace(
                 ".sgo", "_dtc_off.bin").replace(".MPC", "_dtc_off.MPC")
@@ -818,8 +838,7 @@ def cmd_cal(args):
         print("Specify input file, or use --list to see patches.")
         return
 
-    with open(args.file, "rb") as f:
-        data = bytearray(f.read())
+    data = bytearray(_load_image(args.file))
 
     if not _check_tricore(bytes(data)):
         print("   Use 'tricoretool identify' to see file details.")
@@ -868,6 +887,7 @@ def cmd_cal(args):
 
 
 def main():
+    _safe_stdio()
     parser = argparse.ArgumentParser(
         prog="tricoretool",
         description="TriCoreTool — Bosch MED17/ME17/EDC17 TriCore ECU toolkit",

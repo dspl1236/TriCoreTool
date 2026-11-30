@@ -27,6 +27,50 @@ def run_cli(*args, expect_rc=0):
     return result.returncode, result.stdout, result.stderr
 
 
+SGO_CCTA = os.path.join(os.path.dirname(__file__), "..", "dumps", "sgo", "06J906026AF_4060.sgo")
+skip_no_sgo = pytest.mark.skipif(not os.path.exists(SGO_CCTA), reason="in-repo SGO dump missing")
+
+
+@skip_no_sgo
+class TestCLIOnSGO:
+    """Commands take .sgo directly (unpacked like the GUI), and don't crash
+    when stdout is a pipe (run_cli captures it — cp1252 on Windows)."""
+
+    def test_identify_sgo_no_false_warning(self):
+        rc, out, _ = run_cli("identify", SGO_CCTA)
+        assert "MED17.5" in out
+        assert "cannot patch" not in out          # raw-container TriCore check is gone
+
+    def test_cal_on_sgo_writes_patched_image(self, tmp_path):
+        out_file = tmp_path / "tuned.bin"
+        rc, out, _ = run_cli("-f", "cal", SGO_CCTA, "--speed", "250", "-o", str(out_file))
+        assert "1 patches applied" in out
+        data = out_file.read_bytes()
+        assert len(data) == 1_540_096
+        import struct
+        assert struct.unpack_from("<H", data, 0x06318A)[0] == 25000
+
+    def test_checksum_on_sgo(self):
+        rc, out, _ = run_cli("checksum", SGO_CCTA)
+        assert "Checksums:" in out
+
+    def test_sgo_extract_batch_creates_output_dir(self, tmp_path):
+        out_dir = tmp_path / "new" / "dir"
+        rc, out, err = run_cli("sgo-extract", os.path.dirname(SGO_CCTA),
+                               "-o", str(out_dir), "--identify", "-q")
+        assert "Traceback" not in err
+        assert (out_dir / "06J906026AF_4060.bin").stat().st_size == 1_540_096
+
+    def test_dtc_preset_with_fix_checksums_saves(self, tmp_path):
+        out_file = tmp_path / "dtc.bin"
+        rc, out, err = run_cli("-f", "dtc", SGO_CCTA, "--preset", "ALL_OFF",
+                               "--fix-checksums", "-o", str(out_file))
+        assert "Traceback" not in err
+        assert "Checksums:" in out                 # no ImportError on fix_checksums
+        assert out_file.exists()
+        assert len(out_file.read_bytes()) == 1_540_096
+
+
 class TestCLIHelp:
     def test_help(self):
         rc, out, _ = run_cli("--help")
