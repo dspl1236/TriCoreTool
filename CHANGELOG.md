@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.8.4 (2026-12-01)
 
 ### Fixed: torque setter changed the wrong map and skipped the MoF copy
 - `cal --torque` / Tune's Torque Request now picks the torque request map
