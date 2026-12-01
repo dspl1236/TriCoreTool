@@ -2,7 +2,7 @@
 
 TriCoreTool reads firmware from Bosch **MED17 / ME17 / EDC17** TriCore engine ECUs (VW, Audi, Seat, Skoda). It identifies the ECU, finds the main calibration values and maps, and writes a modified flash image that you then program with your own flash tool.
 
-This guide covers v0.8.2 and later. It walks through installing, every screen of the desktop app, common jobs, checksums, and the command line.
+This guide covers v0.8.3 and later. It walks through installing, every screen of the desktop app, common jobs, checksums, and the command line.
 
 > [!WARNING]
 > **Read this before flashing anything.**
@@ -153,13 +153,13 @@ The top cards count the fault-code blocks found and how many switches are on or 
 | **All DTCs Off** | Turns off every switch in every fault-code block found, enable blocks included |
 | **Engine Swap Kit** | All DTCs Off, then the enable blocks again. In practice the same result as All DTCs Off |
 
-In v0.8.2 and earlier, Emissions Off turned off every switch in the category enable blocks, not just emissions ones. If you need only particular checks off, use the **DFC Switch Table** and check the result in **Compare**.
+Up to v0.8.2, Emissions Off turned off every switch in the category enable blocks, not just emissions ones. If you need only particular checks off, use the **DFC Switch Table** and check the result in **Compare**.
 
 The presets are alternatives: each one first undoes this tab's earlier changes, so clicking a second preset replaces the first rather than adding to it. Changes made on other screens are kept.
 
 **Other controls:**
 - **DFC Switch Table:** the individual switches in the main block, with the Bosch name where it's known. Click **Disable** or **Enable** on a row to flip that one switch. **Disable All Shown** turns off every switch in the table, and **Restore All** puts back every byte this tab changed. Changes made on other screens are kept.
-- **Bosch Codewords:** a reference list of named diagnostic functions. Each button underneath (O2 Delete, SAI, EGR, EVAP, Full Decat) turns off its own codewords (hover to see them), adding to the tab's earlier changes. A button is greyed out when none of its codewords has a known address in the loaded file; that's always the case for EVAP so far. The log lists any codewords it couldn't find. (In v0.8.2 and earlier, every one of these buttons applied Emissions Off.)
+- **Bosch Codewords:** a reference list of named diagnostic functions. Each button underneath (O2 Delete, SAI, EGR, EVAP, Full Decat) turns off its own codewords (hover to see them), adding to the tab's earlier changes. A button is greyed out when none of its codewords has a known address in the loaded file; that's always the case for EVAP so far. The log lists any codewords it couldn't find. (Up to v0.8.2, every one of these buttons applied Emissions Off.)
 - **Save Patched Binary** saves the result. Leave **Fix checksums after patching** ticked if you'll flash over OBD.
 
 ### IMMO: immobiliser (EEPROM files)
@@ -194,7 +194,7 @@ Use this to see what a tune changed, or to turn a tune into a reusable patch fil
 
 ![Export tab](images/guide/09-export.png)
 
-These buttons work on the **working image**: the loaded file plus every change made on the Tune, DTC and Map Editor screens and in Patch Mode. The line under **Flash Package** shows how many bytes are currently changed. Each screen's own Save button saves the same image. (In v0.8.2 and earlier, each screen kept its own copy and Export saw none of their changes.)
+These buttons work on the **working image**: the loaded file plus every change made on the Tune, DTC and Map Editor screens and in Patch Mode. The line under **Flash Package** shows how many bytes are currently changed. Each screen's own Save button saves the same image. (Up to v0.8.2, each screen kept its own copy and Export saw none of their changes.)
 
 | Button | What it does |
 |---|---|

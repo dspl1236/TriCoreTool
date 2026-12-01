@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.8.3 (2026-12-01)
 
 ### Fixed: Emissions Off turned off unrelated diagnostics
 - DTC **Emissions Off** (GUI and `dtc --preset EMISSIONS_OFF`) zeroed every
