@@ -2,7 +2,7 @@
 
 TriCoreTool reads firmware from Bosch **MED17 / ME17 / EDC17** TriCore engine ECUs (VW, Audi, Seat, Skoda). It identifies the ECU, finds the main calibration values and maps, and writes a modified flash image that you then program with your own flash tool.
 
-This guide covers v0.8.1 and later. It walks through installing, every screen of the desktop app, common jobs, checksums, and the command line.
+This guide covers v0.8.2 and later. It walks through installing, every screen of the desktop app, common jobs, checksums, and the command line.
 
 > [!WARNING]
 > **Read this before flashing anything.**
@@ -276,7 +276,7 @@ Checksum correction needs the helper tool from [section 1](#optional-checksum-co
 
 Install from source first ([section 1](#from-source-desktop-app--command-line)).
 
-- **Input files:** every command takes a `.bin`/`.MPC`. All of them except `diff` also take `.sgo`/`.frf` directly and unpack them like the desktop app. In v0.8.1 itself, `cal` and `checksum` need a `.bin`, so run `sgo-extract` first or use the current code from `main`. `diff` always compares the files exactly as they are on disk, so give it `.bin` files.
+- **Input files:** every command takes a `.bin`/`.MPC`. All of them except `diff` also take `.sgo`/`.frf` directly and unpack them like the desktop app. `diff` always compares the files exactly as they are on disk, so give it `.bin` files.
 - **Output files:** every command writes a raw `.bin`. Add `-f` before the command to overwrite existing output files without being asked.
 
 ```bash
