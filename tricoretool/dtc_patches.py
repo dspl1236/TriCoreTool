@@ -40,7 +40,10 @@ class DFCAnalysis:
     primary_block: DTCBlockInfo | None = None    # Main per-fault table
     secondary_block: DTCBlockInfo | None = None   # Secondary/shadow table
     enable_blocks: list = field(default_factory=list) # CD_ global enable arrays
+    dfc_blocks: list = field(default_factory=list)    # Per-fault DFC tables
     all_blocks: list = field(default_factory=list)    # All detected blocks
+    # all_blocks also holds blocks that are neither: alternating 0/1 runs
+    # (interleaved data) and small unclassified runs. Presets leave those.
     cal_start: int = 0x40000
     cal_end: int = 0x80000
 
@@ -94,6 +97,7 @@ def classify_dtc_blocks(data: bytes) -> DFCAnalysis:
             analysis.secondary_block = dfc_candidates[1]
 
     analysis.enable_blocks = enable_candidates
+    analysis.dfc_blocks = dfc_candidates
     return analysis
 
 
@@ -126,11 +130,13 @@ class DTCPatchResult:
 
 def dtc_all_off(data: bytearray, analysis: DFCAnalysis | None = None) -> DTCPatchResult:
     """
-    Disable ALL diagnostic fault monitoring.
+    Disable every per-fault diagnostic (DFC table) switch.
 
-    Zeros every DFC byte in all detected DFC blocks. This is the "nuclear
-    option" for engine swaps where you need to guarantee no CEL regardless
-    of which sensors are missing or different.
+    Zeros every switch in the classified DFC tables (``analysis.dfc_blocks``).
+    The category enable blocks are left for ``dtc_swap_kit``. Blocks the
+    classifier rejects (alternating 0/1 runs, which are interleaved data, and
+    small unclassified runs) are never touched: before v0.8.4 this zeroed
+    every detected block, 1,352 such bytes on 06J906026AF.
 
     Safe for: engine swaps, race cars, off-road builds
     Not for: emissions testing, road use
@@ -138,17 +144,16 @@ def dtc_all_off(data: bytearray, analysis: DFCAnalysis | None = None) -> DTCPatc
     if analysis is None:
         analysis = classify_dtc_blocks(bytes(data))
 
-    if not analysis.all_blocks:
+    if not analysis.dfc_blocks:
         return DTCPatchResult(
             success=False, bytes_changed=0, dtcs_disabled=0,
-            blocks_modified=0, description="No DFC blocks found"
+            blocks_modified=0, description="No DFC tables found"
         )
 
-    total_changed = 0
     total_disabled = 0
     blocks_hit = 0
 
-    for block in analysis.all_blocks:
+    for block in analysis.dfc_blocks:
         changed = 0
         for i in range(block.length):
             offset = block.address + i
@@ -156,18 +161,17 @@ def dtc_all_off(data: bytearray, analysis: DFCAnalysis | None = None) -> DTCPatc
                 data[offset] = 0x00
                 changed += 1
         if changed > 0:
-            total_changed += changed
             total_disabled += changed
             blocks_hit += 1
 
     return DTCPatchResult(
         success=True,
-        bytes_changed=total_changed,
+        bytes_changed=total_disabled,
         dtcs_disabled=total_disabled,
         blocks_modified=blocks_hit,
         description=f"All DTCs disabled: {total_disabled} diagnostic functions "
-                    f"turned OFF across {blocks_hit} DFC blocks",
-        warnings=["ALL diagnostic monitoring is now disabled. "
+                    f"turned OFF across {blocks_hit} DFC tables",
+        warnings=["Per-fault diagnostic monitoring is now disabled. "
                   "No fault codes will be stored or reported."]
     )
 
@@ -260,7 +264,7 @@ def dtc_selective_off(data: bytearray, indices: list[int],
 SWAP_PRESETS = {
     "ALL_OFF": {
         "name": "All DTCs Off",
-        "description": "Disable ALL diagnostic monitoring — nuclear option for swaps",
+        "description": "Disable every per-fault switch in the DFC tables",
         "function": "dtc_all_off",
     },
     "EMISSIONS_OFF": {
@@ -270,7 +274,7 @@ SWAP_PRESETS = {
     },
     "SWAP_KIT": {
         "name": "Engine Swap Kit",
-        "description": "All DTCs off + enable blocks off — maximum suppression",
+        "description": "All DTCs off + category enable blocks off — maximum suppression",
         "function": "dtc_swap_kit",
     },
 }
@@ -294,6 +298,9 @@ def dtc_swap_kit(data: bytearray,
 
     r1 = dtc_all_off(data, analysis)
     r2 = dtc_enable_blocks_off(data, analysis)
+    if not r2.success:
+        r2.warnings.append("No category enable blocks found in this file, so "
+                           "this is the same as All DTCs Off.")
 
     total_changed = r1.bytes_changed + r2.bytes_changed
     total_disabled = r1.dtcs_disabled + r2.dtcs_disabled

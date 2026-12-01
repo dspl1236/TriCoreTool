@@ -26,6 +26,7 @@ from PyQt5.QtWidgets import (
     QMainWindow,
     QProgressBar,
     QPushButton,
+    QScrollArea,
     QTableWidget,
     QTableWidgetItem,
     QTabWidget,
@@ -207,10 +208,12 @@ def bosch_stylesheet():
         font-family: 'Consolas', monospace;
         font-size: 12px;
         color: {c['text_bright']};
+        background: transparent;
     }}
     QLabel#key {{
         font-size: 12px;
         color: {c['text_muted']};
+        background: transparent;
     }}
     QLabel#green {{
         color: {c['green']};
@@ -617,10 +620,11 @@ class IdentifyTab(QWidget):
 
     def _populate_info(self, info):
         # Clear existing
-        while self.ecu_layout.count():
-            self.ecu_layout.takeAt(0).widget().deleteLater()
-        while self.sec_layout.count():
-            self.sec_layout.takeAt(0).widget().deleteLater()
+        for lay in (self.ecu_layout, self.sec_layout):
+            while lay.count():
+                w = lay.takeAt(0).widget()    # None for the trailing stretch
+                if w is not None:
+                    w.deleteLater()
 
         variant = info.variant.name if info.variant else "?"
         pn = info.vag_part_number or "?"
@@ -639,6 +643,7 @@ class IdentifyTab(QWidget):
 
         for k, v in ecu_rows:
             self.ecu_layout.addWidget(InfoRow(k, v))
+        self.ecu_layout.addStretch()
 
         # Scanner summary
         results = self.engine.scan_results
@@ -686,6 +691,7 @@ class IdentifyTab(QWidget):
                     f"0x{b.size:X} bytes  [{b.identifier}]"
                 )
                 self.sec_layout.addWidget(InfoRow("Block", row_text))
+        self.sec_layout.addStretch()
 
 
 # =============================================================================
@@ -1045,7 +1051,6 @@ class CalibrationTab(QWidget):
             find_boost_targets,
             find_rev_limiter,
             find_speed_limiter,
-            find_torque_request_map,
         )
 
         # Speed
@@ -1067,12 +1072,10 @@ class CalibrationTab(QWidget):
             self.inputs["rev"][0].setText("not found")
 
         # Torque
-        trq = find_torque_request_map(bytes(self.data))
+        from tricoretool.cal_patches import locate_torque_request
+        trq = locate_torque_request(bytes(self.data))
         if trq:
-            import re
-            m = re.search(r'= ([\d.]+) Nm', trq[0].description)
-            nm = m.group(1) if m else "?"
-            self.inputs["torque"][0].setText(f"{nm} Nm")
+            self.inputs["torque"][0].setText(f"{trq['old_raw'] / 10:.0f} Nm")
         else:
             self.inputs["torque"][0].setText("not found")
 
@@ -1204,13 +1207,17 @@ class CalibrationTab(QWidget):
                 applied += 1
 
         if applied == 0:
-            self.log.append("No patches applied — enter values above.")
-            return
+            if bytes(self.data) == self.engine.original:
+                self.log.append("No patches applied — enter values above.")
+                return
+            # e.g. standalone presets only: save the working image anyway
+            self.log.append("No new values entered; saving the working image "
+                            "with the changes already made.")
 
         if self.cs_check.isChecked():
             cs = correct_checksums(self.data)
             self.log.append(
-                f"✓ Checksums: {cs.valid_after}/{cs.total_structures} valid"
+                cs.summary()
             )
 
         # Save
@@ -1221,7 +1228,8 @@ class CalibrationTab(QWidget):
         if out_path:
             with open(out_path, "wb") as f:
                 f.write(self.data)
-            self.log.append(f"✓ {applied} patches saved to {out_path}")
+            what = f"{applied} patches" if applied else "Working image"
+            self.log.append(f"✓ {what} saved to {out_path}")
         else:
             self.log.append("Save cancelled.")
 
@@ -1393,7 +1401,17 @@ class DTCTab(QWidget):
         self.file_path = None
         self.analysis = None
 
-        layout = QVBoxLayout(self)
+        # Everything sits in a scroll area, so on a small window the tables
+        # keep a usable height and the page scrolls instead.
+        outer = QVBoxLayout(self)
+        outer.setContentsMargins(0, 0, 0, 0)
+        scroll = QScrollArea()
+        scroll.setWidgetResizable(True)
+        scroll.setFrameShape(QFrame.NoFrame)
+        content = QWidget()
+        scroll.setWidget(content)
+        outer.addWidget(scroll)
+        layout = QVBoxLayout(content)
         layout.setContentsMargins(16, 16, 16, 16)
 
         # Header
@@ -1422,7 +1440,7 @@ class DTCTab(QWidget):
              "Disable cat/O2/EGR/SAI/EVAP monitors only.\n"
              "For: cat delete, exhaust mods, decat."),
             ("all_off", "All DTCs Off",
-             "Disable ALL diagnostic monitoring.\n"
+             "Disable every per-fault switch (DFC tables).\n"
              "For: engine swaps, race builds."),
             ("swap_kit", "⚠ Engine Swap Kit",
              "Maximum suppression: DFC + enable blocks.\n"
@@ -1439,15 +1457,16 @@ class DTCTab(QWidget):
                 "Illegal for road use in most jurisdictions."
             ),
             "all_off": (
-                "Disables ALL fault detection — no DTCs will be stored.\n"
-                "The check engine light will not illuminate for any fault.\n"
+                "Turns off every switch in the per-fault DFC tables, so\n"
+                "no fault codes are stored. Category enable blocks are\n"
+                "left alone (Engine Swap Kit turns those off too).\n"
                 "Use for dedicated race cars or off-road vehicles.\n"
                 "Illegal for road use in most jurisdictions."
             ),
             "swap_kit": (
-                "MAXIMUM suppression — disables all DFC entries AND\n"
-                "all category enable blocks. No diagnostic monitoring\n"
-                "of any kind will remain active.\n"
+                "MAXIMUM suppression — All DTCs Off, plus every\n"
+                "category enable block. If the file has no enable\n"
+                "blocks, the result is the same as All DTCs Off.\n"
                 "Use when swapping an engine into a different chassis\n"
                 "where sensors and wiring do not match the ECU.\n"
                 "Illegal for road use. A confirmation dialog will appear."
@@ -1502,7 +1521,9 @@ class DTCTab(QWidget):
         self.dtc_table.horizontalHeader().setStretchLastSection(True)
         self.dtc_table.horizontalHeader().setSectionResizeMode(
             QHeaderView.ResizeToContents)
-        self.dtc_table.setMaximumHeight(250)
+        self.dtc_table.verticalHeader().setDefaultSectionSize(30)
+        self.dtc_table.setMinimumHeight(220)
+        self.dtc_table.setMaximumHeight(320)
         table_layout.addWidget(self.dtc_table)
 
         layout.addWidget(self.table_group)
@@ -1526,7 +1547,8 @@ class DTCTab(QWidget):
         self.cw_table.horizontalHeader().setStretchLastSection(True)
         self.cw_table.horizontalHeader().setSectionResizeMode(
             QHeaderView.ResizeToContents)
-        self.cw_table.setMaximumHeight(180)
+        self.cw_table.setMinimumHeight(150)
+        self.cw_table.setMaximumHeight(220)
         self.cw_table.setEditTriggers(QTableWidget.NoEditTriggers)
         cw_layout.addWidget(self.cw_table)
 
@@ -1729,7 +1751,8 @@ class DTCTab(QWidget):
 
             btn = QPushButton("Disable" if val == 0x01 else "Enable")
             btn.setMinimumWidth(90)
-            btn.setMaximumHeight(26)
+            btn.setFixedHeight(24)
+            btn.setStyleSheet("padding: 2px 12px;")
             btn.clicked.connect(lambda checked, idx=i, a=addr: self._toggle_switch(idx, a))
             self.dtc_table.setCellWidget(i, 4, btn)
 
@@ -1780,7 +1803,7 @@ class DTCTab(QWidget):
             "all_off": {
                 "name": "All DTCs Off",
                 "warning": (
-                    "This will disable ALL diagnostic fault monitoring.\n\n"
+                    "This will disable every per-fault diagnostic switch.\n\n"
                     "• The check engine light will NOT illuminate for ANY fault\n"
                     "• Sensor failures, misfires, and mechanical faults will be silent\n"
                     "• Intended for: engine swaps, race builds, off-road only\n"
@@ -1939,7 +1962,7 @@ class DTCTab(QWidget):
             from tricoretool.checksum_correction import correct_checksums
             cs = correct_checksums(self.data)
             self.log.append(
-                f"✓ Checksums: {cs.valid_after}/{cs.total_structures} valid")
+                cs.summary())
 
         out_path, _ = QFileDialog.getSaveFileName(
             self, "Save patched binary", "", "Binary files (*.bin *.MPC);;All (*)")
@@ -2521,11 +2544,7 @@ class ExportTab(QWidget):
         self.status.setText("Verifying checksums...")
         QApplication.processEvents()
         status = self.engine.verify_checksums()
-        self.status.setText(
-            f"Checksums: {status.valid_before}/{status.total_structures} valid"
-            + (" — all OK" if status.valid_before == status.total_structures
-               else f" — {status.total_structures - status.valid_before} need correction")
-        )
+        self.status.setText(status.summary(before=True))
 
     def _fix_and_save(self):
         if self.engine.data is None:
@@ -2539,8 +2558,7 @@ class ExportTab(QWidget):
         cs_status = self.engine.fix_checksums()
         self.engine.save(path)
         self.status.setText(
-            f"✓ {cs_status.corrected} checksums corrected, "
-            f"{cs_status.valid_after}/{cs_status.total_structures} valid. "
+            f"{cs_status.summary()} ({cs_status.corrected} corrected). "
             f"Saved to {Path(path).name}"
         )
 
@@ -2569,13 +2587,13 @@ class ExportTab(QWidget):
 
         # Generate patch report alongside
         report_path = path + ".report.txt"
-        with open(report_path, "w") as f:
+        with open(report_path, "w", encoding="utf-8") as f:
             f.write("TriCoreTool Flash Package Report\n")
             f.write(f"{'='*60}\n\n")
             f.write(f"Source: {self.engine.file_path or 'unknown'}\n")
             f.write(f"Output: {Path(path).name}\n")
             f.write(f"Size: {len(self.engine.data)} bytes\n")
-            f.write(f"Checksums: {cs_status.valid_after}/{cs_status.total_structures} valid\n\n")
+            f.write(f"{cs_status.summary()}\n\n")
 
             # Show diff if we have original
             if self.engine.original:
@@ -2589,7 +2607,7 @@ class ExportTab(QWidget):
 
         self.status.setText(
             f"✓ Flash-ready binary saved: {Path(path).name}\n"
-            f"  Checksums: {cs_status.valid_after}/{cs_status.total_structures} valid\n"
+            f"  {cs_status.summary()}\n"
             f"  Report: {Path(report_path).name}"
         )
 

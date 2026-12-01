@@ -1,5 +1,40 @@
 # Changelog
 
+## Unreleased
+
+### Fixed: torque setter changed the wrong map and skipped the MoF copy
+- `cal --torque` / Tune's Torque Request now picks the torque request map
+  whose WOT column holds the limiter that has a MoF shadow copy, and writes
+  both copies. Before, it took the largest candidate: on 06J906026AF a
+  410 Nm map at 0x05879E instead of the stock 330 Nm limiter at
+  0x04056C/0x05AB40, and the MoF copy was never changed. Without a shadow
+  pair it keeps the old choice and says so in the log.
+
+### Fixed: All DTCs Off / Swap Kit zeroed non-DFC data
+- All DTCs Off now zeroes only the classified per-fault DFC tables; Swap Kit
+  adds the category enable blocks (before, both were identical). Neither
+  touches blocks the classifier rejects (alternating 0/1 runs: 1,352 bytes
+  on 06J906026AF were being zeroed).
+
+### Checksums built in; never report "0/0 valid" as success
+- Without the external medc17-checksum-tool, checksum verify/correct now use
+  the built-in port (`tricoretool/checksum.py`), so the .exe and pip installs
+  correct checksums. Stock 06J/07K validate 8/8 and 9/9; patched files
+  correct back to all valid.
+- When no checksum blocks are found, every screen and command says
+  "⚠ Checksums NOT checked" instead of "0/0 valid"; `checksum --fix` exits 1.
+
+### Command-line exe
+- Releases add `TriCoreTool-cli.exe`, a console build of the command line
+  (without PyQt). CI smoke-tests it on the 06J dump.
+
+### Desktop app
+- Tune's Apply Calibration Patches saves the working image even with no new
+  values (e.g. standalone presets only).
+- The DTC tab scrolls instead of squashing its tables; table rows and
+  buttons are no longer clipped. The Identify cards keep compact rows.
+- The flash-package report is written as UTF-8.
+
 ## v0.8.3 (2026-12-01)
 
 ### Fixed: Emissions Off turned off unrelated diagnostics

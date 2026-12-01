@@ -87,21 +87,35 @@ jobs:
       - name: Build Windows exe
         run: pyinstaller tricoretool.spec --noconfirm
 
-      - name: Verify exe exists
+      - name: Verify exes exist
         run: |
-          if (Test-Path "dist/TriCoreTool.exe") {
-            Write-Host "TriCoreTool.exe built successfully"
-            Get-Item "dist/TriCoreTool.exe" | Select-Object Name, Length
-          } else {
-            Write-Error "TriCoreTool.exe not found in dist/"
-            exit 1
+          foreach ($exe in "TriCoreTool.exe", "TriCoreTool-cli.exe") {
+            if (Test-Path "dist/$exe") {
+              Get-Item "dist/$exe" | Select-Object Name, Length
+            } else {
+              Write-Error "$exe not found in dist/"
+              exit 1
+            }
+          }
+
+      - name: Smoke-test the command-line exe
+        run: |
+          $out = & dist/TriCoreTool-cli.exe --version | Out-String
+          Write-Host $out
+          if ($out -notmatch "TriCoreTool v") { Write-Error "no --version output"; exit 1 }
+          $out = & dist/TriCoreTool-cli.exe checksum dumps/sgo/06J906026AF_4060.sgo | Out-String
+          Write-Host $out
+          if ($LASTEXITCODE -ne 0 -or $out -notmatch "Checksums: 8/8 valid") {
+            Write-Error "checksum smoke test failed"; exit 1
           }
 
       - name: Upload exe artifact
         uses: actions/upload-artifact@v4
         with:
           name: TriCoreTool-Windows
-          path: dist/TriCoreTool.exe
+          path: |
+            dist/TriCoreTool.exe
+            dist/TriCoreTool-cli.exe
           retention-days: 30
 
       - name: Release
@@ -110,6 +124,7 @@ jobs:
         with:
           files: |
             dist/TriCoreTool.exe
+            dist/TriCoreTool-cli.exe
             dist/*.whl
             dist/*.tar.gz
           generate_release_notes: true

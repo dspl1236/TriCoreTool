@@ -60,7 +60,8 @@ The LZSS decoding algorithm in `tricoretool/frf_extract.py` was adapted from
 
 `tricoretool/checksum.py` and `tricoretool/checksum_correction.py` are based on
 <https://github.com/ConnorHowell/medc17-checksum-tool> (MIT); checksum
-correction calls into a clone of that tool at runtime.
+correction uses the built-in port in `checksum.py`, or calls into a clone of
+that tool at runtime when one is present.
 
 ## History note: prj/unpacksgo (AGPL-3.0)
 

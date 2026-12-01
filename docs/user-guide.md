@@ -2,13 +2,13 @@
 
 TriCoreTool reads firmware from Bosch **MED17 / ME17 / EDC17** TriCore engine ECUs (VW, Audi, Seat, Skoda). It identifies the ECU, finds the main calibration values and maps, and writes a modified flash image that you then program with your own flash tool.
 
-This guide covers v0.8.3 and later. It walks through installing, every screen of the desktop app, common jobs, checksums, and the command line.
+This guide covers v0.8.4 and later. It walks through installing, every screen of the desktop app, common jobs, checksums, and the command line.
 
 > [!WARNING]
 > **Read this before flashing anything.**
 > - TriCoreTool's patch code is tested, but **no patched file has been tested on a car**. Treat every output as untested until you've checked it on a bench ECU.
 > - **Always keep the original, unmodified read** of your ECU, and make sure you can flash it back before you write anything new.
-> - Torque limits exist as a **primary map plus a backup ("MoF shadow") copy**. If the two don't match, the ECU can go into limp mode. Check both.
+> - Torque limits exist as a **primary map plus a backup ("MoF shadow") copy**. If the two don't match, the ECU can go into limp mode. The Tune screen changes both when it finds the pair, and says so in the log when it can't. Check both before flashing.
 > - Emissions and DTC (fault-code) changes are illegal on road vehicles in most places. They're meant for off-road and race use only.
 
 ---
@@ -29,11 +29,12 @@ This guide covers v0.8.3 and later. It walks through installing, every screen of
 
 ### Windows app (easiest)
 
-Download `TriCoreTool.exe` from the [latest release](https://github.com/dspl1236/TriCoreTool/releases/latest) and run it. Nothing else is needed for the desktop app.
+From the [latest release](https://github.com/dspl1236/TriCoreTool/releases/latest), download:
 
-The `.exe` is **desktop app only**. Its command-line mode prints nothing, because it's built without a console window. For the command line, install from source instead.
+- `TriCoreTool.exe`: the desktop app. Double-click to run it; nothing else is needed.
+- `TriCoreTool-cli.exe` (optional): the command line, for use in PowerShell or Command Prompt, e.g. `.\TriCoreTool-cli.exe identify firmware.sgo`. It takes the same commands as `python -m tricoretool` ([section 6](#6-command-line)).
 
-The `.exe` also **does not include checksum correction** (see [section 5](#5-checksums-and-flashing)). That only matters if you flash over the OBD port.
+Both include checksum correction ([section 5](#5-checksums-and-flashing)). Up to v0.8.3, the `.exe` had neither the command line nor checksum correction.
 
 ### From source (desktop app + command line)
 
@@ -51,16 +52,9 @@ python -m tricoretool --help       # command line
 
 There's no `tricoretool` shortcut command; always start it with `python -m tricoretool`.
 
-### Optional: checksum correction
+### Checksum correction
 
-Correcting checksums needs a separate open-source helper, [medc17-checksum-tool](https://github.com/ConnorHowell/medc17-checksum-tool). Clone it **into the same parent folder as TriCoreTool**:
-
-```bash
-cd ..                                       # the folder that contains TriCoreTool/
-git clone https://github.com/ConnorHowell/medc17-checksum-tool.git
-```
-
-Without it, any checksum step does nothing and reports `0/0 valid`.
+Checksum correction is built in, based on [medc17-checksum-tool](https://github.com/ConnorHowell/medc17-checksum-tool). If you have that tool cloned **into the same parent folder as TriCoreTool**, it's used instead of the built-in code; `checksum` on the command line says which one ran (`checker: built-in` or `checker: medc17-checksum-tool`).
 
 ---
 
@@ -122,7 +116,7 @@ One row per item found, showing its type, address, size, current value, a confid
 |---|---|---|
 | Speed Limiter | km/h | The speed limiter (VMAX) |
 | Rev Limiter | RPM | The rev limit. Needs a `confirmed` match, otherwise it shows "not found" |
-| Torque Request (WOT) | Nm | The full-throttle column of the torque request map (MDFUE). Other torque limits, including the MoF backup copy, aren't changed. Check them yourself |
+| Torque Request (WOT) | Nm | The full-throttle column of the torque request map (MDFUE), **and its MoF backup copy** when the file has one, so the two stay equal. If no backup copy is found, the log says so: check the backup limit yourself. Other torque limits (e.g. KFMIOP) aren't changed. Up to v0.8.3, this changed only one map, and on some files (e.g. 06J906026AF) not the stock one |
 | Boost Target (peak) | mbar | Scales the boost target map so its peak equals this value |
 
 1. Fill in only the rows you want to change and leave the others blank.
@@ -135,7 +129,7 @@ You can click Apply again with different values. Each value is always located in
 
 1. Tick the presets you want and click **Apply Selected Presets**. A confirmation lists what will change; anything a preset depends on (e.g. Boost Limit Raise needs Torque Model Unlimit) is added automatically.
 2. The changes go into the **working image**, which every screen edits (see [Export](#export-save-everything)).
-3. To save, click **Save Patched Binary** on the Export tab, or enter a value in the top section and click **Apply Calibration Patches**. Either way the presets' changes are included.
+3. To save, click **Apply Calibration Patches** (with or without values in the top section) or **Save Patched Binary** on the Export tab. Either way the presets' changes are included.
 
 Each preset is located in your original file, so applying one twice doesn't raise a map twice.
 
@@ -150,8 +144,10 @@ The top cards count the fault-code blocks found and how many switches are on or 
 | Preset | What it actually changes in this version |
 |---|---|
 | **Emissions Off** | Turns off only the named emissions monitors: catalyst, O2 sensors and heaters, EGR, secondary air, EVAP and exhaust temperature. Their addresses come from the CD (diagnostic enable) block, which is found by a fixed byte pattern found in some MED17.5 files (about a third of the 06J files tested, and a few 1K0/8J0/8P0). **On a file without it, nothing is changed** and the log says so. Monitors with no known address (e.g. EVAP) are listed in the log and left on. The per-fault table and other diagnostics are left alone |
-| **All DTCs Off** | Turns off every switch in every fault-code block found, enable blocks included |
-| **Engine Swap Kit** | All DTCs Off, then the enable blocks again. In practice the same result as All DTCs Off |
+| **All DTCs Off** | Turns off every switch in the per-fault tables (DFC tables). Category enable blocks are left alone |
+| **Engine Swap Kit** | All DTCs Off, plus every category enable block. On a file without enable blocks (e.g. 06J906026AF) that's the same as All DTCs Off, and the log says so |
+
+Blocks of 0/1 bytes that aren't classified as either kind, such as alternating `0,1,0,1` runs, which are other data, are never changed. Up to v0.8.3, All DTCs Off and Swap Kit also zeroed those blocks (1,352 bytes on 06J906026AF).
 
 Up to v0.8.2, Emissions Off turned off every switch in the category enable blocks, not just emissions ones. If you need only particular checks off, use the **DFC Switch Table** and check the result in **Compare**.
 
@@ -268,15 +264,13 @@ ECU firmware contains checksums. If you change calibration data without updating
 - **Bench flashing** (KTag, Kess and similar on the bench): these tools normally correct checksums themselves. Check your tool's documentation.
 - **OBD flashing:** the file must already have correct checksums. Use **Fix checksums** (Tune or DTC screen), **Fix & Save Corrected** or **Export Flash-Ready Binary** (Export screen), or `--fix-checksums` on the command line.
 
-Checksum correction needs the helper tool from [section 1](#optional-checksum-correction).
-
-**`Checksums: 0/0 valid` means nothing was checked or fixed, not that everything is fine.** It nearly always means the helper isn't installed. The Windows `.exe` doesn't include it.
+Checksum correction is built in ([section 1](#checksum-correction)). Every result says how many checksum blocks are valid, e.g. `✓ Checksums: 8/8 valid`. If the file has no Bosch checksum blocks that TriCoreTool recognises, you get **`⚠ Checksums NOT checked`** instead. Nothing was corrected then, so let your flash tool handle the checksums. (Up to v0.8.3, that case showed `0/0 valid`, which looked like success.)
 
 ---
 
 ## 6. Command line
 
-Install from source first ([section 1](#from-source-desktop-app--command-line)).
+Use `TriCoreTool-cli.exe` from the release in place of `python -m tricoretool` below, or install from source ([section 1](#1-installing)).
 
 - **Input files:** every command takes a `.bin`/`.MPC`. All of them except `diff` also take `.sgo`/`.frf` directly and unpack them like the desktop app. `diff` always compares the files exactly as they are on disk, so give it `.bin` files.
 - **Output files:** every command writes a raw `.bin`. Add `-f` before the command to overwrite existing output files without being asked.
@@ -343,7 +337,7 @@ python -m tricoretool checksum FILE
 python -m tricoretool checksum FILE --fix -o corrected.bin
 ```
 
-Without the checksum helper, this reports `0/0 valid` and `--fix` writes nothing (see [section 5](#5-checksums-and-flashing)).
+If the file has no recognised checksum blocks, this prints `⚠ Checksums NOT checked`, and `--fix` writes nothing and exits with an error (see [section 5](#5-checksums-and-flashing)).
 
 **Unpack update files:**
 
@@ -359,9 +353,9 @@ Run `python -m tricoretool COMMAND --help` for every option.
 
 ## 7. Troubleshooting and known issues
 
-**"Checksums: 0/0 valid"**
+**"Checksums NOT checked"**
 
-The checksum helper isn't installed, so nothing was checked or fixed. See [section 5](#5-checksums-and-flashing).
+TriCoreTool didn't find any Bosch checksum blocks it recognises in this file, so nothing was checked or corrected. Let your flash tool correct the checksums. See [section 5](#5-checksums-and-flashing).
 
 **An `.sgo` won't open ("Failed to find the BCB XOR mask", "unsupported SGO compatibility 1")**
 
@@ -375,20 +369,12 @@ The scanner couldn't confidently find that value in this software version. Check
 
 Run `pip install pycryptodome`.
 
-**Command-line mode prints nothing from the `.exe`**
+**Command-line mode prints nothing from `TriCoreTool.exe`**
 
-The `.exe` has no console. Install from source for the command line.
-
-**Saving standalone presets on their own (no Tune values)**
-
-**Apply Calibration Patches** only saves if at least one Tune value is entered. Apply the presets, then save from the Export tab instead.
+That's the desktop app, which has no console. Use `TriCoreTool-cli.exe` from the same release.
 
 **Emissions Off or Emissions Race changes nothing**
 
 The file doesn't contain the byte pattern used to find the CD block, so the addresses of the emissions switches aren't known for it. Nothing is changed, rather than guessing. Use the DFC Switch Table, or the Map Editor if you know the addresses for your software version.
-
-**Layout quirks**
-
-On small windows the DTC tab's tables can shrink to only a row or two, and the Identify cards stretch their labels. Make the window larger.
 
 Report problems at [github.com/dspl1236/TriCoreTool/issues](https://github.com/dspl1236/TriCoreTool/issues). Include the part number and software version from the Identify tab, but **don't attach firmware files** to a public issue.
