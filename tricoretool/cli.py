@@ -120,8 +120,7 @@ def cmd_patch(args):
         if args.fix_checksums:
             print("Correcting checksums...")
             cs_status = engine.fix_checksums()
-            print(f"✓ Checksums: {cs_status.corrected} corrected, "
-                  f"{cs_status.valid_after}/{cs_status.total_structures} valid")
+            print(f"{cs_status.summary()} ({cs_status.corrected} corrected)")
 
         out = args.output or args.file + ".patched"
         if not _check_overwrite(out, getattr(args, 'force', False)):
@@ -319,12 +318,14 @@ def cmd_checksum(args):
     data = _load_image(args.file)
 
     status = verify_checksums(data)
-    print(f"Blocks: {status.total_blocks}")
-    print(f"Checksums: {status.valid_before}/{status.total_structures} valid")
+    print(f"Blocks: {status.total_blocks}  (checker: {status.engine})")
+    print(status.summary(before=True))
     for d in status.details:
         print(f"  {d}")
 
     if hasattr(args, 'fix') and args.fix:
+        if status.total_structures == 0:
+            sys.exit(1)
         if status.valid_before == status.total_structures:
             print("\nAll checksums already valid — no correction needed.")
             return
@@ -332,7 +333,7 @@ def cmd_checksum(args):
         data = bytearray(data)
         result = correct_checksums(data, args.output or args.file + ".corrected")
         print(f"\nCorrected: {result.corrected} checksums")
-        print(f"Valid after: {result.valid_after}/{result.total_structures}")
+        print(result.summary())
         if result.output_path:
             print(f"Saved to: {result.output_path}")
 
@@ -476,7 +477,7 @@ def cmd_dtc(args):
             # Fix checksums
             if args.fix_checksums:
                 cs = engine.fix_checksums()
-                print(f"\n  Checksums: {cs.valid_after}/{cs.total_structures} valid")
+                print(f"\n  {cs.summary()}")
 
             out = args.output or args.file.replace(".bin", "_dtc_off.bin").replace(
                 ".sgo", "_dtc_off.bin").replace(".MPC", "_dtc_off.MPC")
@@ -622,7 +623,7 @@ def cmd_swap(args):
 
         # Fix checksums
         cs = correct_checksums(engine.data)
-        print(f"  Checksums: {cs.valid_after}/{cs.total_structures} valid")
+        print(f"  {cs.summary()}")
 
         out = args.output or args.file.replace(".bin", "_swap.bin").replace(
             ".MPC", "_swap.MPC").replace(".sgo", "_swap.bin")
@@ -813,7 +814,7 @@ def cmd_preset(args):
     if args.fix_checksums:
         from tricoretool.checksum_correction import correct_checksums
         cs = correct_checksums(engine.data)
-        print(f"  Checksums: {cs.valid_after}/{cs.total_structures} valid")
+        print(f"  {cs.summary()}")
 
     out_path = args.output or args.file + ".patched.bin"
     with open(out_path, "wb") as f:
@@ -876,7 +877,7 @@ def cmd_cal(args):
 
     if args.fix_checksums:
         result = correct_checksums(data)
-        print(f"  ✓ Checksums: {result.valid_after}/{result.total_structures} valid")
+        print(f"  {result.summary()}")
 
     out = args.output or args.file.rsplit(".", 1)[0] + "_patched.bin"
     if not _check_overwrite(out, getattr(args, 'force', False)):

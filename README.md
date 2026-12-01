@@ -24,7 +24,7 @@ Open-source toolkit for reverse engineering, patching, and standalone ECU conver
 
 ## Download
 
-**Windows:** Download `TriCoreTool.exe` from the [latest release](https://github.com/dspl1236/TriCoreTool/releases/latest).
+**Windows:** Download `TriCoreTool.exe` (desktop app) and, for the command line, `TriCoreTool-cli.exe` from the [latest release](https://github.com/dspl1236/TriCoreTool/releases/latest).
 
 **From source:**
 ```bash
@@ -41,15 +41,15 @@ python -m tricoretool --help    # CLI
 
 | # | Patch | Command | What It Does |
 |---|-------|---------|--------------|
-| 1 | DTC ALL_OFF | `dtc --preset ALL_OFF` | Zero every DFC switch in every detected block |
-| 2 | DTC SWAP_KIT | `dtc --preset SWAP_KIT` | ALL_OFF + enable blocks — for engine/chassis swaps |
+| 1 | DTC ALL_OFF | `dtc --preset ALL_OFF` | Zero every switch in the per-fault DFC tables |
+| 2 | DTC SWAP_KIT | `dtc --preset SWAP_KIT` | ALL_OFF + category enable blocks — for engine/chassis swaps |
 | 3 | DTC EMISSIONS_OFF | `dtc --preset EMISSIONS_OFF` | Disable the cat/O2/EGR/SAI/EVAP/exhaust-temp monitors only (files with the MED17.5 CD block pattern — see the [User Guide](docs/user-guide.md#dtc-fault-codes)) |
 | 4 | Speed Limiter | `cal --speed 280` | Set VMAX via context fingerprint (any km/h) |
 | 5 | Rev Limiter | `cal --rev 7500` | Set rev limit via context fingerprint (any RPM) |
-| 6 | Torque Request | `cal --torque 420` | Set the WOT column of the MDFUE torque request map |
+| 6 | Torque Request | `cal --torque 420` | Set the WOT column of the MDFUE torque request map and its MoF shadow copy |
 | 7 | Boost Target | `cal --boost 2800` | Scale boost request map (KF_LDRSOLL) to a new peak |
 | 8 | Profile patch sets | `patch FILE --list` | Named sets for confirmed SW versions (e.g. `VMAX_275`) |
-| 9 | Checksum Fix | `checksum --fix` | Repair CRC32 + RSA checksums for OBD flash (needs [medc17-checksum-tool](docs/user-guide.md#optional-checksum-correction)) |
+| 9 | Checksum Fix | `checksum --fix` | Repair CRC32 + RSA checksums for OBD flash (built in; see [checksum correction](docs/user-guide.md#checksum-correction)) |
 
 ### Standalone ECU Presets (8 — factory-to-standalone conversion)
 
@@ -174,7 +174,7 @@ Built-in guided recipes for common engine/chassis swaps:
 
 ## Checksum Correction
 
-Powered by [ConnorHowell/medc17-checksum-tool](https://github.com/ConnorHowell/medc17-checksum-tool) (MIT). CRC32 + RSA two-pass correction. Required for OBD flash; bench flash (KTag/Kess) bypasses verification.
+Built in, ported from [ConnorHowell/medc17-checksum-tool](https://github.com/ConnorHowell/medc17-checksum-tool) (MIT); a clone of that tool next to TriCoreTool is used instead if present. CRC32 + RSA two-pass correction. Required for OBD flash; bench flash (KTag/Kess) bypasses verification.
 
 ## Building Windows EXE
 

@@ -9,6 +9,10 @@ Wraps the MEDC17BinaryParser to provide:
   - Integration with TriCoreTool's PatchEngine
 
 Reference: github.com/ConnorHowell/medc17-checksum-tool
+
+If that tool isn't cloned next to TriCoreTool, the built-in port in
+``tricoretool.checksum`` is used instead (this is what the Windows .exe and a
+plain pip install use). ``ChecksumStatus.engine`` says which one ran.
 """
 
 import sys
@@ -32,6 +36,7 @@ class ChecksumStatus:
     valid_after: int = 0
     output_path: str = ""
     details: list = None
+    engine: str = ""        # "medc17-checksum-tool" or "built-in"
 
     def __post_init__(self):
         if self.details is None:
@@ -39,7 +44,51 @@ class ChecksumStatus:
 
     @property
     def all_valid(self) -> bool:
-        return self.valid_after == self.total_structures
+        return self.total_structures > 0 and self.valid_after == self.total_structures
+
+    def summary(self, before: bool = False) -> str:
+        """One line for logs. Never reports success when nothing was checked."""
+        if self.total_structures == 0:
+            return ("⚠ Checksums NOT checked: no Bosch checksum blocks found "
+                    "in this file. Correct them with your flash tool.")
+        valid = self.valid_before if before else self.valid_after
+        bad = self.total_structures - valid
+        head = f"Checksums: {valid}/{self.total_structures} valid"
+        if not bad:
+            return f"✓ {head}"
+        return f"✗ {head}, {bad} " + ("need correction" if before else "still invalid")
+
+
+def _native_verify(data: bytes) -> ChecksumStatus:
+    from tricoretool import checksum as ck
+    algo_names = {0: "CRC32", 1: "ADD32", 0x10: "ADD16"}
+    blocks = ck.find_bosch_blocks(bytes(data))
+    valid, total = ck.validate_all(bytes(data), blocks)
+    status = ChecksumStatus(total_blocks=len(blocks), total_structures=total,
+                            valid_before=valid, valid_after=valid,
+                            engine="built-in")
+    for b in blocks:
+        for cs in b.checksum_structures:
+            algo = algo_names.get(cs.cs_algorithm, f"0x{cs.cs_algorithm:02X}")
+            sym = "✓" if cs.is_valid else ("✗" if cs.is_valid is False else "?")
+            status.details.append(f"{sym} {algo} 0x{cs.cs_start:08X}-0x{cs.cs_end:08X}")
+    return status
+
+
+def _native_correct(data: bytearray, output_path: str = "") -> ChecksumStatus:
+    from tricoretool import checksum as ck
+    before = _native_verify(data)
+    corrected, log = ck.correct_all(data, ck.find_bosch_blocks(bytes(data)))
+    status = _native_verify(data)
+    status.valid_before = before.valid_before
+    status.corrected = corrected
+    status.failed = sum(1 for line in log if "FAILED" in line)
+    status.details = log + status.details
+    if output_path:
+        with open(output_path, "wb") as f:
+            f.write(data)
+        status.output_path = output_path
+    return status
 
 
 def verify_checksums(data: bytes) -> ChecksumStatus:
@@ -51,7 +100,7 @@ def verify_checksums(data: bytes) -> ChecksumStatus:
     try:
         from main import MEDC17BinaryParser
     except ImportError:
-        return ChecksumStatus(details=["medc17-checksum-tool not found"])
+        return _native_verify(data)
 
     import os
     import tempfile
@@ -74,6 +123,7 @@ def verify_checksums(data: bytes) -> ChecksumStatus:
 
         status = ChecksumStatus(
             total_blocks=len(parser.bosch_blocks),
+            engine="medc17-checksum-tool",
         )
 
         algo_names = {0: "CRC32", 1: "ADD32", 0x10: "ADD16"}
@@ -123,7 +173,7 @@ def correct_checksums(data: bytearray, output_path: str = "") -> ChecksumStatus:
     try:
         from main import MEDC17BinaryParser
     except ImportError:
-        return ChecksumStatus(details=["medc17-checksum-tool not found"])
+        return _native_correct(data, output_path)
 
     import os
     import tempfile
@@ -145,6 +195,7 @@ def correct_checksums(data: bytearray, output_path: str = "") -> ChecksumStatus:
 
         status = ChecksumStatus(
             total_blocks=len(parser.bosch_blocks),
+            engine="medc17-checksum-tool",
         )
 
         # Count valid before

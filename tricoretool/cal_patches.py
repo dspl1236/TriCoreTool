@@ -271,45 +271,113 @@ def set_rev_limiter(data: bytearray, target_rpm: int):
     return True, f"Rev limiter: {old_rpm} → {target_rpm} RPM ({count} values)", h.offset, old_rpm
 
 
-def set_torque_request(data: bytearray, target_nm: float):
+def locate_torque_request(data: bytes) -> dict | None:
     """
-    Set the WOT torque request limit in the MDFUE torque map.
-    This is what Stage 1 tunes modify (e.g., 330→420 Nm for CCTA).
-    Returns (success: bool, description: str, address: int, old_nm: float).
+    Pick the torque request map (MDFUE) whose WOT column a tune should change.
+
+    Prefers the map whose WOT column holds a torque limiter that has a
+    matching MoF ("monitoring") shadow copy elsewhere in the calibration: that
+    pair is the real request limit, and both copies must be changed together
+    or the ECU's plausibility check can trip limp mode. On 06J906026AF the
+    largest map (0x05879E, 410 Nm) is not it; the pair is 0x04056C/0x05AB40
+    at 330 Nm. Without such a pair, falls back to the largest map.
+
+    Returns None if there is no torque request map, else a dict with:
+      offset, rows, stride, wot_col, old_raw: the chosen map
+      addrs:  WOT-column addresses holding old_raw (map rows + pair points)
+      shadow: MoF shadow address list (same order as addrs), or None
     """
     import re
     import struct as _struct
 
+    from tricoretool.scanner import find_torque_limiter_pair as _fpair
     from tricoretool.scanner import find_torque_request_map as _ftrq
 
     hits = _ftrq(bytes(data))
     if not hits:
+        return None
+
+    pairs = []
+    for c in _fpair(bytes(data)):
+        m = re.search(r"MoF shadow at 0x([0-9A-Fa-f]+)", c.description)
+        if c.name == "TORQUE_LIMITER_PRIMARY" and m:
+            pairs.append((c.offset, int(m.group(1), 16)))
+
+    def parse(h):
+        m = re.search(r"(\d+)x(\d+).*stride=(\d+).*col (\d+) = ", h.description)
+        return (int(m.group(1)), int(m.group(3)), int(m.group(4))) if m else None
+
+    def u16(a):
+        return _struct.unpack_from("<H", data, a)[0] if 0 <= a <= len(data) - 2 else None
+
+    chosen = None
+    for h in hits:
+        dims = parse(h)
+        if dims is None:
+            continue
+        rows, stride, wot_col = dims
+        col = [h.offset + wot_col * 2 + r * stride for r in range(rows)]
+        for prim, shadow in pairs:
+            points = [prim + 16 * k for k in range(17)]
+            if stride == 16 and set(points) & set(col):
+                chosen = (h, rows, stride, wot_col, col + points, shadow - prim)
+                break
+        if chosen:
+            break
+
+    if chosen is None:
+        h = hits[0]
+        dims = parse(h)
+        if dims is None:
+            return None
+        rows, stride, wot_col = dims
+        col = [h.offset + wot_col * 2 + r * stride for r in range(rows)]
+        chosen = (h, rows, stride, wot_col, col, None)
+
+    h, rows, stride, wot_col, cand, delta = chosen
+    old_raw = u16(h.offset + wot_col * 2)
+    addrs = sorted(a for a in set(cand) if u16(a) == old_raw)
+    shadow = None
+    if delta is not None:
+        shadow = [a + delta for a in addrs]
+        # Only mirror where the shadow really holds the same value
+        keep = [k for k, s in enumerate(shadow) if u16(s) == old_raw]
+        addrs = [addrs[k] for k in keep]
+        shadow = [shadow[k] for k in keep]
+    return {"offset": h.offset, "rows": rows, "stride": stride,
+            "wot_col": wot_col, "old_raw": old_raw,
+            "addrs": addrs, "shadow": shadow}
+
+
+def set_torque_request(data: bytearray, target_nm: float):
+    """
+    Set the WOT torque request limit in the MDFUE torque map, and its MoF
+    shadow copy when one is found (see ``locate_torque_request``).
+    This is what Stage 1 tunes modify (e.g., 330→420 Nm for CCTA).
+    Returns (success: bool, description: str, address: int, old_nm: float).
+    """
+    import struct as _struct
+
+    loc = locate_torque_request(bytes(data))
+    if loc is None:
         return False, "No torque request map found", 0, 0.0
 
-    h = hits[0]
-    m = re.search(r'(\d+)x(\d+).*stride=(\d+).*col (\d+) = ([\d.]+)', h.description)
-    if not m:
-        return False, "Cannot parse torque map dimensions", 0, 0.0
+    new_raw = int(round(target_nm * 10))
+    if not 0 <= new_raw <= 0xFFFF:
+        return False, f"Torque {target_nm} Nm out of range", 0, 0.0
+    old_raw = loc["old_raw"]
+    for a in loc["addrs"]:
+        _struct.pack_into("<H", data, a, new_raw)
+    for a in loc["shadow"] or ():
+        _struct.pack_into("<H", data, a, new_raw)
 
-    rows = int(m.group(1))
-    stride = int(m.group(3))
-    wot_col = int(m.group(4))
-    new_raw = int(target_nm * 10)
-
-    # Read the actual raw value from the first row to avoid float rounding
-    first_wot_addr = h.offset + wot_col * 2
-    old_raw = _struct.unpack_from("<H", data, first_wot_addr)[0]
-
-    count = 0
-    for row in range(rows):
-        wot_addr = h.offset + row * stride + wot_col * 2
-        if wot_addr + 2 <= len(data):
-            current = _struct.unpack_from("<H", data, wot_addr)[0]
-            if current == old_raw:
-                _struct.pack_into("<H", data, wot_addr, new_raw)
-                count += 1
-
-    return True, f"Torque request: {old_raw/10:.1f} → {target_nm:.1f} Nm ({count} rows)", h.offset, old_raw / 10.0
+    n = len(loc["addrs"])
+    if loc["shadow"]:
+        where = f"{n} rows + MoF shadow at 0x{loc['shadow'][0]:06X}"
+    else:
+        where = f"{n} rows; no MoF shadow copy found, check the backup limit"
+    return (True, f"Torque request: {old_raw/10:.1f} → {target_nm:.1f} Nm ({where})",
+            loc["offset"], old_raw / 10.0)
 
 
 def set_boost_target(data: bytearray, target_mbar: int):

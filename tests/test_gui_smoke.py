@@ -503,6 +503,29 @@ class TestTuneTab:
         cal.preset_apply_btn.click()
         assert "cancelled" in cal.log.toPlainText()
 
+    def test_apply_saves_presets_without_values(self, window, petrol_path, dialogs,
+                                                tmp_path, qapp):
+        load(window, petrol_path, qapp)
+        cal = window.cal_tab
+        cal.cs_check.setChecked(False)
+        cal.apply_btn.click()                       # nothing changed yet
+        assert "No patches applied" in cal.log.toPlainText()
+
+        cal.preset_checks["oil_pressure_high"].setChecked(True)
+        cal.preset_apply_btn.click()
+        out = tmp_path / "presets.bin"
+        dialogs.save_paths = [str(out)]
+        cal.apply_btn.click()
+        assert out.read_bytes() == bytes(window.engine.data)
+        assert out.read_bytes() != window.engine.original
+        assert "Working image saved" in cal.log.toPlainText()
+
+    def test_dtc_tab_scrolls_instead_of_squashing(self, window, petrol_path, qapp):
+        load(window, petrol_path, qapp)
+        window.resize(900, 500)
+        qapp.processEvents()
+        assert window.dtc_tab.dtc_table.height() >= 220
+
     def test_presets_survive_apply(self, window, petrol_path, dialogs, tmp_path, qapp):
         load(window, petrol_path, qapp)
         cal = window.cal_tab
@@ -735,7 +758,8 @@ class TestExportTab:
         dialogs.save_paths = [str(outs["diff.txt"])]
         e._save_diff()
         e.verify_btn.click()
-        assert e.status.text().startswith("Checksums:")
+        # The synthetic image has no Bosch checksum blocks: must not look OK
+        assert "NOT checked" in e.status.text()
         dialogs.save_paths = [str(outs["fixed.bin"])]
         e.fix_btn.click()
         dialogs.save_paths = [str(outs["flash.bin"])]
