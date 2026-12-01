@@ -1,5 +1,22 @@
 # Changelog
 
+## v0.8.2 (2026-12-01)
+
+### Docs: user guide
+- New [`docs/user-guide.md`](docs/user-guide.md): installing, file formats, every
+  desktop-app screen with screenshots, common jobs, checksums and flashing, CLI
+  reference, troubleshooting and known issues. Linked from the README.
+- README command examples corrected (`python -m tricoretool`; `cal --speed/--rev/
+  --torque/--boost` instead of patch sets that don't exist; no `ENABLE_OFF` preset).
+
+### CLI fixes
+- `cal` and `checksum` now accept `.sgo`/`.frf` input (they analysed the container
+  bytes; `cal` printed "No patches applied" and exited 0).
+- `dtc --fix-checksums` no longer crashes (it imported a function that doesn't exist).
+- Piped/redirected output on Windows no longer raises `UnicodeEncodeError` before
+  the output file is saved.
+- `sgo-extract -o DIR` creates `DIR` if it doesn't exist.
+
 ## v0.8.1 (2026-11-30)
 
 ### Licensing: clean-room SGO unpacker, MIT LICENSE
