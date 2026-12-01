@@ -386,7 +386,7 @@ CROSS_PATCHES = {
         name="Secondary Air Injection Delete",
         description="Disable SAI system monitoring. "
                     "Prevents P0410, P0411, P0412.",
-        codewords=["CDSAI"],
+        codewords=["CDSAI", "CDSLS", "CDSLSE"],
         category="emissions",
     ),
     "EGR_DELETE": CrossECUPatch(

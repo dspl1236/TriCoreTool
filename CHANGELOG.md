@@ -1,5 +1,34 @@
 # Changelog
 
+## Unreleased
+
+### Fixed: Emissions Off turned off unrelated diagnostics
+- DTC **Emissions Off** (GUI and `dtc --preset EMISSIONS_OFF`) zeroed every
+  category enable block. It now disables only the named emissions monitors
+  (catalyst, O2 sensors/heaters, EGR, secondary air, EVAP, exhaust temp) via
+  the CD block, and changes nothing on files where that block can't be found.
+- The five Bosch Codeword buttons each disable their own codewords instead of
+  all applying Emissions Off; a button is disabled when none of its codewords
+  has a known address in the loaded file (EVAP, so far).
+
+### Fixed: Emissions Race / CD presets wrote outside the CD block
+- Disabling CDKAT zeroed a byte inside the signature that locates the CD
+  block, so every later code in the preset was written at a wrong address
+  (on 06J906026AF: 20 calibration bytes around 0x50000). The block is now
+  located once in the unmodified image.
+- The structural fallback used when the signature is missing is removed: across
+  the FlashDaten archive it returned the start of its search window (0x50000)
+  on nearly every file without the signature.
+- The diesel (EDC17) CD lookup is no longer used on files identified as petrol
+  (on 07K906055M it matched an unrelated run of 0x01 bytes).
+
+### Fixed: Export ignored other screens' edits
+- Tune, DTC and the Map Editor now edit the engine's shared working image
+  instead of private copies, so Export (and every screen's Save) includes all
+  changes. DTC presets and Restore All undo only the DTC tab's own edits.
+- Tune's standalone presets run on the stock image and transplant their
+  changes, like the calibration setters, so re-applying doesn't compound.
+
 ## v0.8.2 (2026-12-01)
 
 ### Docs: user guide

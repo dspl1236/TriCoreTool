@@ -44,6 +44,8 @@ SPEED_OFF = 0x06318A      # speed limiter value (context fingerprint)
 REV_OFF = 0x066008        # rev limiter value (pattern 2)
 DTC_OFF = 0x070000        # DFC switch block
 AOUV_OFF = 0x030000       # AOUV oil-pressure block
+CD_OFF = 0x0591A6         # MED17.5 CD (diagnostic enable) block, CCZB layout
+CD_LEN = 0x50
 
 
 def make_petrol_binary() -> bytearray:
@@ -73,6 +75,10 @@ def make_petrol_binary() -> bytearray:
         d[DTC_OFF + i] = 0x01 if i % 10 < 6 else 0x00
     # Category enable array: 80 B all ON
     d[DTC_OFF + 0x800:DTC_OFF + 0x850] = b"\x01" * 0x50
+    # CD block: non-zero codes, located by the 16-byte signature at +0x20
+    from tricoretool.preset_engine import _CD_BLOCK_SIGNATURE, _CD_SIG_OFFSET
+    d[CD_OFF:CD_OFF + CD_LEN] = b"\x21" * CD_LEN
+    d[CD_OFF + _CD_SIG_OFFSET:CD_OFF + _CD_SIG_OFFSET + 16] = _CD_BLOCK_SIGNATURE
 
     d[0x100:0x108] = b"MEDC17.5"
     d[0x200:0x20B] = b"06J906026AF"
@@ -577,10 +583,36 @@ class TestDTCTab:
         load(window, petrol_path, qapp)
         dtc = window.dtc_tab
         assert dtc.cw_table.rowCount() > 0
-        for btn in dtc.cw_patch_buttons.values():
-            assert btn.isEnabled()
-            btn.click()
-        assert len(dialogs.asked) == len(dtc.cw_patch_buttons)
+        # No address is known for the EVAP codeword (CDTKS)
+        evap = dtc.cw_patch_buttons["EVAP_DELETE"]
+        assert not evap.isEnabled()
+        assert "Not available" in evap.toolTip()
+        enabled = [k for k, b in dtc.cw_patch_buttons.items() if b.isEnabled()]
+        assert set(enabled) == {"O2_DELETE", "SAI_DELETE", "EGR_DELETE", "FULL_DECAT"}
+
+        stock = window.engine.original
+        for key in enabled:
+            dtc.cw_patch_buttons[key].click()
+            changed = [i for i in range(len(stock)) if dtc.data[i] != stock[i]]
+            assert changed, key
+            # Only CD-block bytes, never the DFC table or enable array
+            assert all(CD_OFF <= i < CD_OFF + CD_LEN for i in changed), key
+        assert len(dialogs.asked) == len(enabled)
+        # Additive: EGR (CDAGR @ +0x01) is still off after the later buttons
+        assert dtc.data[CD_OFF + 0x01] == 0x00
+
+    def test_emissions_off_touches_only_emissions_switches(self, window, petrol_path,
+                                                           dialogs, qapp):
+        load(window, petrol_path, qapp)
+        dtc = window.dtc_tab
+        dtc.preset_buttons["emissions_off"].click()
+        stock = window.engine.original
+        changed = [i for i in range(len(stock)) if dtc.data[i] != stock[i]]
+        assert changed
+        assert all(CD_OFF <= i < CD_OFF + CD_LEN for i in changed)
+        # The DFC table and category enable array are untouched
+        assert dtc.data[DTC_OFF:DTC_OFF + 0x850] == stock[DTC_OFF:DTC_OFF + 0x850]
+        assert "Emissions off:" in dtc.log.toPlainText()
 
     def test_toggle_disable_all_restore(self, window, petrol_path, qapp):
         load(window, petrol_path, qapp)
@@ -717,6 +749,55 @@ class TestExportTab:
         e.refresh()
         assert "1 regions" in e.binary_info.text()
 
+    def test_exports_include_edits_from_every_screen(self, window, petrol_path,
+                                                    dialogs, tmp_path, qapp):
+        load(window, petrol_path, qapp)
+        stock = window.engine.original
+
+        cal = window.cal_tab
+        cal.cs_check.setChecked(False)
+        cal.inputs["speed"][1].setText("250")
+        dialogs.save_paths = []                      # cancel Tune's own save
+        cal.apply_btn.click()
+
+        dtc = window.dtc_tab
+        dtc.preset_buttons["all_off"].click()
+        dfc_after = bytes(window.engine.data[DTC_OFF:DTC_OFF + 400])
+        assert dfc_after != stock[DTC_OFF:DTC_OFF + 400]
+
+        window.mode_btn.click()
+        ed = window.map_editor
+        busy = [(SPEED_OFF, 2), (DTC_OFF, 0x850), (CD_OFF, CD_LEN)]
+        for row in range(ed.map_list.rowCount()):    # a map no other tab edits
+            select_map(ed, row)
+            m_off, m_size, m_elem = ed._current_map
+            if all(m_off + m_size <= o or o + n <= m_off for o, n in busy):
+                break
+        else:
+            pytest.fail("no free map in the synthetic image")
+        ed.data_grid.item(0, 0).setText("77")
+
+        # A later DTC preset and Restore All only undo the DTC tab's own edits
+        dtc.preset_buttons["emissions_off"].click()
+        assert bytes(window.engine.data[DTC_OFF:DTC_OFF + 400]) == stock[DTC_OFF:DTC_OFF + 400]
+        assert struct.unpack_from("<H", window.engine.data, SPEED_OFF)[0] == 25000
+        dtc.restore_btn.click()
+        assert struct.unpack_from("<H", window.engine.data, SPEED_OFF)[0] == 25000
+        dtc.preset_buttons["all_off"].click()
+
+        # Switching to Export refreshes its summary
+        window.tabs.setCurrentWidget(window.export_tab)
+        assert "regions" in window.export_tab.binary_info.text()
+
+        out = tmp_path / "all.bin"
+        dialogs.save_paths = [str(out)]
+        window.export_tab._save_binary()
+        saved = out.read_bytes()
+        assert struct.unpack_from("<H", saved, SPEED_OFF)[0] == 25000
+        assert saved[DTC_OFF:DTC_OFF + 400] == dfc_after
+        fmt = "<H" if m_elem == 2 else "<B"
+        assert struct.unpack_from(fmt, saved, m_off)[0] == 77
+
     def test_load_alternative(self, window, petrol_path, diesel_path, dialogs, qapp):
         load(window, petrol_path, qapp)
         dialogs.open_paths = [str(diesel_path)]
@@ -793,8 +874,9 @@ class TestMapEditor:
         ed.data_grid.item(0, 0).setText("1234")
         assert struct.unpack_from("<H" if elem == 2 else "<B", ed.data, offset)[0] == (
             1234 if elem == 2 else 255)
-        # Known isolation (see README): editor edits don't touch engine.data
-        assert bytes(window.engine.data) == bytes(window.engine.original)
+        # Editor edits go into the shared working image (seen by Export)
+        assert ed.data is window.engine.data
+        assert bytes(window.engine.data) != bytes(window.engine.original)
 
         ed.data_grid.item(0, 0).setText("not a number")   # ignored, no crash
 

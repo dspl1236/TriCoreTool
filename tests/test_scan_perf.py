@@ -60,40 +60,17 @@ class TestScanCache:
         assert time.perf_counter() - t < 0.1
 
 
-def _find_cd_block_reference(data):
-    """The original O(77n) fallback, kept to check the sliding-window rewrite."""
-    pos = data.find(preset_engine._CD_BLOCK_SIGNATURE)
-    if pos >= 0:
-        return pos - preset_engine._CD_SIG_OFFSET
-    for s in range(0x050000, min(len(data), 0x070000)):
-        cand = data[s:s + 77]
-        if len(cand) < 77:
-            break
-        nz = sum(1 for b in cand if b > 0)
-        if 40 <= nz <= 75 and 0 < cand[0x28] < 200 and cand[0x01] > 0:
-            return s
-    return None
+class TestFindCdBlock:
 
-
-class TestFindCdBlockFallback:
-
-    @pytest.mark.parametrize("seed", range(6))
-    def test_matches_reference(self, seed):
-        rng = random.Random(seed)
-        size = rng.choice([0x050040, 0x060000, 0x080000, 0x100000])
-        data = bytearray(size)
-        # Sparse non-zero noise, plus (sometimes) one dense CD-like window.
-        for _ in range(size // 400):
-            data[rng.randrange(size)] = rng.randrange(1, 256)
-        if seed % 2 and size > 0x060100:
-            at = rng.randrange(0x050000, 0x060000)
-            for i in range(77):
-                data[at + i] = rng.randrange(0, 4) and rng.randrange(1, 150)
-        data = bytes(data)
-        assert preset_engine._find_cd_block(data) == _find_cd_block_reference(data)
+    def test_no_signature_means_not_found(self):
+        # The old structural fallback "found" a block at 0x50000 on almost any
+        # file; without the signature the block must be reported as unknown.
+        rng = random.Random(1)
+        data = bytes(rng.randrange(0, 200) for _ in range(0x080000))
+        assert preset_engine._find_cd_block(data) is None
 
     def test_short_and_signature(self):
-        assert preset_engine._find_cd_block(b"\x00" * 100) is None
+        assert preset_engine._find_cd_block(bytes(100)) is None
         sig = preset_engine._CD_BLOCK_SIGNATURE
         data = bytes(0x1000) + sig + bytes(0x1000)
         assert preset_engine._find_cd_block(data) == 0x1000 - preset_engine._CD_SIG_OFFSET

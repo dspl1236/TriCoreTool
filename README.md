@@ -43,7 +43,7 @@ python -m tricoretool --help    # CLI
 |---|-------|---------|--------------|
 | 1 | DTC ALL_OFF | `dtc --preset ALL_OFF` | Zero every DFC switch in every detected block |
 | 2 | DTC SWAP_KIT | `dtc --preset SWAP_KIT` | ALL_OFF + enable blocks — for engine/chassis swaps |
-| 3 | DTC EMISSIONS_OFF | `dtc --preset EMISSIONS_OFF` | Disable category enable blocks only (not limited to emissions categories — see the [User Guide](docs/user-guide.md#dtc-fault-codes)) |
+| 3 | DTC EMISSIONS_OFF | `dtc --preset EMISSIONS_OFF` | Disable the cat/O2/EGR/SAI/EVAP/exhaust-temp monitors only (files with the MED17.5 CD block pattern — see the [User Guide](docs/user-guide.md#dtc-fault-codes)) |
 | 4 | Speed Limiter | `cal --speed 280` | Set VMAX via context fingerprint (any km/h) |
 | 5 | Rev Limiter | `cal --rev 7500` | Set rev limit via context fingerprint (any RPM) |
 | 6 | Torque Request | `cal --torque 420` | Set the WOT column of the MDFUE torque request map |

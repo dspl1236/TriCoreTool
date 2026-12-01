@@ -121,7 +121,10 @@ def apply_preset(data: bytearray, preset: StandalonePreset,
         "primary_dtc": _primary_dtc,
         # EDC17 CD block start from the unmodified snapshot: mutations made
         # by earlier params destroy the 0x01 run it depends on.
-        "edc17_cd": _find_edc17_cd_block,
+        "edc17_cd": find_edc17_cd_block_if_diesel,
+        # MED17 CD block start, likewise from the snapshot: disabling CDKAT
+        # zeroes a byte inside the signature that locates the block.
+        "cd_block": _find_cd_block,
     }
 
     for pp in preset.params:
@@ -138,11 +141,13 @@ def apply_preset(data: bytearray, preset: StandalonePreset,
                                       scan("ign"), raise_factor)
 
         elif pp.action == PresetAction.DISABLE_CD:
-            patch = _apply_disable_cd(data, pp, scan("primary_dtc"), scan("edc17_cd"))
+            patch = _apply_disable_cd(data, pp, scan("primary_dtc"), scan("edc17_cd"),
+                                      cd_block_start=scan("cd_block"))
 
         elif pp.action == PresetAction.DISABLE_CW:
             patch = _apply_disable_cw(data, pp, primary_dtc=scan("primary_dtc"),
-                                       edc17_cd_start=scan("edc17_cd"))
+                                       edc17_cd_start=scan("edc17_cd"),
+                                       cd_block_start=scan("cd_block"))
             if not patch.success:
                 result.skipped += 1
 
@@ -348,8 +353,12 @@ def _apply_copy_map(data: bytearray, pp, torque_hits) -> PatchResult:
     )
 
 
+_UNSET = object()
+
+
 def _apply_disable_cd(data: bytearray, pp, primary_dtc,
-                      edc17_cd_start: int | None = None) -> PatchResult:
+                      edc17_cd_start=_UNSET,
+                      cd_block_start=_UNSET) -> PatchResult:
     """Disable a diagnostic code by zeroing its DFC switch.
 
     Strategy A (MED17 gasoline): Find CD block via 16-byte CCZB signature,
@@ -358,8 +367,15 @@ def _apply_disable_cd(data: bytearray, pp, primary_dtc,
     Strategy B (EDC17 diesel): Use EDC17_CD_OFFSETS relative table against
     the structural CD block found by find_dtc_blocks().  Works for DPF/SCR/
     NOx params that are not in the CCZB DAMOS profile.
+
+    Pass ``cd_block_start`` (from ``_find_cd_block`` on the unmodified
+    image) when disabling several codes: zeroing CDKAT breaks the signature,
+    so searching the partly patched data finds nothing for later codes.
     """
     from tricoretool.damos_db import DAMOS_CCZB, EDC17_CD_OFFSETS
+
+    if edc17_cd_start is _UNSET:
+        edc17_cd_start = find_edc17_cd_block_if_diesel(bytes(data))
 
     # Reference: CCZB CD block starts at 0x0591A6
     CCZB_CD_START = 0x0591A6
@@ -369,7 +385,8 @@ def _apply_disable_cd(data: bytearray, pp, primary_dtc,
     if damos_addr:
         # --- Strategy A: MED17 / CCZB DAMOS path ---
         cd_rel_offset = damos_addr - CCZB_CD_START
-        cd_block_start = _find_cd_block(bytes(data))
+        if cd_block_start is _UNSET:
+            cd_block_start = _find_cd_block(bytes(data))
         if cd_block_start is None:
             # Strategy A failed — fall through to B if param has EDC17 offset
             # and an EDC17 CD block was found (handles shared EGR names).
@@ -383,8 +400,6 @@ def _apply_disable_cd(data: bytearray, pp, primary_dtc,
                 )
     elif pp.name in EDC17_CD_OFFSETS:
         # --- Strategy B: EDC17 diesel path ---
-        if edc17_cd_start is None:
-            edc17_cd_start = _find_edc17_cd_block(bytes(data))
         if edc17_cd_start is None:
             return PatchResult(
                 param_name=pp.name, action=pp.action, success=False,
@@ -431,6 +446,25 @@ _CD_BLOCK_SIGNATURE = bytes.fromhex("1c1a18161405ec06374049535c688080")
 _CD_SIG_OFFSET = 0x20  # Signature sits at this offset into the CD block
 
 
+def find_edc17_cd_block_if_diesel(data: bytes, variant=_UNSET) -> int | None:
+    """``_find_edc17_cd_block``, but None for a file identified as petrol.
+
+    The EDC17 finder only looks for a run of 0x01 bytes, which petrol files
+    also contain (e.g. 07K906055 at 0x0415C8); applying diesel offsets there
+    writes into unrelated calibration. Unidentified files keep the old
+    behaviour. Pass ``variant`` (an ECUVariant or None) if already known;
+    identifying the file takes ~0.2 s.
+    """
+    from tricoretool.identify import identify_rom
+    from tricoretool.variants import FuelType
+
+    if variant is _UNSET:
+        variant = identify_rom(data).variant
+    if variant is not None and variant.fuel_type != FuelType.DIESEL_CR:
+        return None
+    return _find_edc17_cd_block(data)
+
+
 def _find_edc17_cd_block(data: bytes) -> int | None:
     """
     Find the EDC17 CD diagnostic block by scanning for a dense run of 0x01
@@ -466,32 +500,17 @@ def _find_cd_block(data: bytes) -> int | None:
     pos = data.find(_CD_BLOCK_SIGNATURE)
     if pos >= 0:
         return pos - _CD_SIG_OFFSET
-
-    # Fallback: try searching for a shifted version of the signature
-    # (some SW versions may have slightly different values but same structure)
-    # Look for the structural pattern: CDKAT area with plausible values
-    # Window = 77 bytes; the non-zero count is maintained incrementally
-    # (same windows and tests as recounting each one, O(n) instead of O(77n)).
-    WIN = 77
-    start, stop = 0x050000, min(len(data), 0x070000)
-    if start >= stop or start + WIN > len(data):
-        return None
-    nonzero = sum(1 for b in data[start:start + WIN] if b > 0)
-    s = start
-    while True:
-        # Check for a run of small values (0-255) that looks like CD codes;
-        # CDKAT at +0x28 small non-zero, CDAGR at +0x01 non-zero.
-        if 40 <= nonzero <= 75 and 0 < data[s + 0x28] < 200 and data[s + 0x01] > 0:
-            return s
-        s += 1
-        if s >= stop or s + WIN > len(data):
-            return None
-        nonzero += (data[s + WIN - 1] > 0) - (data[s - 1] > 0)
+    # No fallback: a structural search used to stand in here, but across the
+    # FlashDaten archive it returned the start of its search window (0x50000)
+    # on nearly every file without the signature, and patching there corrupts
+    # calibration data. Without the signature the block is unknown.
+    return None
 
 
 def _apply_disable_cw(data: bytearray, pp,
                       primary_dtc=None,
-                      edc17_cd_start: int | None = None) -> PatchResult:
+                      edc17_cd_start=_UNSET,
+                      cd_block_start=_UNSET) -> PatchResult:
     """Disable a CW codeword using signature-based block finding.
 
     Strategy A (MED17/CCZB): CW codes near the CD block use the signature
@@ -507,6 +526,9 @@ def _apply_disable_cw(data: bytearray, pp,
     )
     from tricoretool.scanner import find_cal_range
 
+    if edc17_cd_start is _UNSET:
+        edc17_cd_start = find_edc17_cd_block_if_diesel(bytes(data))
+
     damos_addr = DAMOS_CCZB.cw_codes.get(pp.name)
 
     if damos_addr is not None:
@@ -515,7 +537,8 @@ def _apply_disable_cw(data: bytearray, pp,
         CCZB_CAL_START = 0x040000
 
         if 0x0591A0 <= damos_addr <= 0x059300:
-            cd_block = _find_cd_block(bytes(data))
+            cd_block = (_find_cd_block(bytes(data)) if cd_block_start is _UNSET
+                        else cd_block_start)
             if cd_block is not None:
                 cw_addr = cd_block + (damos_addr - CCZB_CD_START)
             elif pp.name in EDC17_CW_OFFSETS and edc17_cd_start is not None:
@@ -533,8 +556,6 @@ def _apply_disable_cw(data: bytearray, pp,
 
     elif pp.name in EDC17_CW_OFFSETS:
         # --- Strategy B: EDC17 diesel path ---
-        if edc17_cd_start is None:
-            edc17_cd_start = _find_edc17_cd_block(bytes(data))
         if edc17_cd_start is None:
             return PatchResult(
                 param_name=pp.name, action=pp.action, success=False,
