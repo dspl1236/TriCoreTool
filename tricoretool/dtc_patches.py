@@ -265,8 +265,8 @@ SWAP_PRESETS = {
     },
     "EMISSIONS_OFF": {
         "name": "Emissions DTCs Off",
-        "description": "Disable O2/cat/SAI/EVAP/EGR monitoring — keep mechanical DTCs",
-        "function": "dtc_enable_blocks_off",
+        "description": "Disable cat/O2/EGR/SAI/EVAP/exhaust-temp monitors only",
+        "function": "dtc_emissions_off",
     },
     "SWAP_KIT": {
         "name": "Engine Swap Kit",
@@ -344,32 +344,96 @@ class DFCDiff:
 
 
 
-def dtc_emissions_off(data: bytearray, analysis) -> DTCPatchResult:
+# Emissions monitors switched off by "Emissions Off": catalyst, O2 sensors and
+# heaters, EGR, secondary air, EVAP and exhaust temperature. Boost, misfire,
+# knock and other engine-protection monitors are deliberately not included.
+EMISSIONS_CODEWORDS = (
+    "CDKAT", "CDKATF", "CDKATSP",                       # catalyst
+    "CDLSH", "CDLSV", "CDLSVE", "CDLSHV", "CDDYLSH", "CDLASH",  # O2 sensors
+    "CDHSH", "CDHSHE", "CDHSV",                         # O2 heaters
+    "CDAGR", "CDAGRE", "CDAGRS", "CDAGRL", "CDAGRV",    # EGR
+    "CDSAI", "CDSLS", "CDSLSE",                         # secondary air
+    "CDTKS1", "CDTKS2", "CDTKS3", "CDTKS4",             # EVAP
+    "CDATR", "CDATS",                                   # exhaust temperature
+)
+
+
+@dataclass
+class CodewordDisableResult(DTCPatchResult):
+    """DTCPatchResult plus which codewords were located in this file."""
+    disabled: list = field(default_factory=list)       # switched off now
+    already_off: list = field(default_factory=list)    # were already 0
+    not_found: list = field(default_factory=list)      # no address known
+
+
+def dtc_disable_codewords(data: bytearray, names,
+                          label: str = "Codewords",
+                          **variant) -> CodewordDisableResult:
     """
-    Disable only enable blocks (category-level DTC switches).
-    
-    This turns off DTC monitoring categories (emissions, trans, etc)
-    but preserves the primary DFC so individual DTCs can still be
-    re-enabled selectively if needed.
-    
-    Less aggressive than swap_kit — good for cat-delete or
-    exhaust modifications where you want to keep basic diagnostics.
+    Zero the named CD (diagnostic enable) codewords, and nothing else.
+
+    Addresses come from the DAMOS-derived offsets into the CD block, which is
+    located by its signature in the unmodified image (MED17.5), or by the
+    EDC17 block finder on diesel files. A codeword with no known address in
+    this file is reported in ``not_found`` and left alone; if none can be
+    located, the data is not changed and ``success`` is False.
+
+    Pass ``variant=`` (an ECUVariant or None) to skip identifying the file.
     """
-    disabled = 0
-    for block in analysis.enable_blocks:
-        for i in range(block.length):
-            addr = block.address + i
-            if addr < len(data) and data[addr] == 0x01:
-                data[addr] = 0x00
-                disabled += 1
-    
-    return DTCPatchResult(
-        success=True,
-        bytes_changed=disabled,
-        dtcs_disabled=disabled,
-        blocks_modified=len(analysis.enable_blocks),
-        description=f"Emissions-off: {disabled} enable flags cleared across {len(analysis.enable_blocks)} blocks",
+    from .preset_engine import (
+        _apply_disable_cd,
+        _find_cd_block,
+        find_edc17_cd_block_if_diesel,
     )
+    from .standalone_presets import PresetAction, PresetParam
+
+    snapshot = bytes(data)
+    cd_start = _find_cd_block(snapshot)
+    edc17_start = find_edc17_cd_block_if_diesel(snapshot, **variant)
+
+    result = CodewordDisableResult(
+        success=False, bytes_changed=0, dtcs_disabled=0, blocks_modified=0,
+        description="")
+    for name in names:
+        r = _apply_disable_cd(data, PresetParam(name, PresetAction.DISABLE_CD),
+                              None, edc17_start, cd_start)
+        if not r.success:
+            result.not_found.append(name)
+        elif r.old_value == "already disabled":
+            result.already_off.append(name)
+        else:
+            result.disabled.append(name)
+
+    found = len(result.disabled) + len(result.already_off)
+    result.success = found > 0
+    result.bytes_changed = result.dtcs_disabled = len(result.disabled)
+    result.blocks_modified = 1 if result.disabled else 0
+    if not found:
+        result.description = (
+            f"{label}: no diagnostic switch addresses known for this file "
+            "(CD block signature not found) - nothing changed")
+        return result
+
+    result.description = (
+        f"{label}: {len(result.disabled)} monitors disabled"
+        + (f", {len(result.already_off)} already off" if result.already_off else ""))
+    if result.not_found:
+        result.warnings.append(
+            "Not located in this file, left unchanged: "
+            + ", ".join(result.not_found))
+    return result
+
+
+def dtc_emissions_off(data: bytearray, analysis=None) -> CodewordDisableResult:
+    """
+    Disable emissions monitoring only (EMISSIONS_CODEWORDS).
+
+    Earlier versions zeroed every category enable block, which switched off
+    unrelated diagnostics too. This touches only the named emissions
+    switches; ``analysis`` is accepted for call compatibility and unused.
+    """
+    return dtc_disable_codewords(data, EMISSIONS_CODEWORDS, label="Emissions off")
+
 
 def diff_dtc_blocks(stock: bytes, modified: bytes) -> list[DFCDiff]:
     """

@@ -134,8 +134,10 @@ You can click Apply again with different values. Each value is always located in
 **Standalone ECU Presets.** These are named groups of changes for motorsport builds, e.g. *VVT Disable (Fixed Cam Gears)*, *Torque Model Unlimit*, *Boost Limit Raise*, *Force High Oil Pressure*, the emissions deletes, and diesel DPF/AdBlue deletes for EDC17. Hover over a preset for its description and warnings.
 
 1. Tick the presets you want and click **Apply Selected Presets**. A confirmation lists what will change; anything a preset depends on (e.g. Boost Limit Raise needs Torque Model Unlimit) is added automatically.
-2. The changes are made **in memory only**.
-3. To save them, enter at least one value in the top section and click **Apply Calibration Patches**. The presets' changes are saved along with it. See [Known issues](#7-troubleshooting-and-known-issues) if you want presets only.
+2. The changes go into the **working image**, which every screen edits (see [Export](#export-save-everything)).
+3. To save, click **Save Patched Binary** on the Export tab, or enter a value in the top section and click **Apply Calibration Patches**. Either way the presets' changes are included.
+
+Each preset is located in your original file, so applying one twice doesn't raise a map twice.
 
 ### DTC: fault codes
 
@@ -147,17 +149,17 @@ The top cards count the fault-code blocks found and how many switches are on or 
 
 | Preset | What it actually changes in this version |
 |---|---|
-| **Emissions Off** | Turns off every switch in the **category enable blocks** (the small blocks that switch whole groups of checks). **Despite the name, it isn't limited to emissions groups.** The per-fault table is left alone |
+| **Emissions Off** | Turns off only the named emissions monitors: catalyst, O2 sensors and heaters, EGR, secondary air, EVAP and exhaust temperature. Their addresses come from the CD (diagnostic enable) block, which is found by a fixed byte pattern found in some MED17.5 files (about a third of the 06J files tested, and a few 1K0/8J0/8P0). **On a file without it, nothing is changed** and the log says so. Monitors with no known address (e.g. EVAP) are listed in the log and left on. The per-fault table and other diagnostics are left alone |
 | **All DTCs Off** | Turns off every switch in every fault-code block found, enable blocks included |
 | **Engine Swap Kit** | All DTCs Off, then the enable blocks again. In practice the same result as All DTCs Off |
 
-The on-screen descriptions are more specific than the code ("Disable O2/cat/SAI/EVAP monitoring"). If you need only particular checks off, use the **DFC Switch Table** and check the result in **Compare**.
+In v0.8.2 and earlier, Emissions Off turned off every switch in the category enable blocks, not just emissions ones. If you need only particular checks off, use the **DFC Switch Table** and check the result in **Compare**.
 
-The presets are alternatives: each one starts again from your original file, so clicking a second preset replaces the first rather than adding to it.
+The presets are alternatives: each one first undoes this tab's earlier changes, so clicking a second preset replaces the first rather than adding to it. Changes made on other screens are kept.
 
 **Other controls:**
-- **DFC Switch Table:** the individual switches in the main block, with the Bosch name where it's known. Click **Disable** or **Enable** on a row to flip that one switch. **Disable All Shown** turns off every switch in the table, and **Restore All** puts everything back as it was in your original file.
-- **Bosch Codewords:** a reference list of named diagnostic functions. In this version, each button underneath (O2 Delete, SAI, EGR, EVAP, Full Decat) applies the **Emissions Off** preset.
+- **DFC Switch Table:** the individual switches in the main block, with the Bosch name where it's known. Click **Disable** or **Enable** on a row to flip that one switch. **Disable All Shown** turns off every switch in the table, and **Restore All** puts back every byte this tab changed. Changes made on other screens are kept.
+- **Bosch Codewords:** a reference list of named diagnostic functions. Each button underneath (O2 Delete, SAI, EGR, EVAP, Full Decat) turns off its own codewords (hover to see them), adding to the tab's earlier changes. A button is greyed out when none of its codewords has a known address in the loaded file; that's always the case for EVAP so far. The log lists any codewords it couldn't find. (In v0.8.2 and earlier, every one of these buttons applied Emissions Off.)
 - **Save Patched Binary** saves the result. Leave **Fix checksums after patching** ticked if you'll flash over OBD.
 
 ### IMMO: immobiliser (EEPROM files)
@@ -188,16 +190,16 @@ Use this to see what a tune changed, or to turn a tune into a reusable patch fil
 2. Click **Generate Diff**. Each changed region is listed with its original and new bytes and a guessed type: speed limiter, torque value, diagnostic switch, or a map size matched to known Bosch map sizes.
 3. **Export as JSON Patch** saves the changes as a patch file.
 
-### Export: the loaded file
+### Export: save everything
 
 ![Export tab](images/guide/09-export.png)
 
-**Important:** these buttons work on the file as it was **loaded**. Changes made in the Tune, DTC and Map Editor screens are saved by those screens' own buttons and do **not** appear here. To export an edited file, load the file you saved.
+These buttons work on the **working image**: the loaded file plus every change made on the Tune, DTC and Map Editor screens and in Patch Mode. The line under **Flash Package** shows how many bytes are currently changed. Each screen's own Save button saves the same image. (In v0.8.2 and earlier, each screen kept its own copy and Export saw none of their changes.)
 
 | Button | What it does |
 |---|---|
-| Save Patched Binary | Saves the loaded flash image as `.bin`. For an `.sgo`/`.frf`, that's the unpacked image |
-| Export JSON Patch / Diff Report | Lists the differences from the original as loaded |
+| Save Patched Binary | Saves the working image as `.bin`. For an `.sgo`/`.frf`, that's the unpacked image with your changes |
+| Export JSON Patch / Diff Report | Lists every difference between the working image and the original as loaded |
 | Verify Checksums | Reports how many checksum blocks are valid |
 | Fix & Save Corrected | Corrects checksums, then saves |
 | Export Flash-Ready Binary | Corrects checksums, saves, and writes a `.report.txt` next to the file |
@@ -220,7 +222,7 @@ Click **Switch to Map Editor** at the top right.
 3. **Edit a value.** Double-click a cell and type a whole number in the raw units shown. Values are capped to what fits (0–65535 for 16-bit). Anything that isn't a number is ignored.
 4. **Save.** **Save Changes** writes the whole flash image, including your edits, to a new file.
 
-The Map Editor keeps its **own copy** of the data. Its edits don't appear in Patch Mode, and changes made in Patch Mode don't appear here.
+The Map Editor edits the same working image as the other screens, so its changes are included when you save from Export or any other screen, and changes made elsewhere show up here.
 
 ---
 
@@ -242,11 +244,11 @@ If the file matches a confirmed profile, the Identify report also lists ready-ma
 
 ### Combine changes from different screens
 
-The screens don't share edits, so chain them through files:
+All screens edit the same working image, so make your changes in any order:
 
-1. Make the first set of changes (e.g. Tune) and save.
-2. **Load that saved file** and make the next set (e.g. DTC), then save again.
-3. **Compare** the final file against your original to review everything that changed.
+1. Make the changes on each screen (e.g. Tune values, a DTC preset, a map edit). You don't need to save in between.
+2. Open **Export** and click **Save Patched Binary**, or **Export Flash-Ready Binary** if you'll flash over OBD.
+3. **Compare** the saved file against your original to review everything that changed.
 
 ### Work out what a tune changed
 
@@ -306,7 +308,7 @@ python -m tricoretool dtc FILE                         # summary of fault-code b
 python -m tricoretool dtc FILE --show-switches --max-show 50
 python -m tricoretool dtc FILE --preset ALL_OFF --fix-checksums -o out.bin
 #   writes nothing if the preset finds nothing to change (e.g. EMISSIONS_OFF on a
-#   file with no enable blocks)
+#   file without the CD block pattern)
 #   presets: EMISSIONS_OFF, ALL_OFF, SWAP_KIT (see section 3, DTC, for what each really changes)
 python -m tricoretool dtc FILE --diff OTHER.bin        # compare fault-code blocks with another file
 ```
@@ -379,7 +381,11 @@ The `.exe` has no console. Install from source for the command line.
 
 **Saving standalone presets on their own (no Tune values)**
 
-Not possible from the desktop app in this version: **Apply Calibration Patches** only saves if at least one Tune value is entered. Either enter one (e.g. your current speed limit), or use `python -m tricoretool preset FILE --apply ... -o out.bin`.
+**Apply Calibration Patches** only saves if at least one Tune value is entered. Apply the presets, then save from the Export tab instead.
+
+**Emissions Off or Emissions Race changes nothing**
+
+The file doesn't contain the byte pattern used to find the CD block, so the addresses of the emissions switches aren't known for it. Nothing is changed, rather than guessing. Use the DFC Switch Table, or the Map Editor if you know the addresses for your software version.
 
 **Layout quirks**
 

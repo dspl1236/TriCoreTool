@@ -893,7 +893,6 @@ class CalibrationTab(QWidget):
     def __init__(self, engine: PatchEngine):
         super().__init__()
         self.engine = engine
-        self.data = None
         self.file_path = None
 
         layout = QVBoxLayout(self)
@@ -1012,13 +1011,18 @@ class CalibrationTab(QWidget):
         layout.addWidget(self.log)
         layout.addStretch()
 
+    # Every editing screen works on the engine's one working image, so the
+    # Export tab (and each screen's own Save) sees the edits made everywhere.
+    @property
+    def data(self):
+        return self.engine.data
+
     def refresh(self):
         """Scan the loaded binary and populate detected values."""
         import struct as _struct
         if not self.engine.data:
             return
 
-        self.data = bytearray(self.engine.data)
         self.file_path = self.engine.file_path
 
         # Check TriCore (reuse the load-time identification if unmodified)
@@ -1133,15 +1137,22 @@ class CalibrationTab(QWidget):
         self.log.clear()
         self.log.append(f"Applying {len(selected)} presets...\n")
 
+        # Like the calibration setters: run each preset on a stock copy and
+        # transplant only the bytes it changed, so presets find their targets
+        # even after other screens' edits, and re-applying doesn't compound.
+        stock = self.engine.original
         for key in selected:
             preset = PRESETS[key]
-            result = apply_preset(self.data, preset)
+            scratch = bytearray(stock)
+            result = apply_preset(scratch, preset)
+            for r in diff_binaries(stock, scratch, min_gap=1):
+                self.data[r.offset:r.offset + r.length] = r.modified
             self.log.append(format_apply_result(result))
             self.log.append("")
 
         self.log.append(
-            "Done. Changes are in memory — use 'Apply Calibration Patches' "
-            "to save, or the DTC tab for diagnostic code changes."
+            "Done. Changes are in the working image — save it here with "
+            "'Apply Calibration Patches' or from the Export tab."
         )
 
     def _on_apply(self):
@@ -1375,7 +1386,10 @@ class DTCTab(QWidget):
     def __init__(self, engine: PatchEngine):
         super().__init__()
         self.engine = engine
-        self.data = None
+        # Offsets this tab has changed in the shared working image, so
+        # presets and Restore All can undo DTC edits without touching edits
+        # made on other screens.
+        self._touched: set[int] = set()
         self.file_path = None
         self.analysis = None
 
@@ -1405,7 +1419,7 @@ class DTCTab(QWidget):
         self.preset_buttons = {}
         presets = [
             ("emissions_off", "Emissions Off",
-             "Disable O2/cat/SAI/EVAP monitoring.\n"
+             "Disable cat/O2/EGR/SAI/EVAP monitors only.\n"
              "For: cat delete, exhaust mods, decat."),
             ("all_off", "All DTCs Off",
              "Disable ALL diagnostic monitoring.\n"
@@ -1417,8 +1431,10 @@ class DTCTab(QWidget):
 
         tooltips = {
             "emissions_off": (
-                "Disables emissions-related diagnostic monitoring only.\n"
-                "Mechanical and sensor DTCs remain active.\n"
+                "Disables the named emissions monitors only: catalyst, O2\n"
+                "sensors and heaters, EGR, secondary air, EVAP, exhaust temp.\n"
+                "Other diagnostics stay active. Needs the CD block signature\n"
+                "(some MED17.5 files); otherwise nothing is changed.\n"
                 "Use after removing catalytic converters or O2 sensors.\n"
                 "Illegal for road use in most jurisdictions."
             ),
@@ -1529,16 +1545,9 @@ class DTCTab(QWidget):
             self.cw_patch_buttons[key] = btn
             cw_btn_row.addWidget(btn)
 
-        self.cw_patch_buttons["O2_DELETE"].clicked.connect(
-            lambda: self._apply_preset("emissions_off"))
-        self.cw_patch_buttons["SAI_DELETE"].clicked.connect(
-            lambda: self._apply_preset("emissions_off"))
-        self.cw_patch_buttons["EGR_DELETE"].clicked.connect(
-            lambda: self._apply_preset("emissions_off"))
-        self.cw_patch_buttons["EVAP_DELETE"].clicked.connect(
-            lambda: self._apply_preset("emissions_off"))
-        self.cw_patch_buttons["FULL_DECAT"].clicked.connect(
-            lambda: self._apply_preset("emissions_off"))
+        for key, btn in self.cw_patch_buttons.items():
+            btn.clicked.connect(
+                lambda checked, k=key: self._apply_codeword_patch(k))
 
         cw_layout.addLayout(cw_btn_row)
         layout.addWidget(cw_group)
@@ -1562,12 +1571,39 @@ class DTCTab(QWidget):
         layout.addWidget(self.log)
         layout.addStretch()
 
+    # Every editing screen works on the engine's one working image, so the
+    # Export tab (and each screen's own Save) sees the edits made everywhere.
+    @property
+    def data(self):
+        return self.engine.data
+
+    def _undo_own_edits(self):
+        """Put back the stock bytes at every offset this tab changed."""
+        orig = self.engine.original
+        for off in self._touched:
+            self.data[off] = orig[off]
+        self._touched.clear()
+
+    def _apply_on_stock(self, func):
+        """Run ``func(data)`` on a stock copy; transplant only what it changed.
+
+        Running on stock means the DTC/CD finders see the unmodified image
+        (and the CD signature intact), whatever other screens have done.
+        """
+        stock = self.engine.original
+        scratch = bytearray(stock)
+        result = func(scratch)
+        for r in diff_binaries(stock, scratch, min_gap=1):
+            self.data[r.offset:r.offset + r.length] = r.modified
+            self._touched.update(range(r.offset, r.offset + r.length))
+        return result
+
     def refresh(self):
         """Scan the loaded binary for DTC blocks."""
         if not self.engine.data:
             return
 
-        self.data = bytearray(self.engine.data)
+        self._touched = set()
         self.file_path = self.engine.file_path
 
         from tricoretool.dtc_patches import classify_dtc_blocks
@@ -1704,6 +1740,7 @@ class DTCTab(QWidget):
         current = self.data[addr]
         new_val = 0x00 if current == 0x01 else 0x01
         self.data[addr] = new_val
+        self._touched.add(addr)
 
         state_text = "ON" if new_val == 0x01 else "OFF"
         color = COLORS["green"] if new_val == 0x01 else COLORS["red"]
@@ -1788,13 +1825,12 @@ class DTCTab(QWidget):
         )
 
         try:
-            # Presets are alternatives, so each starts from the stock image.
-            # Use the engine's unpacked original, not self.file_path — for
-            # .sgo/.frf the file on disk is the container, not the flash.
-            if self.engine.original is not None:
-                self.data = bytearray(self.engine.original)
-
-            self.analysis = classify_dtc_blocks(bytes(self.data))
+            # Presets are alternatives: undo this tab's earlier DTC edits and
+            # run the preset on the stock image (the engine's unpacked
+            # original — for .sgo/.frf the file on disk is the container).
+            # Edits made on other screens are kept.
+            self._undo_own_edits()
+            stock_analysis = classify_dtc_blocks(self.engine.original)
 
             preset_map = {
                 "emissions_off": dtc_emissions_off,
@@ -1803,7 +1839,7 @@ class DTCTab(QWidget):
             }
 
             func = preset_map[preset]
-            result = func(self.data, self.analysis)
+            result = self._apply_on_stock(lambda d: func(d, stock_analysis))
 
             self.log.append(f"\n{'='*50}")
             self.log.append(f"Preset: {info['name']}")
@@ -1835,6 +1871,35 @@ class DTCTab(QWidget):
                 f"The binary may be partially modified. Use 'Restore All' to revert.",
             )
 
+    def _apply_codeword_patch(self, key: str):
+        """Disable one Cross-ECU codeword group (adds to earlier DTC edits)."""
+        from PyQt5.QtWidgets import QMessageBox
+
+        from tricoretool.codewords import CROSS_PATCHES
+        from tricoretool.dtc_patches import classify_dtc_blocks, dtc_disable_codewords
+
+        patch = CROSS_PATCHES[key]
+        reply = QMessageBox.warning(
+            self,
+            f"Confirm: {patch.name}",
+            f"{patch.description}\n\nCodewords: {', '.join(patch.codewords)}\n\n"
+            "This modification is illegal for road use in most jurisdictions.\n\n"
+            "Do you want to proceed?",
+            QMessageBox.Yes | QMessageBox.No,
+            QMessageBox.No,
+        )
+        if reply != QMessageBox.Yes:
+            self.log.append(f"'{patch.name}' cancelled by user.")
+            return
+
+        result = self._apply_on_stock(
+            lambda d: dtc_disable_codewords(d, patch.codewords, label=patch.name))
+        self.log.append(f"{'✓' if result.success else '✗'} {result.description}")
+        for w in result.warnings:
+            self.log.append(f"  ⚠ {w}")
+        self.analysis = classify_dtc_blocks(bytes(self.data))
+        self._populate_table()
+
     def _disable_all_shown(self):
         """Disable all switches currently shown in the table."""
         block = self.analysis.primary_block if self.analysis else None
@@ -1846,6 +1911,7 @@ class DTCTab(QWidget):
             addr = block.address + i
             if addr < len(self.data) and self.data[addr] == 0x01:
                 self.data[addr] = 0x00
+                self._touched.add(addr)
                 count += 1
 
         self.log.append(f"Disabled {count} switches in primary DFC block")
@@ -1854,13 +1920,15 @@ class DTCTab(QWidget):
         self._populate_table()
 
     def _restore_all(self):
-        """Restore all switches to the stock (unpacked) image."""
+        """Undo every DTC edit made on this tab (other screens' edits stay)."""
         if self.engine.original is not None:
-            self.data = bytearray(self.engine.original)
+            n = len(self._touched)
+            self._undo_own_edits()
             from tricoretool.dtc_patches import classify_dtc_blocks
             self.analysis = classify_dtc_blocks(bytes(self.data))
             self._populate_table()
-            self.log.append("Restored all DTC switches from original file")
+            self.log.append(f"Restored {n} DTC bytes to stock "
+                            "(edits from other screens kept)")
 
     def _save(self):
         """Save patched binary with optional checksum correction."""
@@ -1907,9 +1975,24 @@ class DTCTab(QWidget):
             patch_item.setFont(QFont("Consolas", 10))
             self.cw_table.setItem(i, 3, patch_item)
 
-        # Enable codeword patch buttons
-        for btn in self.cw_patch_buttons.values():
-            btn.setEnabled(True)
+        # Enable a codeword patch button only if at least one of its
+        # codewords can be located in this file (dry run on a stock copy).
+        from tricoretool.codewords import CROSS_PATCHES
+        from tricoretool.dtc_patches import dtc_disable_codewords
+        info = self.engine.rom_info
+        variant = info.variant if info is not None else None
+        for key, btn in self.cw_patch_buttons.items():
+            names = CROSS_PATCHES[key].codewords
+            dry = dtc_disable_codewords(bytearray(self.engine.original), names,
+                                        variant=variant)
+            btn.setEnabled(dry.success)
+            base = btn.toolTip().split("\n\n⚠")[0]
+            if not dry.success:
+                base += ("\n\n⚠ Not available: no address known for these "
+                         "codewords in this file.")
+            elif dry.not_found:
+                base += "\n\n⚠ Not located in this file: " + ", ".join(dry.not_found)
+            btn.setToolTip(base)
 
 
 # =============================================================================
@@ -2801,7 +2884,6 @@ class MapEditorWidget(QWidget):
     def __init__(self, engine: PatchEngine):
         super().__init__()
         self.engine = engine
-        self.data = None
         self._current_map = None
 
         layout = QHBoxLayout(self)
@@ -2897,6 +2979,12 @@ class MapEditorWidget(QWidget):
 
         self._editing = False  # Prevent recursive itemChanged
 
+    # Every editing screen works on the engine's one working image, so the
+    # Export tab (and each screen's own Save) sees the edits made everywhere.
+    @property
+    def data(self):
+        return self.engine.data
+
     def refresh(self):
         """Populate map list from scanner results."""
 
@@ -2904,7 +2992,6 @@ class MapEditorWidget(QWidget):
         if not self.engine.data:
             return
 
-        self.data = bytearray(self.engine.data)
         data = bytes(self.data)
         mono = QFont("Consolas", 10)
 
@@ -3226,6 +3313,7 @@ class TriCoreToolWindow(QMainWindow):
         self.tabs.addTab(self.patch_tab, "⚡  Scanner")
         self.tabs.addTab(self.compare_tab, "⇄  Compare")
         self.tabs.addTab(self.export_tab, "↗  Export")
+        self.tabs.currentChanged.connect(self._on_tab_changed)
         self.tabs.addTab(self.log_tab, "▤  Log")
 
         patch_layout.addWidget(self.tabs, 1)
@@ -3273,6 +3361,11 @@ class TriCoreToolWindow(QMainWindow):
                 f"color: {COLORS['blue']}; font-weight: bold; "
                 f"font-size: 11px; letter-spacing: 1px;")
             self.mode_btn.setText("  Switch to Map Editor  ")
+
+    def _on_tab_changed(self, _index: int):
+        # Export summarises the working image, which other tabs edit.
+        if self.tabs.currentWidget() is self.export_tab:
+            self.export_tab.refresh()
 
     def _on_file_loaded(self, path: str):
         self.sidebar.update_info(self.engine)

@@ -408,7 +408,7 @@ def cmd_dtc(args):
         classify_dtc_blocks,
         diff_dtc_blocks,
         dtc_all_off,
-        dtc_enable_blocks_off,
+        dtc_emissions_off,
         dtc_swap_kit,
     )
     from tricoretool.patch_engine import PatchEngine
@@ -458,7 +458,7 @@ def cmd_dtc(args):
         if preset_name == "ALL_OFF":
             result = dtc_all_off(engine.data, analysis)
         elif preset_name == "EMISSIONS_OFF":
-            result = dtc_enable_blocks_off(engine.data, analysis)
+            result = dtc_emissions_off(engine.data)
         elif preset_name in ("SWAP_KIT", "SWAP"):
             result = dtc_swap_kit(engine.data, analysis)
         else:
