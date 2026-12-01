@@ -7,6 +7,8 @@
 
 **Bosch MED17 / ME17 / EDC17 TriCore ECU swiss army knife.**
 
+📖 **New here? Start with the [User Guide](docs/user-guide.md)**: installing, every screen of the desktop app, common jobs, checksums and the command line.
+
 [![CI](https://github.com/dspl1236/TriCoreTool/actions/workflows/ci.yml/badge.svg)](https://github.com/dspl1236/TriCoreTool/actions)
 [![Download](https://img.shields.io/badge/Download-Windows%20EXE-blue)](https://github.com/dspl1236/TriCoreTool/releases/latest)
 
@@ -39,15 +41,15 @@ python -m tricoretool --help    # CLI
 
 | # | Patch | Command | What It Does |
 |---|-------|---------|--------------|
-| 1 | DTC ALL_OFF | `dtc --preset ALL_OFF` | Zero all DTC enable flags |
-| 2 | DTC SWAP_KIT | `dtc --preset SWAP_KIT` | Disable all DTCs for engine/chassis swaps |
-| 3 | DTC EMISSIONS_OFF | `dtc --preset EMISSIONS_OFF` | Disable category-level DTC switches only |
-| 4 | DTC ENABLE_OFF | `dtc --preset ENABLE_OFF` | Disable enable blocks only |
-| 5 | Speed Limiter | `patch VMAX_280` | Set VMAX via context fingerprint (any km/h) |
-| 6 | Rev Limiter | `patch REV_7500` | Set rev limit via context fingerprint (any RPM) |
-| 7 | Torque Request | `patch TRQ_420` | Set WOT torque limit — MDFUE map (Stage 1 tune) |
-| 8 | Boost Target | `patch BOOST_2800` | Scale boost request map (KF_LDRSOLL) |
-| 9 | Checksum Fix | `checksum --fix` | Repair CRC32 + RSA checksums for OBD flash |
+| 1 | DTC ALL_OFF | `dtc --preset ALL_OFF` | Zero every DFC switch in every detected block |
+| 2 | DTC SWAP_KIT | `dtc --preset SWAP_KIT` | ALL_OFF + enable blocks — for engine/chassis swaps |
+| 3 | DTC EMISSIONS_OFF | `dtc --preset EMISSIONS_OFF` | Disable category enable blocks only (not limited to emissions categories — see the [User Guide](docs/user-guide.md#dtc-fault-codes)) |
+| 4 | Speed Limiter | `cal --speed 280` | Set VMAX via context fingerprint (any km/h) |
+| 5 | Rev Limiter | `cal --rev 7500` | Set rev limit via context fingerprint (any RPM) |
+| 6 | Torque Request | `cal --torque 420` | Set the WOT column of the MDFUE torque request map |
+| 7 | Boost Target | `cal --boost 2800` | Scale boost request map (KF_LDRSOLL) to a new peak |
+| 8 | Profile patch sets | `patch FILE --list` | Named sets for confirmed SW versions (e.g. `VMAX_275`) |
+| 9 | Checksum Fix | `checksum --fix` | Repair CRC32 + RSA checksums for OBD flash (needs [medc17-checksum-tool](docs/user-guide.md#optional-checksum-correction)) |
 
 ### Standalone ECU Presets (8 — factory-to-standalone conversion)
 
@@ -107,35 +109,35 @@ Covers Simos18 / MED17.1.62 / MED17.5 ECUs. Key and algorithm from [bri3d/VW_Fla
 
 ```bash
 # Identify a binary (BIN, MPC, or SGO)
-tricoretool identify firmware.sgo
+python -m tricoretool identify firmware.sgo
 
-# Extract SGO to raw BIN
-tricoretool sgo-extract firmware.sgo
-tricoretool sgo-extract FlashDaten_folder/ --identify   # batch mode
+# Extract SGO to raw BIN (most commands also accept .sgo/.frf directly)
+python -m tricoretool sgo-extract firmware.sgo
+python -m tricoretool sgo-extract FlashDaten_folder/ --identify   # batch mode
 
 # Scan for speed/rev/torque limiters + DTC blocks
-tricoretool scan firmware.bin
+python -m tricoretool scan firmware.bin
 
 # Calibration patches — Stage 1 tune in one command
-tricoretool cal firmware.bin --speed 280 --rev 7500 --torque 420 \
+python -m tricoretool cal firmware.bin --speed 280 --rev 7500 --torque 420 \
     --boost 2800 --fix-checksums -o patched.bin
 
 # DTC swap kit (disable all diagnostics for engine swap)
-tricoretool dtc firmware.bin --preset SWAP_KIT --fix-checksums -o patched.bin
+python -m tricoretool dtc firmware.bin --preset SWAP_KIT --fix-checksums -o patched.bin
 
 # Verify/fix checksums (required for OBD flash)
-tricoretool checksum dump.MPC --fix -o corrected.bin
+python -m tricoretool checksum dump.MPC --fix -o corrected.bin
 
 # Swap profile — see what's needed for a specific swap
-tricoretool swap --profile B6_TSI_TO_B7_25L
-tricoretool swap --apply B6_TSI_TO_B7_25L firmware.bin -o swap_ready.bin
+python -m tricoretool swap --profile B6_TSI_TO_B7_25L
+python -m tricoretool swap --apply B6_TSI_TO_B7_25L firmware.bin -o swap_ready.bin
 
 # Decrypt FRF files (VW dealer flash containers)
-tricoretool frf-extract firmware.frf -o output_dir/
-tricoretool frf-extract FlashDaten_8S0/ -o ttrs_extracted/   # batch mode
+python -m tricoretool frf-extract firmware.frf -o output_dir/
+python -m tricoretool frf-extract FlashDaten_8S0/ -o ttrs_extracted/   # batch mode
 
 # Diff two binaries
-tricoretool diff stock.MPC tuned.MPC
+python -m tricoretool diff stock.MPC tuned.MPC
 ```
 
 ## Supported ECU Variants
