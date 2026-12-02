@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.8.5 (2026-12-02)
 
 ### Fixed: emissions switches and codewords were written into map data
 - The CD (diagnostic enable) block was located by a 16-byte "signature" that
