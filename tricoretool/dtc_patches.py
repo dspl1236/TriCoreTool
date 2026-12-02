@@ -424,10 +424,15 @@ def dtc_disable_codewords(data: bytearray, names,
     result.description = (
         f"{label}: {len(result.disabled)} monitors disabled"
         + (f", {len(result.already_off)} already off" if result.already_off else ""))
-    if result.not_found:
+    absent = [n for n in result.not_found
+              if cd_start is not None and n in cd_start.missing]
+    unplaced = [n for n in result.not_found if n not in absent]
+    if absent:
         result.warnings.append(
-            "Not located in this file, left unchanged: "
-            + ", ".join(result.not_found))
+            "Not part of this software version: " + ", ".join(absent))
+    if unplaced:
+        result.warnings.append(
+            "Not located in this file, left unchanged: " + ", ".join(unplaced))
     return result
 
 

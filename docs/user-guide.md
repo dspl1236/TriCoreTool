@@ -160,11 +160,26 @@ The presets are alternatives: each one first undoes this tab's earlier changes, 
 
 #### The CD block: which switches can be changed
 
-The emissions switches (CDKAT for the catalyst, CDLSH for the rear O2 sensor, CDTANKL and CDTES for EVAP, ...) are single bytes in one block, in alphabetical order, with the first CW codewords right after it. TriCoreTool finds the block by values that are the same in every software version checked (CDLBK = 7, CDLLR = 3, CDNWS = 2, and the codewords after the block), using the WinOLS DAMOS for the Golf 6 GTI (1K0907115AK, MED17 CB.02.04.04) as the reference.
+The emissions switches (CDKAT for the catalyst, CDLSH for the rear O2 sensor, CDTANKL and CDTES for EVAP, ...) are single bytes in one block, in alphabetical order, with the first CW codewords right after it. TriCoreTool finds the end of the block by values that are the same in every software version checked (CDLBK = 7, CDLLR = 3, CDNWS = 2, and the codewords after the block), using the WinOLS DAMOS for the Golf 6 GTI (1K0907115AK, MED17 CB.02.04.04) as the reference.
 
-- **The last 28 switches of the block (CDLBK to CDWVERAD)** have the same layout everywhere and are always placed. These include the O2 sensor monitors (CDLSF, CDLSH, CDLSV, CDLSVE), secondary air (CDSLS, CDSLSE) and EVAP (CDTANKL, CDTES).
-- **The 49 switches before them** (including CDKAT, CDHSH, CDAGR and CDDMTL) are only placed when the file has exactly the Golf's layout. Other software versions drop one name somewhere in that part, and which one can't be told from the data, so those switches are left alone.
-- Across the FlashDaten archive (757 readable VAG petrol files), the block was found in 177: 18 with the full Golf layout and 159 with only the last 28 placed. In the other 580, no emissions switch is changed.
+Not every software version has all 77 switches of the Golf: some leave out one or two (CDKATF, CDDCV or CDDMTL so far), which moves every switch before the gap by one byte. TriCoreTool works out the exact layout from the engine code in the file:
+
+- The block's start, and so its length, comes from the table of calibration pointers the software uses to reach its data.
+- One function in the software reads every switch of the block, always in the same order. Comparing the offsets it reads with the Golf's order shows which switches this software lacks. The layout is used only if exactly one set of missing switches explains every read.
+
+| Switches | Missing | CDKAT | Examples |
+|---|---|---|---|
+| 77 | none | start + 40 | 06J906021, 1K0907115AQ/AT, 8P0907115BC |
+| 76 | CDKATF | start + 40 | 06J906026DA/DN/EH, 1K0907115AP/AS, 8J0907115AE/BC, 8P0907115BA/BB |
+| 76 | CDDCV | start + 39 | 8P0907115M |
+| 76 | CDDMTL | start + 39 | 06J906027AA/AC |
+| 75 | CDDCV, CDKATF | start + 39 | 06J906026AF family, 8P0907115Q |
+| 75 | CDDMTL, CDKATF | start + 39 | 06J906027AB/Q/R/T |
+
+- In all 177 FlashDaten files where the block was found (59 distinct software versions), the full layout was worked out this way. The WinOLS map pack for 8P0907115BA, which lists every switch address, agrees with it.
+- If the code can't be matched (an unusual software version, or a file that only holds the calibration), only **the last 28 switches (CDLBK to CDWVERAD)** are placed, since their layout is the same everywhere. These include the O2 sensor monitors (CDLSF, CDLSH, CDLSV, CDLSVE), secondary air (CDSLS, CDSLSE) and EVAP (CDTANKL, CDTES). The others are listed in the log and left alone.
+- A switch the software doesn't have is reported as such in the log.
+- In the other 580 readable archive files the block isn't found, and no emissions switch is changed.
 - CW codewords other than CWADRES/CWAGR/CWAGREO have no verified address outside the Golf software, so presets that need them (VVT Disable, Boost Unlimit, Boost Plausibility) skip them and say so.
 - **Save Patched Binary** saves the result. Leave **Fix checksums after patching** ticked if you'll flash over OBD.
 
@@ -385,6 +400,6 @@ That's the desktop app, which has no console. Use `TriCoreTool-cli.exe` from the
 
 **Emissions Off or an emissions preset changes nothing, or leaves the catalyst monitor on**
 
-Either the CD block wasn't found in this file, or the switch is in the part of the block whose layout differs between software versions (CDKAT, the O2 heaters and EGR among them; see [the CD block](#the-cd-block-which-switches-can-be-changed)). Those switches are left alone rather than guessed. The log lists them. Use the Map Editor only if you know the address for your exact software version.
+Either the CD block wasn't found in this file, the switch doesn't exist in this software version, or the software's code couldn't be matched, so only the last 28 switches could be placed (see [the CD block](#the-cd-block-which-switches-can-be-changed)). Switches without a certain address are left alone rather than guessed. The log lists them. Use the Map Editor only if you know the address for your exact software version.
 
 Report problems at [github.com/dspl1236/TriCoreTool/issues](https://github.com/dspl1236/TriCoreTool/issues). Include the part number and software version from the Identify tab, but **don't attach firmware files** to a public issue.
