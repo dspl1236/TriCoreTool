@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.8.6 (2026-12-02)
 
 ### CD block: full layout on every software version found
 - The CD block's start and length now come from the calibration pointer

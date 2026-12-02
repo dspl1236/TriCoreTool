@@ -2,7 +2,7 @@
 
 TriCoreTool reads firmware from Bosch **MED17 / ME17 / EDC17** TriCore engine ECUs (VW, Audi, Seat, Skoda). It identifies the ECU, finds the main calibration values and maps, and writes a modified flash image that you then program with your own flash tool.
 
-This guide covers v0.8.5 and later. It walks through installing, every screen of the desktop app, common jobs, checksums, and the command line.
+This guide covers v0.8.6 and later. It walks through installing, every screen of the desktop app, common jobs, checksums, and the command line.
 
 > [!WARNING]
 > **Read this before flashing anything.**
