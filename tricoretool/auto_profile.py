@@ -21,6 +21,7 @@ from __future__ import annotations
 import struct
 from dataclasses import dataclass, field
 
+from tricoretool.cd_block import REF_CW_TAIL
 from tricoretool.identify import identify_rom
 from tricoretool.preset_engine import _find_cd_block
 from tricoretool.scanner import (
@@ -33,34 +34,6 @@ from tricoretool.scanner import (
     find_torque_limiter_pair,
     find_vvt_maps,
 )
-
-# ─── DAMOS reference data ────────────────────────────────────────────────────
-
-# CD code names in order of their relative offset within the CD block.
-# Offset 0 = first code (CDAAV on CCZB at 0x0591A6).
-# This ordering is universal across all tested MED17.5 SW versions.
-CCZB_CD_START = 0x0591A6
-
-_CD_ORDERED: list[tuple[str, int]] = []  # Built from DAMOS at import time
-_CW_BLOCK: dict[str, int] = {}  # CW codes in the CD/CW contiguous region
-
-def _init_cd_order():
-    """Build the CD code order from DAMOS reference."""
-    from tricoretool.damos_db import DAMOS_CCZB
-    global _CD_ORDERED, _CW_BLOCK
-    _CD_ORDERED = sorted(
-        [(n, a - CCZB_CD_START) for n, a in DAMOS_CCZB.cd_codes.items()],
-        key=lambda x: x[1],
-    )
-    # CW codes in the 0x0591xx-0x0593xx range (adjacent to CD block)
-    _CW_BLOCK = {
-        n: a - CCZB_CD_START
-        for n, a in DAMOS_CCZB.cw_codes.items()
-        if 0x0591A0 <= a <= 0x059500
-    }
-
-_init_cd_order()
-
 
 # ─── Profile dataclass ───────────────────────────────────────────────────────
 
@@ -174,19 +147,18 @@ def auto_profile(data: bytes, source_file: str = "") -> ECUProfile:
     ]
 
     # ── CD diagnostic code block ──────────────────────────────────────
-    cd_start = _find_cd_block(data)
-    if cd_start is not None:
-        profile.cd_block_addr = cd_start
-        for name, rel_offset in _CD_ORDERED:
-            addr = cd_start + rel_offset
-            if 0 <= addr < len(data):
-                profile.cd_codes[name] = addr
-                profile.cd_values[name] = data[addr]
+    # Only names whose position is certain in this file (see cd_block).
+    cd = _find_cd_block(data)
+    if cd is not None:
+        profile.cd_block_addr = cd.start if cd.start is not None else cd.end
+        for name, addr in cd.addresses.items():
+            profile.cd_codes[name] = addr
+            profile.cd_values[name] = data[addr]
 
-        # CW codes adjacent to CD block
-        for name, rel_offset in _CW_BLOCK.items():
-            addr = cd_start + rel_offset
-            if 0 <= addr < len(data):
+        # CW codes directly after the CD block
+        for name in REF_CW_TAIL:
+            addr = cd.address(name)
+            if addr is not None and addr < len(data):
                 profile.cw_block_codes[name] = addr
                 profile.cw_block_values[name] = data[addr]
 

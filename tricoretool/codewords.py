@@ -331,11 +331,25 @@ EMISSIONS_CODEWORDS = [
         notes="Disabling prevents P0401/P0402 DTCs.",
     ),
     BoschCodeword(
-        "CDTKS", "Codewort Diagnose Tankentlüftung",
-        "EVAP system diagnosis enable",
+        "CDTANKL", "Codewort Tankleckdiagnose",
+        "EVAP tank leak diagnosis enable",
         CodewordCategory.EVAP_DIAG, CodewordType.SWITCH,
         stock_value=1, patch_value=0,
-        notes="Disabling prevents P0441/P0455/P0456 DTCs.",
+        notes="Disabling prevents P0455/P0456 DTCs.",
+    ),
+    BoschCodeword(
+        "CDTES", "Codewort Diagnose Tankentlüftungssystem",
+        "EVAP purge system diagnosis enable",
+        CodewordCategory.EVAP_DIAG, CodewordType.SWITCH,
+        stock_value=1, patch_value=0,
+        notes="Disabling prevents P0441 DTCs.",
+    ),
+    BoschCodeword(
+        "CDDMTL", "Codewort Diagnose Diagnosemodul Tank-Leckage",
+        "EVAP leak-detection pump (DM-TL) diagnosis enable",
+        CodewordCategory.EVAP_DIAG, CodewordType.SWITCH,
+        stock_value=1, patch_value=0,
+        notes="Often already 0 on stock files.",
     ),
 ]
 
@@ -400,7 +414,7 @@ CROSS_PATCHES = {
         name="EVAP System Delete",
         description="Disable EVAP system monitoring. "
                     "Prevents P0441, P0455, P0456.",
-        codewords=["CDTKS"],
+        codewords=["CDTANKL", "CDTES", "CDDMTL"],
         category="emissions",
     ),
     "FULL_DECAT": CrossECUPatch(

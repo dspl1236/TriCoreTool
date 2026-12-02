@@ -360,7 +360,7 @@ EMISSIONS_CODEWORDS = (
     "CDHSH", "CDHSHE", "CDHSV",                         # O2 heaters
     "CDAGR", "CDAGRE", "CDAGRS", "CDAGRL", "CDAGRV",    # EGR
     "CDSAI", "CDSLS", "CDSLSE",                         # secondary air
-    "CDTKS1", "CDTKS2", "CDTKS3", "CDTKS4",             # EVAP
+    "CDTANKL", "CDTES", "CDDMTL",                       # EVAP
     "CDATR", "CDATS",                                   # exhaust temperature
 )
 
@@ -379,11 +379,11 @@ def dtc_disable_codewords(data: bytearray, names,
     """
     Zero the named CD (diagnostic enable) codewords, and nothing else.
 
-    Addresses come from the DAMOS-derived offsets into the CD block, which is
-    located by its signature in the unmodified image (MED17.5), or by the
-    EDC17 block finder on diesel files. A codeword with no known address in
-    this file is reported in ``not_found`` and left alone; if none can be
-    located, the data is not changed and ``success`` is False.
+    Addresses come from ``tricoretool.cd_block`` on the unmodified image
+    (MED17.5: only names whose position is certain in this software version),
+    or from the EDC17 block finder on diesel files. A codeword with no
+    certain address in this file is reported in ``not_found`` and left alone;
+    if none can be located, the data is not changed and ``success`` is False.
 
     Pass ``variant=`` (an ECUVariant or None) to skip identifying the file.
     """
@@ -418,7 +418,7 @@ def dtc_disable_codewords(data: bytearray, names,
     if not found:
         result.description = (
             f"{label}: no diagnostic switch addresses known for this file "
-            "(CD block signature not found) - nothing changed")
+            "(CD block not found) - nothing changed")
         return result
 
     result.description = (

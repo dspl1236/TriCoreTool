@@ -105,7 +105,7 @@ def profile_binary(data: bytes, filename: str = "") -> ECUProfile:
     # CD block (signature — very fast)
     cd = _find_cd_block(data)
     if cd is not None:
-        p.cd_block_addr = cd
+        p.cd_block_addr = cd.start if cd.start is not None else cd.end
         p.cd_block_found = True
         p.can_emissions_delete = True
 

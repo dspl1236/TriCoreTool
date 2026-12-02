@@ -1,5 +1,33 @@
 # Changelog
 
+## Unreleased
+
+### Fixed: emissions switches and codewords were written into map data
+- The CD (diagnostic enable) block was located by a 16-byte "signature" that
+  is really part of a calibration table (map axes). On files containing it
+  (about a third of 06J906026), Emissions Off, every emissions preset and the
+  codeword buttons zeroed bytes of that table: on 06J906026AF, 16 bytes at
+  0x0591A7-0x0591EB, including breakpoints of a map axis.
+- Codewords outside the CD block (CWNWEVDA/CWNWEVO, CWPSLDE, CWPSLDPE,
+  CWPSLBKE) were written at Golf 6 GTI DAMOS addresses shifted into other
+  files, which lands in map data (e.g. 07K906055M: CWPSLDE in a table of
+  16-bit values). VVT Disable, Boost Unlimit and Boost Plausibility no
+  longer write them.
+- New `tricoretool/cd_block.py` finds the real block by landmark values,
+  using the WinOLS DAMOS for 1K0907115AK (MED17 CB.02.04.04) as reference.
+  On 06J906026AF the block ends at 0x0562A9. The last 28 switches
+  (CDLBK..CDWVERAD: O2 sensors, secondary air, EVAP) are always placed;
+  the 49 before them (CDKAT, CDHSH, CDAGR, ...) only when the file has the
+  reference layout, since other versions drop one name at an unknown place.
+  Across 757 readable archive files: found in 177 (18 full, 159 tail only);
+  nothing is written in the rest.
+
+### Fixed: EVAP switches
+- The EVAP names CDTKS1-4 don't exist in Bosch MED17.5; the real switches
+  are CDTANKL (tank leak), CDTES (purge system) and CDDMTL (leak-detection
+  pump). Emissions Off, Emissions Race, EVAP Delete and the EVAP codeword
+  button now use them.
+
 ## v0.8.4 (2026-12-01)
 
 ### Fixed: torque setter changed the wrong map and skipped the MoF copy

@@ -1451,8 +1451,9 @@ class DTCTab(QWidget):
             "emissions_off": (
                 "Disables the named emissions monitors only: catalyst, O2\n"
                 "sensors and heaters, EGR, secondary air, EVAP, exhaust temp.\n"
-                "Other diagnostics stay active. Needs the CD block signature\n"
-                "(some MED17.5 files); otherwise nothing is changed.\n"
+                "Other diagnostics stay active. Only switches whose address\n"
+                "is certain in this file are changed (MED17.5 CD block);\n"
+                "the log lists the ones left on.\n"
                 "Use after removing catalytic converters or O2 sensors.\n"
                 "Illegal for road use in most jurisdictions."
             ),
@@ -1610,7 +1611,7 @@ class DTCTab(QWidget):
         """Run ``func(data)`` on a stock copy; transplant only what it changed.
 
         Running on stock means the DTC/CD finders see the unmodified image
-        (and the CD signature intact), whatever other screens have done.
+        (and the CD block as stock), whatever other screens have done.
         """
         stock = self.engine.original
         scratch = bytearray(stock)

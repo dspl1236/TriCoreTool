@@ -1373,6 +1373,10 @@ def apply_emissions_delete(data: bytearray, profile: DAMOSProfile,
     """
     Apply emissions delete by zeroing CD code bytes.
 
+    Writes the profile's absolute addresses: only valid on a binary of
+    that exact software version (for CCZB: 1K0907115AK, MED17 CB.02.04.04).
+    For other files use ``tricoretool.cd_block`` / the DTC presets.
+
     Args:
         data: Mutable binary data
         profile: DAMOS profile with CD addresses
@@ -1400,6 +1404,10 @@ def apply_cw_disable(data: bytearray, profile: DAMOSProfile,
                      cw_names: list[str]) -> dict[str, int]:
     """
     Disable codewords by zeroing their bytes.
+
+    Writes the profile's absolute addresses: only valid on a binary of
+    that exact software version (for CCZB: 1K0907115AK, MED17 CB.02.04.04).
+    For other files use ``tricoretool.cd_block`` / the DTC presets.
 
     Args:
         data: Mutable binary data
@@ -1438,95 +1446,27 @@ def get_profile(sw_version: str) -> DAMOSProfile | None:
 
 
 def find_cd_block_in_binary(data: bytes, profile: DAMOSProfile) -> int | None:
+    """Start of the CD block, when it has the reference (CCZB) layout.
+
+    Uses ``tricoretool.cd_block``. Returns None when the block is not found,
+    or when its start is not certain (other software versions); use
+    ``map_cd_names_to_binary`` for the names that can be placed there.
     """
-    Find the CD diagnostic code block in a binary by fingerprinting.
-
-    The CD codes form a contiguous run of single bytes (0x00/0x01) in the
-    calibration area. On stock firmware, most are 0x01 (diagnostics enabled).
-    The block is typically 60-100 bytes with a healthy mix of both values.
-
-    Returns the start address of the CD block, or None if not found.
-    """
-    block = profile.cd_block_range()
-    if not block:
-        return None
-
-    block_len = block[1] - block[0]
-
-    # Scan for candidate regions in cal area
-    # Look for runs of 0/1 bytes with good mix (not all-zero padding)
-    best_addr = None
-    best_score = 0
-
-    i = 0x040000
-    while i < min(len(data) - block_len, 0x065000):
-        # Quick check: is this byte 0 or 1?
-        if data[i] not in (0, 1):
-            i += 1
-            continue
-
-        # Count run from here
-        j = i
-        while j < min(len(data), i + 2000) and data[j] in (0, 1):
-            j += 1
-        run_len = j - i
-
-        if run_len < block_len:
-            i = j + 1
-            continue
-
-        # This run is large enough to contain the CD block
-        # Slide a window of block_len across the run, scoring each position
-        for offset in range(0, run_len - block_len + 1, 1):
-            window = data[i + offset:i + offset + block_len]
-            ones = sum(window)
-            zeros = block_len - ones
-
-            # Stock firmware has most CD codes ON (enabled)
-            # Score: prefer windows with 30-70 codes enabled
-            if ones < 10:
-                continue
-
-            score = min(ones, zeros) * 10 + ones
-            if score > best_score:
-                best_addr = i + offset
-                best_score = score
-
-        i = j + 1
-
-    return best_addr
+    from tricoretool.cd_block import find_cd_block
+    cd = find_cd_block(data)
+    return cd.start if cd is not None else None
 
 
 def map_cd_names_to_binary(data: bytes, profile: DAMOSProfile) -> dict[str, int]:
     """
-    Map CD diagnostic code names to addresses in any MED17 binary.
+    Map CD diagnostic code names to addresses in a MED17 binary.
 
-    Uses the DAMOS profile's CD block structure as a template and
-    finds the equivalent region in the target binary.
-
-    Returns dict of {CD_name: address_in_binary}.
+    Returns {CD_name: address} for the names whose position is certain in
+    this file (``tricoretool.cd_block``); others are left out.
     """
-    block_addr = find_cd_block_in_binary(data, profile)
-    if block_addr is None:
-        return {}
-
-    # The CD codes are at fixed offsets within the block
-    block = profile.cd_block_range()
-    if not block:
-        return {}
-
-    ref_start = block[0]
-    result = {}
-
-    for name, ref_addr in profile.cd_codes.items():
-        # Only map codes within the main contiguous block
-        if ref_start <= ref_addr < block[1]:
-            offset = ref_addr - ref_start
-            binary_addr = block_addr + offset
-            if binary_addr < len(data):
-                result[name] = binary_addr
-
-    return result
+    from tricoretool.cd_block import find_cd_block
+    cd = find_cd_block(data)
+    return dict(cd.addresses) if cd is not None else {}
 
 
 # =============================================================================

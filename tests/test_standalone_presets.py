@@ -111,7 +111,7 @@ class TestPresetContent:
         assert any("LSH" in n or "LSV" in n for n in cd_names), "Missing O2"
         assert any("AGR" in n for n in cd_names), "Missing EGR"
         assert any("SAI" in n or "SLS" in n for n in cd_names), "Missing SAI"
-        assert any("TKS" in n for n in cd_names), "Missing EVAP"
+        assert "CDTANKL" in cd_names and "CDTES" in cd_names, "Missing EVAP"
 
     def test_oil_pressure_sets_zero(self):
         p = PRESETS["oil_pressure_high"]

@@ -238,10 +238,9 @@ _register(StandalonePreset(
         PresetParam("CDSLS", PresetAction.DISABLE_CD, notes="SAI flow"),
         PresetParam("CDSLSE", PresetAction.DISABLE_CD, notes="SAI electrical"),
         # EVAP
-        PresetParam("CDTKS1", PresetAction.DISABLE_CD, notes="EVAP small leak"),
-        PresetParam("CDTKS2", PresetAction.DISABLE_CD, notes="EVAP large leak"),
-        PresetParam("CDTKS3", PresetAction.DISABLE_CD, notes="EVAP very small leak"),
-        PresetParam("CDTKS4", PresetAction.DISABLE_CD, notes="EVAP purge flow"),
+        PresetParam("CDTANKL", PresetAction.DISABLE_CD, notes="EVAP tank leak"),
+        PresetParam("CDTES", PresetAction.DISABLE_CD, notes="EVAP purge system"),
+        PresetParam("CDDMTL", PresetAction.DISABLE_CD, notes="EVAP leak-detection pump"),
         # Exhaust temp
         PresetParam("CDATR", PresetAction.DISABLE_CD, notes="Exhaust temp rationality"),
         PresetParam("CDATS", PresetAction.DISABLE_CD, notes="Exhaust temp sensor"),
@@ -472,6 +471,10 @@ _register(StandalonePreset(
     params=[
         PresetParam("CDTANKL", PresetAction.DISABLE_CD,
                     notes="Tank leak detection"),
+        PresetParam("CDTES", PresetAction.DISABLE_CD,
+                    notes="Purge system diagnosis"),
+        PresetParam("CDDMTL", PresetAction.DISABLE_CD,
+                    notes="Leak-detection pump diagnosis"),
     ],
 ))
 

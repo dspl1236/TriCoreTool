@@ -69,11 +69,12 @@ class TestFindCdBlock:
         data = bytes(rng.randrange(0, 200) for _ in range(0x080000))
         assert preset_engine._find_cd_block(data) is None
 
-    def test_short_and_signature(self):
+    def test_short_and_old_signature(self):
         assert preset_engine._find_cd_block(bytes(100)) is None
-        sig = preset_engine._CD_BLOCK_SIGNATURE
-        data = bytes(0x1000) + sig + bytes(0x1000)
-        assert preset_engine._find_cd_block(data) == 0x1000 - preset_engine._CD_SIG_OFFSET
+        # The old 16-byte signature is map data, not a CD block
+        sig = bytes.fromhex("1c1a18161405ec06374049535c688080")
+        data = bytes(0x40000) + sig + bytes(0x1000)
+        assert preset_engine._find_cd_block(data) is None
 
 
 def _find_edc17_cd_block_reference(data):
