@@ -390,7 +390,10 @@ def _apply_disable_cd(data: bytearray, pp, primary_dtc,
         else:
             cd_addr = cd_block.address(pp.name)
             via = f"CD block ending 0x{cd_block.end:06X}"
-            if cd_addr is None:
+            if cd_addr is None and pp.name in cd_block.missing:
+                why = (f"CD {pp.name}: doesn't exist in this software "
+                       "version — nothing to change")
+            elif cd_addr is None:
                 why = (f"CD {pp.name}: position not certain in this software "
                        "version — left unchanged")
     if cd_addr is None and pp.name in EDC17_CD_OFFSETS and edc17_cd_start is not None:

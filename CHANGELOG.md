@@ -1,5 +1,22 @@
 # Changelog
 
+## Unreleased
+
+### CD block: full layout on every software version found
+- The CD block's start and length now come from the calibration pointer
+  table, and its names from the order in which the codeword evaluator reads
+  the bytes, matched against the Golf 6 GTI (CB.02.04.04). Software versions
+  leave out CDKATF, CDDCV and/or CDDMTL (75-77 switches), so CDKAT is at
+  start+40 or start+39 depending on the version.
+- All 177 archive files where the block is found (59 software versions) now
+  get the full layout, including CDKAT, the O2 heaters, EGR and CDDMTL.
+  Before, 159 of them got only the last 28 switches. The 8P0907115BA map
+  pack (all 76 addresses) agrees.
+- 06J906026AF has 75 switches (no CDDCV, no CDKATF), not the Golf's 77.
+- Without matching code, the old rules still apply: the `1a 1a` marker for
+  the Golf layout, otherwise only the last 28 switches.
+- Switches the software doesn't have are reported as such.
+
 ## v0.8.5 (2026-12-02)
 
 ### Fixed: emissions switches and codewords were written into map data
