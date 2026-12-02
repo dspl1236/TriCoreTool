@@ -45,7 +45,7 @@ REV_OFF = 0x066008        # rev limiter value (pattern 2)
 DTC_OFF = 0x070000        # DFC switch block
 AOUV_OFF = 0x030000       # AOUV oil-pressure block
 CD_OFF = 0x0591A6         # MED17.5 CD (diagnostic enable) block, CCZB layout
-CD_LEN = 0x50
+CD_LEN = 77 + 6           # 77 CD codewords + the CW codewords after them
 
 
 def make_petrol_binary() -> bytearray:
@@ -75,10 +75,15 @@ def make_petrol_binary() -> bytearray:
         d[DTC_OFF + i] = 0x01 if i % 10 < 6 else 0x00
     # Category enable array: 80 B all ON
     d[DTC_OFF + 0x800:DTC_OFF + 0x850] = b"\x01" * 0x50
-    # CD block: non-zero codes, located by the 16-byte signature at +0x20
-    from tricoretool.preset_engine import _CD_BLOCK_SIGNATURE, _CD_SIG_OFFSET
-    d[CD_OFF:CD_OFF + CD_LEN] = b"\x21" * CD_LEN
-    d[CD_OFF + _CD_SIG_OFFSET:CD_OFF + _CD_SIG_OFFSET + 16] = _CD_BLOCK_SIGNATURE
+    # CD block in the reference layout (see tricoretool.cd_block): "1a 1a"
+    # marker, 77 codewords (all on, plus the landmark values), then
+    # CWADRES and CWAGR..CWALE = 01 01 00 00 01.
+    from tricoretool.cd_block import REF_CD_NAMES
+    cd = bytearray(b"\x01" * 77)
+    for name, value in (("CDLBK", 7), ("CDLLR", 3), ("CDNWS", 2)):
+        cd[REF_CD_NAMES.index(name)] = value
+    d[CD_OFF - 2:CD_OFF] = b"\x1a\x1a"
+    d[CD_OFF:CD_OFF + CD_LEN] = bytes(cd) + b"\x0b\x01\x01\x00\x00\x01"
 
     d[0x100:0x108] = b"MEDC17.5"
     d[0x200:0x20B] = b"06J906026AF"
@@ -606,12 +611,9 @@ class TestDTCTab:
         load(window, petrol_path, qapp)
         dtc = window.dtc_tab
         assert dtc.cw_table.rowCount() > 0
-        # No address is known for the EVAP codeword (CDTKS)
-        evap = dtc.cw_patch_buttons["EVAP_DELETE"]
-        assert not evap.isEnabled()
-        assert "Not available" in evap.toolTip()
         enabled = [k for k, b in dtc.cw_patch_buttons.items() if b.isEnabled()]
-        assert set(enabled) == {"O2_DELETE", "SAI_DELETE", "EGR_DELETE", "FULL_DECAT"}
+        assert set(enabled) == {"O2_DELETE", "SAI_DELETE", "EGR_DELETE",
+                                "EVAP_DELETE", "FULL_DECAT"}
 
         stock = window.engine.original
         for key in enabled:

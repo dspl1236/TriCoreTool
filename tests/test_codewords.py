@@ -120,7 +120,7 @@ class TestCrossPatches:
 
     def test_evap_delete_exists(self):
         assert "EVAP_DELETE" in CROSS_PATCHES
-        assert "CDTKS" in CROSS_PATCHES["EVAP_DELETE"].codewords
+        assert CROSS_PATCHES["EVAP_DELETE"].codewords == ["CDTANKL", "CDTES", "CDDMTL"]
 
 
 class TestCommunityAddresses:

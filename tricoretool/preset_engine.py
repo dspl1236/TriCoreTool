@@ -122,8 +122,8 @@ def apply_preset(data: bytearray, preset: StandalonePreset,
         # EDC17 CD block start from the unmodified snapshot: mutations made
         # by earlier params destroy the 0x01 run it depends on.
         "edc17_cd": find_edc17_cd_block_if_diesel,
-        # MED17 CD block start, likewise from the snapshot: disabling CDKAT
-        # zeroes a byte inside the signature that locates the block.
+        # MED17 CD block, likewise from the snapshot, so every code is
+        # placed from the same stock data.
         "cd_block": _find_cd_block,
     }
 
@@ -142,12 +142,12 @@ def apply_preset(data: bytearray, preset: StandalonePreset,
 
         elif pp.action == PresetAction.DISABLE_CD:
             patch = _apply_disable_cd(data, pp, scan("primary_dtc"), scan("edc17_cd"),
-                                      cd_block_start=scan("cd_block"))
+                                      cd_block=scan("cd_block"))
 
         elif pp.action == PresetAction.DISABLE_CW:
             patch = _apply_disable_cw(data, pp, primary_dtc=scan("primary_dtc"),
                                        edc17_cd_start=scan("edc17_cd"),
-                                       cd_block_start=scan("cd_block"))
+                                       cd_block=scan("cd_block"))
             if not patch.success:
                 result.skipped += 1
 
@@ -358,62 +358,51 @@ _UNSET = object()
 
 def _apply_disable_cd(data: bytearray, pp, primary_dtc,
                       edc17_cd_start=_UNSET,
-                      cd_block_start=_UNSET) -> PatchResult:
-    """Disable a diagnostic code by zeroing its DFC switch.
+                      cd_block=_UNSET) -> PatchResult:
+    """Disable a diagnostic code by zeroing its CD codeword byte.
 
-    Strategy A (MED17 gasoline): Find CD block via 16-byte CCZB signature,
-    apply DAMOS-derived relative offset.  Tested on 46/46 MED17.5 files.
+    Strategy A (MED17 petrol): ``tricoretool.cd_block`` locates the CD block
+    and gives an address only for names whose position is certain in this
+    file (see that module); any other name is left alone.
 
     Strategy B (EDC17 diesel): Use EDC17_CD_OFFSETS relative table against
     the structural CD block found by find_dtc_blocks().  Works for DPF/SCR/
     NOx params that are not in the CCZB DAMOS profile.
 
-    Pass ``cd_block_start`` (from ``_find_cd_block`` on the unmodified
-    image) when disabling several codes: zeroing CDKAT breaks the signature,
-    so searching the partly patched data finds nothing for later codes.
+    Pass ``cd_block`` (from ``_find_cd_block`` on the unmodified image) when
+    disabling several codes, so every code is placed from the same stock data.
     """
-    from tricoretool.damos_db import DAMOS_CCZB, EDC17_CD_OFFSETS
+    from tricoretool.cd_block import REF_CD_NAMES
+    from tricoretool.damos_db import EDC17_CD_OFFSETS
 
     if edc17_cd_start is _UNSET:
         edc17_cd_start = find_edc17_cd_block_if_diesel(bytes(data))
 
-    # Reference: CCZB CD block starts at 0x0591A6
-    CCZB_CD_START = 0x0591A6
+    cd_addr = None
+    via = ""
+    why = f"CD {pp.name} not in DAMOS or EDC17 offset table"
+    if pp.name in REF_CD_NAMES:
+        # --- Strategy A: MED17 CD block ---
+        if cd_block is _UNSET:
+            cd_block = _find_cd_block(bytes(data))
+        if cd_block is None:
+            why = "CD block not found — may not be MED17.5"
+        else:
+            cd_addr = cd_block.address(pp.name)
+            via = f"CD block ending 0x{cd_block.end:06X}"
+            if cd_addr is None:
+                why = (f"CD {pp.name}: position not certain in this software "
+                       "version — left unchanged")
+    if cd_addr is None and pp.name in EDC17_CD_OFFSETS and edc17_cd_start is not None:
+        # --- Strategy B: EDC17 diesel path (also shared names like CDAGR) ---
+        cd_addr = edc17_cd_start + EDC17_CD_OFFSETS[pp.name]
+        via = f"EDC17 CD block @ 0x{edc17_cd_start:06X}"
+    elif cd_addr is None and pp.name in EDC17_CD_OFFSETS and pp.name not in REF_CD_NAMES:
+        why = f"CD {pp.name}: EDC17 CD block not found (not a diesel binary?)"
 
-    damos_addr = DAMOS_CCZB.cd_codes.get(pp.name, 0)
-
-    if damos_addr:
-        # --- Strategy A: MED17 / CCZB DAMOS path ---
-        cd_rel_offset = damos_addr - CCZB_CD_START
-        if cd_block_start is _UNSET:
-            cd_block_start = _find_cd_block(bytes(data))
-        if cd_block_start is None:
-            # Strategy A failed — fall through to B if param has EDC17 offset
-            # and an EDC17 CD block was found (handles shared EGR names).
-            if pp.name in EDC17_CD_OFFSETS and edc17_cd_start is not None:
-                cd_block_start = edc17_cd_start
-                cd_rel_offset = EDC17_CD_OFFSETS[pp.name]
-            else:
-                return PatchResult(
-                    param_name=pp.name, action=pp.action, success=False,
-                    notes="CD block not found — may not be MED17.5",
-                )
-    elif pp.name in EDC17_CD_OFFSETS:
-        # --- Strategy B: EDC17 diesel path ---
-        if edc17_cd_start is None:
-            return PatchResult(
-                param_name=pp.name, action=pp.action, success=False,
-                notes=f"CD {pp.name}: EDC17 CD block not found (not a diesel binary?)",
-            )
-        cd_block_start = edc17_cd_start
-        cd_rel_offset = EDC17_CD_OFFSETS[pp.name]
-    else:
-        return PatchResult(
-            param_name=pp.name, action=pp.action, success=False,
-            notes=f"CD {pp.name} not in DAMOS or EDC17 offset table",
-        )
-
-    cd_addr = cd_block_start + cd_rel_offset
+    if cd_addr is None:
+        return PatchResult(param_name=pp.name, action=pp.action, success=False,
+                           notes=why)
     if cd_addr >= len(data) or cd_addr < 0:
         return PatchResult(
             param_name=pp.name, action=pp.action, success=False,
@@ -436,14 +425,8 @@ def _apply_disable_cd(data: bytearray, pp, primary_dtc,
         address=cd_addr, size_bytes=1,
         old_value=f"0x{old_val:02X} (enabled)",
         new_value="0x00 (disabled)",
-        notes=f"CD disabled via sig @ 0x{cd_block_start:06X} — {pp.notes}",
+        notes=f"CD disabled via {via} — {pp.notes}",
     )
-
-
-# 16-byte signature from the middle of the CCZB CD block (offset +0x20)
-# This pattern is stable across all tested MED17.5 SW versions.
-_CD_BLOCK_SIGNATURE = bytes.fromhex("1c1a18161405ec06374049535c688080")
-_CD_SIG_OFFSET = 0x20  # Signature sits at this offset into the CD block
 
 
 def find_edc17_cd_block_if_diesel(data: bytes, variant=_UNSET) -> int | None:
@@ -491,85 +474,51 @@ def _find_edc17_cd_block(data: bytes) -> int | None:
     return pos if pos >= 0 else None
 
 
-def _find_cd_block(data: bytes) -> int | None:
-    """Find the CD diagnostic code block by signature pattern.
+def _find_cd_block(data: bytes):
+    """Locate the MED17 CD codeword block (``tricoretool.cd_block``).
 
-    Returns the start address of the CD block, or None if not found.
-    Tested on 46/46 files from the 06J SGO archive (100% hit rate).
+    Returns a ``CDBlock`` or None. Up to v0.8.4 this matched a 16-byte
+    signature that is really part of a calibration table, so codeword writes
+    landed in map data; that signature is no longer used.
     """
-    pos = data.find(_CD_BLOCK_SIGNATURE)
-    if pos >= 0:
-        return pos - _CD_SIG_OFFSET
-    # No fallback: a structural search used to stand in here, but across the
-    # FlashDaten archive it returned the start of its search window (0x50000)
-    # on nearly every file without the signature, and patching there corrupts
-    # calibration data. Without the signature the block is unknown.
-    return None
+    from tricoretool.cd_block import find_cd_block
+    return find_cd_block(data)
 
 
 def _apply_disable_cw(data: bytearray, pp,
                       primary_dtc=None,
                       edc17_cd_start=_UNSET,
-                      cd_block_start=_UNSET) -> PatchResult:
-    """Disable a CW codeword using signature-based block finding.
+                      cd_block=_UNSET) -> PatchResult:
+    """Disable a CW codeword by zeroing it.
 
-    Strategy A (MED17/CCZB): CW codes near the CD block use the signature
-    finder; scattered CW codes use cal-relative addressing.
+    Strategy A (MED17 petrol): only the CW codewords directly after the CD
+    block (``cd_block.REF_CW_TAIL``) have a verified position. Other CW
+    names are not located: their DAMOS addresses belong to the Golf 6 GTI
+    software, and shifting them into other files lands in map data.
 
     Strategy B (EDC17 diesel): Use EDC17_CW_OFFSETS relative to the
     primary DTC block found by find_dtc_blocks().
     """
-    from tricoretool.damos_db import (
-        DAMOS_CCZB,
-        EDC17_CW_OFFSETS,
-        EDC17_CW_REGION_OFFSET,
-    )
-    from tricoretool.scanner import find_cal_range
+    from tricoretool.cd_block import REF_CW_TAIL
+    from tricoretool.damos_db import EDC17_CW_OFFSETS, EDC17_CW_REGION_OFFSET
 
     if edc17_cd_start is _UNSET:
         edc17_cd_start = find_edc17_cd_block_if_diesel(bytes(data))
 
-    damos_addr = DAMOS_CCZB.cw_codes.get(pp.name)
+    cw_addr = None
+    if pp.name in REF_CW_TAIL:
+        if cd_block is _UNSET:
+            cd_block = _find_cd_block(bytes(data))
+        if cd_block is not None:
+            cw_addr = cd_block.address(pp.name)
+    if cw_addr is None and pp.name in EDC17_CW_OFFSETS and edc17_cd_start is not None:
+        cw_addr = edc17_cd_start + EDC17_CW_REGION_OFFSET + EDC17_CW_OFFSETS[pp.name]
 
-    if damos_addr is not None:
-        # --- Strategy A: MED17 / CCZB DAMOS path ---
-        CCZB_CD_START = 0x0591A6
-        CCZB_CAL_START = 0x040000
-
-        if 0x0591A0 <= damos_addr <= 0x059300:
-            cd_block = (_find_cd_block(bytes(data)) if cd_block_start is _UNSET
-                        else cd_block_start)
-            if cd_block is not None:
-                cw_addr = cd_block + (damos_addr - CCZB_CD_START)
-            elif pp.name in EDC17_CW_OFFSETS and edc17_cd_start is not None:
-                # Strategy A failed — fall through to B (shared param like CWAGR)
-                cw_region_start = edc17_cd_start + EDC17_CW_REGION_OFFSET
-                cw_addr = cw_region_start + EDC17_CW_OFFSETS[pp.name]
-            else:
-                return PatchResult(
-                    param_name=pp.name, action=pp.action, success=False,
-                    notes=f"CW {pp.name}: CD/CW block not found",
-                )
-        else:
-            cal_start, _ = find_cal_range(bytes(data))
-            cw_addr = cal_start + (damos_addr - CCZB_CAL_START)
-
-    elif pp.name in EDC17_CW_OFFSETS:
-        # --- Strategy B: EDC17 diesel path ---
-        if edc17_cd_start is None:
-            return PatchResult(
-                param_name=pp.name, action=pp.action, success=False,
-                notes=f"CW {pp.name}: EDC17 CD block not found (not a diesel binary?)",
-            )
-        cw_region_start = edc17_cd_start + EDC17_CW_REGION_OFFSET
-        cw_addr = cw_region_start + EDC17_CW_OFFSETS[pp.name]
-
-    else:
+    if cw_addr is None:
         return PatchResult(
             param_name=pp.name, action=pp.action, success=False,
-            notes=f"CW {pp.name} not in DAMOS or EDC17 offset table",
+            notes=f"CW {pp.name}: no verified address in this file — left unchanged",
         )
-
     if cw_addr >= len(data) or cw_addr < 0:
         return PatchResult(
             param_name=pp.name, action=pp.action, success=False,

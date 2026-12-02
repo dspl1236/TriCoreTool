@@ -10,6 +10,7 @@ This guide covers v0.8.4 and later. It walks through installing, every screen of
 > - **Always keep the original, unmodified read** of your ECU, and make sure you can flash it back before you write anything new.
 > - Torque limits exist as a **primary map plus a backup ("MoF shadow") copy**. If the two don't match, the ECU can go into limp mode. The Tune screen changes both when it finds the pair, and says so in the log when it can't. Check both before flashing.
 > - Emissions and DTC (fault-code) changes are illegal on road vehicles in most places. They're meant for off-road and race use only.
+> - **Up to v0.8.4, the emissions presets and codeword buttons wrote into map data** on many MED17.5 files: they zeroed bytes of a calibration table that a byte pattern had mistaken for the diagnostic switch block. Also, *VVT Disable*, *Boost Unlimit*, *Boost Plausibility* and the EGR presets wrote codewords at Golf 6 GTI addresses into other files. **Don't flash a file made with Emissions Off, any emissions preset, VVT Disable, Boost Unlimit, Boost Plausibility or a codeword button in v0.8.4 or earlier.** Redo it from the original read.
 
 ---
 
@@ -143,7 +144,7 @@ The top cards count the fault-code blocks found and how many switches are on or 
 
 | Preset | What it actually changes in this version |
 |---|---|
-| **Emissions Off** | Turns off only the named emissions monitors: catalyst, O2 sensors and heaters, EGR, secondary air, EVAP and exhaust temperature. Their addresses come from the CD (diagnostic enable) block, which is found by a fixed byte pattern found in some MED17.5 files (about a third of the 06J files tested, and a few 1K0/8J0/8P0). **On a file without it, nothing is changed** and the log says so. Monitors with no known address (e.g. EVAP) are listed in the log and left on. The per-fault table and other diagnostics are left alone |
+| **Emissions Off** | Turns off only the named emissions monitors: catalyst, O2 sensors and heaters, EGR, secondary air, EVAP and exhaust temperature, in the CD (diagnostic enable) block. Only switches whose address is certain in the loaded file are changed; the others are listed in the log and left on (see [the CD block](#the-cd-block-which-switches-can-be-changed)). **On a file where the block isn't found, nothing is changed** and the log says so. The per-fault table and other diagnostics are left alone |
 | **All DTCs Off** | Turns off every switch in the per-fault tables (DFC tables). Category enable blocks are left alone |
 | **Engine Swap Kit** | All DTCs Off, plus every category enable block. On a file without enable blocks (e.g. 06J906026AF) that's the same as All DTCs Off, and the log says so |
 
@@ -155,7 +156,16 @@ The presets are alternatives: each one first undoes this tab's earlier changes, 
 
 **Other controls:**
 - **DFC Switch Table:** the individual switches in the main block, with the Bosch name where it's known. Click **Disable** or **Enable** on a row to flip that one switch. **Disable All Shown** turns off every switch in the table, and **Restore All** puts back every byte this tab changed. Changes made on other screens are kept.
-- **Bosch Codewords:** a reference list of named diagnostic functions. Each button underneath (O2 Delete, SAI, EGR, EVAP, Full Decat) turns off its own codewords (hover to see them), adding to the tab's earlier changes. A button is greyed out when none of its codewords has a known address in the loaded file; that's always the case for EVAP so far. The log lists any codewords it couldn't find. (Up to v0.8.2, every one of these buttons applied Emissions Off.)
+- **Bosch Codewords:** a reference list of named diagnostic functions. Each button underneath (O2 Delete, SAI, EGR, EVAP, Full Decat) turns off its own codewords (hover to see them), adding to the tab's earlier changes. A button is greyed out when none of its codewords has a certain address in the loaded file. The log lists any codewords it couldn't place. (Up to v0.8.2, every one of these buttons applied Emissions Off.)
+
+#### The CD block: which switches can be changed
+
+The emissions switches (CDKAT for the catalyst, CDLSH for the rear O2 sensor, CDTANKL and CDTES for EVAP, ...) are single bytes in one block, in alphabetical order, with the first CW codewords right after it. TriCoreTool finds the block by values that are the same in every software version checked (CDLBK = 7, CDLLR = 3, CDNWS = 2, and the codewords after the block), using the WinOLS DAMOS for the Golf 6 GTI (1K0907115AK, MED17 CB.02.04.04) as the reference.
+
+- **The last 28 switches of the block (CDLBK to CDWVERAD)** have the same layout everywhere and are always placed. These include the O2 sensor monitors (CDLSF, CDLSH, CDLSV, CDLSVE), secondary air (CDSLS, CDSLSE) and EVAP (CDTANKL, CDTES).
+- **The 49 switches before them** (including CDKAT, CDHSH, CDAGR and CDDMTL) are only placed when the file has exactly the Golf's layout. Other software versions drop one name somewhere in that part, and which one can't be told from the data, so those switches are left alone.
+- Across the FlashDaten archive (757 readable VAG petrol files), the block was found in 177: 18 with the full Golf layout and 159 with only the last 28 placed. In the other 580, no emissions switch is changed.
+- CW codewords other than CWADRES/CWAGR/CWAGREO have no verified address outside the Golf software, so presets that need them (VVT Disable, Boost Unlimit, Boost Plausibility) skip them and say so.
 - **Save Patched Binary** saves the result. Leave **Fix checksums after patching** ticked if you'll flash over OBD.
 
 ### IMMO: immobiliser (EEPROM files)
@@ -302,7 +312,7 @@ python -m tricoretool dtc FILE                         # summary of fault-code b
 python -m tricoretool dtc FILE --show-switches --max-show 50
 python -m tricoretool dtc FILE --preset ALL_OFF --fix-checksums -o out.bin
 #   writes nothing if the preset finds nothing to change (e.g. EMISSIONS_OFF on a
-#   file without the CD block pattern)
+#   file where the CD block isn't found)
 #   presets: EMISSIONS_OFF, ALL_OFF, SWAP_KIT (see section 3, DTC, for what each really changes)
 python -m tricoretool dtc FILE --diff OTHER.bin        # compare fault-code blocks with another file
 ```
@@ -373,8 +383,8 @@ Run `pip install pycryptodome`.
 
 That's the desktop app, which has no console. Use `TriCoreTool-cli.exe` from the same release.
 
-**Emissions Off or Emissions Race changes nothing**
+**Emissions Off or an emissions preset changes nothing, or leaves the catalyst monitor on**
 
-The file doesn't contain the byte pattern used to find the CD block, so the addresses of the emissions switches aren't known for it. Nothing is changed, rather than guessing. Use the DFC Switch Table, or the Map Editor if you know the addresses for your software version.
+Either the CD block wasn't found in this file, or the switch is in the part of the block whose layout differs between software versions (CDKAT, the O2 heaters and EGR among them; see [the CD block](#the-cd-block-which-switches-can-be-changed)). Those switches are left alone rather than guessed. The log lists them. Use the Map Editor only if you know the address for your exact software version.
 
 Report problems at [github.com/dspl1236/TriCoreTool/issues](https://github.com/dspl1236/TriCoreTool/issues). Include the part number and software version from the Identify tab, but **don't attach firmware files** to a public issue.

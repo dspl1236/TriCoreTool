@@ -554,10 +554,9 @@ PROFILE_07K906055M = FirmwareProfile(
 # 21 variants confirmed from 2024 VW flashdaten (SGML v2, key BiWbBuD101)
 # VMAX and rev addresses vary by suffix — scanner find_speed_limiter() with
 # confidence='confirmed' returns the correct address for each variant.
-# CD block: dynamic via DAMOS_CCZB map_cd_names_to_binary() — 77 params found.
-# CDHSH=0x00 in ALL 21 variants (downstream O2 heater diag disabled at OEM).
-# CDKAT=0x01 in AB/BT/CA/CB/CM/CS/CT/DA/DN/DP/FF (EU OBD active).
-# CDKAT=0x00 in EF/EG/EH/EL/EQ/FK/FM/FT/GA/GD (non-OBD market variants).
+# CD block: tricoretool.cd_block (landmark-based). NOTE: the per-variant
+# ``cdkat`` values below were read through the pre-v0.8.5 CD mapping, which
+# pointed at map data -- they are NOT CDKAT readings. Kept only as history.
 # Speed/rev confirmed addresses (scanner output, confidence=confirmed):
 #   AB/FF: VMAX@0x6139A 210km/h, rev@0x40E42 7196RPM
 #   BT/CA/CB: VMAX@0x60E52 210km/h, rev@0x40D0E 7196RPM
